@@ -22,6 +22,9 @@ REPO=$(cd "$TF_GAME_REPO" 2> /dev/null && git rev-parse --path-format=absolute -
 ROOT="$TF_WIP_DIR/verify"
 DOMAIN="gui/$(id -u)"
 
+# A value as XML text: & < > escaped (a PATH entry or a folder name may hold one; the plist must stay well-formed).
+xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
 # No ProcessType=Background and no LowPriorityIO key: they kept the run on the efficiency cores (4 h instead of
 # 1 h 20 min) and tripped two test timeouts.
 plist() {
@@ -32,13 +35,13 @@ plist() {
 <dict>
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/bash</string><string>$HERE/nightly-verify.sh</string></array>
+  <array><string>/bin/bash</string><string>$(xml "$HERE/nightly-verify.sh")</string></array>
   <key>StartCalendarInterval</key>
   <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>$PATH</string><key>HOME</key><string>$HOME</string><key>TF_GAME_REPO</key><string>$TF_GAME_REPO</string><key>TF_WIP_DIR</key><string>$TF_WIP_DIR</string></dict>
-  <key>StandardOutPath</key><string>$ROOT/launchd.out.log</string>
-  <key>StandardErrorPath</key><string>$ROOT/launchd.err.log</string>
+  <dict><key>PATH</key><string>$(xml "$PATH")</string><key>HOME</key><string>$(xml "$HOME")</string><key>TF_GAME_REPO</key><string>$(xml "$TF_GAME_REPO")</string><key>TF_WIP_DIR</key><string>$(xml "$TF_WIP_DIR")</string></dict>
+  <key>StandardOutPath</key><string>$(xml "$ROOT/launchd.out.log")</string>
+  <key>StandardErrorPath</key><string>$(xml "$ROOT/launchd.err.log")</string>
 </dict>
 </plist>
 EOF
@@ -54,7 +57,9 @@ case "${1:-status}" in
     ;;
   uninstall)
     launchctl bootout "$DOMAIN/$LABEL" 2> /dev/null
-    rm -f "$PLIST" && echo "removed $LABEL (the worktree $REPO/.claude/worktrees/nightly stays; git worktree remove it to free the disk)"
+    # REPO is empty when TF_GAME_REPO is not a git checkout: name the worktree relative to the game repo then
+    if [ -n "$REPO" ]; then wt="$REPO/.claude/worktrees/nightly"; else wt=".claude/worktrees/nightly of the game repo"; fi
+    rm -f "$PLIST" && echo "removed $LABEL (the worktree $wt stays; git worktree remove it to free the disk)"
     ;;
   status)
     if launchctl print "$DOMAIN/$LABEL" > /dev/null 2>&1; then echo "$LABEL loaded ($PLIST)"; else echo "$LABEL not loaded"; fi

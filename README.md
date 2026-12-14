@@ -122,7 +122,9 @@ The castle tools keep their job folders, each with its fetched render in `result
 agent `dev.ffgame.verify`. It skips on battery, runs under `caffeinate`, holds a lock, works in its own worktree
 `.claude/worktrees/nightly` of the game repo (detached at `mainline`, reset each night, own `node_modules`, `npm ci`
 when `package-lock.json` changes), skips a `mainline` that is already green, retries once on exit 144, and posts a
-macOS notification. It exports `TF_WIP_DIR` to `verify.sh`.
+macOS notification. It exports `TF_WIP_DIR` to `verify.sh`. Each night it also removes every untracked and ignored
+file under the worktree's `assets-src`, so the checks read only what a clean checkout of `mainline` has. A
+`TF_GAME_REPO` that is not a git checkout is logged to `nightly.log` and notified as RED.
 
 ```sh
 nightly/nightly-install.sh install       # write ~/Library/LaunchAgents/dev.ffgame.verify.plist and load it
@@ -140,10 +142,37 @@ key: they kept the run on the efficiency cores (4 h instead of 1 h 20 min) and t
 
 ## Cutover
 
-These steps are deliberately not done yet. Run them after the game repo's branch `temp-closeout` is merged into
-`mainline`. Until then the old agent installed from the game repo's `scripts/nightly-install.sh` keeps running.
+These steps are deliberately not done yet. Do steps 2-6 in the same sitting as the merge of step 1: the merge deletes
+`scripts/nightly-verify.sh` from the game repo, which is the script the currently installed launchd agent runs, so
+the old nightly is dead from the merge until `install` (step 6). Every command runs from this repo's root, after
+`. ./config.sh`, with `TF_GAME_REPO` on the game's main checkout.
 
-1. Re-copy `jobs.json` and the HW tools (and any other tool) if they changed since this import (2026-12-13).
+1. Merge the game repo's branch `temp-closeout` into `mainline` (the integrator's steps of the game repo's
+   `AGENTS.md`). This prints `merged` once it is done:
+   ```sh
+   git -C "$TF_GAME_REPO" merge-base --is-ancestor temp-closeout mainline && echo merged
+   ```
+2. Delete the game checkout's leftover `assets-src/gen/refs`. The merge stops ignoring that folder and nothing reads
+   it any more, so it is left behind untracked. The first command must print nothing (no tracked file in it):
+   ```sh
+   git -C "$TF_GAME_REPO" ls-files assets-src/gen/refs | head -3
+   rm -rf "$TF_GAME_REPO/assets-src/gen/refs"
+   ```
+3. Remove the old nightly worktree, which still holds the old script's clones of the untracked render cache and of
+   `gen/refs`. `nightly-verify.sh` re-creates it clean at its next run. Do this and step 4 when no run is going: the
+   first command must print nothing.
+   ```sh
+   ls -d ~/temp/ff-game/verify/.nightly.lock.d 2> /dev/null
+   git -C "$TF_GAME_REPO" worktree remove --force .claude/worktrees/nightly
+   ```
+4. Move the old verify state to `$TF_WIP_DIR/verify`, before installing, so the new nightly starts with its history
+   and its last green commit. `-u` never overwrites a file that is newer at the destination (`latest.txt`,
+   `last-green`), so the command is safe to repeat:
+   ```sh
+   mkdir -p "$TF_WIP_DIR/verify"
+   rsync -au --exclude .nightly.lock.d ~/temp/ff-game/verify/ "$TF_WIP_DIR/verify/"
+   ```
+5. Re-copy `jobs.json` and the HW tools (and any other tool) if they changed since this import (2026-12-13).
    `import-sources.sha256` holds the checksum of every source file at the import, by its path under
    `~/temp/ff-game`. Both commands print nothing when nothing changed:
    ```sh
@@ -160,17 +189,19 @@ These steps are deliberately not done yet. Run them after the game repo's branch
    `steps/scripts/` to `research/steps/`.
    A new HW tool or notes file made after the import is not in the checksum list: compare the folders with
    `ls ~/temp/ff-game/hw/p2/tools ~/temp/ff-game/hw/v3-art`.
-2. `nightly/nightly-install.sh install`. It replaces the old launchd agent (same label). Check with
-   `nightly/nightly-install.sh status`.
-3. Move the verify state so the nightly keeps its history and its last green commit:
+6. Install the agent of this repo. It replaces the old launchd agent (same label). Then check it:
    ```sh
-   . ./config.sh; mkdir -p "$TF_WIP_DIR/verify"
-   rsync -a ~/temp/ff-game/verify/ "$TF_WIP_DIR/verify/"      # then remove ~/temp/ff-game/verify
+   nightly/nightly-install.sh install
+   nightly/nightly-install.sh status
    ```
-   Do it when no run is going (no `~/temp/ff-game/verify/.nightly.lock.d`).
+7. After the owner confirms that the nightly is green from the new place and nothing else is needed from the scratch
+   folder, delete it (the old verify state of step 4 with it):
+   ```sh
+   rm -rf ~/temp/ff-game
+   ```
 
 `nightly-verify.sh` stops with a notification when `mainline`'s `scripts/verify.sh` does not read `TF_WIP_DIR`, so
-installing before the merge does no harm and runs no checks.
+an `install` before the merge does no harm and runs no checks.
 
 ## Deprecated
 

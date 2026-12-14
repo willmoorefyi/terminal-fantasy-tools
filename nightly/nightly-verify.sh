@@ -11,14 +11,21 @@
 # to the game repo's scripts/verify.sh, which writes its reports under $TF_WIP_DIR/verify too.
 set -u
 . "$(cd "$(dirname "$0")/.." && pwd)/config.sh"
-# the main checkout, also when TF_GAME_REPO names one of its worktrees
-REPO=$(cd "$TF_GAME_REPO" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||') || exit 1
-[ -n "$REPO" ] || { echo "nightly-verify: $TF_GAME_REPO is not a git checkout" >&2; exit 1; }
-WT="$REPO/.claude/worktrees/nightly"
+# The state root, log and notify come first, so that a missing or wrong TF_GAME_REPO below is recorded in nightly.log
+# and posted as a notification (before, only launchd's stderr log had it).
 ROOT="$TF_WIP_DIR/verify"
 mkdir -p "$ROOT"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$ROOT/nightly.log"; }
 notify() { osascript -e "display notification \"$2\" with title \"ff-game verify\" subtitle \"$1\"" 2>> "$ROOT/nightly.log" || log "notify failed"; }
+# the main checkout, also when TF_GAME_REPO names one of its worktrees
+REPO=$(cd "$TF_GAME_REPO" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')
+if [ -z "$REPO" ] || [ ! -d "$REPO" ]; then
+  echo "nightly-verify: $TF_GAME_REPO is not a git checkout" >&2
+  log "stop: TF_GAME_REPO=$TF_GAME_REPO is not a git checkout (set TF_GAME_REPO, then nightly/nightly-install.sh install)"
+  # the path stays out of the notification: it would be quoted into the AppleScript
+  notify RED "TF_GAME_REPO is not a git checkout: see nightly.log"; exit 1
+fi
+WT="$REPO/.claude/worktrees/nightly"
 
 if [ "${1:-}" != "--now" ] && [ -z "${FF_NIGHTLY_AWAKE:-}" ]; then
   pmset -g ps | grep -q "AC Power" || { log "skip: on battery"; exit 0; }
@@ -42,6 +49,12 @@ if [ ! -d "$WT" ]; then
 fi
 cd "$WT" || exit 1
 git reset -q --hard && git clean -qfd && git checkout -q --detach mainline || { log "checkout of mainline failed"; exit 1; }
+# Then whatever a clean checkout of mainline would not have under assets-src goes too: the ignored files (-X: old
+# clones of the untracked render cache assets-src/gen/cache) and, with mainline's .gitignore now in force, the
+# untracked ones (the clean above ran under last night's rules: an old gen/refs clone is ignored there, not here).
+# A render the gates read but mainline does not track must turn the nightly red, not be served by a leftover. Only
+# assets-src: the ignored files elsewhere (node_modules, the build and test caches) are the worktree's own and stay.
+git clean -qfd -- assets-src && git clean -qfdX -- assets-src || { log "clean of assets-src leftovers failed"; exit 1; }
 sha=$(git rev-parse --short=8 HEAD)
 if [ -f "$ROOT/last-green" ] && [ "$(cut -d' ' -f1 "$ROOT/last-green")" = "$sha" ] && [ "${1:-}" != "--now" ]; then
   log "skip: $sha already green"; exit 0
