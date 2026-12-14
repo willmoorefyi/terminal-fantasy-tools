@@ -1,0 +1,25 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: <BASE CLASS NAME> (top row) -> <ENHANCED CLASS NAME> (bottom row)
+Base class look: <describe: build, hair, face, outfit, colours, weapon/implement>
+Enhanced class look: <describe the upgraded version: the same person after a class promotion — richer outfit, armour or regalia, a better weapon, more confident bearing, a few years older (see AGE PROGRESSION); keep the face, hair and body build recognisably the same person>
+
+AGE PROGRESSION (important): row 2 is the same person a few years later, and the age difference must show in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an eager, open expression, hair a little untidy.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a calm, hardened expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised fist or weapon may reach the top edge of the cell, as in VICTORY).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master.

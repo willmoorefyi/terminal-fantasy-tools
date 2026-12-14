@@ -1,0 +1,19 @@
+Attached are airship_current.png (my 16-bit JRPG's airship as it is today, five views, enlarged x3 and numbered: it was made with another image model and looks too painted next to the rest of the game) and ship_style_reference.png (my game's sailing ship, whose back and front views you drew for me earlier: match their clean pixel-art style).
+
+Redraw the SAME airship, better and cleaner, in my game's 16-bit style: a long cream canvas envelope with brown gore seams and rivets, a brass ring on its nose, a small sail on a spar above it, a wooden boat hull hanging under it with a cabin and a curled prow pipe at the stern. Keep its colours (cream, tan, brass, warm browns) and its proportions. All five views of the SAME ship, its nose always pointing RIGHT:
+1. SIDE: seen from the side, flying RIGHT.
+2. BACK: three-quarter view from above and behind, flying away from the viewer (up the screen), the nose to the upper right.
+3. BACK TURN: half-way between the side and the back view (turning from flying right to flying up), the nose to the right and a little up.
+4. FRONT TURN: half-way between the side and the front view (turning from flying right to flying down), the nose to the right and a little down.
+5. FRONT: three-quarter view from above and in front, flying toward the viewer (down the screen), the nose to the lower right.
+All five seen from about 25 degrees above, the same size of ship in each view.
+
+Layout (keep it exactly): ONE canvas of exactly 768 x 128 pixels, five cells with NO lines drawn, one airship per cell, centred in its cell, the lowest point of the hull on row 124:
+- cell 1 SIDE: x 0-207, the ship about 150 px wide and 94 px tall;
+- cell 2 BACK: x 208-319, about 88 px wide and 112 px tall;
+- cell 3 BACK TURN: x 320-463, about 126 px wide and 102 px tall;
+- cell 4 FRONT TURN: x 464-607, about 126 px wide and 102 px tall;
+- cell 5 FRONT: x 608-719, about 88 px wide and 110 px tall;
+- x 720-767 empty.
+
+Style: 16-bit SNES JRPG field vehicle sprite, exactly like the ship views: a crisp 1-pixel dark outline, one shared limited palette for all five views (at most 24 colours), cel shading lit from the top left, true single-pixel detail (no blur, no anti-aliasing, no soft gradients, no painted or 3D look). One flat pure magenta #FF00FF background everywhere, no sky, no clouds, no ground, no shadow, no text, no labels, no numbers, no frame, no people; each view one connected piece (the hull hangs from the envelope by its ropes).

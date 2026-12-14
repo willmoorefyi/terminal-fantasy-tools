@@ -1,0 +1,75 @@
+#!/bin/bash
+# The nightly `npm run verify` (the game repo's docs/TEST_SPEED_PLAN_2.md 6.4), started by the launchd agent
+# dev.ffgame.verify (nightly/nightly-install.sh). It runs only on AC power, under caffeinate, in its own worktree
+# `.claude/worktrees/nightly` of the game repo, detached at mainline, with its own node_modules; it never touches the
+# main checkout, its node_modules/.vite or port 5173 (the verify suite starts no dev server; `--walk` is not used
+# here). Results: $TF_WIP_DIR/verify/ (report.md per run, latest.txt, nightly.log) and a macOS notification.
+#
+#   nightly/nightly-verify.sh [--now]      --now: skip the power check (a manual run)
+#
+# The game checkout is TF_GAME_REPO and the results root is $TF_WIP_DIR/verify (config.sh). TF_WIP_DIR is exported
+# to the game repo's scripts/verify.sh, which writes its reports under $TF_WIP_DIR/verify too.
+set -u
+. "$(cd "$(dirname "$0")/.." && pwd)/config.sh"
+# the main checkout, also when TF_GAME_REPO names one of its worktrees
+REPO=$(cd "$TF_GAME_REPO" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||') || exit 1
+[ -n "$REPO" ] || { echo "nightly-verify: $TF_GAME_REPO is not a git checkout" >&2; exit 1; }
+WT="$REPO/.claude/worktrees/nightly"
+ROOT="$TF_WIP_DIR/verify"
+mkdir -p "$ROOT"
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$ROOT/nightly.log"; }
+notify() { osascript -e "display notification \"$2\" with title \"ff-game verify\" subtitle \"$1\"" 2>> "$ROOT/nightly.log" || log "notify failed"; }
+
+if [ "${1:-}" != "--now" ] && [ -z "${FF_NIGHTLY_AWAKE:-}" ]; then
+  pmset -g ps | grep -q "AC Power" || { log "skip: on battery"; exit 0; }
+fi
+if [ -z "${FF_NIGHTLY_AWAKE:-}" ]; then
+  export FF_NIGHTLY_AWAKE=1
+  exec caffeinate -i -s "$0" "$@"
+fi
+
+LOCK="$ROOT/.nightly.lock.d"
+if ! mkdir "$LOCK" 2> /dev/null; then
+  pid=$(cat "$LOCK/pid" 2> /dev/null)
+  if [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null; then log "skip: run $pid still going"; exit 0; fi
+  log "stale lock of $pid taken over"; rm -rf "$LOCK"; mkdir "$LOCK" || exit 1
+fi
+echo $$ > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT
+
+if [ ! -d "$WT" ]; then
+  git -C "$REPO" worktree add --detach "$WT" mainline >> "$ROOT/nightly.log" 2>&1 || { log "worktree add failed"; exit 1; }
+fi
+cd "$WT" || exit 1
+git reset -q --hard && git clean -qfd && git checkout -q --detach mainline || { log "checkout of mainline failed"; exit 1; }
+sha=$(git rev-parse --short=8 HEAD)
+if [ -f "$ROOT/last-green" ] && [ "$(cut -d' ' -f1 "$ROOT/last-green")" = "$sha" ] && [ "${1:-}" != "--now" ]; then
+  log "skip: $sha already green"; exit 0
+fi
+# A mainline from before the game repo's branch temp-closeout: its verify.sh writes to the old scratch root, so this
+# script would find no report under $ROOT. Stop with a clear message (README "Cutover").
+if ! grep -q TF_WIP_DIR scripts/verify.sh; then
+  log "stop: scripts/verify.sh at $sha does not read TF_WIP_DIR (merge temp-closeout into mainline first)"
+  notify RED "$sha: verify.sh does not read TF_WIP_DIR"; exit 1
+fi
+
+lock_sha=$(shasum package-lock.json | cut -d' ' -f1)
+if [ ! -d node_modules ] || [ "$(cat node_modules/.ff-lock-sha 2> /dev/null)" != "$lock_sha" ]; then
+  log "npm ci ($sha)"
+  npm ci --no-audit --no-fund >> "$ROOT/nightly.log" 2>&1 || { log "npm ci failed"; notify RED "npm ci failed"; exit 1; }
+  echo "$lock_sha" > node_modules/.ff-lock-sha
+fi
+# No copy of the main checkout's assets-src/gen/cache or gen/refs any more: since temp-closeout everything the gates
+# read is tracked, so the worktree at mainline is complete on its own.
+
+log "verify $sha start"
+for attempt in 1 2; do
+  bash scripts/verify.sh > "$ROOT/nightly-run.log" 2>&1
+  rc=$?
+  [ $rc -eq 144 ] && [ $attempt -eq 1 ] && { log "exit 144 (the Mac slept): once more"; continue; }
+  break
+done
+report=$(tail -1 "$ROOT/latest.txt" | awk '{print $NF}')
+if [ $rc -eq 0 ]; then log "verify $sha GREEN $report"; notify GREEN "$sha: every check passed"
+else log "verify $sha RED (rc $rc) $report"; notify RED "$sha: see $report/report.md"; fi
+exit $rc

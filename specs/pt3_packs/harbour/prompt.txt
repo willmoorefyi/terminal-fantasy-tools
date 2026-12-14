@@ -1,0 +1,39 @@
+Attach: reference.png (the sheet in this folder). It shows the game's existing harbour art: a mooring post, a fishing boat, a brig, a lighthouse, the cobble and plank ground, the sea and beach textures, town props, and two docks on the world map as they look today.
+
+PROMPT
+
+Make one sprite sheet of NEW harbour pieces for my SNES-style top-down RPG overworld. They must match the attached reference sheet exactly in style: the same pixel density, the same outlines, the same shading, and colours taken from the same palettes (the grey cobble stone, the warm brown planks and posts, the teal shallows and deep blue sea). The pieces will sit beside the art on that sheet.
+
+Rules (all of them matter, because the sheet will be cut by a script):
+- Pixel art, top-down 3/4 view, the same view as the reference's dock post and fishing boat. Light from the top left, with the shadow to the bottom right.
+- The grid: every piece fills a whole number of 48 x 48 px cells. Draw the sheet at exactly 48 px per cell (native size, not upscaled). If you must upscale, use exactly x2 (96 px per cell) with nearest-neighbour, so each art pixel is a clean 2x2 block.
+- Background: flat pure magenta #FF00FF everywhere that is not art. No gradient, no shadow on the background, no anti-aliased edge, and no magenta used inside the art.
+- Alpha is binary: every pixel is either solid art or the magenta key. No soft edges, glow or blur.
+- Colours: few and flat. Use at most 16 colours per piece, close to the reference palettes. No photographic texture and no noise.
+- Leave at least one full empty magenta cell between pieces. Do not let one piece touch another, and do not write labels or text on the sheet.
+- No characters, no animals, no UI.
+
+Pieces, one row each, in this order:
+
+Row 1. Quay edge stones: a stone harbour wall seen from above. The top is cobble (like ar_cobble), and the face drops into water on the sea side. Each tile is 1x1 cell and must tile seamlessly with its neighbours:
+  a) straight edge, water to the south (the face visible);
+  b) straight edge, water to the east;
+  c) straight edge, water to the west;
+  d) straight edge, water to the north (only the capstone lip visible);
+  e) outer corner, the quay sticking out into the water (SE, SW, NE, NW: 4 tiles);
+  f) inner corner, water in an L round the quay (SE, SW, NE, NW: 4 tiles).
+  Paint the water part of each tile in the teal shallows of the reference, so the stones meet water seamlessly.
+
+Row 2. Plank pier segments, 1 cell wide and running north to south (warm brown boards like the reference's planks, on posts standing in shallow water):
+  a) pier start: the end joined to the quay, 1x1;
+  b) pier middle: 1x1, tileable north to south with itself;
+  c) pier end / pier head: 1x1, with a post at each corner;
+  d) the same three tiles running east to west.
+
+Row 3. Mooring: a short wooden mooring post standing in water (like the reference's dock_post, but shorter and thicker, with rope); an iron bollard on stone; a stone bollard; a coiled rope on planks. 1x1 each.
+
+Row 4. Dock clutter, 1x1 each: a stack of 2 crates; a single barrel standing upright; 3 barrels in a group; a fishing net hung over a rack; a pile of lobster pots / fish baskets; an anchor lying on stone.
+
+Row 5. Tall pieces, each 1 cell wide and 2 cells high (the bottom cell is the base standing on the ground, the top cell overhangs the tile above): a harbour lamp post with a lit lantern (warm yellow light); a small wooden dock crane with a hook and rope; a mast-and-flag signal post.
+
+Row 6 (optional). A small harbour warehouse / boathouse 3x2 cells (wooden walls, a slate roof, a wide door facing south), drawn in the same top-down view as the reference's town icons.

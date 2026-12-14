@@ -1,0 +1,20 @@
+{
+ "name": "Melmond",
+ "board": "melmond/concept_mel_board.png",
+ "anchor": "$TF_WIP_DIR/packs/town_houses/melmond/melmond-houses-c/result/melmond-houses-c-8caa502e09b1.png",
+ "style": "Melmond's besieged farming-village style, a village holding out against the rot (cracked grey plaster and ash-grey timber, sagging dark rotten shingle roofs with gaps, every window BOARDED with crossed planks, X-nailed doors with a painted holy sun and a garlic braid, a candle-lantern by the door, no flower boxes; desaturated, gloomy dusk palette with warm candle and brazier light)",
+ "walls": {
+  "mel_siege": "cracked grey plaster and ash timber",
+  "mel_siege_ash": "ash-grey weathered timber",
+  "mel_siege_rot": "rot-stained, moss-darkened plaster and timber"
+ },
+ "roof": "a sagging dark rotten shingle roof with gaps",
+ "jobs": {
+  "melmond-boarded": [
+   "house_boarded"
+  ]
+ },
+ "desc": {
+  "house_boarded": "a shut-up, abandoned farmstead, one storey: every window and the doorway boarded and nailed shut with crossed planks, a faded notice pinned to the boards, a broken cart wheel and dead weeds by the wall, a sagging roof with gaps"
+ }
+}

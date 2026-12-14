@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: CLOCKMAKER (top row) -> CHRONOMANCER (bottom row)
+
+Both rows are a steampunk master of clockwork who becomes a mage of time: he hastes allies, slows enemies and stops time. (The game already has a Scholar-Sage with spectacles, books and potions, and a Black Wizard in a purple robe: this class has no book, no potions, no spectacles (a loupe instead) and no purple.) One magic colour: a pale silver light with a soft lilac edge, used for every time effect, floating clock face and glowing gear.
+
+Base class look (CLOCKMAKER): a young watchmaker's apprentice, neat and meticulous. Slim build; short, neatly combed black hair; a clean-shaven face. A jeweller's loupe screwed into his right eye socket (a small brass tube lens) on a brass headband; a crisp cream shirt with sleeve garters, a dark bronze-brown waistcoat with many small pockets, several gold and silver POCKET WATCHES hanging on chains from the pockets; a short leather work apron with a row of tiny screwdrivers; dark trousers and polished brown shoes. Weapon and focus: a large brass pocket watch held open in one hand on a long chain, which he swings and points. Colours: bronze brown, cream, brass, gold, silver, dark grey, black hair, warm skin, the silver-lilac time magic.
+
+Enhanced class look (CHRONOMANCER): the same man after a class promotion, now a chronomancer, a robed time mage, a few years older and serene. Same face, black hair (now longer, swept back) and the loupe (now ornate, with a tiny glowing lilac lens), recognisably the same person. Long layered robes of charcoal and burnished copper, the inner robe a deep night-blue patterned with tiny silver star marks and clock numerals at the hem, the sleeves wide, a high collar with a brass clasp shaped like a clock face; a belt of interlocking brass gears. Around him, FLOATING CLOCK FACES and GEARS: three to five small clock faces and brass gears hovering in a loose ring around his body, glowing pale silver-lilac, inside the cell. Weapon and focus: a tall staff of brass topped with a slowly turning ring-shaped clock face (an hourglass at its centre). Colours: charcoal, burnished copper, night blue, brass, silver, the silver-lilac glow, black hair, warm skin.
+
+AGE PROGRESSION: row 2 is the same person a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, a precise, curious expression.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a calm, timeless expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: CLOCKMAKER: the open watch held up on its chain, swinging. CHRONOMANCER: the staff held before him, the floating clock faces and gears in a slow ring around him.
+- 2 ATTACK: CLOCKMAKER: the watch swung on its chain like a flail toward the LEFT, its arc traced in silver-lilac. CHRONOMANCER: the staff thrust toward the LEFT, the floating gears flying out in a line to strike, each trailing a short silver-lilac streak.
+- 3 CAST (time magic, one hand raised): one hand raised high, palm out, a large glowing silver-lilac clock face appearing above it, its hands frozen (CLOCKMAKER: a smaller one, the pocket watch held up in the other hand; CHRONOMANCER: a big one, the hourglass on the staff glowing, the floating clock faces all turned to face the enemy).
+- 4 HURT: thrown back to the right, still facing left, the watch chain or staff swinging; the CHRONOMANCER's floating gears knocked out of their ring.
+- 5 DOWN: collapsed on the ground line, head toward the left, the watch / staff on the ground beside him (inside the cell); the CHRONOMANCER's floating gears fallen and dark on the ground.
+- 6 VICTORY: the watch / staff raised high overhead in one hand (it may reach the top edge of the cell), the other hand checking a pocket watch with satisfaction; the floating clock faces spinning brightly.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the watch / staff resting on the ground; the CHRONOMANCER's floating clock faces sinking low and dim.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the neat young watchmaker's apprentice with his pocket watches in row 1 becomes the robed chronomancer ringed by floating clock faces and gears in row 2.

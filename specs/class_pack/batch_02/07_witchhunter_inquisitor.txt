@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: WITCH HUNTER (top row) -> INQUISITOR (bottom row)
+
+Both rows are a Renaissance hunter of witches and sorcerers (16th-17th century), grim and zealous, who fights magic itself. (The game already has an Arquebusier in black and gold with a morion, a Fencer-Duelist in plum velvet, a Cleric-Paladin with gold holy light, and a Death Knight in black plate with horns and violet magic: this class wears a wide-brimmed hat instead of any helmet, has no horns and no purple; its plate is plain and austere.) Effect colours: holy fire orange-yellow, and a stark white seal sigil for silencing magic.
+
+Base class look (WITCH HUNTER): a young witch hunter, lean and driven. Lean build; short black hair; a clean-shaven, hollow-cheeked face with intense eyes. A wide-brimmed, tall-crowned black capotain hat with a plain silver buckle on the band; a long dark brown leather coat to the calves, open at the front over a black doublet and a plain white falling collar; a leather bandolier across the chest hung with small glass vials of holy water, a wooden stake and a small silver holy symbol; black gloves, dark breeches, tall black riding boots. Weapon: a hand crossbow of dark wood and steel, a bolt loaded, and a short silvered sword at the hip. Colours: black, dark brown leather, white, silver, steel, dark wood, black hair, pale skin, the holy fire and white seal.
+
+Enhanced class look (INQUISITOR): the same man after a class promotion, now an inquisitor, a scarlet-sashed judge who hunts and silences casters, a few years older and utterly certain. Same face and black hair, recognisably the same person, still wearing the wide-brimmed black capotain hat. Plain, austere full black plate armour with a few silver rivets, a black gorget and a wide white falling collar over it; a broad SCARLET sash from shoulder to hip and a scarlet tabard panel down the front with a small white seal sigil (a circle crossed by a line); a short black cape; black gauntlets; black plate boots. Weapons: a repeating crossbow, a heavy crossbow with a box magazine of bolts on top and a lever along the side, held in one hand and braced on the forearm; and a burning brand: a short iron mace-torch whose head burns with holy orange-yellow fire. Colours: black plate, scarlet, white, silver, the orange-yellow holy fire, black hair, pale skin.
+
+AGE PROGRESSION: row 2 is the same person a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an intense, righteous expression.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a cold, merciless expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: the crossbow raised and aimed toward the LEFT at shoulder height; WITCH HUNTER: a holy-water vial in the other hand; INQUISITOR: the burning brand held low in the other hand.
+- 2 ATTACK: WITCH HUNTER: the crossbow fired to the LEFT, the bolt in flight in the left part of the cell, the string snapped. INQUISITOR: a rapid volley: three bolts in flight in a short line to the LEFT, his hand on the lever, the brand flaring.
+- 3 CAST (skill, one hand raised: silencing magic): one hand raised high, palm toward the enemy, a stark white seal sigil (a circle crossed by a line) appearing in the air before him; WITCH HUNTER: flinging holy water from a vial, a splash of white-blue drops; INQUISITOR: the burning brand raised high, its holy fire roaring.
+- 4 HURT: thrown back to the right, still facing left, the crossbow knocked upward; the hat tipped back but staying on.
+- 5 DOWN: collapsed on the ground line, head toward the left, the crossbow on the ground beside him and the hat fallen beside his head (inside the cell); the INQUISITOR's brand guttering.
+- 6 VICTORY: the crossbow (or the burning brand) raised high overhead in one hand (it may reach the top edge of the cell), the other fist clenched; a grim, righteous look.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the crossbow resting on the ground, the hat brim tipped down; the INQUISITOR's brand lying on the ground, guttering.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller; the hat's crown may add at most 4 pixels on top).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the lean young witch hunter with his crossbow and holy water in row 1 becomes the scarlet-sashed inquisitor in black plate with a repeating crossbow and burning brand in row 2.

@@ -1,0 +1,36 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: HUNTER (top row) -> RANGER (bottom row)
+
+Base class look (HUNTER): a plain-clothed woodland archer and trapper, a commoner, not a soldier. Lean, wiry build; short, untidy dark auburn hair, no headband; a sun-browned, clean-shaven young face with a keen, eager look. Clothes are undyed and worn: an oatmeal-cream linen shirt with rolled sleeves, a sleeveless brown leather jerkin laced at the front, dark brown breeches, soft brown leather boots wrapped to the shin with cord, a plain brown belt with a pouch and a sheathed skinning knife on the hip, a leather bracer on the bow arm, a simple quiver of grey-fletched arrows on the back. Weapon: a plain, short wooden self bow (one curve, no ornament). Colours: oatmeal cream, two leather browns, dark auburn hair, grey-white fletching, a dull steel knife — no green and no red (the existing Thief wears a green tunic and a red headband; the Hunter must not look like him).
+
+Enhanced class look (RANGER): the same person after a class promotion, now a high-fantasy ranger of the wilds in the D&D tradition — a seasoned wilderness warden and tracker who wields a little nature magic. Same face, hair and lean body build, recognisably the same person, with a more confident, steady bearing and visibly a few years older (see AGE PROGRESSION). A deep forest-green hooded cloak (hood down, so the face and auburn hair stay visible) fastened with a small bronze leaf clasp, falling past the knees and moving with the poses; under it a fitted dark green-brown leather brigandine with a few small bronze rivets, dark breeches, tall leather boots, layered leather bracers on both forearms, a quiver of green-fletched arrows on the back and a long knife on the hip. Weapon: a tall recurved longbow of dark wood with pale bone or bronze tips and a leather grip. Colours: deep forest green and moss (darker and cooler than the Thief's mid green), dark leather brown, bronze accents, auburn hair, green fletching.
+
+AGE PROGRESSION (important): row 2 is the same person a few years later, and the age difference must show in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an eager, open expression, hair a little untidy.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), and perhaps one small pale scar across one cheekbone, a calm, hardened expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose still faces LEFT):
+- 1 READY: bow held low in the left (front) hand, an arrow loosely nocked, weight on the back foot, eyes on the enemy.
+- 2 ATTACK: full bow draw aimed LEFT, the arrow pointing left, bowstring pulled back to the cheek, front arm straight. The bow and arrow stay inside the cell.
+- 3 CAST: one hand raised, the bow lowered in the other hand. HUNTER: a raised open hand reading the wind (no magic effect, at most two or three tiny pale streaks). RANGER: a small cluster of glowing green-gold leaves or a nature sigil hovering over the raised palm (keep the effect small, flat-coloured, inside the cell).
+- 4 HURT: thrown back to the right, bow arm flung out, still facing left.
+- 5 DOWN: collapsed on the ground line, head toward the left, the bow dropped flat on the ground beside the body (inside the cell).
+- 6 VICTORY: bow raised high overhead in one hand (it may reach the top edge of the cell), the other hand on the hip; the RANGER's cloak swept back.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered: the bow propped on the ground in one hand, the other hand pressed to the ground, shoulders slumped.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised fist or weapon may reach the top edge of the cell, as in VICTORY).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller; the bow may be taller than the figure only in VICTORY, where it reaches the top edge).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. The bowstring is a single 1-pixel line.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young village hunter in row 1 becomes the cloaked, bow-mastering warden of the wilds in row 2.

@@ -1,0 +1,39 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: SHIELDMAIDEN (top row) -> VALKYRIE (bottom row)
+
+Both rows are a WOMAN warrior of the northern sagas (high fantasy). (The game already has a Barbarian with a horned helm and twin axes, a Knight in silver plate with a blue cape, and a Rune Warrior with azure runes: this class has no horns, no axes, no blue cape and no runes.) Her one magic colour, in row 2 only, is a luminous spectral white with a pale sky-blue edge.
+
+Base class look (SHIELDMAIDEN): a young shield-wall fighter, strong and sturdy. Athletic build, broad shoulders for a woman; long honey-blonde hair in one thick braid over the shoulder, a few loose strands; a fresh, freckled face. A simple round iron cap (no horns, no wings) with a nose guard that leaves the face visible; a knee-length shirt of iron mail over a moss-brown wool dress-tunic, belted with a leather belt and a small knife; a short cloak of grey-brown fur at the shoulders; leather bracers; brown wool leg wraps and leather boots. Weapon: a plain ash-wood spear about her own height with a leaf-shaped iron head. Shield: a round wooden shield with an iron boss and rim, painted in two halves of cream and dark brown. Colours: iron grey, moss brown, grey-brown fur, cream, two leather browns, honey blonde, fair freckled skin.
+
+Enhanced class look (VALKYRIE): the same woman after a class promotion, now a valkyrie, a chooser of the slain, a few years older and radiant. Same face, honey-blonde hair (now in a longer braid wound with silver thread) and build, recognisably the same woman. A polished silver helm with a pair of white feathered wings sweeping up and back from its sides, an open face; a fitted silver breastplate shaped with feather-like plates over a white tunic, scaled silver pauldrons, a short white skirt of layered silver tassets over leggings, silver greaves and boots, a long white cloak lined in pale sky blue. On her back, a pair of large SPECTRAL WINGS of light: feathered wing shapes drawn in flat luminous white with a pale sky-blue edge, folded half open behind her shoulders, staying inside the cell. Weapon: a radiant spear, a long silver shaft with a long-bladed head that glows spectral white, and a small round silver shield with a winged emblem. Colours: polished silver, white, pale sky blue, a little gold trim, honey blonde, fair skin, the spectral white glow.
+
+AGE PROGRESSION: row 2 is the same woman a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young woman, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, slightly larger and brighter eyes, a bold, determined expression.
+- Row 2 (enhanced class): the same woman at about 28-32 — mildly older, never old: more defined cheekbones and a firmer jaw, a slightly heavier brow, narrower and steadier eyes, a more composed mouth, perhaps one small pale scar, a serene, fearless expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- The round shield is on the FRONT (left, enemy-facing) arm; the face and the spear arm stay visible.
+- 1 READY: SHIELDMAIDEN: the shield-wall stance, shield forward, the spear levelled over its rim. VALKYRIE: poised on the balls of her feet, the spear held high over the shield, the spectral wings half spread.
+- 2 ATTACK: SHIELDMAIDEN: a strong spear thrust to the LEFT past the shield. VALKYRIE: a swooping strike: lifted a few pixels off the ground (her toes still near the ground line), wings spread wide, the radiant spear driven down and forward to the LEFT, a short trail of white light behind the blade.
+- 3 CAST (skill, one hand raised): SHIELDMAIDEN: a war cry, the spear raised high in one hand, the shield held at her side. VALKYRIE: a blessing on the chosen: the spear held upright, the other hand raised high with a small burst of spectral white feathers rising from the palm, wings fully spread.
+- 4 HURT: thrown back to the right, still facing left, the shield knocked aside, the braid flying; the VALKYRIE's wings flicker smaller.
+- 5 DOWN: collapsed on the ground line, head toward the left, the spear and shield on the ground beside her (inside the cell); the VALKYRIE's spectral wings faded to a faint outline.
+- 6 VICTORY: the spear raised high overhead in one hand (it may reach the top edge of the cell), the shield on the other arm; the VALKYRIE's wings spread proudly.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the shield resting on the ground beside her and the spear propped against her shoulder; the VALKYRIE's spectral wings drooping and faint.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller; the helm's wings may add at most 6 pixels on top).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same woman, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young shield-wall fighter in row 1 becomes the winged, radiant valkyrie in row 2.

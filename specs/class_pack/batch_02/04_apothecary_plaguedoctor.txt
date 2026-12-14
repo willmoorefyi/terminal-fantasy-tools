@@ -1,0 +1,35 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: APOTHECARY (top row) -> PLAGUE DOCTOR (bottom row)
+
+Both rows are a Renaissance healer (16th-17th century). He heals allies and, in row 2, also spreads sickness on enemies. (The game already has a White Mage in a white hooded robe and a Scholar-Sage with spectacles and potions: this class has no hood, no white robe and no spectacles; its medicine is herbs, tools and miasma.) Two effect colours: healing is soft white-gold sparkles with a pale mint glint; miasma is a bilious yellow-ochre fog with dark olive edges.
+
+Base class look (APOTHECARY): a young town herbalist and barber-surgeon, kind and practical. Medium build; short, tousled dark brown hair; a clean-shaven, open face. Rolled-up sleeves of a cream linen shirt; a brown leather apron to the knees over a dark green waistcoat and dark breeches; a belt hung with small cloth pouches of herbs, a mortar and pestle, sprigs of dried lavender and rosemary; a leather bag of tools on a shoulder strap; sturdy brown boots. Weapon: a short iron bone-saw / surgeon's knife, and a corked herbal tincture in the other hand. Colours: cream linen, brown leather, dark green, lavender and herb green accents, dark brown hair, warm skin.
+
+Enhanced class look (PLAGUE DOCTOR): the same man after a class promotion, now a plague doctor, grim and enigmatic. His whole face is covered in every pose by the beak mask: a long, curved leather beak mask with two round glass eye lenses ringed in brass (the lenses glinting, no eyes visible) and small breathing holes, a few dried herbs poking from the beak's tip; a wide-brimmed black leather hat with a tall crown; a long black waxed coat from the neck to the ankles with a high collar and many buttons; black leather gloves; a belt and bandolier of glass vials, herbs and brass instruments; black boots. Weapon: a long thin black cane with a brass tip, used to point, examine and strike; in the off hand a brass censer on a short chain that trails smoke. Colours: black waxed leather, brass, the lens glass glint, cream accents, the two effect colours.
+
+AGE AND GROWTH: row 2 is the same man some years later. Row 1 is a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw, a clean-shaven smooth face, bright eyes, a kind, earnest expression. In row 2 the beak mask covers his whole face, so his age shows in what remains: a few strands of greying dark hair at the temples under the hat brim, a slight forward stoop, a slow, grave, deliberate bearing. Same head size and the same height in both rows (keep the chibi-leaning proportions of the reference); his tall hat may not make him taller than row 1 by more than 4 pixels.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: APOTHECARY: standing ready, the tincture raised in one hand, the bone-saw held low. PLAGUE DOCTOR: very still and upright, the cane planted before him, the censer hanging from the other hand trailing a thin wisp of yellow-ochre smoke.
+- 2 ATTACK: APOTHECARY: a quick slash of the bone-saw to the LEFT. PLAGUE DOCTOR: a sharp jab of the cane to the LEFT, and a puff of yellow-ochre miasma billowing from the censer toward the enemy.
+- 3 CAST (skill, one hand raised): healing: one hand raised high scattering soft white-gold sparkles with mint glints (APOTHECARY: from a pinch of crushed herbs; PLAGUE DOCTOR: from a vial held up between two fingers, the censer swinging in the other hand).
+- 4 HURT: thrown back to the right, still facing left, arms flung out; the APOTHECARY's pouches swinging; the PLAGUE DOCTOR's hat tipped back.
+- 5 DOWN: collapsed on the ground line, head toward the left, the tool bag / cane on the ground beside him (inside the cell); the PLAGUE DOCTOR's hat fallen beside his masked head.
+- 6 VICTORY: one hand raised high (APOTHECARY: holding up a tincture, grinning; PLAGUE DOCTOR: raising the cane, it may reach the top edge of the cell), the other hand at the hip.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, one hand on the ground (APOTHECARY: the tincture loose in the other hand; PLAGUE DOCTOR: the censer hanging low, its smoke thin).
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller; the plague doctor's tall hat may add at most 4 pixels on top).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young town herbalist in his apron in row 1 becomes the beak-masked plague doctor who heals and sickens in row 2.

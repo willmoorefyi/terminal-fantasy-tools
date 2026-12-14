@@ -1,0 +1,68 @@
+#!/bin/bash
+# Installs, removes or shows the nightly verify job (the game repo's docs/TEST_SPEED_PLAN_2.md 6.4): a launchd user
+# agent `dev.ffgame.verify` that runs nightly/nightly-verify.sh of this repo at 02:30 every night (launchd starts a
+# missed run at the next wake). The job itself skips on battery, keeps the Mac awake and works in its own worktree
+# of the game repo. The label is the one the game repo's old scripts/nightly-install.sh used, so `install` replaces
+# that agent.
+#
+#   nightly/nightly-install.sh install       write ~/Library/LaunchAgents/dev.ffgame.verify.plist and load it
+#   nightly/nightly-install.sh uninstall     unload it and remove the plist (turns the nightly off)
+#   nightly/nightly-install.sh status        is it loaded, and the last results
+#   nightly/nightly-install.sh run           start it now (`launchctl kickstart`)
+#   nightly/nightly-install.sh print-plist   print the plist `install` would write (writes and loads nothing)
+#
+# TF_GAME_REPO and TF_WIP_DIR (config.sh) as they are at install time are written into the agent's environment, so
+# the nightly uses the same game checkout and results root ($TF_WIP_DIR/verify) as this shell.
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/../config.sh"
+LABEL=dev.ffgame.verify
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+REPO=$(cd "$TF_GAME_REPO" 2> /dev/null && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')
+ROOT="$TF_WIP_DIR/verify"
+DOMAIN="gui/$(id -u)"
+
+# No ProcessType=Background and no LowPriorityIO key: they kept the run on the efficiency cores (4 h instead of
+# 1 h 20 min) and tripped two test timeouts.
+plist() {
+  cat << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>$HERE/nightly-verify.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>$PATH</string><key>HOME</key><string>$HOME</string><key>TF_GAME_REPO</key><string>$TF_GAME_REPO</string><key>TF_WIP_DIR</key><string>$TF_WIP_DIR</string></dict>
+  <key>StandardOutPath</key><string>$ROOT/launchd.out.log</string>
+  <key>StandardErrorPath</key><string>$ROOT/launchd.err.log</string>
+</dict>
+</plist>
+EOF
+}
+
+case "${1:-status}" in
+  install)
+    [ -n "$REPO" ] || { echo "$TF_GAME_REPO is not a git checkout (set TF_GAME_REPO)" >&2; exit 1; }
+    mkdir -p "$ROOT" "$HOME/Library/LaunchAgents"
+    plist > "$PLIST"
+    launchctl bootout "$DOMAIN/$LABEL" 2> /dev/null
+    launchctl bootstrap "$DOMAIN" "$PLIST" && echo "installed $PLIST (02:30 nightly; turn off: $0 uninstall)"
+    ;;
+  uninstall)
+    launchctl bootout "$DOMAIN/$LABEL" 2> /dev/null
+    rm -f "$PLIST" && echo "removed $LABEL (the worktree $REPO/.claude/worktrees/nightly stays; git worktree remove it to free the disk)"
+    ;;
+  status)
+    if launchctl print "$DOMAIN/$LABEL" > /dev/null 2>&1; then echo "$LABEL loaded ($PLIST)"; else echo "$LABEL not loaded"; fi
+    [ -f "$ROOT/latest.txt" ] && tail -3 "$ROOT/latest.txt"
+    [ -f "$ROOT/nightly.log" ] && tail -3 "$ROOT/nightly.log"
+    exit 0
+    ;;
+  run) launchctl kickstart "$DOMAIN/$LABEL" ;;
+  print-plist) plist ;;
+  *) echo "usage: $0 install|uninstall|status|run|print-plist" >&2; exit 2 ;;
+esac

@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: FENCER (top row) -> DUELIST (bottom row)
+
+Both rows are a Renaissance swordsman of the rapier (late 16th / early 17th century). (The game already has a Landsknecht in a slashed ochre doublet and beret, an Arquebusier in black and gold with a steel morion and white ruff, and a Red Mage in a crimson coat and feathered hat: this class wears no armour, no helmet, no wide feathered hat and no crimson.)
+
+Base class look (FENCER): a young swordsman from a modest family, quick and light on his feet. Slim, lithe build; dark brown hair tied back in a short tail; a clean-shaven face. A modest, fitted doublet in dove grey with plain russet trim and small buttons, a simple falling white collar, plain russet breeches to the knee, grey stockings and soft low shoes; a plain leather sword belt and a hanger. Weapon: a plain rapier with a long thin straight blade and a simple swept hilt of plain steel rings. No dagger, no cape. Colours: dove grey, russet, white, steel, brown leather, dark brown hair, warm skin.
+
+Enhanced class look (DUELIST): the same man after a class promotion, now an aristocratic master duelist, a few years older, elegant and dangerous. Same face and dark brown hair (longer now, falling in waves to the shoulders), a thin moustache and small pointed chin beard. Rich clothes: a doublet of deep plum-wine velvet slashed with silver satin, a wide lace collar, silver lace at the cuffs; plum breeches with silver ribbons at the knee, black silk stockings, black heeled shoes with silver rosettes; a sweeping black cape lined with plum satin, worn over one shoulder and flaring dramatically in the poses; a black baldric embroidered with silver. A short soft hat is NOT worn. Weapons: an ornate rapier with an elaborate swept hilt of silver loops, rings and a pierced cup guard, its long blade engraved; in the off hand a matching parrying dagger (main gauche) with a wide triangular guard and long quillons. Colours: plum-wine velvet, silver, black, white lace, dark brown hair, warm skin.
+
+AGE PROGRESSION: row 2 is the same person a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an eager, cocky expression.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a cool, disdainful expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: en garde: side-on, front knee bent, the rapier extended forward toward the LEFT at chest height, the rear hand raised behind (FENCER: an empty hand curved up for balance; DUELIST: holding the parrying dagger up, point forward).
+- 2 ATTACK: a full fencing lunge to the LEFT, the front leg bent deep and the back leg straight, the rapier arm fully extended, the blade a long straight line reaching near the left of the cell; a single white glint on the point. The DUELIST's cape flares behind him.
+- 3 CAST (skill, one hand raised): a salute and a flourish: the rapier raised vertically before the face, hilt at the chin, the other hand raised high (the DUELIST twirling the parrying dagger, a few white glint pixels tracing its arc).
+- 4 HURT: thrown back to the right, still facing left, the sword arm flung out; the FENCER's tail of hair flying; the DUELIST's cape tangled.
+- 5 DOWN: collapsed on the ground line, head toward the left, the rapier fallen beside him (and the DUELIST's dagger), all inside the cell.
+- 6 VICTORY: the rapier raised high overhead in one hand (it may reach the top edge of the cell), the other hand on the hip; the DUELIST with his cape swept back and his chin raised.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the rapier's point resting on the ground (the DUELIST's parrying dagger hanging loose in his other hand), his free hand on the ground.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient. The thin blades are 1-pixel lines with a white glint pixel; the lace is a few clean white pixels.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the modest young fencer in row 1 becomes the aristocratic master duelist with cape, ornate rapier and parrying dagger in row 2.

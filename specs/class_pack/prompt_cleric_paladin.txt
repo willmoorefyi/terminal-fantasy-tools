@@ -1,0 +1,39 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: CLERIC (top row) -> PALADIN (bottom row)
+
+Both rows are holy warriors in the classic Dungeons & Dragons sense: soldiers of the faith in real armour who fight in melee AND call down divine light, not robed healers. (The game already has a White Mage in a white hooded robe with red triangle hems, and a Knight in silver plate with a blue cape: this class has no robe, no hood, no blue and no red triangles.)
+
+Base class look (CLERIC): an armoured temple soldier, a battle priest. Sturdy, broad-shouldered build; short, neat chestnut-brown hair, bare-headed, with a mail coif pulled down onto the shoulders like a hood; a clean-shaven face. A knee-length mail hauberk of steel rings; over it a cream-white tabard belted at the waist, with a gold sun-cross (a cross inside a small circle) on the chest; steel shoulder plates (spaulders) and steel vambraces on the forearms; a broad brown leather belt with a pouch and a small hanging prayer book or holy symbol; dark brown leather boots with steel toe caps. Weapon: a one-handed steel warhammer with a square striking head on one side and a short spike on the other, on a leather-wrapped haft about half his height. A small round steel buckler on the off arm with a gold cross boss. Colours: steel grey, cream white, gold, two leather browns, chestnut hair, warm skin.
+
+Enhanced class look (PALADIN): the same man after a class promotion, now a paladin, a heavily armoured warrior of god, a few years older. Same face, chestnut hair (a little longer, swept back) and build, recognisably the same person, with a noble, resolute bearing. Full plate armour from neck to toe, polished silver with gold trim on every edge: a gorget, large rounded pauldrons, a breastplate, plated gauntlets, tassets, greaves and sabatons; no helmet (the face and hair stay visible), but a thin gold circlet on the brow. Over the breastplate a white surcoat to the knee with a gold-edged cross on the chest; a long white cape with a gold-yellow lining hanging behind him and moving with the poses. Weapon: a long straight knightly sword (arming sword / longsword) with a cross-shaped gold hilt and a wide fuller, the blade about two thirds of his height. Shield: a tall TRIANGULAR heater shield, white with a gold rim and a bold upright holy cross filling its face (a gold cross with a thin dark outline), held on the front arm. Colours: polished silver, gold, white, a gold-yellow cape lining, two leather browns at the straps, chestnut hair.
+
+AGE PROGRESSION: row 2 is the same person a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an earnest, open expression.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a calm, resolute expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- The CLERIC's buckler and the PALADIN's triangular shield are held on the FRONT (left, enemy-facing) arm, angled slightly so the cross shows; the face and the weapon arm stay visible.
+- 1 READY: a steady guard, shield forward, weapon held up and ready in the rear hand (the hammer at shoulder height; the sword angled up behind the shield's edge).
+- 2 ATTACK: CLERIC: an overhead hammer blow coming down to the LEFT, the hammer head at the front. PALADIN: a strong diagonal downward sword cut to the LEFT, the blade long and clear.
+- 3 CAST (divine power): one hand raised high, palm open, a small burst of golden holy light above it (a few flat-coloured gold and white rays, inside the cell); the weapon lowered in the other hand. CLERIC: the holy symbol held up in the raised hand. PALADIN: the sword held point-down at his side, the shield on his arm, the light larger and brighter.
+- 4 HURT: thrown back to the right, still facing left, the shield knocked aside, the weapon arm flung out.
+- 5 DOWN: collapsed on the ground line, head toward the left, the weapon dropped on the ground beside him and the shield lying flat (all inside the cell).
+- 6 VICTORY: the weapon raised high overhead (it may reach the top edge of the cell), the shield on the other arm; the PALADIN's cape swept out behind him.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered: CLERIC leaning heavily on the hammer's haft, its head on the ground, the buckler hanging at his side; PALADIN slumped over the sword planted point-down before him, both hands on the hilt, the shield fallen against his knee.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or the holy light may reach the top edge of the cell, as in VICTORY).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (the plate armour may make him look broader and heavier, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Mail is suggested with a simple regular pixel pattern, plate with clean highlight lines, not noise.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young battle priest in mail in row 1 becomes the plate-armoured paladin, a warrior of god, in row 2.

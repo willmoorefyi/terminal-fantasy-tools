@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: DANCER (top row) -> BLADE DANCER (bottom row)
+
+Both rows are a WOMAN whose dance is her power (high fantasy): in row 1 her dances charm and slow enemies; in row 2 the same steps carry twin scimitars and the dance is the attack. Keep her costume graceful and tasteful, a performer's silks, not revealing. (The game already has a dancer NPC in Cornelia and a Bard in mustard and teal: this class wears saffron, deep turquoise and gold, with veils and ribbons.) Effect colour: soft rose-gold sparkles and ribbon trails.
+
+Base class look (DANCER): a young travelling dancer, light and graceful. Slender, athletic build; long dark wavy hair in a high ponytail tied with a turquoise ribbon; a warm, lively face. A fitted saffron-orange silk top with short puffed sleeves and a gold-trimmed hem at the waist; flowing, gathered deep-turquoise silk trousers caught at the ankle with gold bands; a gold-coin hip scarf that sways; a long sheer saffron veil-scarf trailing from her wrists; gold bangles; soft dancing slippers. In her hands: two long turquoise silk ribbons on short gold rods. Colours: saffron orange, deep turquoise, gold, rose-gold sparkles, dark hair, warm brown skin.
+
+Enhanced class look (BLADE DANCER): the same woman after a class promotion, now a blade dancer, a few years older, poised and deadly. Same face and dark wavy hair (now a long braid wound with gold chain), recognisably the same woman. A fitted deep-turquoise silk tunic-coat with a high collar, split at the sides for movement, embroidered in gold; a light gold-scaled vest over it; a saffron sash with long trailing ends; flowing saffron-and-turquoise trousers with gold ankle guards; gold-chased leather bracers; soft boots; a sheer saffron veil from the shoulders that flows with every spin. Weapons: TWIN SCIMITARS with deeply curved, polished steel blades and gold guards, one in each hand, each hilt trailing a short turquoise ribbon. Colours: deep turquoise, saffron, gold, polished steel, rose-gold sparkles, dark hair, warm brown skin.
+
+AGE PROGRESSION: row 2 is the same woman a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young woman, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, slightly larger and brighter eyes, a bright, playful expression.
+- Row 2 (enhanced class): the same woman at about 28-32 — mildly older, never old: more defined cheekbones and a firmer jaw, a slightly heavier brow, narrower and steadier eyes, a more composed mouth, perhaps one small pale scar, a cool, fierce expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: on the balls of her feet in a dancer's pose, one arm curved overhead and the other forward (DANCER: the ribbons drifting in soft curves; BLADE DANCER: one scimitar overhead and one forward, blades angled outward).
+- 2 ATTACK: DANCER: a spinning kick to the LEFT, the ribbons whipping out in a long curve. BLADE DANCER: a whirling double slash to the LEFT, mid-spin, both scimitars sweeping in two crossing arcs, the veil and sash flowing around her.
+- 3 CAST (dance magic, one hand raised): a charming twirl on one foot, one hand raised high above her head, a ring of rose-gold sparkles and a curling ribbon trail spiralling round her (BLADE DANCER: the scimitar in the raised hand pointing up, the other blade held behind her back).
+- 4 HURT: thrown back to the right, still facing left, arms flung out, the ponytail / braid and silks flying.
+- 5 DOWN: collapsed gracefully on the ground line, head toward the left, the ribbons / scimitars lying on the ground beside her (inside the cell), the veil spread over her.
+- 6 VICTORY: a proud finishing pose: one arm raised high (DANCER: a ribbon spiralling above; BLADE DANCER: a scimitar raised, it may reach the top edge of the cell), the other arm extended, one foot pointed.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the ribbons / scimitars resting on the ground, her silks drooping.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same woman, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young ribbon dancer in saffron silks in row 1 becomes the whirling twin-scimitar blade dancer in row 2.

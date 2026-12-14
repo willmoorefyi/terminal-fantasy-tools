@@ -1,0 +1,17 @@
+{"name": "Lufenia", "board": "lufenia/concept_luf3_board.png", "anchor": "$TF_WIP_DIR/packs/town_houses/lufenia/anchor_luf_villas.png",
+ "style": "Lufenia's techno-futuristic Roman style, a city of an ancient sky people (smooth white marble stucco, fluted pilasters with gilded capitals, a gold plinth, red terracotta Roman tile roofs with a gilded ridge, narrow arched blue-glass windows, brass sliding doors under a lintel lit with cyan light, thin cyan light lines running in the stone, laurel accents)",
+ "walls": {"luf_roman": "white marble stucco", "luf_roman_azure": "white marble stucco with imperial-blue panels"},
+ "roof": "a red terracotta Roman tile roof with a gilded ridge",
+ "no_door": "NO DOOR on this side: it is the blank side of a townhouse row facing the street (its doors are elsewhere): windows, pilasters and details only, no doorway.",
+ "jobs": {"lufenia-houses-a": ["house_elder", "house_archive", "house_terrace", "inn"],
+          "lufenia-houses-b": ["row_middle", "row_lower_w", "row_lower_e", "row_west"]},
+ "desc": {
+  "house_elder": "the ELDER's house, a grand wide domus: a portico of four columns before the door, a pediment with a gold sun-disc, laurel planters, a cyan-lit lintel",
+  "house_archive": "the ARCHIVE, a hall of the old tongue: a colonnaded front, a frieze of carved glyph tablets lit in cyan, scroll niches, a bronze lectern by the door",
+  "house_terrace": "a terraced townhouse: an upper loggia of small arches, potted cypress and laurel, an awning in imperial blue",
+  "inn": "the INN, taller: a small terracotta dome with gold ribs and a cyan-orb finial over a rotunda front, a hanging sign with a bed, a lantern",
+  "row_middle": "a townhouse in a row: a balcony with a bronze rail, two arched blue windows, a planter",
+  "row_lower_w": "a taller townhouse in a row: two storeys of arched windows, pilasters, a cyan light band under the cornice",
+  "row_lower_e": "a townhouse in a row: a wide bay of three arched windows, a little roof garden of laurel",
+  "row_west": "a townhouse in a row: shuttered windows, a small mosaic panel, a hanging lamp"
+ }}

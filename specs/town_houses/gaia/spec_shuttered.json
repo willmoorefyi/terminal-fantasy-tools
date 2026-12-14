@@ -1,0 +1,33 @@
+{
+ "name": "Gaia",
+ "board": "gaia/concept_gai_board.png",
+ "anchor": "$TF_WIP_DIR/packs/town_houses/gaia/gaia-houses-c/result/gaia-houses-c-b683fee1e192.png",
+ "style": "Gaia's highland wind-town style, a village of weather-watchers (deep-set grey fieldstone walls, thick green turf roofs with wildflowers and heather along the ridge, blue shutters, arched plank doors, brass wind vanes, wind chimes at the eaves, little red, yellow, green, blue and white prayer flags; sturdy, low and windswept)",
+ "walls": {
+  "gai_turf": "grey fieldstone",
+  "gai_turf_slate": "dark slate-grey fieldstone",
+  "gai_turf_sand": "warm sandy fieldstone"
+ },
+ "roof": "a thick green turf roof with wildflowers on its ridge",
+ "jobs": {
+  "gaia-shuttered": [
+   "house_windreader"
+  ]
+ },
+ "desc": {
+  "weapon_shop": "the WEAPON SHOP: a hanging sign with a crossed axe and spear, a chopping block with an axe and a rack of spears by the door",
+  "armor_shop": "the ARMOR SHOP: a hanging sign with a shield, a leather jerkin and a round wooden shield displayed outside",
+  "item_shop": "the ITEM SHOP: a hanging sign with a potion flask, a small turf-roofed lean-to over a counter of jars, a sack of supplies",
+  "white_magic": "the WHITE MAGIC shop: a hanging sign with a white feather in a circle, white prayer flags on the roof, a small wind-shrine niche with a candle",
+  "black_magic": "the BLACK MAGIC shop: a hanging sign with a dark storm cloud and lightning, a storm-glass jar in the window, a dark-blue pennant",
+  "house_healer": "the healer's cottage: a hanging sign with a sprig of heather, bundles of drying herbs under the eaves, a mortar on a bench",
+  "house_windmiller": "the windmiller's cottage: a little decorative windmill sail on the gable, sacks of flour by the door, a millstone leaning on the wall",
+  "house_ropemaker": "the ropemaker's house: coils of rope hanging on pegs, a long rope-walk twisting frame by the wall, a basket of hemp",
+  "house_spinner": "the spinner's house: a spinning wheel by the door, skeins of dyed wool (red, yellow, blue) hanging under the eaves",
+  "house_beekeeper": "the beekeeper's cottage: straw bee skeps on a stone shelf by the wall, heather and flowers round it, a honey pot",
+  "house_shepherd": "the shepherd's cottage: a crook leaning by the door, a fleece drying over a low drystone wall stub, a small hay bale",
+  "inn": "the INN, taller (two storeys): a hanging sign with a bed, a turf roof thick with flowers, prayer-flag lines from the ridge, a lantern and a bench",
+  "house_windreader": "the wind-reader's tall two-storey house, shut up while its owner is away: a weather vane and a little anemometer (spinning cups) on the roof, wind chimes, a slate-grey roof edge under the turf"
+ },
+ "no_door": "NO DOOR: it is shut up, its door barred with a plank and its blue shutters closed, a paper note pinned on its front; no way in."
+}

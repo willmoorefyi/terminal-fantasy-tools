@@ -1,0 +1,41 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class, using the reference only for poses, figure size and style — NOT for the character's design. The layout is the reference's, but with LARGER cells, because this class carries a very long lance that reaches far outside the space the other classes use (see LAYOUT).
+
+NEW CLASS: LANDSKNECHT (top row) -> DRAGOON (bottom row)
+
+Base class look (LANDSKNECHT): a Renaissance mercenary foot soldier, a pikeman, proud and a little swaggering. Sturdy, square-shouldered build; short sandy-blond hair; a broad, cheerful, clean-shaven young face. The classic landsknecht dress: a doublet with big puffed and slashed sleeves and slashed breeches, the slashes showing a contrasting lining, in mustard-ochre with slate-blue linings and stripes; mismatched striped hose; a wide floppy slate-blue beret tilted to one side with one long cream feather; a plain steel breastplate (half-armour, no arm or leg plates), a leather belt with a short broad sword (katzbalger) on the hip, flat wide-toed leather shoes. Weapon: a long ash-wood pike / lance with a plain leaf-shaped steel head and a small cross-bar below it, the shaft about TWICE the figure's height (about 140 pixels). Colours: mustard ochre, slate blue, cream, steel grey, two leather browns, sandy blond. (Not red: that is the Red Mage's. Not green: the Thief's.)
+
+Enhanced class look (DRAGOON): the same person after a class promotion, now a dragon knight in the classic Final Fantasy dragoon tradition — an armoured lancer who leaps high into the air and dives down on the enemy with his lance. Same face, sandy-blond hair and sturdy build, recognisably the same person, with a fierce, focused bearing and visibly a few years older, with stubble on his jaw (see AGE PROGRESSION). Full dragon-styled plate armour: a helm shaped like a dragon's head with a snout-like brow ridge, two swept-back horns and a crest of fins, its open face framed by the dragon's jaw so his face stays visible; overlapping scale-plate pauldrons like folded wings, a scaled breastplate, clawed gauntlets, plated greaves with talon-shaped toes, a short tattered cape. The armour is deep teal-blue scale with dark slate undersides and brass-gold trim (clearly different from the Knight's silver-and-blue plate). Weapon: a long dragon lance with a long barbed blade, a brass dragon-head socket where the blade meets the shaft and a dark lacquered shaft wrapped in leather at the grip; the same length as the pike, about TWICE the figure's height (about 140 pixels).
+
+AGE PROGRESSION (important): row 2 is the same person a few years later, and the age difference must show in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, an eager, open expression, hair a little untidy.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard); his sideburns grown a little longer, a calm, hardened expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+THE LANCE (both rows):
+- The lance is long and must be drawn at its FULL length in every pose, never shortened or cut off: about 140 pixels, about twice the figure's height. The human figure itself stays the same size as the reference figures.
+- It is a thin, straight line of pixels (2-3 px thick shaft, a 1-px outline), so it reads clearly against any background.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: braced stance, the lance held in both hands, angled up and forward to the LEFT at about 45 degrees, its tip high in the upper-left of the cell.
+- 2 ATTACK: a long horizontal lunge to the LEFT, front knee bent, both arms driving the lance straight out level; the tip reaches near the LEFT edge of the cell. This is the pose with the longest reach.
+- 3 CAST (skill): LANDSKNECHT: a war-cry, the lance planted upright beside him and the free hand raised. DRAGOON: crouched low, ready to spring into his leap, the lance held point-down along his body, the free hand raised; two or three small flat-coloured wind streaks at his feet.
+- 4 HURT: thrown back to the right, still facing left, the lance tilted back over his shoulder.
+- 5 DOWN: collapsed on the ground line, head toward the left, the lance lying flat on the ground in front of him, stretching to the left.
+- 6 VICTORY: standing tall, the lance thrust straight UP overhead in one raised hand, its tip near the TOP edge of the cell; the free hand on the hip.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered: the lance's butt on the ground and its shaft held upright in one hand to keep him from falling, the tip leaning, the other hand on the ground.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal cells, each 160 pixels wide x 144 pixels tall at native size (the whole sheet 1120 x 288). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY, 2 ATTACK, 3 CAST, 4 HURT, 5 DOWN, 6 VICTORY, 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the lance, weapon lowered).
+- THE BODY BOX: inside each cell, the figure's BODY (head, torso, arms, legs, cape — everything except the lance) stays inside an 80 x 80 box in the cell's lower right corner, exactly the size of a reference cell: from x 72 to x 151 and from y 64 to y 143 of the cell (8 pixels of empty margin on the right). The body is drawn at exactly the same size as the reference figures: about 70 pixels tall in READY (top of the head near y 70 of the cell, feet on y 140).
+- Only the LANCE leaves the body box, into the empty space above and to the left of it. It must still stay inside its own 160 x 144 cell and never cross into a neighbouring cell.
+- Every figure stands on the same ground line: the feet's lowest pixels on row 140 of each 144-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT. The face, chest and lance tip point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- The DRAGOON is the same body height as the LANDSKNECHT (the helm's horns and fins may add a few pixels on top, but not more than 6).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines, no drawn box.
+- A dark 1-pixel outline around the whole figure and the whole lance, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material.
+- Chibi-leaning heroic proportions like the reference (large head, compact body). Only the lance is long; the body is not stretched.
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young, swaggering pikeman in row 1 becomes the dragon-armoured lancer in row 2.

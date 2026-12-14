@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: TINKER (top row) -> MACHINIST (bottom row)
+
+Both rows are a steampunk engineer who fights with what he builds. In BOTH rows the CAST pose is building a small mechanical automaton. (The game already has a steampunk Rifleman in full gunmetal-and-brass plate with a pressure tank, amber gauge and long rifle: this class wears NO plate and carries no rifle; its machinery is an open frame over work clothes, and its accent glow is the orange-red of a coal furnace core.)
+
+Base class look (TINKER): a young workshop apprentice, eager and handy. Wiry build; messy sandy-brown hair; a clean-shaven face with a smudge of grease on one cheek. Brass-rimmed goggles with green-tinted lenses pushed up on the forehead; olive-khaki work overalls over a rolled-sleeve cream shirt, one strap unbuttoned, patched knees; a heavy leather tool belt crammed with screwdrivers, pliers, a hammer and a coil of copper wire; thick leather work gloves; scuffed brown work boots. Weapon: a big steel adjustable wrench. Colours: olive khaki, cream, two leather browns, brass, copper, steel, sandy hair, warm skin.
+
+Enhanced class look (MACHINIST): the same man after a class promotion, now a master engineer, a few years older and assured. Same face and sandy-brown hair (shorter at the sides now), recognisably the same person. Over a dark leather work coat with rolled sleeves, a brass mechanical exoskeleton: an open frame of brass struts and pistons along his arms, spine and legs, with copper pipes, rivets and small gears, and a backpack-boiler with a small round furnace window glowing orange-red. From the backpack extend TWO jointed mechanical arms that reach over his shoulders, ending in a clamp claw and a small welding torch; they move with each pose and stay inside the cell. His goggles sit pushed up on his brow, one lens replaced by a magnifier, so his face stays visible. Weapon: a heavy brass-and-steel pneumatic wrench-hammer. Colours: brass, copper, steel, dark leather, verdigris green on the older pipes, olive khaki, the furnace orange-red, sandy hair, warm skin.
+
+AGE PROGRESSION: row 2 is the same person a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young adult, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, a clean-shaven smooth face, slightly larger and brighter eyes, a curious, cheerful expression.
+- Row 2 (enhanced class): the same person at about 28-32 — mildly older, never old: a firmer, more angular jaw and cheekbones, a heavier brow, narrower and steadier eyes, a visible five-o'clock shadow of stubble (one darker skin tone along the jaw, chin and upper lip, a few scattered pixels, not a full beard), a confident, focused expression.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference). Only the facial features, the expression and the bearing mature; the outfit upgrade adds to it.
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: TINKER: the wrench held on his shoulder, the other hand on the tool belt. MACHINIST: braced, the wrench-hammer in one hand, the two back arms raised and ready like a scorpion's claws.
+- 2 ATTACK: TINKER: an overhand wrench swing down to the LEFT. MACHINIST: a piston-driven hammer blow to the LEFT, the exoskeleton's arm pistons extended, a puff of white steam from the elbow and the back arms lunging forward too.
+- 3 CAST (building an automaton): one hand raised, a small automaton being assembled on the ground line in front of him (LEFT of him, inside the cell). TINKER: kneeling half-down, a little toy-sized clockwork walker (a round brass body on two legs with a wind-up key, about 12 pixels tall) half built, one hand raised holding a spanner up high, a few orange spark pixels flying. MACHINIST: standing, his two back arms welding a bigger knee-high automaton (a riveted brass body with a single glowing orange eye, about 22 pixels tall) while he raises one hand high giving the order, sparks flying from the torch.
+- 4 HURT: thrown back to the right, still facing left, the tool arm flung out; tools spilling from the belt; the MACHINIST's back arms jolted wide.
+- 5 DOWN: collapsed on the ground line, head toward the left, the wrench on the ground beside him (inside the cell); the MACHINIST's back arms slumped and the furnace window dim.
+- 6 VICTORY: the wrench raised high overhead in one hand (it may reach the top edge of the cell), the other fist on the hip; the MACHINIST's back arms giving a thumbs-up and a spark.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the wrench resting on the ground in a loose grip; the MACHINIST's back arms sagging to the ground and the furnace window dim.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same person, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the young workshop apprentice with his wrench in row 1 becomes the master engineer in a brass exoskeleton with mechanical arms in row 2.

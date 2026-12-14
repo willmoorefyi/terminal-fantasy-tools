@@ -1,0 +1,4332 @@
+{
+ "bldg-cornelia-lufenia": {
+  "pack": "/Users/wlmmoor/temp/ff-game/bldg_packs/bldg-cornelia-lufenia",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "board_lufenia.png",
+   "current_buildings.png"
+  ],
+  "submitted": "2026-12-08 00:12"
+ },
+ "bldg-pravoka": {
+  "pack": "/Users/wlmmoor/temp/ff-game/bldg_packs/bldg-pravoka",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png"
+  ],
+  "submitted": "2026-12-08 00:13"
+ },
+ "bldg-cornelia-lufenia-v2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/bldg_packs/bldg-cornelia-lufenia-v2",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "board_lufenia.png",
+   "current_buildings.png"
+  ],
+  "submitted": "2026-12-08 08:18"
+ },
+ "bldg-pravoka-v2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/bldg_packs/bldg-pravoka-v2",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png"
+  ],
+  "submitted": "2026-12-08 08:18"
+ },
+ "cs-art-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-moonstones": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-moonstones",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-chute": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-chute",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png",
+   "4_assembled_diagram.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-icons": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-icons",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-tex-crypt": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-crypt",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-tex-cellar": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-cellar",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:24"
+ },
+ "cs-art-tex-house": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-house",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:25"
+ },
+ "cs-art-tex-tower": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-tower",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:25"
+ },
+ "cs-art-tex-crypt-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-crypt-fix1",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:45"
+ },
+ "cs-art-tex-cellar-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-cellar-fix1",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:46"
+ },
+ "cs-art-tex-house-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-house-fix1",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:46"
+ },
+ "cs-art-tex-tower-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-tower-fix1",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 09:46"
+ },
+ "cs-art-props-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-props-fix1",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 09:46"
+ },
+ "cs3-deepmine-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:00"
+ },
+ "cs3-deepmine-rails": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-rails",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-earth-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-earth-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-millrace-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-millrace-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-mire": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-mire",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-tex-fen": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-fen",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-tex-millrace": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-millrace",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:01"
+ },
+ "cs3-tex-mine": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-mine",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:02"
+ },
+ "cs3-tex-temple": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-temple",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:02"
+ },
+ "cs3-tex-undercroft": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-undercroft",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:02"
+ },
+ "cs3-undercroft": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-undercroft",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-08 10:02"
+ },
+ "cs-art-tex-crypt-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-crypt-fix2",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 10:15"
+ },
+ "cs-art-tex-cellar-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-tex-cellar-fix2",
+  "files": [
+   "prompt.txt",
+   "0_previous_render.png",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png",
+   "4_current_look.png"
+  ],
+  "submitted": "2026-12-08 10:15"
+ },
+ "cs3-deepmine-pairs-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-pairs-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:17"
+ },
+ "cs3-deepmine-rails-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-rails-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:17"
+ },
+ "cs3-earth-props-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-earth-props-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:17"
+ },
+ "cs3-millrace-pairs-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-millrace-pairs-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:18"
+ },
+ "cs3-mire-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-mire-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:18"
+ },
+ "cs3-tex-fen-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-tex-fen-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:18"
+ },
+ "cs3-deepmine-rails-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-rails-fix2",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png",
+   "3_rail_geometry.png"
+  ],
+  "submitted": "2026-12-08 10:49"
+ },
+ "cs3-deepmine-pairs-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-deepmine-pairs-fix2",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png",
+   "3_rail_geometry.png"
+  ],
+  "submitted": "2026-12-08 10:49"
+ },
+ "cs3-undercroft-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs3_art_pack/jobs/cs3-undercroft-fix1",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 10:51"
+ },
+ "pravoka-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/pravoka_pilot/pravoka-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png",
+   "style_anchor_pravoka.png"
+  ],
+  "submitted": "2026-12-08 11:11"
+ },
+ "pravoka-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/pravoka_pilot/pravoka-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png",
+   "style_anchor_pravoka.png"
+  ],
+  "submitted": "2026-12-08 11:11"
+ },
+ "pravoka-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/pravoka_pilot/pravoka-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png",
+   "style_anchor_pravoka.png"
+  ],
+  "submitted": "2026-12-08 11:12"
+ },
+ "pravoka-inn": {
+  "pack": "/Users/wlmmoor/temp/ff-game/pravoka_pilot/pravoka-inn",
+  "files": [
+   "prompt.txt",
+   "board_pravoka.png",
+   "current_buildings.png",
+   "style_anchor_pravoka.png",
+   "style_anchor_pravoka_houses.png"
+  ],
+  "submitted": "2026-12-08 12:12"
+ },
+ "cornelia-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/cornelia/cornelia-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "current_buildings.png",
+   "style_anchor_cornelia.png"
+  ],
+  "submitted": "2026-12-08 13:03"
+ },
+ "cornelia-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/cornelia/cornelia-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "current_buildings.png",
+   "style_anchor_cornelia.png"
+  ],
+  "submitted": "2026-12-08 13:03"
+ },
+ "cornelia-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/cornelia/cornelia-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "current_buildings.png",
+   "style_anchor_cornelia.png"
+  ],
+  "submitted": "2026-12-08 13:03"
+ },
+ "cornelia-houses-d": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/cornelia/cornelia-houses-d",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "current_buildings.png",
+   "style_anchor_cornelia.png"
+  ],
+  "submitted": "2026-12-08 13:03"
+ },
+ "elfheim-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/elfheim/elfheim-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_elfheim.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_elfheim.png"
+  ],
+  "submitted": "2026-12-08 13:28"
+ },
+ "elfheim-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/elfheim/elfheim-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_elfheim.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_elfheim.png"
+  ],
+  "submitted": "2026-12-08 13:28"
+ },
+ "elfheim-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/elfheim/elfheim-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_elfheim.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_elfheim.png"
+  ],
+  "submitted": "2026-12-08 13:28"
+ },
+ "melmond-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/melmond/melmond-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_melmond.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_melmond.png"
+  ],
+  "submitted": "2026-12-08 13:41"
+ },
+ "melmond-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/melmond/melmond-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_melmond.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_melmond.png"
+  ],
+  "submitted": "2026-12-08 13:42"
+ },
+ "melmond-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/melmond/melmond-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_melmond.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_melmond.png"
+  ],
+  "submitted": "2026-12-08 13:42"
+ },
+ "melmond-boarded": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/melmond/melmond-boarded",
+  "files": [
+   "prompt.txt",
+   "board_melmond.png",
+   "current_buildings.png",
+   "style_anchor_melmond.png"
+  ],
+  "submitted": "2026-12-08 14:26"
+ },
+ "crescent-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/crescent/crescent-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_crescent.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_crescent.png"
+  ],
+  "submitted": "2026-12-08 14:28"
+ },
+ "crescent-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/crescent/crescent-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_crescent.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_crescent.png"
+  ],
+  "submitted": "2026-12-08 14:28"
+ },
+ "crescent-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/crescent/crescent-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_crescent.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_crescent.png"
+  ],
+  "submitted": "2026-12-08 14:28"
+ },
+ "crescent-houses-d": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/crescent/crescent-houses-d",
+  "files": [
+   "prompt.txt",
+   "board_crescent.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_crescent.png"
+  ],
+  "submitted": "2026-12-08 14:28"
+ },
+ "crescent-houses-e": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/crescent/crescent-houses-e",
+  "files": [
+   "prompt.txt",
+   "board_crescent.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_crescent.png"
+  ],
+  "submitted": "2026-12-08 14:28"
+ },
+ "onrac-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/onrac/onrac-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_onrac.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_onrac.png"
+  ],
+  "submitted": "2026-12-08 14:43"
+ },
+ "onrac-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/onrac/onrac-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_onrac.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_onrac.png"
+  ],
+  "submitted": "2026-12-08 14:43"
+ },
+ "onrac-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/onrac/onrac-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_onrac.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_onrac.png"
+  ],
+  "submitted": "2026-12-08 14:44"
+ },
+ "onrac-houses-d": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/onrac/onrac-houses-d",
+  "files": [
+   "prompt.txt",
+   "board_onrac.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_onrac.png"
+  ],
+  "submitted": "2026-12-08 14:44"
+ },
+ "gaia-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/gaia/gaia-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_gaia.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_gaia.png"
+  ],
+  "submitted": "2026-12-08 14:45"
+ },
+ "gaia-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/gaia/gaia-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_gaia.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_gaia.png"
+  ],
+  "submitted": "2026-12-08 14:45"
+ },
+ "gaia-houses-c": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/gaia/gaia-houses-c",
+  "files": [
+   "prompt.txt",
+   "board_gaia.png",
+   "current_buildings.png",
+   "format_reference.png",
+   "style_anchor_gaia.png"
+  ],
+  "submitted": "2026-12-08 14:45"
+ },
+ "lufenia-houses-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/lufenia/lufenia-houses-a",
+  "files": [
+   "prompt.txt",
+   "board_lufenia.png",
+   "current_buildings.png",
+   "style_anchor_lufenia.png"
+  ],
+  "submitted": "2026-12-08 14:46"
+ },
+ "lufenia-houses-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/lufenia/lufenia-houses-b",
+  "files": [
+   "prompt.txt",
+   "board_lufenia.png",
+   "current_buildings.png",
+   "style_anchor_lufenia.png"
+  ],
+  "submitted": "2026-12-08 14:46"
+ },
+ "gaia-shuttered": {
+  "pack": "/Users/wlmmoor/temp/ff-game/town_houses/gaia/gaia-shuttered",
+  "files": [
+   "prompt.txt",
+   "board_gaia.png",
+   "current_buildings.png",
+   "style_anchor_gaia.png"
+  ],
+  "submitted": "2026-12-08 15:25"
+ },
+ "cs3b-undercroft-font": {
+  "pack": "jobs/cs3b-undercroft-font",
+  "files": [
+   "prompt.txt",
+   "1_your_render.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-08 16:23"
+ },
+ "elfheim-castle": {
+  "pack": "castles/elfheim-castle",
+  "files": [
+   "prompt.txt",
+   "board_elfheim.png",
+   "current_castle.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 21:46"
+ },
+ "cornelia-castle": {
+  "pack": "castles/cornelia-castle",
+  "files": [
+   "prompt.txt",
+   "board_cornelia.png",
+   "current_castle.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 21:46"
+ },
+ "cornelia-keep": {
+  "pack": "castles/cornelia-keep",
+  "files": [
+   "prompt.txt",
+   "current_keep.png",
+   "format_reference.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 22:05"
+ },
+ "cornelia-kit": {
+  "pack": "castles/cornelia-kit",
+  "files": [
+   "prompt.txt",
+   "current_castle.png",
+   "format_reference.png",
+   "layout_guide.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 22:06"
+ },
+ "cs-art-beacon-2x3": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs_art_fix/packs/cs-art-beacon-2x3",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_current.png",
+   "3_style_reference.png",
+   "4_world.png"
+  ],
+  "submitted": "2026-12-08 22:18"
+ },
+ "cornelia-kit2": {
+  "pack": "castles/cornelia-kit2",
+  "files": [
+   "prompt.txt",
+   "layout_guide.png",
+   "previous_render.png",
+   "problems_in_game.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 22:38"
+ },
+ "cornelia-overlay": {
+  "pack": "/Users/wlmmoor/temp/ff-game/castles/cornelia-overlay",
+  "files": [
+   "prompt.txt",
+   "assembly_guide.png",
+   "layout_guide.png",
+   "previous_assembled.png",
+   "previous_render.png",
+   "style_anchor.png"
+  ],
+  "submitted": "2026-12-08 23:51"
+ },
+ "cs-art-grotto-raft": {
+  "pack": "cs_art_fix/packs/cs-art-grotto-raft",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_place.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 00:06"
+ },
+ "cornelia-overlay2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/castles/cornelia-overlay2",
+  "files": [
+   "prompt.txt",
+   "image_to_edit.png",
+   "problems_circled.png",
+   "problems_zoom.png"
+  ],
+  "submitted": "2026-12-09 00:14"
+ },
+ "msr-goblin": {
+  "pack": "msr/packs/msr-goblin",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:15"
+ },
+ "msr-ogre-mage": {
+  "pack": "msr/packs/msr-ogre-mage",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:15"
+ },
+ "msr-dragon": {
+  "pack": "msr/packs/msr-dragon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:15"
+ },
+ "msr-bigeyes": {
+  "pack": "msr/packs/msr-bigeyes",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:15"
+ },
+ "msr-garland": {
+  "pack": "msr/packs/msr-garland",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:15"
+ },
+ "msr-vampire-lord": {
+  "pack": "msr/packs/msr-vampire-lord",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:16"
+ },
+ "cs4-ember-pairs": {
+  "pack": "jobs/cs4-ember-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-ember-props": {
+  "pack": "jobs/cs4-ember-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-frost": {
+  "pack": "jobs/cs4-frost",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-glen-buildings": {
+  "pack": "jobs/cs4-glen-buildings",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-glen-props": {
+  "pack": "jobs/cs4-glen-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-icons": {
+  "pack": "jobs/cs4-icons",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-keel-pairs": {
+  "pack": "jobs/cs4-keel-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:31"
+ },
+ "cs4-keel-props": {
+  "pack": "jobs/cs4-keel-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-mistwood": {
+  "pack": "jobs/cs4-mistwood",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-tex-ember": {
+  "pack": "jobs/cs4-tex-ember",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-tex-frost": {
+  "pack": "jobs/cs4-tex-frost",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-tex-glen": {
+  "pack": "jobs/cs4-tex-glen",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-tex-keel": {
+  "pack": "jobs/cs4-tex-keel",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "cs4-tex-mistwood": {
+  "pack": "jobs/cs4-tex-mistwood",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 01:32"
+ },
+ "msr-ogre-mage-fix1": {
+  "pack": "msr/packs/msr-ogre-mage-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:48"
+ },
+ "msr-bigeyes-fix1": {
+  "pack": "msr/packs/msr-bigeyes-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 01:49"
+ },
+ "msr-garland-b": {
+  "pack": "msr/packs/msr-garland-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 01:49"
+ },
+ "msr-vampire-lord-fix1": {
+  "pack": "msr/packs/msr-vampire-lord-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:13"
+ },
+ "msr-chaos": {
+  "pack": "msr/packs/msr-chaos",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:17"
+ },
+ "msr-gr-imp": {
+  "pack": "msr/packs/msr-gr-imp",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:17"
+ },
+ "msr-wolf": {
+  "pack": "msr/packs/msr-wolf",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:17"
+ },
+ "msr-crazy-horse": {
+  "pack": "msr/packs/msr-crazy-horse",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:17"
+ },
+ "msr-skeleton": {
+  "pack": "msr/packs/msr-skeleton",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-black-widow": {
+  "pack": "msr/packs/msr-black-widow",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-gigas-worm": {
+  "pack": "msr/packs/msr-gigas-worm",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-gr-wolf": {
+  "pack": "msr/packs/msr-gr-wolf",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-werewolf": {
+  "pack": "msr/packs/msr-werewolf",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-zombie": {
+  "pack": "msr/packs/msr-zombie",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-ghoul": {
+  "pack": "msr/packs/msr-ghoul",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-cobra": {
+  "pack": "msr/packs/msr-cobra",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:18"
+ },
+ "msr-ogre": {
+  "pack": "msr/packs/msr-ogre",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-ogre-chief": {
+  "pack": "msr/packs/msr-ogre-chief",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-lizard": {
+  "pack": "msr/packs/msr-lizard",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-pirate": {
+  "pack": "msr/packs/msr-pirate",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-sahagin": {
+  "pack": "msr/packs/msr-sahagin",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-sahagin-chief": {
+  "pack": "msr/packs/msr-sahagin-chief",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-shark": {
+  "pack": "msr/packs/msr-shark",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-tarantula": {
+  "pack": "msr/packs/msr-tarantula",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:19"
+ },
+ "msr-ghast": {
+  "pack": "msr/packs/msr-ghast",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-scorpion": {
+  "pack": "msr/packs/msr-scorpion",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-shadow": {
+  "pack": "msr/packs/msr-shadow",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-green-slime": {
+  "pack": "msr/packs/msr-green-slime",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-crawler": {
+  "pack": "msr/packs/msr-crawler",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-gray-ooze": {
+  "pack": "msr/packs/msr-gray-ooze",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-gargoyle": {
+  "pack": "msr/packs/msr-gargoyle",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-bloodbones": {
+  "pack": "msr/packs/msr-bloodbones",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:20"
+ },
+ "msr-piscodemon": {
+  "pack": "packs/msr-piscodemon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-astos": {
+  "pack": "packs/msr-astos",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-mummy": {
+  "pack": "packs/msr-mummy",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-wraith": {
+  "pack": "packs/msr-wraith",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-anaconda": {
+  "pack": "packs/msr-anaconda",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-hyenadon": {
+  "pack": "packs/msr-hyenadon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-lesser-tiger": {
+  "pack": "packs/msr-lesser-tiger",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-minotaur": {
+  "pack": "packs/msr-minotaur",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:43"
+ },
+ "msr-hill-gigas": {
+  "pack": "packs/msr-hill-gigas",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-earth-elemental": {
+  "pack": "packs/msr-earth-elemental",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-troll": {
+  "pack": "packs/msr-troll",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-wight": {
+  "pack": "packs/msr-wight",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-ochre-jelly": {
+  "pack": "packs/msr-ochre-jelly",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-cockatrice": {
+  "pack": "packs/msr-cockatrice",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-vampire": {
+  "pack": "packs/msr-vampire",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-sphinx": {
+  "pack": "packs/msr-sphinx",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:44"
+ },
+ "msr-lich": {
+  "pack": "packs/msr-lich",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-ankheg": {
+  "pack": "packs/msr-ankheg",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-red-piranha": {
+  "pack": "packs/msr-red-piranha",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-crocodile": {
+  "pack": "packs/msr-crocodile",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-white-crocodile": {
+  "pack": "packs/msr-white-crocodile",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-ochu": {
+  "pack": "packs/msr-ochu",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-neochu": {
+  "pack": "packs/msr-neochu",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:45"
+ },
+ "msr-hydra": {
+  "pack": "packs/msr-hydra",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-vampire-lord-fix2": {
+  "pack": "packs/msr-vampire-lord-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-horned-devil": {
+  "pack": "packs/msr-horned-devil",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-pyrolisk": {
+  "pack": "packs/msr-pyrolisk",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-fire-elemental": {
+  "pack": "packs/msr-fire-elemental",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-fire-hydra": {
+  "pack": "packs/msr-fire-hydra",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:46"
+ },
+ "msr-chaos-b": {
+  "pack": "packs/msr-chaos-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 02:47"
+ },
+ "msr-ogre-fix1": {
+  "pack": "packs/msr-ogre-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:49"
+ },
+ "msr-bloodbones-fix1": {
+  "pack": "packs/msr-bloodbones-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 02:49"
+ },
+ "msr-lava-worm": {
+  "pack": "packs/msr-lava-worm",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:18"
+ },
+ "msr-hellhound": {
+  "pack": "packs/msr-hellhound",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:18"
+ },
+ "msr-fire-lizard": {
+  "pack": "packs/msr-fire-lizard",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:18"
+ },
+ "msr-fire-gigas": {
+  "pack": "packs/msr-fire-gigas",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-ashen-queen": {
+  "pack": "packs/msr-ashen-queen",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-white-dragon": {
+  "pack": "packs/msr-white-dragon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-winter-wolf": {
+  "pack": "packs/msr-winter-wolf",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-mindflayer": {
+  "pack": "packs/msr-mindflayer",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-ice-gigas": {
+  "pack": "packs/msr-ice-gigas",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-specter": {
+  "pack": "packs/msr-specter",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-remorazz": {
+  "pack": "packs/msr-remorazz",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:19"
+ },
+ "msr-dark-wizard": {
+  "pack": "packs/msr-dark-wizard",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-evil-eye": {
+  "pack": "packs/msr-evil-eye",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-desert-baretta": {
+  "pack": "packs/msr-desert-baretta",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-sabertooth": {
+  "pack": "packs/msr-sabertooth",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-wyvern": {
+  "pack": "packs/msr-wyvern",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-wyrm": {
+  "pack": "packs/msr-wyrm",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-manticore": {
+  "pack": "packs/msr-manticore",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-baretta": {
+  "pack": "packs/msr-baretta",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:20"
+ },
+ "msr-basilisk": {
+  "pack": "packs/msr-basilisk",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-allosaurus": {
+  "pack": "packs/msr-allosaurus",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-weretiger": {
+  "pack": "packs/msr-weretiger",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-sand-worm": {
+  "pack": "packs/msr-sand-worm",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-minotaur-zombie": {
+  "pack": "packs/msr-minotaur-zombie",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-medusa": {
+  "pack": "packs/msr-medusa",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-rakshasa": {
+  "pack": "packs/msr-rakshasa",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-clay-golem": {
+  "pack": "packs/msr-clay-golem",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:21"
+ },
+ "msr-nightmare": {
+  "pack": "packs/msr-nightmare",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:22"
+ },
+ "msr-astos-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/msr/packs/msr-astos-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 03:23"
+ },
+ "msr-lich-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/msr/packs/msr-lich-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 03:23"
+ },
+ "msr-ashen-queen-b": {
+  "pack": "packs/msr-ashen-queen-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 03:54"
+ },
+ "msr-dark-wizard-b": {
+  "pack": "packs/msr-dark-wizard-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 03:54"
+ },
+ "msr-evil-eye-b": {
+  "pack": "packs/msr-evil-eye-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 03:56"
+ },
+ "msr-dragon-zombie": {
+  "pack": "packs/msr-dragon-zombie",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:56"
+ },
+ "msr-sahagin-prince": {
+  "pack": "packs/msr-sahagin-prince",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:56"
+ },
+ "msr-white-shark": {
+  "pack": "packs/msr-white-shark",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-deepeyes": {
+  "pack": "packs/msr-deepeyes",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-sea-snake": {
+  "pack": "packs/msr-sea-snake",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-sea-scorpion": {
+  "pack": "packs/msr-sea-scorpion",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-sea-troll": {
+  "pack": "packs/msr-sea-troll",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-ghost": {
+  "pack": "packs/msr-ghost",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-water-elemental": {
+  "pack": "packs/msr-water-elemental",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-water-naga": {
+  "pack": "packs/msr-water-naga",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:57"
+ },
+ "msr-drowned-sovereign": {
+  "pack": "packs/msr-drowned-sovereign",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-tyrannosaur": {
+  "pack": "packs/msr-tyrannosaur",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-chimera": {
+  "pack": "packs/msr-chimera",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-guardian": {
+  "pack": "packs/msr-guardian",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-blue-dragon": {
+  "pack": "packs/msr-blue-dragon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-green-dragon": {
+  "pack": "packs/msr-green-dragon",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-stone-golem": {
+  "pack": "packs/msr-stone-golem",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:58"
+ },
+ "msr-air-elemental": {
+  "pack": "packs/msr-air-elemental",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-spirit-naga": {
+  "pack": "packs/msr-spirit-naga",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-death-knight": {
+  "pack": "packs/msr-death-knight",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-earth-medusa": {
+  "pack": "packs/msr-earth-medusa",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-black-flan": {
+  "pack": "packs/msr-black-flan",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-soldier": {
+  "pack": "packs/msr-soldier",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-dark-fighter": {
+  "pack": "packs/msr-dark-fighter",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-warmech": {
+  "pack": "packs/msr-warmech",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 03:59"
+ },
+ "msr-hollow-seraph": {
+  "pack": "packs/msr-hollow-seraph",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:00"
+ },
+ "msr-rhyos": {
+  "pack": "packs/msr-rhyos",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:00"
+ },
+ "msr-death-eye": {
+  "pack": "packs/msr-death-eye",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:00"
+ },
+ "msr-purple-worm": {
+  "pack": "packs/msr-purple-worm",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:00"
+ },
+ "msr-iron-golem": {
+  "pack": "packs/msr-iron-golem",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:00"
+ },
+ "msr-astos-b-fix1": {
+  "pack": "packs/msr-astos-b-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 04:10"
+ },
+ "msr-hollow-seraph-b": {
+  "pack": "packs/msr-hollow-seraph-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 04:16"
+ },
+ "msr-death-eye-b": {
+  "pack": "packs/msr-death-eye-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 04:16"
+ },
+ "msr-warmech-b": {
+  "pack": "packs/msr-warmech-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 04:16"
+ },
+ "msr-dragon-zombie-b": {
+  "pack": "packs/msr-dragon-zombie-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 04:25"
+ },
+ "msr-drowned-sovereign-b": {
+  "pack": "packs/msr-drowned-sovereign-b",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_accepted_attack_poses.png"
+  ],
+  "submitted": "2026-12-09 04:25"
+ },
+ "msr-gr-wolf-fix1": {
+  "pack": "msr-gr-wolf-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:32"
+ },
+ "msr-pirate-fix1": {
+  "pack": "msr-pirate-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-sahagin-chief-fix1": {
+  "pack": "msr-sahagin-chief-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-shark-fix1": {
+  "pack": "msr-shark-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-earth-elemental-fix1": {
+  "pack": "msr-earth-elemental-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-cockatrice-fix1": {
+  "pack": "msr-cockatrice-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-ogre-mage-fix2": {
+  "pack": "msr-ogre-mage-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-fire-gigas-fix1": {
+  "pack": "msr-fire-gigas-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:33"
+ },
+ "msr-wyvern-fix1": {
+  "pack": "msr-wyvern-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:34"
+ },
+ "msr-minotaur-zombie-fix1": {
+  "pack": "msr-minotaur-zombie-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:34"
+ },
+ "msr-spirit-naga-fix1": {
+  "pack": "msr-spirit-naga-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:34"
+ },
+ "msr-lich-b-fix1": {
+  "pack": "msr-lich-b-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png",
+   "3_previous_cast.png"
+  ],
+  "submitted": "2026-12-09 11:34"
+ },
+ "msr-death-knight-fix1": {
+  "pack": "msr-death-knight-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 11:34"
+ },
+ "msr-goblin-fix1": {
+  "pack": "packs/msr-goblin-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 12:14"
+ },
+ "msr-white-shark-fix1": {
+  "pack": "packs/msr-white-shark-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 12:14"
+ },
+ "msr-wyvern-fix2": {
+  "pack": "packs/msr-wyvern-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 14:03"
+ },
+ "cs6-icons": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-icons",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:30"
+ },
+ "cs6-galleon-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-galleon-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:30"
+ },
+ "cs6-galleon-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-galleon-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:30"
+ },
+ "cs6-oasis-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-oasis-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:30"
+ },
+ "cs6-oasis-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-oasis-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-lagoon": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-lagoon",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-hrimfell-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-hrimfell-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs5-icons": {
+  "pack": "jobs/cs5-icons",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-hrimfell-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-hrimfell-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs5-storm-pairs": {
+  "pack": "jobs/cs5-storm-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs5-storm-props": {
+  "pack": "jobs/cs5-storm-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-tex-galleon": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-galleon",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs5-eyrie-pairs": {
+  "pack": "jobs/cs5-eyrie-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-tex-oasis": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-oasis",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs5-eyrie-props": {
+  "pack": "jobs/cs5-eyrie-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:31"
+ },
+ "cs6-tex-sandtomb": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-sandtomb",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs5-hut": {
+  "pack": "jobs/cs5-hut",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs6-tex-lagoon": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-lagoon",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs5-tex-storm": {
+  "pack": "jobs/cs5-tex-storm",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs6-tex-coral": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-coral",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs5-tex-eyrie": {
+  "pack": "jobs/cs5-tex-eyrie",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs6-tex-snowfield": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-snowfield",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs6-tex-hrimfell": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs6_art_pack/jobs/cs6-tex-hrimfell",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:32"
+ },
+ "cs6-galleon-pairs-fix1": {
+  "pack": "jobs/cs6-galleon-pairs-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:45"
+ },
+ "cs6-hrimfell-pairs-fix1": {
+  "pack": "jobs/cs6-hrimfell-pairs-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 14:46"
+ },
+ "cs5-storm-pairs-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/cs5_art_pack/jobs/cs5-storm-pairs-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-09 16:36"
+ },
+ "msr-sahagin-chief-fix2": {
+  "pack": "packs/msr-sahagin-chief-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 23:20"
+ },
+ "msr-minotaur-zombie-fix2": {
+  "pack": "packs/msr-minotaur-zombie-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 23:20"
+ },
+ "msr-fire-gigas-fix2": {
+  "pack": "packs/msr-fire-gigas-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 23:20"
+ },
+ "msr-spirit-naga-fix2": {
+  "pack": "packs/msr-spirit-naga-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 23:20"
+ },
+ "msr-wyvern-fix3": {
+  "pack": "packs/msr-wyvern-fix3",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-09 23:20"
+ },
+ "fix1209-millrace": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-millrace",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "fix1209-deepmine": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-deepmine",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "fix1209-melmond-ruins": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-melmond-ruins",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "fix1209-undercroft": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-undercroft",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "fix1209-mire": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-mire",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "fix1209-fire": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-fire",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:02"
+ },
+ "cs7-icons": {
+  "pack": "cs7-icons",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:31"
+ },
+ "cs7-icons-b": {
+  "pack": "cs7-icons-b",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:31"
+ },
+ "cs7-cairn-pairs": {
+  "pack": "cs7-cairn-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:31"
+ },
+ "cs7-cairn-props": {
+  "pack": "cs7-cairn-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:31"
+ },
+ "cs7-wind-pairs": {
+  "pack": "cs7-wind-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:31"
+ },
+ "cs7-wind-props": {
+  "pack": "cs7-wind-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-vault-pairs": {
+  "pack": "cs7-vault-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-vault-props": {
+  "pack": "cs7-vault-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-noct-pairs": {
+  "pack": "cs7-noct-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-noct-props": {
+  "pack": "cs7-noct-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-tusk": {
+  "pack": "cs7-tusk",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-mammoth": {
+  "pack": "cs7-mammoth",
+  "files": [
+   "prompt.txt",
+   "1_poses_reference.png"
+  ],
+  "submitted": "2026-12-10 00:32"
+ },
+ "cs7-tex-cairnmoor": {
+  "pack": "cs7-tex-cairnmoor",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:33"
+ },
+ "cs7-tex-windworks": {
+  "pack": "cs7-tex-windworks",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:33"
+ },
+ "cs7-tex-vaults": {
+  "pack": "cs7-tex-vaults",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:33"
+ },
+ "cs7-tex-nocturne": {
+  "pack": "cs7-tex-nocturne",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:33"
+ },
+ "cs7-tex-barrens": {
+  "pack": "cs7-tex-barrens",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 00:33"
+ },
+ "fix1209-fire-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1209/jobs/fix1209-fire-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 01:47"
+ },
+ "msr-minotaur-zombie-fix3": {
+  "pack": "packs/msr-minotaur-zombie-fix3",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 08:16"
+ },
+ "msr-wyvern-fix4": {
+  "pack": "packs/msr-wyvern-fix4",
+  "files": [
+   "prompt.txt",
+   "1_this_monster.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 08:16"
+ },
+ "fix1210-millrace-steps": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1210/jobs/fix1210-millrace-steps",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 09:51"
+ },
+ "fix1210-deepmine-depths-a": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1210/jobs/fix1210-deepmine-depths-a",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 09:53"
+ },
+ "fix1210-deepmine-depths-b": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1210/jobs/fix1210-deepmine-depths-b",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 09:54"
+ },
+ "fix1210-melmond-hatch": {
+  "pack": "/Users/wlmmoor/temp/ff-game/fix1210/jobs/fix1210-melmond-hatch",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 09:55"
+ },
+ "hw-warrior-a1": {
+  "pack": "hw/packs/hw-warrior-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:54"
+ },
+ "hw-warrior-a2": {
+  "pack": "hw/packs/hw-warrior-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:55"
+ },
+ "hw-warrior-b1": {
+  "pack": "hw/packs/hw-warrior-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:55"
+ },
+ "hw-warrior-b2": {
+  "pack": "hw/packs/hw-warrior-b2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:55"
+ },
+ "hw-knight-a1": {
+  "pack": "hw/packs/hw-knight-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:55"
+ },
+ "hw-knight-a2": {
+  "pack": "hw/packs/hw-knight-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:55"
+ },
+ "hw-knight-b1": {
+  "pack": "hw/packs/hw-knight-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:56"
+ },
+ "hw-knight-b2": {
+  "pack": "hw/packs/hw-knight-b2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:56"
+ },
+ "hw-weapons-w1": {
+  "pack": "hw/packs/hw-weapons-w1",
+  "files": [
+   "prompt.txt",
+   "1_scale.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-10 13:56"
+ },
+ "hw-warrior-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 14:32"
+ },
+ "hw-warrior-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 15:36"
+ },
+ "hw-knight-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-knight-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 15:36"
+ },
+ "hw-warrior-fix3": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix3",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 16:18"
+ },
+ "hw-knight-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-knight-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 16:18"
+ },
+ "hw-warrior-fix4": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix4",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 16:49"
+ },
+ "hw-warrior-fix5": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix5",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png",
+   "6_pose_ref.png"
+  ],
+  "submitted": "2026-12-10 21:16"
+ },
+ "hw-knight-fix3": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-knight-fix3",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 21:16"
+ },
+ "hw-warrior-fix6": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix6",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-10 21:42"
+ },
+ "hw-warrior-fix7": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-warrior-fix7",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png",
+   "6_pose_ref.png"
+  ],
+  "submitted": "2026-12-10 21:45"
+ },
+ "ice-cavern-tex": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/ice-cavern/pack/jobs/ice-cavern-tex",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 23:56"
+ },
+ "ice-cavern-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/ice-cavern/pack/jobs/ice-cavern-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 23:56"
+ },
+ "ice-cavern-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/ice-cavern/pack/jobs/ice-cavern-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 23:56"
+ },
+ "ice-cavern-npcs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/ice-cavern/pack/jobs/ice-cavern-npcs",
+  "files": [
+   "prompt.txt",
+   "poses_reference.png",
+   "walk_reference_boy.png"
+  ],
+  "submitted": "2026-12-10 23:56"
+ },
+ "r4mech-hermit-trial": {
+  "pack": "/tmp/cs-r4-mech/submit_hermit",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-10 23:57"
+ },
+ "r4-glen-houses": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-small/jobs/r4-glen-houses",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 00:08"
+ },
+ "r4-glen-interior": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-small/jobs/r4-glen-interior",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 00:08"
+ },
+ "ice-cavern-props-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/ice-cavern/pack/jobs/ice-cavern-props-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 00:19"
+ },
+ "r4boss-water": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/pack/jobs/r4boss-water",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 00:21"
+ },
+ "r4boss-wind": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/pack/jobs/r4boss-wind",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 00:21"
+ },
+ "r4boss-water-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/pack/jobs/r4boss-water-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 02:10"
+ },
+ "r4boss-wind-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/pack/jobs/r4boss-wind-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 02:10"
+ },
+ "r4depth-sky": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/depth/jobs/r4depth-sky",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 02:11"
+ },
+ "r4depth-hold": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/depth/jobs/r4depth-hold",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 02:12"
+ },
+ "r4depth-castle": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-boss/depth/jobs/r4depth-castle",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 02:12"
+ },
+ "hw-thief-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-thief-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:54"
+ },
+ "hw-thief-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-thief-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:54"
+ },
+ "hw-thief-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-thief-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:54"
+ },
+ "hw-ninja-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-ninja-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:55"
+ },
+ "hw-ninja-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-ninja-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:55"
+ },
+ "hw-ninja-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-ninja-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:55"
+ },
+ "hw-ninja-b2": {
+  "pack": "/tmp/hw-p2/jobs/hw-ninja-b2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:55"
+ },
+ "hw-monk-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-monk-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:55"
+ },
+ "hw-monk-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-monk-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "r4-tex-glenhome": {
+  "pack": "/Users/wlmmoor/temp/ff-game/r4/cs-r4-small/jobs/r4-tex-glenhome",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "hw-monk-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-monk-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "hw-master-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-master-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "hw-master-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-master-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "hw-master-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-master-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:56"
+ },
+ "hw-weapons-w2": {
+  "pack": "/tmp/hw-p2/jobs/hw-weapons-w2",
+  "files": [
+   "prompt.txt",
+   "1_scale.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:57"
+ },
+ "hw-weapons-w3": {
+  "pack": "/tmp/hw-p2/jobs/hw-weapons-w3",
+  "files": [
+   "prompt.txt",
+   "1_scale.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:57"
+ },
+ "hw-weapons-w4": {
+  "pack": "/tmp/hw-p2/jobs/hw-weapons-w4",
+  "files": [
+   "prompt.txt",
+   "1_scale.png",
+   "2_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 07:57"
+ },
+ "hw-white_mage-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_mage-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:20"
+ },
+ "hw-white_mage-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_mage-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:20"
+ },
+ "hw-white_mage-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_mage-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:20"
+ },
+ "hw-white_wizard-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_wizard-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:20"
+ },
+ "hw-white_wizard-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_wizard-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:20"
+ },
+ "hw-white_wizard-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-white_wizard-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:21"
+ },
+ "hw-black_mage-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_mage-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:21"
+ },
+ "hw-black_mage-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_mage-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:21"
+ },
+ "hw-black_mage-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_mage-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:21"
+ },
+ "hw-black_wizard-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_wizard-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:21"
+ },
+ "hw-black_wizard-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_wizard-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:22"
+ },
+ "hw-black_wizard-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-black_wizard-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:22"
+ },
+ "hw-red_mage-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_mage-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:22"
+ },
+ "hw-red_mage-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_mage-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:22"
+ },
+ "hw-red_mage-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_mage-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:22"
+ },
+ "hw-red_mage-b2": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_mage-b2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:23"
+ },
+ "hw-red_wizard-a1": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_wizard-a1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:23"
+ },
+ "hw-red_wizard-a2": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_wizard-a2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:23"
+ },
+ "hw-red_wizard-b1": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_wizard-b1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:23"
+ },
+ "hw-red_wizard-b2": {
+  "pack": "/tmp/hw-p2/jobs/hw-red_wizard-b2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-11 08:23"
+ },
+ "hw-red_wizard-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-red_wizard-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:08"
+ },
+ "hw-thief-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-thief-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:33"
+ },
+ "hw-ninja-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-ninja-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png",
+   "6_pose_ref.png"
+  ],
+  "submitted": "2026-12-11 09:34"
+ },
+ "hw-monk-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-monk-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:34"
+ },
+ "hw-master-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-master-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:34"
+ },
+ "hw-white_mage-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-white_mage-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:50"
+ },
+ "hw-white_wizard-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-white_wizard-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:50"
+ },
+ "hw-black_mage-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-black_mage-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:50"
+ },
+ "hw-black_wizard-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-black_wizard-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:50"
+ },
+ "hw-red_mage-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-red_mage-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 09:51"
+ },
+ "hw-red_wizard-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-red_wizard-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:05"
+ },
+ "hw-monk-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-monk-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:28"
+ },
+ "hw-red_mage-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-red_mage-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:29"
+ },
+ "hw-ninja-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-ninja-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:38"
+ },
+ "hw-black_wizard-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-black_wizard-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:38"
+ },
+ "hw-red_wizard-fix3": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-red_wizard-fix3",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:46"
+ },
+ "hw-thief-fix2": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-thief-fix2",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-11 10:48"
+ },
+ "cl-tex-cave-dwelling": {
+  "pack": "../drive/cl-tex-cave-dwelling",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:49"
+ },
+ "cl-tex-citadel": {
+  "pack": "../drive/cl-tex-citadel",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:49"
+ },
+ "cl-tex-dragon-warren": {
+  "pack": "../drive/cl-tex-dragon-warren",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:49"
+ },
+ "cl-tex-earth-cave": {
+  "pack": "../drive/cl-tex-earth-cave",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:49"
+ },
+ "cl-tex-earth-deep": {
+  "pack": "../drive/cl-tex-earth-deep",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-fiend-past": {
+  "pack": "../drive/cl-tex-fiend-past",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-fiend-ruin": {
+  "pack": "../drive/cl-tex-fiend-ruin",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-keep-ruin": {
+  "pack": "../drive/cl-tex-keep-ruin",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-marsh-bog": {
+  "pack": "../drive/cl-tex-marsh-bog",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-mirage": {
+  "pack": "../drive/cl-tex-mirage",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:50"
+ },
+ "cl-tex-sea-shrine": {
+  "pack": "../drive/cl-tex-sea-shrine",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:51"
+ },
+ "cl-tex-sky-tech": {
+  "pack": "../drive/cl-tex-sky-tech",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:51"
+ },
+ "cl-tex-volcano": {
+  "pack": "../drive/cl-tex-volcano",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:51"
+ },
+ "cl-tex-waterfall-cave": {
+  "pack": "../drive/cl-tex-waterfall-cave",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 12:51"
+ },
+ "cl-tex-cave-dwelling-fix1": {
+  "pack": "drive/cl-tex-cave-dwelling-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 13:20"
+ },
+ "cl-tex-dragon-warren-fix1": {
+  "pack": "drive/cl-tex-dragon-warren-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 13:20"
+ },
+ "cl-tex-sky-tech-fix1": {
+  "pack": "drive/cl-tex-sky-tech-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 13:20"
+ },
+ "cl-e-sky-props": {
+  "pack": "submit/cl-e-sky-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:16"
+ },
+ "cl-e-fiend-props": {
+  "pack": "submit/cl-e-fiend-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:16"
+ },
+ "cl-a-keep-props": {
+  "pack": "jobs/cl-a-keep-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:17"
+ },
+ "cl-a-marsh-props": {
+  "pack": "jobs/cl-a-marsh-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:17"
+ },
+ "cl-a-dwelling-props": {
+  "pack": "jobs/cl-a-dwelling-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:17"
+ },
+ "cl-earth-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_pass/b/pack/jobs/cl-earth-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:17"
+ },
+ "cl-earth-pairs": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_pass/b/pack/jobs/cl-earth-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:18"
+ },
+ "cl-c-gurgu-props": {
+  "pack": "jobs/cl-c-gurgu-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:21"
+ },
+ "cl-c-gurgu-props2": {
+  "pack": "jobs/cl-c-gurgu-props2",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:21"
+ },
+ "cl-c-citadel-props": {
+  "pack": "jobs/cl-c-citadel-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:21"
+ },
+ "cl-c-citadel-props2": {
+  "pack": "jobs/cl-c-citadel-props2",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:21"
+ },
+ "cl-c-warren-props": {
+  "pack": "jobs/cl-c-warren-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:21"
+ },
+ "cld-waterfall-props": {
+  "pack": "cld-waterfall-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:22"
+ },
+ "cld-shrine-props": {
+  "pack": "cld-shrine-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:22"
+ },
+ "cld-shrine-pairs": {
+  "pack": "cld-shrine-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:22"
+ },
+ "cld-mirage-props": {
+  "pack": "cld-mirage-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:23"
+ },
+ "cld-mirage-pairs": {
+  "pack": "cld-mirage-pairs",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:23"
+ },
+ "cl-sage-props": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_pass/b/pack/jobs/cl-sage-props",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:32"
+ },
+ "cl-earth-props-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_pass/b/pack/jobs/cl-earth-props-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:50"
+ },
+ "cl-a-dwelling-props-fix1": {
+  "pack": "jobs/cl-a-dwelling-props-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:52"
+ },
+ "cl-e-fiend-props-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_pass/e/pack/jobs/cl-e-fiend-props-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 14:53"
+ },
+ "cl-tex-marsh-bog-fix1": {
+  "pack": "jobs/cl-tex-marsh-bog-fix1",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "2_assembled_mockup.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-11 16:07"
+ },
+ "cfb-false-king": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/story/pack_false_king",
+  "files": [
+   "prompt.txt",
+   "poses_reference.png",
+   "walk_reference_boy.png"
+  ],
+  "submitted": "2026-12-12 00:15"
+ },
+ "cfb-giant-walk": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/art/packs/cfb-giant-walk",
+  "files": [
+   "prompt.txt",
+   "giant_reference.png",
+   "poses_reference.png",
+   "walk_reference_boy.png"
+  ],
+  "submitted": "2026-12-12 00:22"
+ },
+ "cfb-sky-clouds": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/art/packs/cfb-sky-clouds",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-12 00:25"
+ },
+ "cl-c-gurgu-props3": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/story/pads_c/jobs/cl-c-gurgu-props3",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-12 00:30"
+ },
+ "cld-shrine-pad": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/story/pads_d/jobs/cld-shrine-pad",
+  "files": [
+   "prompt.txt",
+   "1_layout_guide.png",
+   "3_style_reference.png"
+  ],
+  "submitted": "2026-12-12 00:30"
+ },
+ "cfb-giant-walk-fix1": {
+  "pack": "/Users/wlmmoor/temp/ff-game/classic_fix/art/packs/cfb-giant-walk-fix1",
+  "files": [
+   "prompt.txt",
+   "1_current_sheet.png",
+   "2_giant_reference.png"
+  ],
+  "submitted": "2026-12-12 00:43"
+ },
+ "hw-black_mage-fix4-walk": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-black_mage-fix4-walk",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-13 12:21"
+ },
+ "hw-black_wizard-fix4-walk": {
+  "pack": "/Users/wlmmoor/temp/ff-game/hw/packs/hw-black_wizard-fix4-walk",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png",
+   "5_previous.png"
+  ],
+  "submitted": "2026-12-13 12:22"
+ }
+}

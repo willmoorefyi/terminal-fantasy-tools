@@ -1,0 +1,27 @@
+Attach: reference_x2.png (optionally also render_canvas_x4.png, the exact target canvas enlarged x4).
+
+PROMPT
+
+Make ONE sprite sheet of room DOORS for my SNES-style top-down RPG dungeons. The attached reference has one row per dungeon. On the left of each row is a crop of that dungeon's real wall and floor with today's stand-in door pasted into the wall; on the right are five target cells showing today's stand-in (the same grey stone arch everywhere). Redraw every cell so each row's doors are made of THAT dungeon's own material and match its wall crop. Do not draw the wall crops themselves.
+
+Style: 16-bit SNES JRPG pixel art, 15-bit colours (few, flat colours), light from the top left, shade to the bottom right, a crisp 1-pixel dark outline, cel shading, single-pixel detail. No blur, no anti-aliasing, no soft edges, no dithering noise.
+
+The grid (cut by a script): a canvas of exactly 240 x 432 pixels at native size (or exactly x4 = 960 x 1728, nearest-neighbour). 5 columns x 9 rows of 48 x 48 cells, NO lines drawn.
+Columns, left to right:
+  1 CLOSED: a door set in a south-facing wall face (top-down 3/4 view, seen from the south), shut; the frame fills the cell's width so it sits flush with the wall on both sides.
+  2 OPEN: the same frame with the door swung away: a dark opening (nearly black inside) with the frame intact.
+  3 LOCKED: the same door, clearly locked: iron bands, a large keyhole or lock plate. It must read as "needs a key" at a glance.
+  4 SIDE CLOSED: the same door in an EAST or WEST wall, seen edge-on from above: a narrow upright frame (about 12-16 px wide) centred in the cell, the shut door a thin strip; the rest of the cell is background.
+  5 SIDE OPEN: the same side frame with the door open (a narrow dark gap).
+Rows, top to bottom (material):
+  1 castle: warm carved wood door, dressed pale stone frame.
+  2 temple: cracked grey-blue temple stone arch, dark iron-studded wood.
+  3 past: ancient pale temple stone with worn carving, bronze fittings.
+  4 cave (marsh): rough brown fieldstone frame, rotting planks.
+  5 earth: brown cave rock frame, heavy timber door.
+  6 ice: pale blue ice-stone frame, frosted wood.
+  7 sea: sea-green stone with kelp-dark mortar, coral or shell inlay, verdigris bronze.
+  8 sky: white marble frame, gold trim, a smooth metal door (ancient machine-like).
+  9 dwarf: dark grey dressed granite blocks, riveted iron door.
+
+Keep at least 1 px of background on every side of each cell; each door is one connected piece. Background: flat pure magenta #FF00FF everywhere that is not art; no gradient, floor, wall or shadow on the background; no magenta inside the art. Alpha is binary. At most 16 colours per row. No text, no labels, no grid lines, no characters.

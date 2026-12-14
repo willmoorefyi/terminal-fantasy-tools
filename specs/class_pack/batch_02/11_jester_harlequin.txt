@@ -1,0 +1,38 @@
+Attached is a character class reference sheet for my SNES-style pixel-art RPG. Make a NEW sprite sheet for a new character class with EXACTLY the same layout, using the reference only for layout, poses, size and style — NOT for the character's design.
+
+NEW CLASS: JESTER (top row) -> HARLEQUIN (bottom row)
+
+Both rows are a WOMAN trickster performer (high fantasy): row 1 a cheerful court fool, row 2 the same woman as a mysterious theatrical illusionist who fights with enchanted playing cards. (The game already has a Bard in mustard and teal and a Dancer in saffron and turquoise: the Jester wears royal blue and lemon yellow, the Harlequin black, white and silver; neither wears saffron or teal.) One magic colour: a vivid magenta with white sparkles, used for the cards' glow and every illusion.
+
+Base class look (JESTER): a cheerful young court fool, nimble and comic. Slim, springy build; a mop of short black curls poking out under the cap; a freckled, grinning face with a small painted star on one cheek. A three-pointed jester's cap with a bell on each tip, the points in royal blue and lemon yellow; a mismatched DIAMOND-PATTERNED tunic and hose: the left side royal blue with lemon diamonds, the right side lemon yellow with royal-blue diamonds; a ruffled collar with small bells; pointed curling slippers with bells on the toes. Weapon: a jester's marotte (a short stick topped with a little carved fool's head with its own belled cap), and a few coloured juggling balls. Colours: royal blue, lemon yellow, white, gold bells, black hair, warm skin.
+
+Enhanced class look (HARLEQUIN): the same woman after a class promotion, now a harlequin, a mysterious theatrical illusionist, a few years older. Same build and black curls (now longer, pinned up and swept back), recognisably the same woman. An ornate white PORCELAIN HALF-MASK covering the forehead, eyes and nose: glossy white with gold-leaf filigree around the eyes and one painted black diamond tear under the right eye, the eyes dark behind it; the mouth and jaw uncovered. A dramatic costume: a fitted black-and-white harlequin diamond suit edged with silver, a huge white ruff collar, a short swallow-tailed black velvet coat with silver buttons, a long cape black outside and magenta inside, flaring theatrically; a small black tricorne hat with a single silver bell; white gloves; black heeled shoes with silver buckles. Weapons: ENCHANTED PLAYING CARDS: a fan of glowing cards held in one hand, thrown like blades, each card white with a magenta diamond and a magenta glow; and a slim black cane with a silver diamond knob. Colours: black, white, silver, gold-leaf, the vivid magenta glow, black hair, warm skin.
+
+AGE PROGRESSION: row 2 is the same woman a few years later; the difference shows in the FACE, not in the height. Neither row is a child.
+- Row 1 (base class): a young woman, about 18-20 — mildly younger, never childlike: a slightly softer, rounder jaw and cheeks, slightly larger and brighter eyes, a big cheeky grin.
+- Row 2 (enhanced class): the same woman at about 28-32 — mildly older, never old. The porcelain half-mask covers the upper face (forehead, eyes and nose), so the age shows in the uncovered lower face: more defined cheekbones below the mask's edge, a firmer jaw, darker painted lips and a thin, knowing smile.
+- Same head size, same height, same body proportions in both rows (keep the chibi-leaning proportions of the reference).
+
+POSE NOTES (both rows; every pose faces LEFT, toward the enemies):
+- 1 READY: JESTER: bouncing on one foot, juggling three balls with one hand, the marotte in the other, the cap's bells swinging. HARLEQUIN: an elegant theatrical pose, a fan of glowing cards held up beside the mask, the cane in the other hand.
+- 2 ATTACK: JESTER: a cartwheel-like bonk to the LEFT with the marotte, or a juggling ball thrown hard to the LEFT (a few comic star pixels). HARLEQUIN: a flick of the wrist, three glowing cards flying to the LEFT in a spread, each trailing a short magenta streak.
+- 3 CAST (trickery, one hand raised): one hand raised high. JESTER: pulling a silly trick: a burst of confetti and a small puff of coloured smoke above the raised hand. HARLEQUIN: an illusion: a ring of magenta-glowing cards spinning above the raised hand, and a faint, flat magenta outline of a second harlequin (a mirror image) beside her.
+- 4 HURT: thrown back to the right, still facing left, arms flung out; the JESTER's bells and cap points flying; the HARLEQUIN's cards scattering.
+- 5 DOWN: collapsed on the ground line, head toward the left, the marotte / cane on the ground beside her with a few balls or cards scattered (inside the cell); the HARLEQUIN's mask still on.
+- 6 VICTORY: a showman's bow-and-flourish: one hand raised high (JESTER: the marotte held up, a big grin; HARLEQUIN: a fan of cards held high, the cape swept back), it may reach the top edge of the cell.
+- 7 KNEEL (badly hurt): down on one knee on the ground line, exhausted and in pain, head bowed, weight braced on one hand or on the weapon, the weapon lowered, the marotte / a few loose cards resting on the ground, the cap's points drooping.
+
+LAYOUT (must match exactly):
+- 2 rows x 7 columns of equal square cells, 80 x 80 pixels each at native size (the whole sheet 560 x 160). Row 1 = base class, row 2 = enhanced class.
+- Columns, left to right: 1 READY (battle idle stance), 2 ATTACK (mid-strike with the class's weapon or attack), 3 CAST (casting or using a skill, one hand raised), 4 HURT (recoiling from a hit, thrown back), 5 DOWN (knocked out, collapsed on the ground), 6 VICTORY (celebrating, arm raised), 7 KNEEL (badly hurt: down on one knee, head bowed, braced on one hand or the weapon, weapon lowered).
+- One figure per cell, inside its cell, never crossing a cell border (a raised weapon or effect may reach the top edge of the cell, as in VICTORY; every effect, prop and companion stays inside the cell).
+- Every figure stands on the same ground line: the feet's lowest pixels on row 76 of each 80-pixel cell (4 pixels above the cell bottom). DOWN and KNEEL rest on that same ground line.
+- FACING: every pose faces LEFT, toward the enemies (the character stands on the right side of the battle screen). The face, chest and weapon point left in every column, including HURT (thrown back to the right but still facing left) and DOWN (head toward the left).
+- Same figure height as the reference: about 70 pixels tall in READY (top of the head near row 6, feet on row 76), the enhanced class the same height as the base class (it may look broader or more impressive, but not taller; the cap points or tricorne may add at most 4 pixels on top).
+
+STYLE (match the reference):
+- Crisp pixel art, no anti-aliasing, no blur, no soft shadows, no gradients. Fully transparent background (or flat pure magenta #FF00FF if transparency is impossible). No ground shadow, no text, no labels, no grid lines.
+- A dark 1-pixel outline around the whole figure, light from the top left, at most 16 colours per row, flat SNES-style shading in 2-4 tones per material. Small details (rivets, beads, gears, sparkles) are single clean pixels, not noise; every glow, smoke or magic effect is flat colour with binary edges, never a soft blur or a gradient.
+- Chibi-leaning heroic proportions like the reference (large head, compact body).
+
+Keep the two rows clearly the same woman, with visible growth from row 1 to row 2 like the reference's Monk -> Master: the cheerful young court fool in blue and yellow diamonds in row 1 becomes the masked harlequin illusionist with enchanted cards in row 2.
