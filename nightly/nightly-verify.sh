@@ -48,10 +48,19 @@ if [ ! -d "$WT" ]; then
   git -C "$REPO" worktree add --detach "$WT" mainline >> "$ROOT/nightly.log" 2>&1 || { log "worktree add failed"; exit 1; }
 fi
 cd "$WT" || exit 1
+# $WT must be the nightly's own linked worktree: there .git is a file. In a plain directory of that name (a worktree
+# removed by hand and re-made with mkdir, a copy without its .git) git would resolve upward to the main checkout, and
+# the reset, clean and checkout below would hit the main checkout. Stop before any of them.
+if [ ! -f .git ]; then
+  log "stop: $WT is not a linked git worktree (no .git file): remove that directory and run git worktree prune, the next run re-creates it"
+  # the path stays out of the notification: it would be quoted into the AppleScript
+  notify RED "the nightly worktree is not a git worktree: see nightly.log"; exit 1
+fi
 git reset -q --hard && git clean -qfd && git checkout -q --detach mainline || { log "checkout of mainline failed"; exit 1; }
 # Then whatever a clean checkout of mainline would not have under assets-src goes too: the ignored files (-X: old
-# clones of the untracked render cache assets-src/gen/cache) and, with mainline's .gitignore now in force, the
-# untracked ones (the clean above ran under last night's rules: an old gen/refs clone is ignored there, not here).
+# clones of the untracked render cache assets-src/gen/cache and of assets-src/gen/refs, which stays ignored on
+# mainline: a leftover clone of it is removed by this -X clean) and, with mainline's .gitignore now in force, the
+# untracked ones (the clean above ran under last night's rules, so a file mainline no longer ignores is still there).
 # A render the gates read but mainline does not track must turn the nightly red, not be served by a leftover. Only
 # assets-src: the ignored files elsewhere (node_modules, the build and test caches) are the worktree's own and stay.
 git clean -qfd -- assets-src && git clean -qfdX -- assets-src || { log "clean of assets-src leftovers failed"; exit 1; }

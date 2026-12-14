@@ -152,8 +152,10 @@ the old nightly is dead from the merge until `install` (step 6). Every command r
    ```sh
    git -C "$TF_GAME_REPO" merge-base --is-ancestor temp-closeout mainline && echo merged
    ```
-2. Delete the game checkout's leftover `assets-src/gen/refs`. The merge stops ignoring that folder and nothing reads
-   it any more, so it is left behind untracked. The first command must print nothing (no tracked file in it):
+2. Delete the game checkout's leftover `assets-src/gen/refs`. The folder stays ignored after the merge (the game
+   repo's `.gitignore` keeps it) and nothing reads it any more, so it is left behind. A leftover clone of it in the
+   nightly worktree is removed by `nightly-verify.sh`'s `-X` clean. The first command must print nothing (no tracked
+   file in it):
    ```sh
    git -C "$TF_GAME_REPO" ls-files assets-src/gen/refs | head -3
    rm -rf "$TF_GAME_REPO/assets-src/gen/refs"
@@ -194,11 +196,18 @@ the old nightly is dead from the merge until `install` (step 6). Every command r
    nightly/nightly-install.sh install
    nightly/nightly-install.sh status
    ```
-7. After the owner confirms that the nightly is green from the new place and nothing else is needed from the scratch
-   folder, delete it (the old verify state of step 4 with it):
+7. Only after the owner confirms that the nightly is green from the new place and that nothing else is needed from
+   the scratch folders, delete them (the old verify state of step 4 with them), except `~/temp/ff-game/hw` and
+   `~/temp/ff-game/review`: pass HW is still running and works in those two (the game repo's `docs/TODO.md`, T-4
+   step 7 and T-5). The first command is the dry run: it only lists what the second one removes, and must show
+   neither `hw` nor `review`. The third removes the two other scratch folders TODO names:
    ```sh
-   rm -rf ~/temp/ff-game
+   find ~/temp/ff-game -mindepth 1 -maxdepth 1 ! -name hw ! -name review -print
+   find ~/temp/ff-game -mindepth 1 -maxdepth 1 ! -name hw ! -name review -exec rm -rf {} +
+   rm -rf ~/temp/heroes ~/temp/ffgame-assets
    ```
+   When pass HW ends, `hw/` and `review/` (and `/tmp/hw-p2`) move under `$TF_WIP_DIR` (TODO T-5: `hw/`,
+   `review/hw/`). Only then is `~/temp/ff-game` removed entirely (`rm -rf ~/temp/ff-game`).
 
 `nightly-verify.sh` stops with a notification when `mainline`'s `scripts/verify.sh` does not read `TF_WIP_DIR`, so
 an `install` before the merge does no harm and runs no checks.
