@@ -4380,5 +4380,38 @@
    "1_sheet.png"
   ],
   "submitted": "2026-12-15 18:43"
+ },
+ "hwd-warrior-blade-a1-fix1": {
+  "pack": "/Users/wlmmoor/personal/terminal-fantasy-wip/hw/dowel/packs/hwd-warrior-blade-a1-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-15 19:00"
+ },
+ "hwd-black_mage-staff-a1-fix1": {
+  "pack": "/Users/wlmmoor/personal/terminal-fantasy-wip/hw/dowel/packs/hwd-black_mage-staff-a1-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-15 19:00"
+ },
+ "hwd-knight-haft-b1-fix1": {
+  "pack": "/Users/wlmmoor/personal/terminal-fantasy-wip/hw/dowel/packs/hwd-knight-haft-b1-fix1",
+  "files": [
+   "prompt.txt",
+   "1_this_hero.png",
+   "2_partner.png",
+   "3_style.png",
+   "4_layout_guide.png"
+  ],
+  "submitted": "2026-12-15 19:01"
  }
 }
