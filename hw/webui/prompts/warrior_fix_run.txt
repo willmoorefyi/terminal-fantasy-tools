@@ -1,0 +1,8 @@
+Redraw this run sheet. The sword hand, shield arm, size, positions, colours and the magenta background are all correct; keep them. The problem is the legs: box 3 is a copy of box 1 and box 4 is a copy of box 2, so his feet never alternate. Boxes 3 and 4 must use the OTHER leg. Shade the legs so this is visible: his NEAR leg (the one on the viewer's side) is drawn in his normal colours, his FAR leg (behind the body) is drawn clearly darker and partly hidden behind the near leg.
+
+1. LANDING (top-left): keep as drawn. The NEAR leg (normal colours) is planted under him, knee bent; the FAR leg (darker) is kicked up behind him.
+2. FLIGHT (top-right): keep as drawn. Both feet off the ground; the FAR leg's (darker) knee is driven high and forward, the NEAR leg (normal colours) stretched back pushing off.
+3. LANDING (bottom-left): the reverse of box 1. The FAR leg (darker) is now planted under him, knee bent; the NEAR leg (normal colours, in front of the body) is kicked up behind him, its boot clearly visible behind his back.
+4. FLIGHT (bottom-right): the reverse of box 2. The NEAR leg's (normal colours) knee is driven high and forward in front of the body; the FAR leg (darker) is stretched back pushing off.
+
+THE HAND RULE stays: the sword is in his LEFT-side hand (nearer the left edge of the image), the shield on his RIGHT-side arm. Every figure has exactly two arms, two legs and two boots. Crisp pixel art on flat pure magenta (#FF00FF), no text, labels, box lines, ground lines, shadows or effects.

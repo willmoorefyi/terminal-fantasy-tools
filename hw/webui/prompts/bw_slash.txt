@@ -1,0 +1,11 @@
+Draw the same black wizard you drew above, at the same size and in the same style (purple pointed hat with the silver band, black shadowed face with two yellow eyes, deep-purple robe with silver trim, BARE tan hands, dark purple boots). The attached image is another FINISHED sheet of the blue black mage: three figures: a katana cut. Redraw it as the black wizard, in exactly the same way as before.
+
+1. Keep every figure exactly where it is in the attached image, at the same size, with the same body pose, leg positions, lean and feet on the same ground positions.
+2. Keep the katana in exactly the same hand, at the same angle and in the same place as in the attached image, figure by figure. "Left-side" means the hand nearer the LEFT edge of the image; "right-side" means the hand nearer the RIGHT edge.
+3. Change only his looks: the blue coat becomes his purple robe with silver trim, the brown gloves become bare tan hands, the brown boots become dark purple boots, the hat becomes his purple hat with the silver band. The katana stays a long slightly curved steel blade with a dark wrapped grip, held in both hands as in the attached image.
+4. Figure by figure:
+   - Figure 1 (WIND-UP): copy the attached image's first figure exactly: the katana raised back over the shoulder in both hands.
+   - Figure 2 (STRIKE): copy the attached image's second figure exactly: lunging left, the blade swept down and forward.
+   - Figure 3 (FOLLOW): copy the attached image's third figure exactly: the blade carried through low across the front.
+5. Every figure has exactly two arms, each from its own shoulder, and exactly two legs and two boots. No figure is a copy of another unless I say so.
+6. Crisp pixel art in the same pixel size, on a flat pure magenta (#FF00FF) background, with no text, labels, boxes, lines, shadows or effects.

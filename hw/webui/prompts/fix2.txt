@@ -1,0 +1,9 @@
+Good start, but the first image (with the brown staff) has faults. Redraw that four-box sheet with these fixes, matching the grey mannequins in the model sheet box for box:
+
+1. Draw all four at exactly the same size. Boxes 2 and 4 are drawn bigger than boxes 1 and 3: make them the same size, only raised a little because the standing leg is straight.
+2. In box 2 both boots are on the ground: lift his right boot off the ground, knee bent forward, passing his left ankle; his standing left leg is straight and its foot stays on the ground line.
+3. In box 4 both boots are on the ground: lift his left boot off the ground, knee bent forward, passing his right ankle; his standing right leg is straight and its foot stays on the ground line.
+4. Box 4 repeats box 2: draw box 4 in its own pose, exactly as the grey mannequin in box 4.
+5. Boxes 1 and 3 have the same legs: in box 1 his left boot is in front, in box 3 his right boot is in front, as the mannequins show.
+
+Keep everything else: the same character, the staff in the same hand in all four, the flat magenta background, the 2x2 layout.

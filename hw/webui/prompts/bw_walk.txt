@@ -1,0 +1,13 @@
+Draw the same black wizard you drew above, at the same size and in the same style (purple pointed hat with the silver band, black shadowed face with two yellow eyes, deep-purple robe with silver trim, BARE tan hands, dark purple boots). The attached image is another FINISHED sheet of the blue black mage: a walk cycle. Redraw it as the black wizard, in exactly the same way as before.
+
+1. Keep every figure exactly where it is in the attached image, at the same size, with the same body pose, leg positions, lean and feet on the same ground positions.
+2. Keep the staff in exactly the same hand, at the same angle and in the same place as in the attached image, figure by figure. "Left-side" means the hand nearer the LEFT edge of the image; "right-side" means the hand nearer the RIGHT edge.
+3. Change only his looks: the blue coat becomes his purple robe with silver trim, the brown gloves become bare tan hands, the brown boots become dark purple boots, the hat becomes his purple hat with the silver band. The staff becomes his staff from image 2 above (dark-red shaft, tan bands, diamond head with a red gem).
+4. Figure by figure (2 rows of 2: top-left, top-right, bottom-left, bottom-right). In all four he walks toward the LEFT and holds the staff upright in the LEFT-side hand, its head above his hat brim, its foot just off the ground:
+   - Top-left (STEP A): a long stride, the legs spread wide, copy which foot is in front exactly; the right-side hand an empty fist swinging forward at the waist.
+   - Top-right (PASS A): standing tall, feet close together under the body, one foot lifted a little as in the image; the right-side hand hanging at his side.
+   - Bottom-left (STEP B): a long stride again, but with the OTHER leg in front from STEP A, exactly as in the image; the right-side hand an empty fist across the waist.
+   - Bottom-right (PASS B): standing tall, feet under the body, the OTHER foot lifted from PASS A, exactly as in the image.
+   Copy the boots of every figure from the attached image exactly, so the feet alternate step by step.
+5. Every figure has exactly two arms, each from its own shoulder, and exactly two legs and two boots. No figure is a copy of another unless I say so.
+6. Crisp pixel art in the same pixel size, on a flat pure magenta (#FF00FF) background, with no text, labels, boxes, lines, shadows or effects.

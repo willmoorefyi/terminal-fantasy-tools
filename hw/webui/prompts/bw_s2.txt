@@ -1,0 +1,16 @@
+Draw the same black wizard you drew above, at the same size and in the same style (purple pointed hat with the silver band, black shadowed face with two yellow eyes, deep-purple robe with silver trim, BARE tan hands, dark purple boots). The attached image is another FINISHED sheet of the blue black mage: eight figures in three rows (3, 3, 2): his walk, chant, item and evade poses. Redraw it as the black wizard, in exactly the same way as before.
+
+1. Keep every figure exactly where it is in the attached image, at the same size, with the same body pose, leg positions, lean and feet on the same ground positions.
+2. Keep the staff in exactly the same hand, at the same angle and in the same place as in the attached image, figure by figure. "Left-side" means the hand nearer the LEFT edge of the image; "right-side" means the hand nearer the RIGHT edge.
+3. Change only his looks: the blue coat becomes his purple robe with silver trim, the brown gloves become bare tan hands, the brown boots become dark purple boots, the hat becomes his purple hat with the silver band. The staff becomes his staff from image 2 above (dark-red shaft, tan bands, diamond head with a red gem).
+4. Figure by figure:
+   - Row 1, figure 1: walking left, staff held diagonally across his body in both hands, head end at the upper left.
+   - Row 1, figure 2: the next walking step: the other leg forward, staff held the same way across his body.
+   - Row 1, figure 3 (OFFHAND): the left-side hand pushed out open toward the enemy; the staff upright in the right-side hand, head at the top.
+   - Row 2, figure 1 (CHANT B): leaning in, the left-side hand spread open toward the enemy; the staff upright in the right-side hand, its foot on the ground.
+   - Row 2, figure 2 (ITEM): the left-side hand holds up a small round potion bottle; the staff low in the right-side hand, slanting up to the right.
+   - Row 2, figure 3 (EVADE): dodging back, one foot lifted; the staff in the left-side hand, slanting with its head up to the left.
+   - Row 3, figure 1 (RUN A): running, staff held across his body in both hands, head end at the left.
+   - Row 3, figure 2 (RUN B): the next running stride with the other leg forward, staff across his body, head end at the RIGHT.
+5. Every figure has exactly two arms, each from its own shoulder, and exactly two legs and two boots. No figure is a copy of another unless I say so.
+6. Crisp pixel art in the same pixel size, on a flat pure magenta (#FF00FF) background, with no text, labels, boxes, lines, shadows or effects.

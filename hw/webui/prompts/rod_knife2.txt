@@ -1,0 +1,9 @@
+Now make a copy of the knife thrust sheet you just edited (with the new box 3) with one change only.
+
+In each of the three figures, replace the dagger with a perfectly straight, flat, pure green (#00FF00) rod:
+1. The rod runs along exactly the same line as the whole dagger, from the end of the grip to the point: the same length, position and angle.
+2. It is about 3 pixels thick, with no outline, no shading and no highlights.
+3. The point end (where the blade's tip was) is pure cyan (#00FFFF) for its last few pixels.
+4. His gloved fingers stay drawn over the rod, exactly as they were over the dagger's grip, so the rod passes through his fist.
+
+Change nothing else: the same three figures, the same poses, colours and pixels, and the same flat magenta background. Do not redraw, move or resize any figure.

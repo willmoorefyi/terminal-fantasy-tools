@@ -1,0 +1,7 @@
+Better: the sizes now match and box 4 is its own pose. Redraw the latest brown-staff sheet once more with these fixes. Boxes 1 and 3 are good; change only boxes 2 and 4.
+
+1. In box 2 both boots are still on the ground. Lift his right boot clearly off the ground, with a gap of magenta under the whole boot. The knee is bent forward and the boot passes beside his left ankle. His standing left leg is straight and its foot stays on the ground line. Copy the grey mannequin in box 2.
+2. In box 4 both boots are still on the ground. Lift his left boot clearly off the ground, with a gap of magenta under the whole boot. The knee is bent forward and the boot passes beside his right ankle. His standing right leg is straight and its foot stays on the ground line. Copy the grey mannequin in box 4.
+3. Because the standing leg is straight in boxes 2 and 4, his hat, head and shoulders sit a little higher than in boxes 1 and 3. Do not stretch him. The standing foot stays on the same ground line in every box.
+
+Keep everything else the same: the character, the size, the staff in the same hand, the magenta background, and the 2x2 layout.

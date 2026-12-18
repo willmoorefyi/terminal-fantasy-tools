@@ -1,0 +1,12 @@
+Box 3 is now correct, thank you. Keep box 2 and box 3 exactly as they are, pixel for pixel. Redraw only box 1 (THRUST DRAW).
+
+Problem: in box 1 the dagger is still in the glove on the RIGHT side of the image, and the left-side fist is raised and empty. That is the wrong way round.
+
+Draw box 1 like this:
+1. Use box 3 as the guide for his hands: the dagger is in the LEFT-side hand, exactly as in boxes 2 and 3, with the same grip, his fingers wrapped round the brown grip and the crossguard just in front of his fist.
+2. That left-side arm is pulled back for the stab: elbow bent and drawn back low beside his ribs, the fist at waist height, a little lower and further back toward his body than in box 3. The dagger is level, its point aimed left at the enemy.
+3. The right-side hand is an empty fist held in front of his chest, holding nothing.
+4. Keep box 1's legs, robe, hat and body lean as they are now.
+5. He has exactly two arms, each from its own shoulder, with gold cuffs and brown gloves.
+
+Same size, colours and pixel style, feet on the same ground line, flat pure magenta background with no text, boxes or effects.

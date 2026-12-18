@@ -1,0 +1,9 @@
+Your last image (the green-rod copy) has a mistake in box 1 and box 3. Fix only those two boxes. Compare it with the dagger sheet before it (the one where the dagger is in the LEFT-side hand in all three boxes).
+
+Screen sides: "left-side" means the hand nearer the LEFT edge of the image; "right-side" means the hand nearer the RIGHT edge.
+
+1. Box 1 (DRAW). In the dagger sheet the LEFT-side hand holds the dagger low beside the body with the blade pointing DOWN, and the right-side hand is an empty fist held up at the chest. Make box 1 exactly that pose, pixel for pixel, with one change: the dagger becomes a straight flat pure green (#00FF00) rod about 3 px thick, running from the LEFT-side fist straight DOWN to where the blade tip was; the last few pixels at the bottom (the point end) are pure cyan (#00FFFF). The rod is held in the LEFT-side hand only. The right-side hand holds nothing. Do NOT draw the rod across the waist and do NOT put it in the right-side hand.
+2. Box 2 (LUNGE) is already correct: keep it exactly as it is.
+3. Box 3 (RECOVER). In the dagger sheet the LEFT-side arm is held out at chest height with the dagger pointing LEFT toward the enemy, and the right-side hand is an empty fist at the chest. Make box 3 exactly that pose, pixel for pixel, with one change: the dagger becomes the same flat green rod, pointing LEFT out of the LEFT-side fist, about as long as the dagger was, with its LEFT end (the point end) pure cyan. The right-side hand holds nothing. Do NOT draw the rod across the waist.
+4. The rod has no outline, no shading and no highlight. The gloved fingers of the left-side hand are drawn over the rod, so it passes through the fist.
+5. Keep everything else the same: the three figures, their size, their places, the robe, hat, boots and the flat magenta (#FF00FF) background.

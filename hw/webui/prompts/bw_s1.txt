@@ -1,0 +1,24 @@
+I am making battle sprites for a pixel-art RPG. I attached three images.
+
+Image 1 is my hero, the BLACK WIZARD. This is how he must look: a tall purple pointed hat with a pale silver band and a bent tip; a black shadowed face with two glowing yellow eyes and no other features; a long deep-purple robe with pale silver-grey trim down the front opening, round the cuffs and along the hem; a high collar; BARE tan hands (no gloves); dark purple boots. Ignore the little wand he holds in image 1.
+
+Image 2 is his staff: a long dark-red shaft with tan bands, a tan foot cap, and a diamond-shaped tan head with a red gem. Draw this exact staff, at the length shown relative to him: from the ground to about the top of his hat.
+
+Image 3 is a FINISHED sheet of a different character, a black mage in a blue coat, drawn in nine poses in a 3-row grid (row 3 has three figures, row 2 has three figures: one lying down, one standing with the staff overhead, one kneeling). This is the layout, the poses and the staff positions I want.
+
+Redraw image 3 as the black wizard of image 1. Rules:
+1. Keep all nine figures exactly where they are in image 3, at the same size, with the same body pose, the same leg positions, the same lean and the same feet on the same ground positions.
+2. Keep the staff in exactly the same hand, at the same angle and the same place in every figure as in image 3. In image 3 the staff is held in the hand nearer the LEFT edge of the image in every standing pose; keep it there. The other hand stays empty (an open hand or a fist, as in image 3).
+3. Replace only his looks: the blue coat becomes the black wizard's purple robe with silver trim; the brown gloves become bare tan hands; the brown boots become dark purple boots; the hat becomes his purple hat with the silver band; the black mage's staff becomes the staff of image 2.
+4. Figure by figure, in reading order (row 1 left to right, then row 2, then row 3):
+   - Row 1, figure 1 (READY): standing in a battle stance, the staff upright with its foot on the ground, held two-thirds up in the left-side hand; right-side hand a fist at the chest.
+   - Row 1, figure 2 (CAST): right-side hand raised high above the shoulder casting; the staff held low in the left-side hand, its head pointing down to the ground on the right.
+   - Row 1, figure 3 (HURT): recoiling back, hat knocked askew, the staff gripped low in the left-side hand, slanting down to the right.
+   - Row 2, figure 1 (DOWN): lying flat on his front on the ground, limp; the staff lies flat on the ground in front of him and no hand holds it.
+   - Row 2, figure 2 (VICTORY): standing tall, the staff thrust up overhead in the left-side hand, slanting up to the left; right-side hand a fist at the waist.
+   - Row 2, figure 3 (KNEEL): down on one knee, head low, holding the staff upright with its foot planted on the ground, in the left-side hand.
+   - Row 3, figure 1 (READY GAUGE): stepping forward, the staff held diagonally across his body in both hands, head up to the upper left.
+   - Row 3, figure 2 (VICTORY B): relaxed, the staff resting across his shoulder, held in the left-side hand near the shoulder, head end behind him to the upper right.
+   - Row 3, figure 3 (DEFEND): crouched low, forearms raised before the face, the staff low behind his body, its head to the lower right.
+5. Every figure has exactly two arms, each from its own shoulder, and exactly two legs and two boots.
+6. Crisp pixel art in the same pixel size as image 3, on a flat pure magenta (#FF00FF) background, with no text, labels, boxes, lines, shadows or effects.

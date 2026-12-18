@@ -1,0 +1,10 @@
+Draw the same KNIGHT you drew above, at the same size and in the same style, with the same sword and the same round shield. The attached image is a new pose model: a run pose model: a grey mannequin in four labelled boxes in a 2 x 2 grid. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+Copy the mannequin's legs in each box exactly, so the strides alternate. The grey mannequin is only a pose diagram: draw the hero in his own colours. THE HAND RULE: the sword is always in his LEFT-side hand; the shield is always on his RIGHT-side arm. They never swap. He runs with the sword in the left-side hand tilted forward, the shield held in front of his body on the right-side arm. Do not squash or stretch him: he keeps the same proportions in every box.
+
+1. LANDING (top-left): leaning forward; his front foot lands flat on the ground line under him, knee bent; the back leg kicked up behind, foot off the ground.
+2. FLIGHT (top-right): both feet off the ground, with magenta under both boots; one knee driven high and forward, the other leg stretched back. His body is higher than in boxes 1 and 3.
+3. LANDING (bottom-left): the OTHER foot lands flat under him; the first leg kicked up behind.
+4. FLIGHT (bottom-right): both feet off the ground; the OTHER knee driven high from box 2.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

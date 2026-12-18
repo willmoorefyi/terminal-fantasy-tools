@@ -1,0 +1,13 @@
+Now go back to the knife thrust sheet you drew earlier (three boxes, black mage with the steel dagger with the brass crossguard; the full version, not the green-rod copy). Edit that sheet. Keep box 1 (THRUST DRAW) and box 2 (THRUST LUNGE) exactly as they are, pixel for pixel. Redraw only box 3 (THRUST RECOVER).
+
+Problem: box 3 is currently an exact copy of box 1. That is wrong. Box 3 is the moment just after the stab in box 2, when he pulls back and is ready again, so it must look clearly different from box 1.
+
+Draw box 3 like this:
+1. Feet: he is stepping back out of the lunge. His rear foot (on the right of the box) stays planted as in box 2. His front foot (on the left) has slid half-way back toward it, so his stance is narrower than in box 2 but wider than his shoulders. Both boots are flat on the ground line.
+2. Body: torso upright, leaning very slightly back, away from the enemy on the left, weight over the rear foot.
+3. Dagger arm (the same arm and hand that stabs in box 2): pulled back in, elbow bent at about a right angle and held beside his ribs, the fist at chest height in front of his body. The dagger points straight forward at the enemy, level, its point to the left, its blade fully visible in front of the robe. It does NOT lie diagonally across his body as in box 1.
+4. Other arm: empty gloved fist raised in front of his chest as a guard, slightly behind the dagger hand.
+5. The dagger is the same dagger as in boxes 1 and 2, in the same hand, his fingers wrapped round the brown grip.
+6. He has exactly two arms, each coming from its own shoulder, with gold cuffs and brown gloves as in the other boxes.
+
+Keep the same size as box 1 (hat tip and boots at the same heights), the same colours and pixel style, his feet on the same ground line, and a flat pure magenta background with no text, boxes or effects.

@@ -1,0 +1,9 @@
+Draw the same WARRIOR you drew above, at the same size and in the same style, with the same sword and the same round shield. The attached image is a new pose model: three boxes in a row: a one-handed sword slash. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+THE HAND RULE: the sword is always in his LEFT-side hand; the shield is always on his RIGHT-side arm. They never swap.
+
+1. SLASH WIND: the wind-up: weight back on the rear foot, the sword raised back high over his shoulder in the left-side hand; the shield held forward.
+2. SLASH STRIKE: the cut at impact: lunging far left, the front knee bent, the blade swept down and forward to the left at waist height; the shield pulled in to his chest.
+3. SLASH FOLLOW: the follow-through: the blade carried on past, low across the front of his body and pointing down to the right; the shield still on the right-side arm.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

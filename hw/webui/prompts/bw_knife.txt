@@ -1,0 +1,11 @@
+Draw the same black wizard you drew above, at the same size and in the same style (purple pointed hat with the silver band, black shadowed face with two yellow eyes, deep-purple robe with silver trim, BARE tan hands, dark purple boots). The attached image is another FINISHED sheet of the blue black mage: three figures: a dagger thrust. Redraw it as the black wizard, in exactly the same way as before.
+
+1. Keep every figure exactly where it is in the attached image, at the same size, with the same body pose, leg positions, lean and feet on the same ground positions.
+2. Keep the dagger in exactly the same hand, at the same angle and in the same place as in the attached image, figure by figure. "Left-side" means the hand nearer the LEFT edge of the image; "right-side" means the hand nearer the RIGHT edge.
+3. Change only his looks: the blue coat becomes his purple robe with silver trim, the brown gloves become bare tan hands, the brown boots become dark purple boots, the hat becomes his purple hat with the silver band. The dagger stays a short steel dagger with a brass crossguard and a brown grip.
+4. Figure by figure:
+   - Figure 1 (DRAW): the dagger held low in the LEFT-side hand beside his body, blade pointing DOWN; the right-side hand an empty fist at the chest.
+   - Figure 2 (LUNGE): lunging left, the LEFT-side arm straight out, the dagger level, point leading to the left; the right-side hand an empty fist at the chest.
+   - Figure 3 (RECOVER): stepping back upright, the LEFT-side arm out at chest height, the dagger level with its point to the left; the right-side hand an empty fist at the chest. This figure stands taller than figure 2 and its feet are closer together.
+5. Every figure has exactly two arms, each from its own shoulder, and exactly two legs and two boots. No figure is a copy of another unless I say so.
+6. Crisp pixel art in the same pixel size, on a flat pure magenta (#FF00FF) background, with no text, labels, boxes, lines, shadows or effects.

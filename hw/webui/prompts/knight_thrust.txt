@@ -1,0 +1,9 @@
+Draw the same KNIGHT you drew above, at the same size and in the same style, with the same sword and the same round shield. I attached two images. The SECOND attached image is a new pose model: three boxes in a row: a one-handed thrust. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+Instead of the sword he now holds the rapier in the FIRST attached image: a slim straight steel blade with a gold cup guard. THE HAND RULE: the rapier is always in his LEFT-side hand; the shield is always on his RIGHT-side arm. They never swap.
+
+1. THRUST DRAW: drawing back: the rapier pulled back beside his ribs in the left-side hand, elbow bent, the point aimed left at the enemy; the shield forward.
+2. THRUST LUNGE: the stab at full reach: lunging far left, the left-side arm straight out, the rapier level with its point leading.
+3. THRUST RECOVER: stepping back upright, feet closer together than in box 2, the rapier pulled in at chest height, point still toward the enemy. This box is NOT a copy of box 1: he stands taller and the blade is level, not drawn back.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

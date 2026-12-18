@@ -1,0 +1,13 @@
+Edit the unarmed punch sheet you just drew (three boxes, black mage, no weapon). Keep box 1 (PUNCH CHAMBER) and box 2 (PUNCH JAB) exactly as they are, pixel for pixel. Redraw only box 3 (PUNCH RECOVER).
+
+Problem: box 3 is currently an exact copy of box 1. That is wrong. Box 3 is the moment just after the jab in box 2, when he pulls back into a guard, so it must look clearly different from box 1.
+
+Draw box 3 like this:
+1. Feet: he is stepping back out of the lunge. His rear foot (on the right of the box) stays planted where it is in box 2. His front foot (on the left) has slid half-way back toward the rear foot, so his stance is narrower than in box 2 but still wider than his shoulders. Both boots are flat on the ground line.
+2. Body: torso upright, leaning very slightly back, away from the enemy on the left. His weight is over the rear foot. The robe hangs straight down.
+3. Punching arm (the arm that is fully stretched out in box 2): pulled back in, elbow bent sharply and tucked against the ribs, fist raised in front of his chin.
+4. Other arm: fist held forward at shoulder height in front of his chest, elbow bent, as a guard.
+5. Both fists are clearly visible in front of the body, close together, at chest-to-chin height. Neither fist is down at the hip (that is box 1's pose).
+6. He has exactly two arms, each coming from its own shoulder, with gold cuffs and brown gloves as in the other boxes.
+
+Keep the same size as box 1 (hat tip and boots at the same heights), the same colours and pixel style, his feet on the same ground line, and a flat pure magenta background with no text, boxes or effects.

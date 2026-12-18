@@ -1,0 +1,13 @@
+That image is wrong: it is a copy of the WALK sheet you drew before, not the run. Look again at the RUN sheet I attached with my last message (the red warrior running) and redraw it as the knight. Do not reuse the walk drawing.
+
+What is different in a run, and must show in every figure:
+- He leans FORWARD toward the left, his head ahead of his hips, much more than in the walk.
+- His legs are far apart and bent hard at the knee. In each figure one boot is KICKED UP HIGH BEHIND HIM, its sole facing the right edge of the image, up at the height of his other knee or higher, exactly as in the warrior's run sheet.
+
+Figure by figure, copying the warrior's legs exactly:
+- Top-left (STRIDE A): the front boot planted on the ground under the left of his body; the back boot kicked up high behind him at the right, knee bent sharply.
+- Top-right (FLIGHT A): both boots OFF the ground, knees bent; one boot tucked up behind, the other reaching forward under him.
+- Bottom-left (STRIDE B): the same as STRIDE A but with the OTHER leg in front: the leg kicked up behind in STRIDE A is now the planted front leg.
+- Bottom-right (FLIGHT B): both boots off the ground, with the OTHER leg tucked up behind compared with FLIGHT A.
+
+Keep everything else as before: the knight's looks (silver plate, plumed helm, blue scarf, blue tabard, long blue cape that never covers a hand, the sword or the shield, brown gloves and boots); the sword low in the LEFT-side hand slanting down to the lower left; the round steel shield on the RIGHT-side arm; exactly two arms, two legs and two boots; the same size and pixel style; a flat pure magenta (#FF00FF) background with no text, lines or shadows.

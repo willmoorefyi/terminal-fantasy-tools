@@ -1,0 +1,10 @@
+Draw the same WARRIOR you drew above, at the same size and in the same style, with the same sword and the same round shield. The attached image is a new pose model: a walk pose model: a grey mannequin in four labelled boxes in a 2 x 2 grid. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+Copy the mannequin's legs in each box exactly: the four boxes are four different moments of one walking step, so the feet alternate. The grey mannequin is only a pose diagram: draw the hero in his own colours. THE HAND RULE: the sword is always in his LEFT-side hand; the shield is always on his RIGHT-side arm. They never swap. While walking the sword is carried low beside him in the left-side hand, point down and forward, and the shield is held at his side on the right-side arm. His far leg and boot are a little darker, partly behind the body.
+
+1. CONTACT (top-left): his front leg a full stride forward, heel down; his back leg behind, heel up, toe on the ground. Both feet on the ground line, legs apart, so his head is lower than in boxes 2 and 4.
+2. PASSING (top-right): standing on his straight front leg, foot flat; the other knee bent forward, that foot lifted off the ground passing the ankle. His head is higher than in boxes 1 and 3.
+3. CONTACT (bottom-left): the OTHER leg a full stride forward from box 1, heel down; the first leg behind, heel up. Legs apart, head lower.
+4. PASSING (bottom-right): standing on the other straight leg; the first knee bent forward, that foot lifted. Head higher.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

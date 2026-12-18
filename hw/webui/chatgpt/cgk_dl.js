@@ -1,0 +1,1 @@
+async (page) => { const p = page.context().pages().find(x=>x.url().includes('chatgpt')); await p.locator('img[alt*="enerated"]').last().click(); await p.waitForTimeout(1500); await p.getByRole('button',{name:/Download/i}).first().click(); await p.waitForTimeout(5000); await p.getByRole('button',{name:/Close viewer/i}).first().click().catch(()=>{}); return 'dl'; }

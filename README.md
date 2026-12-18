@@ -21,6 +21,8 @@ The split:
 | `packs/` | The pack builders (`build_*`), the town-house importer and build step, the Cornelia Castle composers |
 | `msr/` | Pass MSR (monster redraw) helpers: batch wait, cut, approve, compare, the integration gates `int.sh` |
 | `hw/` | Pass HW (hero redraw) import and fix-pack tools |
+| `hw/sword_eval/`, `hw/fam_eval/` | Pass HW blind-evaluation harnesses (swords; every weapon family): units, parity, packets, rubric, aggregation. `hw/sword_eval/snapshot_diff.py` is the `--engine` of the game's `hero_hw_gates.py check` (G11). Rounds and snapshots stay in `$TF_WIP_DIR/hw/sword-v1/` |
+| `hw/handoff/` | Pass HW designs and the rulings R1-R25 (`hw/handoff/README.md`) |
 | `nightly/` | `nightly-verify.sh` and `nightly-install.sh` (the launchd agent `dev.ffgame.verify`) |
 | `specs/` | The art framework, pack READMEs and prompt templates (`specs/README.md`) |
 | `research/steps/` | The scripts that measured FF1's steps and this game's against them (pass S1) |

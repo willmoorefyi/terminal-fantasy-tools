@@ -1,0 +1,11 @@
+Draw a NEW picture (do not edit the previous one): the same warrior, same size, style and colours, in TWO figures side by side on a flat pure magenta (#FF00FF) background, both facing LEFT and running. These are the other half of his running stride, so his legs are the opposite of the run sheet you just drew.
+
+THE HAND RULE: the sword is in his LEFT-side hand (nearer the left edge of the image), carried low and pointing forward-down; the shield is on his RIGHT-side arm. Never swap them.
+
+Leg colours: his NEAR leg (on the viewer's side) is drawn in his normal dark-blue trousers and brown boot; his FAR leg (behind his body) is drawn noticeably darker, almost black-blue with a dark brown boot, and wherever the legs cross the near leg is drawn ON TOP of the far leg.
+
+Figure 1 (left), LANDING: the FAR (darker) leg is planted under him, knee bent, foot flat on the ground. The NEAR leg (normal colours) is kicked up behind him, its knee bent, its boot raised behind his back and drawn IN FRONT of the far leg. Leaning forward.
+
+Figure 2 (right), FLIGHT: both feet off the ground, body higher than figure 1. The NEAR leg (normal colours) has its knee driven high and forward in front of his body, its boot hanging under the knee. The FAR (darker) leg is stretched back and down behind him, pushing off.
+
+Each figure has exactly two arms, two legs and two boots. Crisp pixel art, no text, labels, box lines, ground lines, shadows or effects.

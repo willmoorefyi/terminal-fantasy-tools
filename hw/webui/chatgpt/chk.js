@@ -1,0 +1,1 @@
+async (page) => { await page.mouse.wheel(0,8000); await page.waitForTimeout(800); await page.screenshot({path:'.playwright-mcp/kn_chk.png'}); const t=await page.locator('body').innerText(); return (t.match(/Limit reached|Resets[^\n]*|tool call|encountered an error|hard time/gi)||[]).join('|') + ' thinking=' + /Stop response/i.test(t); }

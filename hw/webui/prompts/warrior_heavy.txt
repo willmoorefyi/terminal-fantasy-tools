@@ -1,0 +1,9 @@
+Draw the same WARRIOR you drew above, at the same size and in the same style, with the same sword and the same round shield. I attached two images. The SECOND attached image is a new pose model: three boxes in a row: a heavy two-handed axe chop. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+Instead of the sword he now holds the axe in the FIRST attached image: a heavy steel axe head on a long wooden handle. He grips it in BOTH hands, the left-side hand nearer the head. The round shield stays strapped to his RIGHT-side forearm in every box.
+
+1. HEAVY RAISE: the axe raised high overhead in BOTH hands, the head at the top behind him, weight back.
+2. HEAVY STRIKE: the axe brought down hard in front, lunging left, both hands on the handle, the head level with his knees at the far left.
+3. HEAVY FOLLOW: the follow-through: bent forward, the axe head low near the ground in front at the left.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

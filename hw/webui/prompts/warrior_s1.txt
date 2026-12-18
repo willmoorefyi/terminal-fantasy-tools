@@ -1,0 +1,22 @@
+I am making battle sprites for a pixel-art RPG. I attached four images.
+
+Image 1 is my hero, the WARRIOR: a young swordsman with spiky brown hair and no helmet; a polished steel breastplate and pauldrons over a red tunic; red cloth at the waist with a brown belt; brown leather gloves; dark grey trousers; tall brown boots; a round steel shield. This is how he must look in every figure. Ignore what he holds in image 1.
+Image 2 is his sword: a long straight steel blade, a gold crossguard and a dark wrapped grip with a gold pommel. Draw exactly this sword, about as long as his leg.
+Image 3 is his round steel shield (look at the shield only).
+Image 4 is a pose model: the same hero drawn in nine labelled boxes with the pose written under each box. It shows the body position and where the shield is.
+
+Draw the WARRIOR of image 1 in each box of image 4: copy the model's body position, lean and legs exactly, follow the note under the box, keep each figure the same size and in the same place as the model in its box, its feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+THE HAND RULE (most important): the SWORD is always in his LEFT-side hand. The SHIELD is always strapped to his RIGHT-side arm. They never swap, in any box.
+
+1. READY: battle stance, knees bent; the sword in the left-side hand held forward at chest height, point up and toward the enemy; the shield on the right-side arm raised in front of his chest.
+2. CAST: the right-side arm, with the shield on it, raised high above his head; the sword lowered in the left-side hand, point down near the ground.
+3. HURT: recoiling backward to the right, head thrown back, one foot lifted; the sword gripped low in the left-side hand; the shield arm flung out behind him.
+4. DOWN: lying flat on his front on the ground, limp, face down; the sword lies flat on the ground in front of him and NO hand holds it; the shield is still on his arm, lying on the ground.
+5. VICTORY: standing tall; the sword thrust straight up overhead in the left-side hand, point to the sky; the shield arm lowered at his side.
+6. KNEEL: down on one knee, head low, panting; the sword point planted in the ground in front of him, his left-side hand on the hilt, leaning on it; the shield resting against his knee.
+7. READY GAUGE: a step forward, weight on the front foot; the sword raised in the left-side hand above the shoulder, ready to strike; the shield up in front.
+8. VICTORY B: relaxed and upright; the sword resting on his shoulder in the left-side hand, blade pointing back behind him; the shield arm at his side.
+9. DEFEND: crouched low behind the shield, held up in front of his face on the right-side arm; the sword low behind it in the left-side hand.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

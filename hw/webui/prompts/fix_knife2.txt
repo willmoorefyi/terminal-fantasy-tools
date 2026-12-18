@@ -1,0 +1,12 @@
+Edit the knife thrust sheet you just made (three boxes). Keep box 2 (THRUST LUNGE) exactly as it is, pixel for pixel. Redraw box 1 (THRUST DRAW) and box 3 (THRUST RECOVER), keeping their body, leg and hat positions as they are now, but fix which hand holds the dagger.
+
+Problem: the dagger changes hands during the attack. In box 2 he stabs with the arm on the LEFT side of the image (the arm stretched out toward the enemy, its sleeve coming from the left side of his chest). In boxes 1 and 3 the dagger is instead in the glove on the RIGHT side of the image. One attack must use one hand all the way through.
+
+Fix it like this:
+1. In boxes 1 and 3 the dagger is held only in the LEFT-side hand, the same hand that stabs in box 2. Follow that arm from its shoulder on the left side of his chest to its glove, and put the dagger in that glove, his fingers wrapped round the brown grip.
+2. Box 1 (draw): the left-side arm is pulled back, its elbow bent and held low beside his ribs, its fist at waist height in front of the robe. The dagger in that fist is level with its point to the left, toward the enemy, ready to stab. The right-side hand is an empty fist, held in front of his chest.
+3. Box 3 (recover): the left-side arm is bent with its fist at chest height in front of his body, the dagger level and pointing left at the enemy. The right-side hand is an empty fist raised as a guard near his chin.
+4. The right-side hand holds nothing in boxes 1 and 3: no dagger, no grip, no guard.
+5. He has exactly two arms in every box, each coming from its own shoulder, with gold cuffs and brown gloves.
+
+Keep the same dagger (steel blade, brass crossguard, brown grip), the same size, colours and pixel style, the feet on the same ground line, and a flat pure magenta background with no text, boxes or effects.

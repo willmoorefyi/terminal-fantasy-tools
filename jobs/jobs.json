@@ -4413,5 +4413,16 @@
    "4_layout_guide.png"
   ],
   "submitted": "2026-12-15 19:01"
+ },
+ "bm-walk-v1": {
+  "pack": "/Users/wlmmoor/personal/terminal-fantasy-wip/packs/chatgpt-bm-walk",
+  "files": [
+   "prompt.txt",
+   "1_hero.png",
+   "2_staff.png",
+   "3_sheet1.png",
+   "4_walk_model.png"
+  ],
+  "submitted": "2026-12-16 19:18"
  }
 }

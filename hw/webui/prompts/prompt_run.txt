@@ -1,0 +1,14 @@
+The walk you drew in your third brown-staff sheet (the one with his right boot lifted in box 2) is approved. Now draw him running.
+
+The attached image is a run pose model: a grey mannequin in four labelled boxes, with each pose written under its box. Draw the same black mage, at the same size, in the same pixel style, colours and three-quarter angle as that approved walk sheet, in one picture with four boxes in a 2 x 2 grid laid out exactly like the attached model (box 1 and box 2 on top, box 3 and box 4 below). Each figure is the same size and in the same place as the mannequin in its box.
+
+These are four different moments of one running stride. Every box is a different pose: copy the grey mannequin's pose in each box exactly, its legs, arms, lean and body height. Do not reuse one drawing for another box.
+
+1. LANDING: leaning forward; his LEFT foot (nearest the viewer) lands flat on the ground line under him, knee bent; his RIGHT leg kicked up behind, foot off the ground. Left arm pumped back, bent at the elbow.
+2. FLIGHT: both feet off the ground, with magenta under both boots; his RIGHT knee driven high and forward, his LEFT leg stretched back pushing off. Left arm pumped forward, bent. His whole body is higher than in boxes 1 and 3.
+3. LANDING: leaning forward; his RIGHT foot (far side) lands flat on the ground line under him, knee bent; his LEFT leg kicked up behind, foot off the ground. Left arm pumped forward, bent.
+4. FLIGHT: both feet off the ground, with magenta under both boots; his LEFT knee driven high and forward, his RIGHT leg stretched back pushing off. Left arm pumped back, bent. His whole body is higher than in boxes 1 and 3.
+
+The grey mannequin is only a pose diagram: draw the black mage in his own colours. He holds the staff in his RIGHT hand only, in all four boxes, tilted forward as he runs, never across his body in both hands; his other arm pumps freely. His robe flies back with the run; both boots show below the hem in every box. His far leg, far boot and far arm are a little darker, in shadow, partly behind the body. Do not squash or stretch him: he keeps the same proportions in every box.
+
+Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background. No shadow under him, no box lines, no ground line, no text or labels: only the character on the plain magenta background.

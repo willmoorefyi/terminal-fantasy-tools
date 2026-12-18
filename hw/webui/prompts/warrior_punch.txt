@@ -1,0 +1,9 @@
+Draw the same WARRIOR you drew above, at the same size and in the same style, with the same sword and the same round shield. The attached image is a new pose model: three boxes in a row: an unarmed punch. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+He holds NO weapon now: his left-side hand is a bare gloved fist. The round shield stays on his RIGHT-side arm.
+
+1. PUNCH CHAMBER: the left-side fist pulled back to his hip; the shield arm guarding in front.
+2. PUNCH JAB: lunging left, the left-side arm straight out, bare fist leading; the shield arm held in.
+3. PUNCH RECOVER: stepping back upright, the left-side fist raised in guard at chest height beside the shield. This box is NOT a copy of box 1: the fist is up at the chest, not at the hip.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.

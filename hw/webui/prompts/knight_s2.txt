@@ -1,0 +1,10 @@
+Draw the same KNIGHT you drew above, at the same size and in the same style, with the same sword and the same round shield. The attached image is a new pose model: four boxes in a 2 x 2 grid. Draw him in each box with the model's body position, lean and legs exactly, the note under each box, each figure the same size and in the same place as the model, feet on the box's ground line. "Left-side" means the hand or arm nearer the LEFT edge of the image; "right-side" means the one nearer the RIGHT edge. He faces LEFT, toward the enemies.
+
+THE HAND RULE: the sword is always in his LEFT-side hand; the shield is always on his RIGHT-side arm. They never swap.
+
+1. OFFHAND (top-left): a shield bash: lunging left, the RIGHT-side arm thrust forward across his body so the shield faces the enemy at the far left; the sword pulled back low in the left-side hand.
+2. CHANT B (top-right): casting, leaning in; the RIGHT-side hand, with the shield on that arm, pushed out open toward the enemies; the sword held upright in the left-side hand, point up.
+3. ITEM (bottom-left): standing; holding up a small red potion bottle in the RIGHT-side hand (the shield still on that forearm); the sword low in the left-side hand, point down.
+4. EVADE (bottom-right): dodging back to the right, one foot lifted off the ground; the sword held out to the side in the left-side hand; the shield raised.
+
+Every figure has exactly two arms, each from its own shoulder, two legs and two boots. Every figure is a different pose: never copy one figure into another box. Draw it as crisp pixel art on a flat pure magenta (#FF00FF) background, with no text, labels, box lines, ground lines, shadows or effects.
