@@ -1,6 +1,24 @@
-# Hero battle sprites through the ChatGPT web UI (rev 3.1, 2026-12-17)
+# Hero battle sprites through the ChatGPT web UI (rev 3.2, 2026-12-17)
 
 How to draw a hero class's battle sheets with ChatGPT through playwright-chrome, and how to prove each render is right before it is imported. It is the art half of pass HW (`ff-game/docs/HERO_WEAPON_PLAN.md`): it produces the drawn keys and the weapon-marker copies that `hero_hw.py` imports. Section 9 compares what this process draws with what the HW plan requires.
+
+## 0. Rev 3.2 rulings (user, 2026-12-17 evening; they override anything below that disagrees)
+
+1. **Rods replace the solver for every hero.** The solver hold tables (`hero_hw_hold/`, the sword / staff / haft groups) are not used for a class once its rod copies are imported; the code stays on `hw` unused until the knight import shows what the bridges need.
+2. **One rod copy per weapon type the class can equip, never shared.** Every weapon-holding sheet (S1, S2, walk, run as well as the attack sheets) gets a rod copy for each rod type the class's gear reaches (`npm run hero-profiles` lists the families). The rod types:
+   - short blade: knife;
+   - slashing blade: sword, katana;
+   - stabbing / fencing blade: rapier;
+   - heavy: great sword, axe, hammer;
+   - pole: staff;
+   - special: nunchaku.
+   Claw has no rod: it plays the punch keys. Per non-attack sheet: warrior / knight 5, ninja 6, thief 3, monk / master 3, white mages 3, black mages 3, red mages 5 (188 rod copies over the 12 classes' four sheets; rev 3.1 assumed 48). In the game the rod's green and cyan are made transparent and the real weapon is drawn there. This supersedes 9.3 item 5 ("one carry for every weapon") and section 2's one rod copy per sheet.
+3. **Body once, grips many (proposed, to settle in the knight import).** The hero's body is cut from one rod copy; the other rod copies of the same drawing give only grip, angle and length, so they must pass 6.5's 2 % check against the drawing. A pose whose hand must differ for a weapon (a staff held at its middle) gets its own drawing.
+4. **A rod copy is always made from the adopted drawing.** The importer cuts the rod copy, so after any fix, recolour or frame swap of a drawing its rod copies are made again (`classes/mkrod.sh`, a new chat with the adopted sheet attached). The thief's run rod still had the old dark legs after the recolour.
+5. **The hip line decides which leg leads (replaces 6.3's "which thigh crosses in front").** The near hip hides the far hip, so follow the line that leaves the tunic into a thigh: if it proceeds FORWARD the near leg is the forward leg; if it proceeds DOWN AND BACK into the trailing leg, the forward leg is the far leg. Blind test on the thief run (5 frames): this rule matched the user on 4 and was "unclear" on 1 (a stride whose hem covers both hip joins), never contradicting; the thigh-overlap rule got one wrong. Confidence was 0.3-0.6, so the trace is a first pass:
+   - **flag for the user's manual review** any walk / run frame under 0.6, any disagreement between reviewers, and any cycle whose confident frames do not alternate; show the traced line on the frame;
+   - prompts ask for the tunic hem to stop above the hip join on walk and run sheets, so the line is drawn.
+6. **One frame per chat fixes a leg (10.1, proven on the thief run's FLIGHT B).** Attach the frame to redraw, the mannequin box whose legs are wanted (cropped, no caption), one frame of the same hero where that leg arrangement already shows, and the look sheet; say only the legs change and describe both thighs by where they join the pelvis. The upper body and the weapon came back unchanged at the first try; the figure is scaled back by the canvas ratio and pasted at the old figure's top-left (`/tmp` scripts of the session; write `classes/assemble.py` from them at the next use). Do not ask for thicker legs in a follow-up: the redraw fused both legs into one mass (rejected by the user).
 
 ## 1. Why ChatGPT, and what was learned
 
@@ -282,7 +300,7 @@ A class draws the profiles its gear can reach. Bludgeon draws nothing and plays 
 | knight | slash, heavy, thrust, punch | + bludgeon, punch with claw | **complete**: S1, S2, walk, run (Gemini); slash, heavy, thrust, punch, rods for run, slash, heavy and thrust (ChatGPT) |
 | black mage | slash, thrust, punch | + bludgeon | **complete** (Gemini): S1, S2, walk, run, S3 (two-hand staff swing), knife thrust, slash, punch. The walk rod is the old thick marker and needs a thin-rod redo |
 | black wizard | slash, thrust, punch | + bludgeon, punch with claw | **complete** (Gemini): S1, S2, S3, walk, run, knife, slash, punch, with rods. The first knife figure's rod has a small kink |
-| thief | slash, thrust, punch | | **drawn, awaiting the user's sign-off** (ChatGPT): s1, s2, walk (walk3_a), run (recoloured), slash (new, slash3_b), thrust, punch, with rods. Committed on `hw` 5568e430 with the old slash and run; the new slash and run are in `$TF_WIP_DIR/packs/chatgpt-thief/out/`, not committed |
+| thief | slash, thrust, punch | | **complete for the slashing rod, user-approved, on `hw`** (ChatGPT): s1, s2, walk (walk3_a), run (the recolour with FLIGHT B redrawn alone, far leg leading; whole-sheet rod copy), slash (slash3_b), thrust, punch. Knife and fencing rod copies of S1, S2, walk and run still to make (section 0.2) |
 | ninja | slash, heavy, thrust, flail, punch | + bludgeon, claw | **committed** on `hw` ca522104 (user-approved): s1, s2, walk (walk_a), slash, heavy (heavy_v1), thrust, flail (F3 fix), punch, with rods. **Run open**: every render fails (6.3); claw check on punch not yet done |
 | monk / master | slash, flail, punch | + bludgeon | not started (15 each) |
 | white mage / white wizard | slash, heavy, punch | + bludgeon | not started (15 each, with the staff swing) |
@@ -296,7 +314,7 @@ About 94 renders are left for the six classes not started (monk and master 30, w
 2. **The marker (done 2026-12-17, D-HW41).** `hero_hw.py record --marker rod` reads the full rod through `gen/hero_grip_rod.py` (section 8); on branch `hw-rod`, not yet merged.
 3. **The carry hand (decided 2026-12-17).** Near or far, chosen per class, the same in its walk and run (warrior: far; mages: near). The walk spec's "far hand" default becomes "the class's carry hand".
 4. **Staff swing (decided 2026-12-17: keep).** A drawn two-handed `staff` profile for the six mage classes, through a class override (`classes.<id>.override: {staff: staff}`); the black mages' S3 is its first use. The other staff users play staves on the slash keys.
-5. **One carry for every weapon (decided 2026-12-17).** One carry per class for now; one-off second walks later where a weapon looks wrong in the game.
+5. **One carry for every weapon: superseded by section 0.2** (a rod copy per equippable rod type on every weapon-holding sheet).
 6. **Claw grips.** Checked on every claw class's punch sheet (section 6.1); passed on the knight; still to do for the ninja, black wizard and red wizard.
 7. **The nunchaku's rod.** The rod marks only the stick in the hand, because the importer places the weapon as one rigid sprite by a grip point and one angle; the chain and the swinging stick are already in the weapon's own drawn frames (HW 2.5), and a bent chain has no single line to measure. This is how the rod is drawn, not a limit on the pose.
 8. **Hurt.** Our S1 sheets draw a weapon in HURT; the importer stows it there (`stow: true`).
@@ -312,7 +330,7 @@ The importer reads the full rod (9.3 item 2, branch `hw-rod`). The decisions are
 
 Where the work stands: the thief and ninja are drawn; the user picks from `$TF_WIP_DIR/review/chatgpt-classes/compare/index.html` (built by `hw/webui/check/compare_all.py`; add each new version's trace result to its `NOTES`). Ninja committed except its run; thief waits for sign-off on its new slash and recoloured run. The six classes left (monk, master, white mage, white wizard, red mage, red wizard) wait for the user's go-ahead and use rev 3.
 
-### 10.1 Experiment A: the run drawn one figure per chat (first to try, on the ninja run)
+### 10.1 Experiment A: the run drawn one figure per chat (worked on the thief's FLIGHT B, section 0.6; next the ninja run)
 
 Why: in a 2 x 2 sheet ChatGPT draws one pose four times with small changes, so hand and leg rules per figure are not kept (6.3). Rewording has not helped in five renders.
 
@@ -332,7 +350,8 @@ Why: in a 2 x 2 sheet ChatGPT draws one pose four times with small changes, so h
 
 ### 10.3 Carry-overs
 
-- Thief: commit after sign-off (`classes/commit_class.py thief slash run`, which also appends `hwc_renders.yaml`); the reviewer read both thief and ninja runs as leading with the same thigh in both FLIGHT frames: re-check the thief run with the 10.1 method if the user agrees.
+- Thief: done (section 9.2). `classes/commit_class.py` appends a second `<class>:` block to `hwc_renders.yaml` when the class is already there: merge it by hand (a duplicate key).
+- Order agreed with the user: the ninja run; the knight imported end to end with per-type rods (its 16 missing rod copies first); monk and master; the four mages; the per-type rod backfill of warrior, thief, ninja and the black mages; import all 12; integrate.
 - Ninja: claw check on its punch sheet (6.1 Claws).
 - Earlier: the black mage walk's thin-rod redo; the knight thrust's 84 px lunge; white_wizard G14 (staff / haft); the ninja S1 / S2 blade clipping its cell; the DEFEND rod split.
 - Nothing of this is recorded in `hero_hw.yaml` yet (section 8 import), and the tools repo changes (`cg_classes.py`, this spec, `check/compare_all.py`, `classes/`) are uncommitted: ask the user before committing the tools repo.
