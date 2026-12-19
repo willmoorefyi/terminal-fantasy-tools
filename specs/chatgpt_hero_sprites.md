@@ -1,4 +1,4 @@
-# Hero battle sprites through the ChatGPT web UI (rev 3.2, 2026-12-17)
+# Hero battle sprites through the ChatGPT web UI (rev 3.3, 2026-12-18)
 
 How to draw a hero class's battle sheets with ChatGPT through playwright-chrome, and how to prove each render is right before it is imported. It is the art half of pass HW (`ff-game/docs/HERO_WEAPON_PLAN.md`): it produces the drawn keys and the weapon-marker copies that `hero_hw.py` imports. Section 9 compares what this process draws with what the HW plan requires.
 
@@ -356,3 +356,14 @@ Why: in a 2 x 2 sheet ChatGPT draws one pose four times with small changes, so h
 - Earlier: the black mage walk's thin-rod redo; the knight thrust's 84 px lunge; white_wizard G14 (staff / haft); the ninja S1 / S2 blade clipping its cell; the DEFEND rod split.
 - Nothing of this is recorded in `hero_hw.yaml` yet (section 8 import), and the tools repo changes (`cg_classes.py`, this spec, `check/compare_all.py`, `classes/`) are uncommitted: ask the user before committing the tools repo.
 
+## 11. The new classes: the rod-first route (rev 3.3, 2026-12-18)
+
+The 52 new classes (each a `copyOf` one classic class) are not drawn by sections 2 to 4. Their route is `ff-game/docs/HERO_NEW_CLASS_ART_PLAN.md` (its section 0, the user's decisions N1 to N5, wins) and its tooling is `hw/webui/newclass/` (README there). What differs from the classic route:
+
+- **No real-weapon drawing (N4).** The first render of a sheet is the rod drawing: the hero holds the marker rod of the class's base type (sword or pole, the model's recipe), at a length and fist place stated in the prompt, since there is no drawn weapon to measure it against (a departure from 0.4 and 6.5). The second render, in the same chat, is the bare copy (every rod removed, fists closed). The body of every key comes from the bare copy and the grips from the rod drawing.
+- **Sheets:** A (3 x 3 static, section 2's S1), W (2 x 2 walk), C (3 x 3, three attack profiles, one per row), D (the four action keys, plus the punch row for a class with four or more drawn profiles), E (the flail row of a ninja copy). No run sheet (N5): the run keys play the walk keys faster.
+- **A rod copy per weapon type (N1, 0.2 stands)** on sheets A, W and D: a copy of the rod drawing with only the rod's length and grip changed (0.3). A promoted class may drop types on its card, never the slashing blade.
+- **The promoted class is drawn from the base's accepted drawing (N2):** "the same figures, the same poses, redrawn"; the keys the base does not draw take their pose from the promoted class's own model.
+- **The per-pair card** (`newclass/cards/<base>.yaml`, `card.py`) is agreed with the user before the renders: model, profiles, rod types, personality lines, motion overrides, painted props, the signature weapon kept or dropped (N3), the cell size, what the promoted class changes.
+- **Inputs:** `guide.py` composes the pose guide from the classic model's approved hw cells with rods drawn at the recorded grips, the layout and the look image; `prompt.py` writes the prompts and the senders.
+- **Checks before the next render:** `checks.py layout` (count, boxes, feet within 6 px), `checks.py rods` (one straight rod per holder, none on HURT and punch, length within 15 % of the stated one), `checks.py bare` (the copy scaled to the drawing by nearest, at most 2 % changed outside the rod band and fist boxes, no green or cyan left, boxes within 2 px). Sections 5 to 7 (running it, the joint trace, the hip line, judging a render whole, fixes) apply unchanged.

@@ -1,9 +1,13 @@
-"""rodcheck.py drawing rod out: share of changed px outside a 20 px band round the rod and the old weapon."""
+"""rodcheck.py drawing rod out: share of changed px outside a 20 px band round the rod and the old weapon.
+A copy on another canvas is scaled to the drawing by nearest first. No game code is imported (rodcheck2.py and figs.py
+read the cutter from the main checkout, TF_GAME_REPO, default ~/personal/ff-game). The new-class route's copy check is
+../newclass/checks.py bare."""
 import sys
 import numpy as np
 from PIL import Image
-a = np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(int); b = np.asarray(Image.open(sys.argv[2]).convert("RGB")).astype(int)
-if a.shape != b.shape: print("SIZE DIFFERS", a.shape, b.shape); sys.exit()
+A, B = Image.open(sys.argv[1]).convert("RGB"), Image.open(sys.argv[2]).convert("RGB")
+if A.size != B.size: print(f"copy {B.size} scaled by nearest to the drawing {A.size}"); B = B.resize(A.size, Image.NEAREST)
+a = np.asarray(A).astype(int); b = np.asarray(B).astype(int)
 g = (b[..., 1] > 200) & (b[..., 0] < 90) & (b[..., 2] < 120) | (b[..., 0] < 90) & (b[..., 1] > 200) & (b[..., 2] > 200)
 d = np.abs(a - b).max(2) > 60
 band = g.copy()

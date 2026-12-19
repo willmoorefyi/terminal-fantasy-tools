@@ -1,0 +1,240 @@
+"""The automatic checks of a new-class render (plan 4). Each prints PASS / FAIL per figure with its numbers and exits 1
+on any FAIL.
+
+  checks.py layout <render> <layout.json>
+      the planned number of figures; each figure inside its box; its feet within 6 render px of the row line
+      (the layout's planned line, else the median of its row's figures)
+  checks.py rods <rod drawing> <layout.json> [--base sword|pole] [--type <rod type>]
+      one rod per rod-holding figure; none on the keys that must have none; green #00FF00 / cyan #00FFFF nowhere
+      else; each rod straight; its length within 15 % of the stated length (the key's own type in the layout, else
+      --base; --type: every rod is that type, for a per-type copy; a rod whose butt ends inside the fist is
+      measured against the stated length less its butt stub)
+  checks.py bare <rod drawing> <bare copy> <layout.json>
+      the copy scaled to the drawing by nearest when the sizes differ; at most 2 % of a figure's px changed outside
+      its rod band and fist boxes; no green or cyan left; the figure's box within 2 px
+  checks.py recipe-layout <classic class> <job> <out.json>
+      a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
+
+A render on another canvas than the layout's is measured with the layout scaled to it.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import numpy as np
+import yaml
+from PIL import Image, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+
+FEET_PX, LEN_TOL, CHANGED_MAX, BOX_PX = 6.0, 0.15, 0.02, 2.0
+BIG = 0.15            # a piece this share of the largest is a figure (figs.py)
+RESIDUAL = 1.5        # native px: a rod's RMS distance from its own line (the importer's RESIDUAL_MAX)
+OFFLINE = 2.5         # native px off the line: not part of this rod (PIECE_SPREAD)
+MIN_PIECE = 2.0       # native px^2: smaller green / cyan is render noise
+BAND, FIST = 5.0, 9.0  # native px: the band round a rod, and the half side of a fist box, left out of the bare diff
+FIST_HALF = 2.0       # native px: half a fist along the rod (the importer's FIST_HALF)
+OWN = 8.0             # native px: a rod piece this close to a figure is that figure's (OWN_DROP)
+
+
+class Sheet:
+    def __init__(self, path, lay: dict, rgb: np.ndarray | None = None):
+        self.rgb = C.rgb_of(path) if rgb is None else rgb
+        self.lay = lay; h, w = self.rgb.shape[:2]
+        self.boxes, self.k = C.scaled_boxes(lay, (w, h))
+        self.ks = float(lay.get("scale", 4.0)) * self.k           # render px per native px
+        g, c = C.rod_masks(self.rgb); self.green, self.cyan, self.rod = g, c, g | c
+        fg = C.fg_mask(self.rgb)
+        self.body = fg & ~C.grow(self.rod, 2)
+        # a figure = a connected piece of the render (its rod included, so a rod across the body does not split it),
+        # sized and boxed by its body px only
+        lab, n = C.label8(fg); sz = np.bincount(lab[self.body], minlength=n + 1); sz[0] = 0
+        self.figs = []                                             # (key, [x0, y0, x1, y1], body px)
+        for i in [i for i in range(1, n + 1) if sz[i] >= BIG * sz.max()]:
+            ys, xs = np.nonzero((lab == i) & self.body)
+            self.figs.append((self.key_at(xs.mean(), ys.mean()), [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1], int(sz[i])))
+        self.figmask = np.isin(lab, [i for i in range(1, n + 1) if sz[i] >= BIG * sz.max()]) & self.body
+
+    def key_at(self, x, y) -> str:
+        def far(b):
+            return max(b[0] - x, 0, x - b[2]) + max(b[1] - y, 0, y - b[3])
+        return min(self.boxes, key=lambda k: far(self.boxes[k]))
+
+    def of(self, key):
+        return [f for f in self.figs if f[0] == key]
+
+    def crop(self, m, key):
+        b = [int(round(v)) for v in self.boxes[key]]
+        return m[max(0, b[1]):b[3], max(0, b[0]):b[2]]
+
+
+def rows(lay: dict) -> list[list[str]]:
+    if lay.get("k_groups"):
+        got = [k for r in lay["k_groups"] for k in r]
+        if sorted(got) == sorted(lay["keys"]):
+            return lay["k_groups"]
+    ks = sorted(lay["keys"], key=lambda k: lay["boxes"][k][1] + lay["boxes"][k][3]); out = [[ks[0]]]
+    for k in ks[1:]:
+        b, p = lay["boxes"][k], lay["boxes"][out[-1][-1]]
+        (out[-1].append(k) if (b[1] + b[3]) / 2 < p[3] else out.append([k]))
+    return out
+
+
+def no_rod_keys(lay: dict) -> set[str]:
+    figs = lay.get("newclass", {}).get("figures")
+    if figs:
+        return {k for k in lay["keys"] if not figs[k].get("rod")}
+    return {k for k, g in lay.get("grips", {}).items() if g in ("none", "fist")}
+
+
+def say(ok: bool, key: str, text: str) -> bool:
+    print(f"{'PASS' if ok else 'FAIL'} {key}: {text}"); return ok
+
+
+def layout(render, layp) -> bool:
+    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+    good &= say(len(s.figs) == len(lay["keys"]), "sheet", f"{len(s.figs)} figures, {len(lay['keys'])} planned ({s.rgb.shape[1]} x {s.rgb.shape[0]}, layout x{s.k:.3f})")
+    planned = lay.get("newclass", {}).get("feet", {}); ky = s.rgb.shape[0] / lay["canvas"][1]
+    for row in rows(lay):
+        bots = [f[1][3] for k in row for f in s.of(k)]
+        med = float(np.median(bots)) if bots else 0.0
+        for k in row:
+            f = s.of(k)
+            if len(f) != 1:
+                good &= say(False, k, f"{len(f)} figures in its box"); continue
+            b, box = f[0][1], s.boxes[k]
+            m = [b[0] - box[0], b[1] - box[1], box[2] - b[2], box[3] - b[3]]
+            line = planned[k] * ky if k in planned else med
+            d = b[3] - line
+            good &= say(min(m) >= 0 and abs(d) <= FEET_PX, k, f"inside its box by {min(m):.0f} px at the nearest side; feet {d:+.1f} px from the {'planned' if k in planned else 'row median'} line (limit {FEET_PX:.0f})")
+    return good
+
+
+def rod_lines(s: Sheet) -> dict[str, dict]:
+    """Per key: its rod pieces, the fitted line and what lies off it."""
+    lab, n = C.label8(s.rod); sz = np.bincount(lab.ravel(), minlength=n + 1)
+    near = {k: C.grow(s.figmask & box_mask(s, k), int(round(OWN * s.ks))) for k in s.boxes}
+    own: dict[str, list[int]] = {k: [] for k in s.boxes}
+    for i in range(1, n + 1):
+        if sz[i] < MIN_PIECE * s.ks ** 2:
+            continue
+        m = lab == i
+        touch = {k: int((m & near[k]).sum()) for k in s.boxes}
+        ys, xs = np.nonzero(m)
+        k = max(touch, key=touch.get) if max(touch.values()) else s.key_at(xs.mean(), ys.mean())
+        own[k].append(i)
+    out = {}
+    for k, ids in own.items():
+        if not ids:
+            out[k] = None; continue
+        main = max(ids, key=lambda i: sz[i]); ys, xs = np.nonzero(lab == main)
+        p = np.stack([xs, ys], 1).astype(float); c = p.mean(0)
+        d = np.linalg.svd(p - c, full_matrices=False)[2][0]
+        on, off = [main], []
+        for i in ids:
+            if i == main:
+                continue
+            yy, xx = np.nonzero(lab == i); q = np.array([xx.mean(), yy.mean()]) - c
+            (on if abs(q[0] * d[1] - q[1] * d[0]) <= OFFLINE * s.ks else off).append(i)
+        ys, xs = np.nonzero(np.isin(lab, on)); q = np.stack([xs, ys], 1) - c
+        t = q[:, 0] * d[0] + q[:, 1] * d[1]; perp = q[:, 0] * d[1] - q[:, 1] * d[0]
+        ts = np.sort(t); gaps = [(ts[j] + ts[j + 1]) / 2 for j in np.nonzero(np.diff(ts) > 3.0 * s.ks)[0]]
+        out[k] = {"c": c, "d": d, "t": t, "len": float(t.max() - t.min()), "rms": float(np.sqrt((perp ** 2).mean())),
+                  "cyan_t": t[s.cyan[ys, xs]], "off": [(i, int(sz[i])) for i in off], "px": int(len(t)),
+                  "marks": [float(t.min()), float(t.max())] + gaps}
+    return out
+
+
+def bbox(m: np.ndarray) -> list[int]:
+    ys, xs = np.nonzero(m)
+    return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if xs.size else [0, 0, 0, 0]
+
+
+def box_mask(s: Sheet, key: str) -> np.ndarray:
+    m = np.zeros(s.rod.shape, bool); b = [int(round(v)) for v in s.boxes[key]]
+    m[max(0, b[1]):b[3], max(0, b[0]):b[2]] = True
+    return m
+
+
+def rods(render, layp, base: str | None, typ: str | None) -> bool:
+    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+    dims = C.rod_dims(); figs = lay.get("newclass", {}).get("figures", {}); none = no_rod_keys(lay)
+    base = base or lay.get("newclass", {}).get("base_rod") or "sword"
+    lines = rod_lines(s)
+    for k in lay["keys"]:
+        r = lines[k]
+        if k in none:
+            good &= say(r is None, k, "no rod, as planned" if r is None else f"{r['px']} px of green / cyan on a key that holds no rod"); continue
+        if r is None:
+            good &= say(False, k, "no rod found"); continue
+        t = typ or (figs.get(k, {}).get("rod") if figs else None) or base
+        full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
+        want, how = min(((full, ""), (hid, ", butt hidden in the fist")), key=lambda w: abs(r["len"] / w[0] - 1))
+        dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
+        lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
+        tip = "no cyan tip" if not ct.size else "cyan at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() \
+            else "cyan at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else "cyan off the tip"
+        ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith("cyan at"))
+        good &= say(ok, k, f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (green / cyan off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "
+                           f"straight to {r['rms'] / s.ks:.2f} native px (limit {RESIDUAL}); length {r['len']:.0f} px = {r['len'] / s.ks:.1f} native, "
+                           f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
+    return good
+
+
+def bare(drawing, copy, layp) -> bool:
+    lay = json.loads(open(layp).read()); a = Sheet(drawing, lay); good = True
+    bi = Image.open(copy); size0 = bi.size
+    brgb = C.rgb_of(copy)
+    if brgb.shape != a.rgb.shape:
+        brgb = np.asarray(Image.fromarray(brgb).resize((a.rgb.shape[1], a.rgb.shape[0]), Image.NEAREST))
+    b = Sheet(None, lay, brgb)
+    print(f"drawing {a.rgb.shape[1]} x {a.rgb.shape[0]}, copy {size0[0]} x {size0[1]}" + (f" (scaled by nearest x{a.rgb.shape[1] / size0[0]:.3f})" if size0 != (a.rgb.shape[1], a.rgb.shape[0]) else ""))
+    skip = C.grow(a.rod, int(round(BAND * a.ks))); lines = rod_lines(a); half = int(round(FIST * a.ks))
+    for r in [x for x in lines.values() if x]:
+        for t in r["marks"]:
+            x, y = (r["c"] + t * r["d"]).round().astype(int)
+            skip[max(0, y - half):y + half + 1, max(0, x - half):x + half + 1] = True
+    diff = (np.abs(a.rgb.astype(int) - b.rgb.astype(int)).max(2) > 60) & ~skip
+    diff = np.asarray(Image.fromarray((diff * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0    # not 1-px outline flicker
+    for k in lay["keys"]:
+        fa, fb = a.of(k), b.of(k)
+        n = int(a.crop(a.body, k).sum()); ch = int(a.crop(diff, k).sum()); left = int(b.crop(b.rod, k).sum())
+        share = ch / max(1, n)
+        if len(fa) != 1 or len(fb) != 1:
+            good &= say(False, k, f"{len(fa)} figures in the drawing's box, {len(fb)} in the copy's"); continue
+        ba, bb = bbox(a.crop(a.figmask & ~skip, k)), bbox(b.crop(b.figmask & ~skip, k))      # the figure less its rod band and fists
+        box = max(abs(p - q) for p, q in zip(ba, bb))
+        ok = share <= CHANGED_MAX and left <= MIN_PIECE * a.ks ** 2 and box <= BOX_PX
+        good &= say(ok, k, f"changed outside the rod band and fist boxes {share:.1%} of {n} px (limit {CHANGED_MAX:.0%}); green / cyan left {left} px; figure box moved {box} px (limit {BOX_PX:.0f})")
+    return good
+
+
+def recipe_layout(cls: str, job: str, out: str) -> None:
+    r = yaml.safe_load((C.GEN / "hero_hw.yaml").read_text())[cls]
+    row = next(x for x in r["renders"] if x["job"] == job)
+    open(out, "w").write(json.dumps({"class": cls, "sheet": job, **row["layout"]}, indent=1) + "\n")
+    print(out, row["layout"]["keys"])
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    def opt(name):
+        if name in a:
+            i = a.index(name); v = a[i + 1]; del a[i:i + 2]; return v
+        return None
+    base, typ = opt("--base"), opt("--type")
+    if len(a) == 3 and a[0] == "layout":
+        ok = layout(a[1], a[2])
+    elif len(a) == 3 and a[0] == "rods":
+        ok = rods(a[1], a[2], base, typ)
+    elif len(a) == 4 and a[0] == "bare":
+        ok = bare(a[1], a[2], a[3])
+    elif len(a) == 4 and a[0] == "recipe-layout":
+        recipe_layout(a[1], a[2], a[3]); sys.exit(0)
+    else:
+        raise SystemExit(__doc__)
+    print("RESULT", "PASS" if ok else "FAIL")
+    sys.exit(0 if ok else 1)

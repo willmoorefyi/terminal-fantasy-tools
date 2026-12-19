@@ -1,0 +1,124 @@
+# The action plan of one pair (docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with the user before its renders.
+# Written by `card.py new`; lines starting with TODO are for a person. Check it with `card.py check <base>`.
+#   rod_types         the types that get a rod render (spec 0.2); a promoted class may list fewer, never without sword
+#   base_rod          the type of every sheet's first rod drawing (the model's recipe: sword or pole)
+#   attack_rods       the type each attack row of sheets C / E is drawn with
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   personality       one line per sheet / key group; they go into the prompt's pose paragraphs
+#   motion_overrides  rows to enter in weapon-motion.yaml: {family: profile}
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}]
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: hunter
+pair_sheet: user_art/hunter/battle_2026-11-26.png
+cell: [80, 80]
+cell_note: 'TODO: 80 x 80 fits, or oversize (wings, a lance); say which'
+classes:
+  hunter:
+    role: base
+    row: 0
+    name: Hunter
+    model: thief
+    profiles: [slash, thrust, punch]
+    families: [sword, katana, rapier, knife]
+    base_rod: sword
+    rod_types: [sword, knife, fencing]
+    attack_rods:
+      slash: sword
+      thrust: fencing
+    sheets:
+      A: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND]
+      W: [WALK_A, WALK_B, WALK_C, WALK_D]
+      C: [slash, thrust, punch]
+      D: [OFFHAND, CHANT_B, ITEM, EVADE]
+    rod_hand: LEFT
+    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    outfit:
+    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    palette:
+    - {hex: '#171217', px: 3886, hue: outline}
+    - {hex: '#50332B', px: 2993, hue: red-brown}
+    - {hex: '#664631', px: 2152, hue: red-brown}
+    - {hex: '#322224', px: 1097, hue: red-brown}
+    - {hex: '#877562', px: 684, hue: brown}
+    - {hex: '#815838', px: 639, hue: brown}
+    - {hex: '#E4AC78', px: 603, hue: orange / skin}
+    - {hex: '#C18760', px: 462, hue: red-brown}
+    - {hex: '#A36E51', px: 254, hue: red-brown}
+    - {hex: '#674237', px: 241, hue: red-brown}
+    - {hex: '#B39F80', px: 231, hue: brown}
+    - {hex: '#A67B52', px: 180, hue: brown}
+    - {hex: '#E0C9A3', px: 169, hue: orange / skin}
+    - {hex: '#F5CCA1', px: 144, hue: orange / skin}
+    - {hex: '#A5A6A2', px: 117, hue: grey}
+    - {hex: '#835644', px: 52, hue: red-brown}
+    personality:
+      READY: 'TODO: how this hero stands ready (one line)'
+      walk: 'TODO: how this hero walks (one line)'
+      slash: 'TODO: how this hero swings a blade'
+      thrust: 'TODO: how this hero stabs'
+      punch: 'TODO: how this hero punches'
+    motion_overrides: {}
+    props_painted: []
+    signature_weapon:
+      what: 'TODO: the weapon painted on the pair sheet'
+      keep_on: []
+    pose_overrides: {}
+  ranger:
+    role: promoted
+    row: 1
+    name: Ranger
+    model: ninja
+    profiles: [slash, heavy, thrust, flail, punch]
+    families: [sword, katana, great_sword, rapier, knife, axe, hammer, staff, nunchaku, claw]
+    base_rod: sword
+    rod_types: [sword, knife, fencing, heavy, pole, nunchaku]
+    attack_rods:
+      slash: sword
+      heavy: heavy
+      thrust: fencing
+      flail: nunchaku
+    sheets:
+      A: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND]
+      W: [WALK_A, WALK_B, WALK_C, WALK_D]
+      C: [slash, heavy, thrust]
+      D: [OFFHAND, CHANT_B, ITEM, EVADE, PUNCH_CHAMBER, PUNCH_JAB, PUNCH_RECOVER]
+      E: [flail]
+    rod_hand: LEFT
+    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    outfit:
+    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    palette:
+    - {hex: '#463129', px: 4069, hue: red-brown}
+    - {hex: '#282822', px: 3607, hue: dark grey}
+    - {hex: '#151717', px: 2786, hue: outline}
+    - {hex: '#394A34', px: 1593, hue: green}
+    - {hex: '#664837', px: 1566, hue: red-brown}
+    - {hex: '#566344', px: 612, hue: green}
+    - {hex: '#CC9569', px: 505, hue: orange / skin}
+    - {hex: '#8E6847', px: 462, hue: brown}
+    - {hex: '#253329', px: 423, hue: green}
+    - {hex: '#AB7656', px: 362, hue: red-brown}
+    - {hex: '#F0BD8B', px: 202, hue: orange / skin}
+    - {hex: '#B48C4F', px: 141, hue: brown}
+    - {hex: '#D9C298', px: 133, hue: orange / skin}
+    - {hex: '#788347', px: 105, hue: green}
+    - {hex: '#A6A9A2', px: 55, hue: grey}
+    - {hex: '#C3C863', px: 3, hue: yellow}
+    personality:
+      READY: 'TODO: how this hero stands ready (one line)'
+      walk: 'TODO: how this hero walks (one line)'
+      slash: 'TODO: how this hero swings a blade'
+      heavy: 'TODO: how this hero swings a two-handed weapon'
+      thrust: 'TODO: how this hero stabs'
+      flail: 'TODO: how this hero whirls a nunchaku'
+      punch: 'TODO: how this hero punches'
+    motion_overrides: {}
+    props_painted: []
+    signature_weapon:
+      what: 'TODO: the weapon painted on the pair sheet'
+      keep_on: []
+    pose_overrides: {}
+    changes: 'TODO: what the promoted class changes beyond the outfit'
+    own_pose: []
