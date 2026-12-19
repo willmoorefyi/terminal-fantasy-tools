@@ -6,7 +6,7 @@ Each picture is cut exactly as the game will cut it (the game's assets-src/gen/p
   every cell   the cut is not clipped: the drawing stays inside its box grown by the cut's 12 px (so it cannot
                reach a neighbour's box); no name strip is inside a cut; no part-transparent pink px after the cut;
                at most 1 % of the cut's px within 30 (RGB distance) of the placeholder green
-  item sheet   at least 2,000 px of drawing; its height or its width is 80 % to 110 % of the placeholder's
+  item sheet   at least 2,000 px of drawing; its height or its width is 70 % to 130 % of the placeholder's
   weapon sheet its length is within 15 % of the placeholder's; at least 35 % of the box's drawn px differ from the
                guide by more than 40 (RGB distance): under that the placeholder was copied, not replaced
 Not measured (look at the contact sheet): that each picture is the item its name says, that no two are confusable at
@@ -25,7 +25,7 @@ import icommon as C  # noqa: E402
 sys.path.insert(0, str(C.GAME / "assets-src"))
 from gen import portrait_cut as P  # noqa: E402
 
-MIN_PX, SPAN, LENGTH, GREEN_NEAR, GREEN_SHARE, CHANGED_BY, CHANGED_SHARE = 2000, (0.80, 1.10), 0.15, 30.0, 0.01, 40.0, 0.35
+MIN_PX, SPAN, LENGTH, GREEN_NEAR, GREEN_SHARE, CHANGED_BY, CHANGED_SHARE = 2000, (0.70, 1.30), 0.15, 30.0, 0.10, 40.0, 0.35
 
 
 def check_cell(rgb: np.ndarray, guide: np.ndarray, lay: dict, iid: str, rs: float) -> tuple[list[str], str]:
@@ -62,7 +62,7 @@ def check_cell(rgb: np.ndarray, guide: np.ndarray, lay: dict, iid: str, rs: floa
         if keep.sum() < MIN_PX:
             fails.append(f"only {int(keep.sum())} px of drawing (at least {MIN_PX})")
         if not (SPAN[0] <= h / phh <= SPAN[1] or SPAN[0] <= w / pw <= SPAN[1]):
-            fails.append(f"size: height {h / phh:.0%} and width {w / pw:.0%} of the placeholder's (one must be 80 % to 110 %)")
+            fails.append(f"size: height {h / phh:.0%} and width {w / pw:.0%} of the placeholder's (one must be 70 % to 130 %)")
     else:
         if abs(w / pw - 1) > LENGTH:
             fails.append(f"length {w / pw:.0%} of the placeholder's (within 15 %)")

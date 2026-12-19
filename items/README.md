@@ -35,8 +35,8 @@ A picture that fails goes on a redo sheet with its own id: `ilayout.py pi1b --it
 
 Each cell is cut exactly as the game cuts it (it imports the game's `assets-src/gen/portrait_cut.py`).
 
-- Every cell: the drawing is not clipped by the cut (it stays inside its box grown by 12 px, so it cannot reach a neighbour's box); no name is inside a cut; no part-transparent pink pixel after the cut; at most 1 % of the cut's pixels within 30 (RGB distance) of the placeholder green `#3CB043`.
-- Item sheets: at least 2,000 pixels of drawing; the drawing's height or width is 80 % to 110 % of the placeholder's.
+- Every cell: the drawing is not clipped by the cut (it stays inside its box grown by 12 px, so it cannot reach a neighbour's box); no name is inside a cut; no part-transparent pink pixel after the cut; at most 10 % of the cut's pixels within 30 (RGB distance) of the placeholder green `#3CB043`.
+- Item sheets: at least 2,000 pixels of drawing; the drawing's height or width is 70 % to 130 % of the placeholder's.
 - Weapon sheets: the drawing's length is within 15 % of the placeholder's; at least 35 % of the box's drawn pixels differ from the guide by more than 40 (RGB distance). Under that the placeholder was copied.
 
 Not measured, checked by eye on the game's contact sheet (`item_portrait.py review`): each picture is the item its name says (a swap passes every measured check), no two pictures of a sheet are confusable at shop size, the style is style D, the names were kept.

@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))      # python3 -I leave
 import icommon as C  # noqa: E402
 import ishapes  # noqa: E402
 
-X0, BOX_W, TOP = 40, 560, 30                         # weapon rows (the w1..w8 sheets' geometry)
+X0, BOX_W, TOP = 40, 760, 30                         # weapon rows: a wide box, the name right of it
 CELL_W, CELL_H, STRIP, BELOW, SIDE, FOOT = 512, 341, 40, 24, 36, 16
 ITEM_H = 150                                         # an item placeholder's height: shown at 1x in the shop's 150 px area
 
@@ -50,8 +50,9 @@ def weapon_sheet(ids: list[str], im: Image.Image, lay: dict) -> None:
     box_h = row - BELOW                              # 24 px between two rows' boxes: the cut grows each box by 12
     for i, wid in enumerate(ids):
         mask = weapon_silhouette(wid)
-        if mask.width > BOX_W - 40 or mask.height > box_h:
-            raise SystemExit(f"{wid}: its picture ({mask.width} x {mask.height}) does not fit the row's box")
+        # drawn as large as the row allows, so the card shows it near 1x (not enlarged 2x from a small drawing)
+        s = min((BOX_W - 40) / mask.width, (box_h - 20) / mask.height)   # 20 px of slack: guards come back taller
+        mask = mask.resize((max(1, int(mask.width * s)), max(1, int(mask.height * s))), Image.LANCZOS).point(lambda v: 255 if v >= 128 else 0)
         y = TOP + i * row
         px, py = X0 + 20, y + (box_h - mask.height) // 2
         im.paste(C.GREEN, (px, py), mask)
