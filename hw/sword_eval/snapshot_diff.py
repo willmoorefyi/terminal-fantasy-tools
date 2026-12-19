@@ -157,7 +157,7 @@ def sheet_profiles(poses: list[str]) -> list[str]:
 
 def resolve(motion: dict, cls: str, fam: str, has: list[str]) -> str:
     want = ((motion["classes"].get(cls) or {}).get("override") or {}).get(fam, motion["families"][fam])
-    for step in [want, *motion["fallback"]]:
+    for step in [*(want if isinstance(want, list) else [want]), *motion["fallback"]]:  # D-HW43: a profile or an ordered list
         if step == "attack":
             return "attack"
         k = KEYS_FROM.get(step, step)

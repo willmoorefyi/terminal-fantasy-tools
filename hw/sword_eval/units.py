@@ -155,6 +155,7 @@ def build(comp: C.Composer) -> dict:
         for shape, wid in pick(cls):
             fam = by_id[wid]["family"]
             prof = ((motion["classes"].get(cls) or {}).get("override") or {}).get(fam, motion["families"][fam])
+            prof = prof[0] if isinstance(prof, list) else prof     # D-HW43: an ordered list; its first choice
             if prof != PROFILE:
                 problems.append(f"{cls} {wid}: profile {prof}, not {PROFILE}")
             unit = f"{cls}__{shape}"

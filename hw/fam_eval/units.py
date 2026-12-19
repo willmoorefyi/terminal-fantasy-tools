@@ -188,7 +188,7 @@ def resolve(motion: dict, cls: str, fam: str, poses: list[str]) -> tuple[str, st
     have = [p for p, ks in PROFILE_KEYS.items()
             if all(f"{p}_{k}" in poses for k in ks) and all(f"{p}_b{i}" in poses for i in (1, 2, 3))]
     want = ((motion["classes"].get(cls) or {}).get("override") or {}).get(fam, motion["families"][fam])
-    for step in [want, *motion["fallback"]]:
+    for step in [*(want if isinstance(want, list) else [want]), *motion["fallback"]]:  # D-HW43: a profile or an ordered list
         if step == "attack":
             return "attack", want
         k = KEYS_FROM.get(step, step)

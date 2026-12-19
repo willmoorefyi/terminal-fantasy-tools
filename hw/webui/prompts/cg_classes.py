@@ -85,8 +85,8 @@ W = {
 CLS = {
  "thief": dict(kind="fighter", carry="sword", sheets=[("slash", "sword"), ("thrust", "knife"), ("punch", None)]),
  "ninja": dict(kind="fighter", carry="katana", sheets=[("slash", "katana"), ("heavy", "axe"), ("thrust", "knife"), ("flail", "nunchaku"), ("punch", None)]),
- "monk": dict(kind="fighter", carry="nunchaku", sheets=[("slash", "katana"), ("flail", "nunchaku"), ("punch", None)]),
- "master": dict(kind="fighter", carry="nunchaku", sheets=[("slash", "katana"), ("flail", "nunchaku"), ("punch", None)]),
+ "monk": dict(kind="fighter", carry="katana", sheets=[("slash", "katana"), ("flail", "nunchaku"), ("punch", None)]),
+ "master": dict(kind="fighter", carry="katana", sheets=[("slash", "katana"), ("flail", "nunchaku"), ("punch", None)]),
  "white_mage": dict(kind="mage", carry="staff", sheets=[("slash", "katana"), ("heavy", "hammer"), ("staff", "staff"), ("punch", None)]),
  "white_wizard": dict(kind="mage", carry="staff", sheets=[("slash", "katana"), ("heavy", "hammer"), ("staff", "staff"), ("punch", None)]),
  "red_mage": dict(kind="fighter", carry="sword", sheets=[("slash", "sword"), ("heavy", "greatsword"), ("thrust", "rapier"), ("staff", "staff"), ("punch", None)]),
@@ -402,7 +402,7 @@ await p.evaluate((t)=>{ const e=document.querySelector('#prompt-textarea, [conte
 await p.waitForTimeout(2500);
 await p.locator('button[data-testid="send-button"], button[aria-label="Send"]').first().click();
 await p.waitForTimeout(4000); await p.evaluate(()=>{document.title='ChatGPT (sent)'}); await p.screenshot({path:'.playwright-mcp/cl/last.png'}); return 'sent %(name)s'; }"""
-NAV = """await p.goto('https://chatgpt.com/', {waitUntil: 'domcontentloaded'}); await p.waitForTimeout(6000);"""
+NAV = """await p.goto('https://chatgpt.com/g/g-p-6b16321cdbf081919d3c48c15cd14b06/project', {waitUntil: 'domcontentloaded'}); await p.waitForTimeout(6000);"""
 
 # the walk / run skeleton (packs/walk_model.py, the user-approved mannequin; rev 3): joints only, its light/dark limbs only label its sides
 SKEL = {"walk": CLDIR + "skel/walk_near.png", "run": CLDIR + "skel/run_near.png"}

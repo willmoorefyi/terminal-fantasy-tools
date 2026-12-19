@@ -14,5 +14,5 @@ if (items.length) { await p.evaluate(async (items) => { const dt = new DataTrans
  tb.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true})); }, items); await p.waitForTimeout(8000); }
 await p.evaluate((t)=>{ const e=document.querySelector('#prompt-textarea, [contenteditable=true]'); e.focus(); document.execCommand('selectAll'); document.execCommand('delete'); document.execCommand('insertText', false, t); }, %s);
 await p.waitForTimeout(2500); await p.locator('button[data-testid="send-button"], button[aria-label="Send"]').first().click();
-await p.waitForTimeout(4000); await p.evaluate(()=>{document.title='ChatGPT (sent)'}); return 'sent fix'; }""" % ("await p.goto('https://chatgpt.com/'); await p.waitForTimeout(6000);" if new else "", json.dumps(items), json.dumps(t))
+await p.waitForTimeout(4000); await p.evaluate(()=>{document.title='ChatGPT (sent)'}); return 'sent fix'; }""" % ("await p.goto('https://chatgpt.com/g/g-p-6b16321cdbf081919d3c48c15cd14b06/project'); await p.waitForTimeout(6000);" if new else "", json.dumps(items), json.dumps(t))
 open(JS + "fix.js", "w").write(code); print("fix.js", len(t.split()), "words,", len(items), "images")
