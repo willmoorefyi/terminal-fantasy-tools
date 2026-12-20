@@ -84,7 +84,8 @@ def _grip(g: str, frac: float) -> str:
     if g == "longgun":
         return "It is held at the shoulder in BOTH hands and kept level: the butt end rests against the shoulder, the rear fist closes round the rod about a third of the way along from the butt, the front hand supports it from below near its middle, and the cyan tip points at the enemy."
     if g == "bow":
-        return "It stands UPRIGHT, gripped at its MIDDLE by one fist held out in front: half of the rod shows above the fist and half below it; the cyan tip is the top end."
+        return ("It stands UPRIGHT, gripped at its MIDDLE by one fist, the bow hand, held out in front: half of the rod shows above the fist and half below it; the cyan tip is the top end. "
+                "The OTHER hand is the string hand: unless a figure says otherwise it rests at the chest; at full draw it is drawn back to the cheek, and at the release it is open beside the cheek. NO string and NO arrow are drawn in any figure.")
     if g == "object":
         return "It is a short rod lying along the long side of the object's place: one hand holds it at its MIDDLE, so half shows on each side of the fist."
     if g == "float":
@@ -98,24 +99,27 @@ def rod_words(c: dict, lay: dict, std: float) -> str:
     """THE ROD: its look, and each hold group on this sheet with its stated length and fist place (decision N4)."""
     dims = C.rod_dims(); figs = lay["newclass"]["figures"]
     used = [t for t in C.GROUPS if any(f.get("rod") == t for f in figs.values())]
-    out = ["Wherever a figure below holds the rod, it is a perfectly straight, flat pure green (#00FF00) rod about 3 pixels thick, one flat colour, with no outline, shading or highlight. The last 3 pixels at its TIP end are pure cyan (#00FFFF); the rest is green. "
-           "It is a plain marker, not a weapon: no blade, guard, head or decoration. The fingers are drawn OVER the rod, so it passes through the closed fist and shows on both sides of it. A rod is never bent and never changes hands inside one row. Pure green and pure cyan appear nowhere else in the image."]
+    held = any(t not in C.NO_FIST for t in used)
+    out = [f"Wherever a figure below {'holds' if held else 'has'} the rod, it is a perfectly straight, flat pure green (#00FF00) rod about 3 pixels thick, one flat colour, with no outline, shading or highlight. The last 3 pixels at its TIP end are pure cyan (#00FFFF); the rest is green. "
+           "It is a plain marker, not a weapon: no blade, guard, head or decoration. " + ("The fingers are drawn OVER the rod, so it passes through the closed fist and shows on both sides of it. A rod is never bent and never changes hands inside one row. " if held else "A rod is never bent. ")
+           + "Pure green and pure cyan appear nowhere else in the image."]
     for t in used:
         L, frac = dims[t]; pct = round(100 * L / std); px = round(L * C.S)
         keys = [k for k in lay["keys"] if figs[k].get("rod") == t]
         who = "Every green rod in this image" if len(used) == 1 else "The green rod of " + names(keys)
         seen = "" if not all(figs[k].get("guide_rod", True) for k in keys) else ", as the rods of image 2"
-        out.append(f"- {who} stands for {C.GROUP_NAME[t]} and is the same length: about {pct} % of the standing hero's height (about {px} pixels in an image the size of image 2){seen}. {grip_words(t, frac)}")
+        out.append(f"- {who} stands for {C.group_name(c, t)} and is the same length: about {pct} % of the standing hero's height (about {px} pixels in an image the size of image 2){seen}. {grip_words(t, frac)}")
     two = [k for k in lay["keys"] if figs[k].get("rod2")]
     if two:
         sr = lay["newclass"]["second_rod"]; n1, n2 = sr.get("names", ["orange", "blue"]); g2 = sorted({figs[k]["rod2"] for k in two}, key=C.GROUPS.index)
         out.append(f"- A SECOND ROD, in the hero's other hand, in " + ("every figure that holds a rod" if len(two) == sum(1 for k in lay["keys"] if figs[k].get("rod")) else names(two))
                    + f": the same kind of plain straight marker, about 3 pixels thick, but flat pure {n1.upper()} ({sr['shaft']}) with its last 3 pixels at the TIP end pure {n2.upper()} ({sr['tip']}). Image 2 does not show it. "
                    f"One hand holds the green rod and the other hand holds the {n1} rod; they never share a hand, never touch or cross each other's fists, and never swap hands. Pure {n1} and pure {n2} appear nowhere else in the image. "
-                   + " ".join(f"The {n1} rod{'' if len(g2) == 1 else ' of ' + names([k for k in two if figs[k]['rod2'] == g])} stands for {C.GROUP_NAME[g]}: about {round(100 * dims[g][0] / std)} % of the standing hero's height (about {round(dims[g][0] * C.S)} pixels). {grip_words(g, dims[g][1], n2)}" for g in g2))
+                   + " ".join(f"The {n1} rod{'' if len(g2) == 1 else ' of ' + names([k for k in two if figs[k]['rod2'] == g])} stands for {C.group_name(c, g)}: about {round(100 * dims[g][0] / std)} % of the standing hero's height (about {round(dims[g][0] * C.S)} pixels). {grip_words(g, dims[g][1], n2)}" for g in g2))
     for p in c.get("props_painted") or []:
         if p.get("rod_rule"):
             out.append("- " + p["rod_rule"])
+    out += ["- " + n for n in c.get("rod_notes") or []]
     return "\n".join(out)
 
 
@@ -158,13 +162,15 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
     if m:
         body = val(m.get(f"k{key[-1]}"), f"moves.{m['id']}.k{key[-1]}: the pose in words").rstrip(". ")
+        if not f.get("rod"):
+            body += ". NO rod in this figure" + ("" if C.row_group(c, m) is None else ": the hand that held it is empty")
     elif key in P.WALK:
-        body = P.WALK[key][0] if prop or f.get("rod2") else ". ".join(P.WALK[key])
+        body = P.WALK[key][0] if prop or f.get("rod2") or f.get("rod") in C.NO_FIST else ". ".join(P.WALK[key])
     else:
         body = over or P.BODY[key]
     t = head + body + "."
-    if c.get("hand_rule") or key in P.WALK:
-        pass                                    # the hand is named once for the sheet, in the hero's own terms
+    if c.get("hand_rule") or key in P.WALK or f.get("rod") in C.NO_FIST or f["grip"] == "drop":
+        pass                                    # the hand is named once for the sheet, or no hand is on the rod
     elif m and f.get("rod") and m.get("place") in ("float", "mount"):
         pass                                    # no hand on the rod: THE ROD says where it is
     elif m and f.get("rod"):
@@ -175,11 +181,11 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t += f" Both fists on the rod, the lower fist {f['fist']}; the rod points {f['points']}, as image 2."
     elif f.get("rod") and f["grip"] != "drop":
         t += f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}; the rod points {f['points']}, as image 2."
-    if c.get("hand_rule") and f.get("rod") and not m and not over and f["grip"] not in ("drop", "two_hand") and key not in P.WALK:
+    if c.get("hand_rule") and f.get("rod") and f.get("guide_rod", True) and not m and not over and f["grip"] not in ("drop", "two_hand") and key not in P.WALK:
         t += f" The rod fist is {f['fist']}; the rod points {f['points']}, as image 2."
     if over and not m:
         t += " This figure differs from image 2's figure in the same place: keep that figure's place and size, and follow this description for the pose."
-    if f.get("rod2") and key not in P.WALK:
+    if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m):
         t += f" The other hand holds the {second_names(lay)[0]} rod."
     if key == "READY" and not over:
         t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
@@ -202,6 +208,8 @@ def move_row(c: dict, lay: dict, row: list[str], redraw: bool) -> str:
         t += " Image 2 shows a plain standing figure in each of these three places ONLY to mark the place and the size: do NOT copy its pose. Draw the three poses described below, each a different drawing."
     if not any(figs[k].get("guide_rod", True) for k in row) and figs[row[0]].get("rod"):
         t += " Image 2 shows no rod in this row: place the rod as the descriptions and THE ROD say."
+    if not any(figs[k].get("rod") for k in row):
+        return t + " NO rod in this row: both hands are empty in all three figures."
     if m.get("place") in ("float", "mount"):
         return t
     if c.get("hand_rule"):
@@ -216,7 +224,8 @@ def character(card: dict, cls: str) -> str:
     c = card["classes"][cls]
     outfit = [val(x, "outfit: one line per part with its hex colours") for x in c["outfit"]]
     cols = [x for x in c["palette"] if x["hue"] != "outline" and x["px"] >= 10]
-    outline = next((x["hex"] for x in c["palette"] if x["hue"] == "outline"), "#06040A")
+    outline = next((x["hex"] for x in c["palette"] if x["hue"] == "outline"), None) or min(c["palette"], key=lambda x: sum(C.hex_rgb(x["hex"])))["hex"]   # else the darkest colour
+    cols = [x for x in cols if x["hex"] != outline]
     sig = c["signature_weapon"]; keep = sig.get("keep_on") or []
     lines = [f"Draw my {c['name'].upper()} ({val(c['age'], 'age and build')}) exactly as in image 1, in every figure. Check each item:", ""]
     lines += [x if x.startswith(("- ", "{")) else "- " + x for x in outfit]
@@ -259,7 +268,10 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict) -> tuple[str, list[tupl
         rows = [", ".join(k.replace("_", " ") for k in keys if figs[k]["source"].startswith(p)) for p in ("drawing:", "model:")]
         imgs.append(f"2. `guide_{sheet}.png`, THE POSES, from two sources. {rows[0]}: my {bn}, the same person before promotion, already drawn: redraw these figures in the same places and poses, each rod as drawn, as my {noun}. {rows[1]}: a DIFFERENT character ({who}). {copy}{shield}")
     else:
-        imgs.append(f"2. `guide_{sheet}.png`, THE POSES: this sheet already finished for a DIFFERENT character ({who}), with the green rods in place. {copy}{shield}")
+        norods = not any(figs[k].get("guide_rod", True) and figs[k].get("rod") and figs[k]["grip"] != "drop" for k in keys)
+        if norods:
+            copy = copy.replace(", which hand holds the green rod and how the rod points", "") + " It shows no held rod: place each rod as THE ROD and the figures below say."
+        imgs.append(f"2. `guide_{sheet}.png`, THE POSES: this sheet already finished for a DIFFERENT character ({who}){'' if norods else ', with the green rods in place'}. {copy}{shield}")
     if sheet == "W":
         files.append(("skeleton.png", str(C.SKEL / "walk_near.png")))
         imgs.append(f"{len(files)}. `skeleton.png`, THE SKELETON: a grey stick mannequin in the same four moments. Copy from it ONLY the joints of each figure: where each hip, knee, ankle, shoulder, elbow and fist is. Its light and dark limbs only label its two sides; do NOT colour the hero's legs or arms that way. Ignore the staff it holds and its labels.")
@@ -269,14 +281,16 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict) -> tuple[str, list[tupl
     wh = what(lay, sheet)
     if sheet == "W":
         f0 = figs["WALK_A"]; prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
+        hover = f0.get("rod") in C.NO_FIST
         hand = c.get("hand_rule") or f"The rod is carried in the {f0.get('hand', c['rod_hand'])}-side hand."
         other = (f"The other hand carries the {second_names(lay)[0]} rod the same way: low, pointing forward and down, at the same angle in all four figures." if sr2
                  else prop["walk"] if prop else "The other hand holds nothing: a closed fist that swings opposite to the legs.")
-        arms = P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
-        check = P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
+        arms = P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
+        check = P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
-                   f"- {hand} The rod fist is {f0.get('fist', 'at waist height')}, the rod pointing {f0.get('points', 'to the lower left')}, and it stays in that hand, at the same angle, in all four figures. Follow the rod arm from the hand back to its shoulder: it is the same shoulder in every figure. {other}\n"
+                   + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
+                      f"- {hand} The rod fist is {f0.get('fist', 'at waist height')}, the rod pointing {f0.get('points', 'to the lower left')}, and it stays in that hand, at the same angle, in all four figures. Follow the rod arm from the hand back to its shoulder: it is the same shoulder in every figure. {other}\n") +
                    f"- {P.WALK_LEGS}\n" + "\n".join(figure(c, lay, k, False) for k in keys) + f"\n- {arms}\n- {P.WALK_HEM}\n\n{check}")
     else:
         parts = [f"THE {len(keys)} FIGURES, in reading order. " + ("Each figure is the one in the same place of image 2." if redraw and not models else "Each figure stands in the same place as image 2's figure." if sheet in C.ATTACK_SHEETS else "Copy each figure's body, legs, feet, lean and arms from the same place in image 2.")]
@@ -320,7 +334,7 @@ THE ROD
 ANATOMY CHECK (do this for every figure before you finish)
 
 - Exactly two arms, each coming out of its own shoulder; exactly two hands; exactly two legs and two feet, both visible.
-- The rod is in the hand or hands this prompt names for that figure, at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.{"" if not sr2 else chr(10) + f"- Where a figure holds two rods, count them: one green rod with a cyan tip and one {second_names(lay)[0]} rod with a {second_names(lay)[1]} tip, one in each hand."}
+- The rod is where this prompt says for that figure (in the hand or hands it names, or hovering where it says), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.{"" if not sr2 else chr(10) + f"- Where a figure holds two rods, count them: one green rod with a cyan tip and one {second_names(lay)[0]} rod with a {second_names(lay)[1]} tip, one in each hand."}
 - Every outfit part matches image 1 and the colour list above.
 - Every figure is a different drawing; none is a copy of another.
 
@@ -338,6 +352,9 @@ def bare(lay: dict, src: str) -> str:
         extra.append(P.BARE_ITEM)
     if {"CAST", "CHANT_B", "OFFHAND"} & set(lay["keys"]):
         extra.append(P.BARE_CAST)
+    rods = {f.get("rod") for f in lay["newclass"]["figures"].values() if f.get("rod")}
+    if rods and rods <= C.NO_FIST:
+        extra.insert(0, "no hand held a rod in this image, so no hand changes: every open hand stays OPEN exactly as drawn, and nothing is closed into a fist.")
     if extra:
         t += "\n\nMost important: " + " Also: ".join(extra)
     return t + "\n"
@@ -368,7 +385,7 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float) -> str:
     else:
         scope, kept, which, every = "every green rod", "", "In every figure that holds a rod", "Every green rod in the image is the same length."
     if g in ("longgun", "bow", "float", "mount", "object"):
-        how = (f"{which}, the green rod is redrawn to stand for {C.GROUP_NAME[g]}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
+        how = (f"{which}, the green rod is redrawn to stand for {C.group_name(c, g)}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
                "Move only the rod and, where the new hold needs it, the forearms and hands that hold it; the head, the body, the legs, the feet and the outfit do not change.")
         one = "the rod and how it is held"
     else:
@@ -376,7 +393,7 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float) -> str:
                f"{grip_words(g, frac)} The cyan tip stays on the side where it already is.")
         one = "the length of the rod" if keep else "the length of every rod"
     second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
-    return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.GROUP_NAME[g]}. The change applies to {scope}.{kept}{second}
+    return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
 
 {how} The rod stays perfectly straight, flat pure green (#00FF00), about 3 pixels thick, with no outline, shading or highlight; ONLY the last 3 pixels at its TIP end are pure cyan (#00FFFF). {every}
 

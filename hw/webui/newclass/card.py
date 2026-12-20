@@ -114,12 +114,15 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
 #   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
 #   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
 #                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
 #                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
 #                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
 #                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
 #   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
 #   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
 #                     replaces the screen-side hand sentences read from the pose guide
@@ -202,6 +205,8 @@ def check(base: str, strict: bool = False) -> int:
             for k in ("k1", "k2", "k3"):
                 if not isinstance(m.get(k), str) or len(m[k].strip()) < 12:
                     me(f"{k}: the pose paragraph is missing")
+            if any(k not in ("k1", "k2", "k3") for k in m.get("no_rod") or []):
+                me(f"no_rod {m['no_rod']}: a list of k1, k2, k3")
             if m.get("hands") not in (None, "one", "both"):
                 me(f"hands {m['hands']}: one or both")
             if m.get("off_group") and (m.get("place") != "dual" or m["off_group"] not in groups):
@@ -214,7 +219,8 @@ def check(base: str, strict: bool = False) -> int:
             e(f"fallback {fb}: one of the class's moves {ids}")
         elif not C.todo(fb):
             fm = next(m for m in ms if m["id"] == fb)
-            if fm.get("path") == "place":
+            hover = all(g in C.NO_FIST for g in groups if g != "fist")      # a float or mount class has no melee move (plan 5.1)
+            if fm.get("path") == "place" and not hover:
                 e(f"fallback {fb}: an in-place move cannot be the fallback (REMIX_ATTACK_PLAN.md 5.1); the plan allows it only where the class has no melee move, so say on the card how copied gear looks")
             if not C.todo(fg) and (fg not in groups or fg not in C.lst(fm.get("groups"), groups)):
                 e(f"fallback_group {fg}: a group the fallback move {fb} serves ({C.lst(fm.get('groups'), groups)})")
@@ -234,6 +240,9 @@ def check(base: str, strict: bool = False) -> int:
         for pp in c.get("props_painted") or []:
             if pp.get("keys") != "all" and any(k not in keys for k in pp.get("keys") or [None]):
                 e(f"props_painted {pp}: keys is `all` or a list of drawn keys")
+        for g in c.get("group_names") or {}:
+            if g not in groups:
+                e(f"group_names {g}: not a group of the class")
         if c.get("rod_hand") not in ("LEFT", "RIGHT"):
             e("rod_hand: LEFT or RIGHT")
         pal = {x["hex"] for x in c["palette"]}

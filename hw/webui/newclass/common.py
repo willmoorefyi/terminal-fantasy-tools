@@ -41,7 +41,7 @@ GROUP_NAME = {"sword": "a SWORD (the slashing blade)", "knife": "a KNIFE (a shor
               "heavy": "a HEAVY weapon (a great sword, war axe or war hammer with a long grip)",
               "pole": "a POLE weapon (a staff or a spear)", "nunchaku": "the held stick of a NUNCHAKU",
               "longgun": "a LONG weapon held at the shoulder (a crossbow or a musket)", "bow": "the stave of a BOW",
-              "object": "a held OBJECT (a book, an orb or an instrument)", "float": "a weapon that FLOATS in the air, held by no hand",
+              "object": "a held OBJECT (a book, an orb or an instrument)", "float": "a weapon that FLOATS in the air (no hand holds it)",
               "mount": "a weapon MOUNTED on the forearm"}
 # the weapon whose atlas frame gives a group's length; (length, fist place from the butt 0..1) when the atlas is absent.
 # The five new groups have no atlas weapon yet: longgun is pole length; bow, object, float and mount are provisional
@@ -223,7 +223,14 @@ def key_rod(c: dict, key: str) -> str | None:
     if key in NO_ROD:
         return None
     m = move_of(c, key)
+    if m and f"k{key[-1]}" in (m.get("no_rod") or []):
+        return None                                   # the rod is gone on this key (thrown, vanished)
     return row_group(c, m) if m else c["base_group"]
+
+
+def group_name(c: dict, g: str) -> str:
+    """What a group's rod stands for in the prompts; a card's `group_names` may say it for its class."""
+    return (c.get("group_names") or {}).get(g) or GROUP_NAME[g]
 
 
 def key_copies(c: dict, key: str) -> list[str]:

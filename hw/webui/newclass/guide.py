@@ -52,12 +52,18 @@ def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, not
     slot = Image.new("RGBA", (SLOT, SLOT), (0, 0, 0, 0))
     info = {"source": f"model:{model}", "seed": src if seeded else None, "grip": "none", "rod": None, "guide_rod": False}
     rod = None
-    if group and ("drop" in g or g.get("rod")):
+    if group in C.NO_FIST and "drop" not in g:          # no hand on this rod: the model's grip cannot place it
+        info["rod"] = group; info["rod_px"] = round(dims[group][0] * S, 1)
+        if not any(n.startswith("no hand holds") for n in note):
+            note.append(f"no hand holds a {group} rod: the guide shows none (but a dropped one); the prompt places it in words")
+    elif group and ("drop" in g or g.get("rod")):
         L, frac = dims[group]
         if "drop" in g:
             at, ang = g["drop"]["at"], g["drop"]["angle"]; frac = 0.5; info["grip"] = "drop"
         else:
-            at, ang = g["at"], g["angle"]; info["grip"] = "two_hand" if g.get("two_hand") else "front" if g.get("z") != "back" else "back"
+            at, ang = g["at"], (90.0 if group == "bow" else g["angle"])      # a bow stave stands upright in the bow hand
+            frac = 0.5 if group == "bow" else frac
+            info["grip"] = "two_hand" if g.get("two_hand") else "front" if g.get("z") != "back" else "back"
             info.update(facts(cellim, at, ang))
             if g.get("two_hand"):
                 info["hand"] = "BOTH"
@@ -149,7 +155,8 @@ def build(cls: str, sheet: str) -> dict:
         x, y = col * SLOT, y0 + row * SLOT
         im.alpha_composite(slot, (x, y))
         lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + SLOT - 6, y + SLOT - 6]
-        lay["grips"][key] = "fist" if C.is_move_key(key) and not info.get("rod") else info["grip"]
+        gone = C.is_move_key(key) and f"k{key[-1]}" in (C.move_of(c, key).get("no_rod") or [])
+        lay["grips"][key] = "none" if gone else "fist" if C.is_move_key(key) and not info.get("rod") else info["grip"]
         if info.get("height"):
             lay["heights"][key] = info["height"]
         nc = lay["newclass"]; nc["slots"][key] = [x, y]

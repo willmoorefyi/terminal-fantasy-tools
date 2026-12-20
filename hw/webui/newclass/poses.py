@@ -52,6 +52,8 @@ WALK_ARMS_PROP = ("ARMS: the hero has exactly TWO arms in every figure, no more:
                   "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, hand. The rod arm does not swing with the legs: its fist stays at the same height in all four figures. {walk}")
 WALK_ARMS_DUAL = ("ARMS: the hero has exactly TWO arms in every figure, no more, and each hand holds a rod. Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, fist. "
                   "Neither arm swings with the legs: each fist stays at the same height in all four figures.")
+WALK_ARMS_FLOAT = ("ARMS: the hero has exactly TWO arms in every figure, no more, and both hands are OPEN and empty. Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, hand. "
+                   "Neither arm swings with the legs: both hands stay held forward at the same height in all four figures, and the rod hovers just ahead of them, touched by nothing.")
 _CHECK_LEGS = ("CHECK BEFORE YOU FINISH, by the skeleton, not by colour: in CONTACT 1 the near thigh angles FORWARD from the hip, in CONTACT 2 it angles BACK; in PASS 1 the near leg carries the weight, in PASS 2 the far leg does. "
                "Both legs are lit normally in every figure. ")
 _CHECK_COPIES = ("The two left figures must NOT be copies of each other, and the two right figures must NOT be copies of each other: all four poses are different drawings. ")
@@ -59,6 +61,7 @@ _CHECK_CLEAR = "The whole rod stays CLEAR of the legs in every figure: it never 
 WALK_CHECK = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and behind the hip in CONTACT 2. " + _CHECK_COPIES
               + "Count the arms in each figure: two shoulders, two arms, two hands (one on the rod, one empty fist). " + _CHECK_CLEAR)
 WALK_CHECK_PROP = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands (one on the rod, one on {name}). " + _CHECK_CLEAR
+WALK_CHECK_FLOAT = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two open hands, and no hand on the rod. " + _CHECK_CLEAR
 WALK_CHECK_DUAL = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands, one rod in each. " + _CHECK_CLEAR.replace("The whole rod stays", "Each rod stays")
 
 # the proven no-weapon copy text (the bare round of pass HW, D-HW44), with "rod" for "weapon"; {src} is the image named
