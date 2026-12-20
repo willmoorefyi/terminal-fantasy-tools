@@ -17,12 +17,15 @@
 #     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
 #   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
 #   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
 #                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
 #                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
 #                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
 #                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
 #   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
 #   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
 #                     replaces the screen-side hand sentences read from the pose guide
@@ -37,7 +40,7 @@
 pair: hunter
 pair_sheet: user_art/hunter/battle_2026-11-26.png
 cell: [80, 80]
-cell_note: 'TODO: 80 x 80 fits, or oversize (wings, a lance); say which'
+cell_note: '80 x 80 fits both classes: the rod is the game''s overlay and is not part of the cell; the ranger''s cloak stays inside it'
 classes:
   hunter:
     role: base
@@ -55,24 +58,29 @@ classes:
       place: held
       groups: [bow, longgun]
       guide_from: null
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
+      k1: standing side-on to the enemy, feet apart, the weight on the back foot; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand comes up to the middle of the rod, ready to draw
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     - id: cut
       families: [knife]
       path: dash
       place: held
       groups: [knife]
       guide_from: slash
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
+      k1: a quick step in, the rod hand drawn back across the body to the far shoulder, the rod pointing up and back, the free hand out in front for balance
+      k2: a short flat cut across at chest height, the rod arm swung out toward the enemy, the rod level, the front knee bent
+      k3: 'the cut finished low: the rod fist by the front hip, the rod pointing down and forward, the body already turning to spring back'
     fallback: cut
     fallback_group: knife
     rod_hand: LEFT
-    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    age: a young adult of about twenty, lean and light on his feet, clean-shaven
     outfit:
-    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    - 'Head: short tousled brown hair (#664631, #50332B), bare-headed; a clean-shaven young face, skin #F5CCA1, #E4AC78, shade #C18760.'
+    - 'Top: a cream linen shirt with the sleeves rolled above the elbow (#E0C9A3, #B39F80, shade #877562) under a laced brown leather jerkin (#664631, #50332B).'
+    - 'Arms: bare forearms in the skin colours, with a brown leather bracer on each wrist (#815838, #674237).'
+    - 'Waist: a leather belt with a small pouch at the hip (#815838, #A67B52).'
+    - 'Legs: dark brown trousers (#50332B, shade #322224). Feet: brown leather ankle boots (#664631, #322224).'
+    - 'Never: no cloak, no hood, no hat, no metal armour, no blue or green in the outfit.'
     palette:
     - {hex: '#171217', px: 3886, hue: outline}
     - {hex: '#50332B', px: 2993, hue: red-brown}
@@ -91,13 +99,18 @@ classes:
     - {hex: '#A5A6A2', px: 117, hue: grey}
     - {hex: '#835644', px: 52, hue: red-brown}
     personality:
-      READY: 'TODO: how this hero stands ready (one line)'
-      walk: 'TODO: how this hero walks (one line)'
-    props_painted: []
+      READY: He stands upright and side-on to the enemy, the weight on the back foot, the rod upright in the bow hand held a little forward.
+      walk: A light, quiet step, upright, the rod carried upright in the bow hand.
+    props_painted:
+    - name: the quiver
+      prop: 'The quiver: a brown leather quiver (#664631, #50332B) slung on the back, with the grey-feathered ends of a few arrows (#A5A6A2) showing above the shoulder farther from the enemy. No arrow is ever in a hand, on the bow or in the air'
+      keys: all
     signature_weapon:
-      what: 'TODO: the weapon painted on the pair sheet'
+      what: a wooden bow with its string, and an arrow on it in some poses
       keep_on: []
-    pose_overrides: {}
+    pose_overrides:
+      READY: standing upright and side-on to the enemy, the weight on the back foot, the eyes on the enemy to the left; the bow hand is held a little forward at waist height with the rod upright, and the string hand rests at the chest
+      DEFEND: crouched low, guarding, the bow hand held out in front with the rod upright between the hero and the enemy, the string hand drawn in at the chest. The face stays fully drawn
   ranger:
     role: promoted
     row: 1
@@ -114,33 +127,38 @@ classes:
       place: held
       groups: [bow, longgun]
       guide_from: null
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
+      k1: dropping onto the rear knee, the front foot planted flat ahead; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand comes up to the middle of the rod
+      k2: 'kneeling at full draw: the back straight, the bow arm straight out toward the enemy, the rod upright, the string hand drawn back to the cheek with its elbow high behind it'
+      k3: 'still kneeling, the release: the string hand open beside the cheek with the fingers spread, the bow arm steady, the rod upright, the cloak settling behind'
     - id: cut
       families: [knife, sword]
       path: dash
       place: held
       groups: [knife, sword]
       guide_from: slash
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
-    - id: throw_spear
+      k1: a quick step in, the rod hand drawn back across the body to the far shoulder, the rod pointing up and back, the free hand out in front for balance
+      k2: a short flat cut across at chest height, the rod arm swung out toward the enemy, the rod level, the front knee bent
+      k3: 'the cut finished low: the rod fist by the front hip, the rod pointing down and forward, the body already turning to spring back'
+    - id: throw
       families: [spear]
-      path: 'TODO: lunge | dash | leap | place'
+      path: place
       place: held
       groups: [pole]
       guide_from: null
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
+      no_rod: [k3]
+      k1: side-on to the enemy, the weight on the back foot; the rod is held overarm above the shoulder, level, its cyan tip toward the enemy, and the free arm is stretched out forward to aim
+      k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist, the free arm swept back'
+      k3: 'the follow-through: the throwing arm swung down across the body, its hand open and empty, the body bent forward over the front knee, the eyes following the throw'
     fallback: cut
     fallback_group: knife
     rod_hand: LEFT
-    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    age: about thirty, lean and weathered, with short dark stubble on the jaw
     outfit:
-    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    - 'Head: tousled brown hair (#664837, #463129), bare-headed, the hood down; short stubble on the jaw (#AB7656); skin #F0BD8B, #CC9569, shade #AB7656.'
+    - 'Cloak: a dark green hooded cloak (#394A34, #566344, shade #253329) from the shoulders to the calf, the hood lying on the back, pinned at the chest by a small gold clasp (#B48C4F, #D9C298).'
+    - 'Top: a studded brown leather jerkin (#664837, #463129) with a round bronze buckle (#B48C4F) on its chest strap, over dark sleeves (#282822); a leather bracer on each wrist (#8E6847).'
+    - 'Legs: dark trousers (#463129, #282822). Feet: brown leather boots (#664837, #282822).'
+    - 'Never: no hat, no metal armour, no blue in the outfit; the hood is never up.'
     palette:
     - {hex: '#463129', px: 4069, hue: red-brown}
     - {hex: '#282822', px: 3607, hue: dark grey}
@@ -159,12 +177,15 @@ classes:
     - {hex: '#A6A9A2', px: 55, hue: grey}
     - {hex: '#C3C863', px: 3, hue: yellow}
     personality:
-      READY: 'TODO: how this hero stands ready (one line)'
-      walk: 'TODO: how this hero walks (one line)'
-    props_painted: []
+      READY: He stands upright and side-on, quite still, the weight on the back foot.
+      walk: A light, quiet step, upright, the cloak hanging still behind.
+    props_painted:
+    - name: the quiver
+      prop: 'The quiver: a brown leather quiver (#664837, #463129) slung on the back, with the grey-feathered ends of a few arrows (#A6A9A2) showing above the shoulder farther from the enemy. No arrow is ever in a hand, on the bow or in the air'
+      keys: all
     signature_weapon:
-      what: 'TODO: the weapon painted on the pair sheet'
+      what: a wooden bow with its string, and an arrow on it in some poses
       keep_on: []
     pose_overrides: {}
-    changes: 'TODO: what the promoted class changes beyond the outfit'
+    changes: the dark green hooded cloak with its gold clasp, the studded jerkin, the stubble. On sheets drawn from the hunter's the poses do not change.
     own_pose: []
