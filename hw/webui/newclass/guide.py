@@ -1,16 +1,21 @@
 """guide.py <class> <sheet>   compose the pose guide of sheet A | W | C | D | E for a new class, from its card.
 
+Sheets C and E hold one row of three keys (MV_<ID>_K1..K3) per move of the card; a move's figures are seeded from the
+model's cells of its `guide_from` profile (slash | heavy | thrust | punch | flail), or, with `guide_from: null`, from
+the model's READY cell without a rod (a stand-in for the place and the size only: the pose is the card's own).
+
 Writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
   guide_<sheet>.png     the classic model class's approved hw cells, x4 nearest on flat magenta, in the planned grid,
                         each with the marker rod drawn at the frame's recorded grip (hand point and angle from the
-                        atlas json, the rod's length and fist place from the key's rod type)
+                        atlas json, the rod's length and fist place from the key's hold group); a second rod
+                        (a `place: dual` class) is never drawn in the guide: the prompt places it in words
   layout_<sheet>.json   canvas, keys, boxes per KEY, grips, scale, heights, k_groups (the importer's render-row
                         `layout:` fields) and `newclass`: feet lines, rod lengths, each figure's source and pose facts
   look.png              the class's row of the pair sheet, x8 nearest on magenta
 
 A promoted class takes every key its base class also draws from the base's accepted rod drawing
 (packs/chatgpt-<base>/out/<sheet>.png with its layout), else from the base's model cells; the keys the base does not
-draw (a thief copy promoted to a ninja copy: the heavy row, the flail row) come from the promoted class's own model.
+draw (a row whose move the base does not have) come from the promoted class's own model.
 """
 from __future__ import annotations
 
@@ -39,15 +44,16 @@ def facts(cellim: Image.Image, at, angle) -> dict:
     return {"hand": "LEFT" if at[0] < cx else "RIGHT", "fist": height, "points": DIRS[int(((angle % 360) + 22.5) // 45) % 8]}
 
 
-def from_cell(model: str, key: str, rtype: str | None, dims: dict, note: list) -> tuple[Image.Image, dict]:
-    """One slot (SLOT x SLOT, RGBA on clear) from a model's approved cell, the rod drawn from its recorded grip."""
-    m, _ = C.atlas(model); cellim = C.cell(model, key); g = m["grips"].get(key.lower(), {})
+def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, note: list, seeded: bool = True) -> tuple[Image.Image, dict]:
+    """One slot (SLOT x SLOT, RGBA on clear) from a model's approved cell `src`, the rod of `group` drawn from its
+    recorded grip. `seeded` False: the cell only stands for the figure's place and size (no rod drawn)."""
+    m, _ = C.atlas(model); cellim = C.cell(model, src); g = m["grips"].get(src.lower(), {}) if seeded else {}
     body = cellim.resize((cellim.width * S, cellim.height * S), Image.NEAREST)
     slot = Image.new("RGBA", (SLOT, SLOT), (0, 0, 0, 0))
-    info = {"source": f"model:{model}", "grip": "none", "rod": None}
+    info = {"source": f"model:{model}", "seed": src if seeded else None, "grip": "none", "rod": None, "guide_rod": False}
     rod = None
-    if rtype and ("drop" in g or g.get("rod")):
-        L, frac = dims[rtype]
+    if group and ("drop" in g or g.get("rod")):
+        L, frac = dims[group]
         if "drop" in g:
             at, ang = g["drop"]["at"], g["drop"]["angle"]; frac = 0.5; info["grip"] = "drop"
         else:
@@ -60,8 +66,11 @@ def from_cell(model: str, key: str, rtype: str | None, dims: dict, note: list) -
         rod = Image.new("RGBA", (SLOT, SLOT), (0, 0, 0, 0)); d = ImageDraw.Draw(rod)
         d.line([p(-frac * L), p((1 - frac) * L)], fill=C.GREEN + (255,), width=2 * S)
         d.line([p((1 - frac) * L - 3), p((1 - frac) * L)], fill=C.CYAN + (255,), width=2 * S)
-        info["rod"] = rtype; info["rod_px"] = round(L * S, 1); info["angle"] = round(ang, 1)
-    elif rtype:
+        info["rod"] = group; info["guide_rod"] = True; info["rod_px"] = round(L * S, 1); info["angle"] = round(ang, 1)
+    elif group and C.is_move_key(key):       # a move's key always holds its rod, seeded or not
+        info["rod"] = group; info["rod_px"] = round(dims[group][0] * S, 1)
+        note.append(f"{key}: no rod in the guide ({'the pose is the card\'s own' if not seeded else f'no rod grip on {src} in {model}\'s atlas json'}); the prompt places it in words")
+    elif group:
         note.append(f"{key}: no rod grip in {model}'s atlas json; drawn without a rod")
     if rod is not None and info["grip"] == "back":
         slot.alpha_composite(rod)
@@ -73,8 +82,8 @@ def from_cell(model: str, key: str, rtype: str | None, dims: dict, note: list) -
     a = np.asarray(cellim)[..., 3] > 128
     info["feet"] = OY + (int(np.nonzero(a.any(1))[0].max()) + 1) * S
     hts = m.get("native_heights", {})
-    if key.lower() in hts:
-        info["height"] = hts[key.lower()]
+    if src.lower() in hts:
+        info["height"] = hts[src.lower()]
     return slot, info
 
 
@@ -94,44 +103,64 @@ def from_drawing(base: str, bsheet: str, key: str) -> tuple[Image.Image, dict] |
     return Image.fromarray(rgba), info
 
 
+def seed_of(c: dict, key: str) -> tuple[str, bool]:
+    """The model cell a key's figure is taken from, and whether it seeds the pose (False: place and size only)."""
+    m = C.move_of(c, key)
+    if not m:
+        return key, True
+    gf = m.get("guide_from")
+    return (C.PROFILE_KEYS[gf][int(key[-1]) - 1], True) if gf in C.PROFILE_KEYS else ("READY", False)
+
+
 def build(cls: str, sheet: str) -> dict:
     card, base = C.load_card(cls); c = card["classes"][cls]
-    plan = C.sheet_plan(c["profiles"])
+    plan = C.sheet_plan(c)
     if sheet not in plan:
-        raise SystemExit(f"{cls} has no sheet {sheet} (it has {', '.join(plan)})")
+        raise SystemExit(f"{cls} has no sheet {sheet} (it has {', '.join(plan)}" + ("; sheet C needs a move with an id in the card)" if sheet == "C" else ")"))
+    if C.todo(c.get("base_group")) or c.get("base_group") not in C.GROUPS:
+        raise SystemExit(f"{cls}: the card's base_group is not filled in (python3 -I card.py check {base})")
     sp = plan[sheet]; cols, rows = sp["grid"]; dims = C.rod_dims()
     y0 = 128 if rows == 1 else 0                         # one row: a 3:2 canvas, the row in the middle
     canvas = [cols * SLOT, rows * SLOT + 2 * y0]
     im = Image.new("RGBA", tuple(canvas), C.MAG + (255,))
-    bc = card["classes"][base]; bkeys = C.key_sheet(C.sheet_plan(bc["profiles"])) if c["role"] == "promoted" else {}
+    bc = card["classes"][base]; bkeys = C.key_sheet(C.sheet_plan(bc)) if c["role"] == "promoted" else {}
+    sr = C.second(c)
     lay = {"class": cls, "sheet": sheet, "canvas": canvas, "keys": [], "boxes": {}, "grips": {}, "scale": float(S),
            "heights": {}, "k_groups": sp["rows"], "cell": card["cell"],
-           "newclass": {"base_rod": c["base_rod"], "feet": {}, "slots": {}, "figures": {},
-                        "rod_px": {t: round(v[0] * S, 1) for t, v in dims.items()}}}
+           "newclass": {"base_group": c["base_group"], "feet": {}, "slots": {}, "figures": {},
+                        "rod_px": {t: round(v[0] * S, 1) for t, v in dims.items()},
+                        "moves": {m["id"]: {"keys": C.move_keys(m["id"]), "groups": C.lst(m.get("groups"), C.GROUPS), "row_group": C.row_group(c, m),
+                                            "path": m.get("path"), "place": m.get("place"), "guide_from": m.get("guide_from")}
+                                  for m in C.moves(c) if m["id"] in sp.get("moves", [])}}}
+    if sr:
+        lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
     note: list[str] = []
     for key, col, row in sp["cells"]:
-        rtype = C.key_rod(c, key); got = None
+        group = C.key_rod(c, key); got = None; src, seeded = seed_of(c, key)
         if key in bkeys and key not in (c.get("own_pose") or []):
             got = from_drawing(base, bkeys[key], key)
             if got is None:
-                got = from_cell(bc["model"], key, rtype, dims, note)
+                bsrc, bseeded = seed_of(bc, key)
+                got = from_cell(bc["model"], bsrc, key, group, dims, note, bseeded)
                 note.append(f"{key}: {base}'s accepted drawing out/{bkeys[key]}.png is not there yet; pose from {bc['model']}'s cell")
         if got is None:
-            got = from_cell(c["model"], key, rtype, dims, note)
+            got = from_cell(c["model"], src, key, group, dims, note, seeded)
         slot, info = got
         x, y = col * SLOT, y0 + row * SLOT
         im.alpha_composite(slot, (x, y))
         lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + SLOT - 6, y + SLOT - 6]
-        lay["grips"][key] = "fist" if key in C.PROFILE_KEYS["punch"] else info["grip"]
+        lay["grips"][key] = "fist" if C.is_move_key(key) and not info.get("rod") else info["grip"]
         if info.get("height"):
             lay["heights"][key] = info["height"]
         nc = lay["newclass"]; nc["slots"][key] = [x, y]
         if info.get("feet") is not None:
             nc["feet"][key] = y + info.pop("feet")
+        info["copies"] = C.key_copies(c, key) if info.get("rod") else []
+        info["rod2"] = C.key_rod2(c, key) if info.get("rod") else None
         nc["figures"][key] = {k: v for k, v in info.items() if k != "height"}
     for row in sp["rows"]:       # an attack row never changes hands: the row's first figure names the hand (the fist's
         f = [lay["newclass"]["figures"][k] for k in row]      # screen side misreads an arm crossed over the body)
-        if C.profile_of(row[0]) and f[0].get("hand") in ("LEFT", "RIGHT"):
+        if C.is_move_key(row[0]) and f[0].get("hand") in ("LEFT", "RIGHT"):
             for x in f:
                 if x.get("hand") in ("LEFT", "RIGHT"):
                     x["hand"] = f[0]["hand"]
@@ -144,8 +173,11 @@ def build(cls: str, sheet: str) -> dict:
     figs = lay["newclass"]["figures"]
     with_rod = [k for k in lay["keys"] if figs[k].get("rod")]
     print(f"{cls} {sheet}: {pk / f'guide_{sheet}.png'} {canvas[0]} x {canvas[1]}, {len(lay['keys'])} figures")
-    print(f"  rods drawn from the atlas grips: {', '.join(f'{k} ({figs[k]['rod']})' for k in with_rod) or 'none'}")
+    print(f"  rods drawn from the atlas grips: {', '.join(f'{k} ({figs[k]['rod']})' for k in with_rod if figs[k].get('guide_rod', True)) or 'none'}")
+    print(f"  a rod asked for in words only: {', '.join(f'{k} ({figs[k]['rod']})' for k in with_rod if not figs[k].get('guide_rod', True)) or 'none'}")
     print(f"  without a rod: {', '.join(k for k in lay['keys'] if k not in with_rod) or 'none'}")
+    if sr:
+        print(f"  second rod (in words only): {', '.join(f'{k} ({figs[k]['rod2']})' for k in lay['keys'] if figs[k].get('rod2')) or 'none'}")
     for n in note:
         print("  NOTE", n)
     return lay

@@ -1,5 +1,6 @@
 """Shared by card.py, guide.py, prompt.py and checks.py: locations, the game data read (never written), the sheet plan
-of a new class, the rod types and the pixel masks. Plan: ff-game/docs/HERO_NEW_CLASS_ART_PLAN.md (section 0 wins)."""
+of a new class from its card's moves, the hold groups and the pixel masks. Plans: ff-game/docs/REMIX_ATTACK_PLAN.md
+(sections 3, 5.1, 5.3) over docs/HERO_NEW_CLASS_ART_PLAN.md (its section 0)."""
 from __future__ import annotations
 
 import json
@@ -24,44 +25,78 @@ PROJECT_URL = "https://chatgpt.com/g/g-p-6b16321cdbf081919d3c48c15cd14b06/projec
 MAG = (255, 0, 255)
 GREEN, CYAN = (0, 255, 0), (0, 255, 255)
 
-# ---------------------------------------------------------------- rod types (spec 0.2)
-TYPES = ["sword", "knife", "fencing", "heavy", "pole", "nunchaku"]     # sword = the slashing blade
-FAMILY_TYPE = {"sword": "sword", "katana": "sword", "rapier": "fencing", "knife": "knife", "great_sword": "heavy",
-               "axe": "heavy", "hammer": "heavy", "staff": "pole", "nunchaku": "nunchaku", "claw": None}
-TYPE_NAME = {"sword": "a SWORD (the slashing blade)", "knife": "a KNIFE (a short dagger)",
-             "fencing": "a RAPIER (a long thin thrusting sword)",
-             "heavy": "a HEAVY weapon (a great sword, war axe or war hammer with a long grip)",
-             "pole": "a STAFF (a long pole)", "nunchaku": "the held stick of a NUNCHAKU"}
-# the weapon whose atlas frame gives a type's length; (length, fist place from the butt 0..1) when the atlas is absent
-TYPE_WEAPON = {"sword": "long_sword", "knife": "large_dagger", "fencing": "rapier", "heavy": "giant_sword", "pole": "staff"}
-TYPE_FALLBACK = {"sword": (34, 0.15), "knife": (21, 0.24), "fencing": (37, 0.22), "heavy": (46, 0.2),
-                 "pole": (57, 1 / 3), "nunchaku": (16, 0.25)}
+# ---------------------------------------------------------------- hold groups (REMIX_ATTACK_PLAN.md 3)
+# A rod copy is made per hold group. The first six are the rod types of spec 0.2 under the same names and lengths.
+GROUPS = ["sword", "knife", "fencing", "heavy", "pole", "nunchaku", "longgun", "bow", "object", "float", "mount", "fist"]
+FAMILY_GROUP = {  # each family's default group; a card's `regroup` names another for a family
+    "sword": "sword", "katana": "sword", "mace": "sword", "rapier": "fencing",
+    "knife": "knife", "pistol": "knife", "fan": "knife", "chakram": "knife", "tool": "knife", "flask": "knife",
+    "great_sword": "heavy", "hammer": "heavy", "axe": "heavy", "scythe": "heavy",
+    "staff": "pole", "spear": "pole", "polearm": "pole", "harpoon": "pole",
+    "nunchaku": "nunchaku", "flail": "nunchaku", "whip": "nunchaku", "kusarigama": "nunchaku",
+    "claw": "fist", "gun": "longgun", "crossbow": "longgun", "bow": "bow", "tome": "object", "orb": "object", "instrument": "object"}
+FAMILIES = list(FAMILY_GROUP)
+GROUP_NAME = {"sword": "a SWORD (the slashing blade)", "knife": "a KNIFE (a short dagger)",
+              "fencing": "a RAPIER (a long thin thrusting sword)",
+              "heavy": "a HEAVY weapon (a great sword, war axe or war hammer with a long grip)",
+              "pole": "a POLE weapon (a staff or a spear)", "nunchaku": "the held stick of a NUNCHAKU",
+              "longgun": "a LONG weapon held at the shoulder (a crossbow or a musket)", "bow": "the stave of a BOW",
+              "object": "a held OBJECT (a book, an orb or an instrument)", "float": "a weapon that FLOATS in the air, held by no hand",
+              "mount": "a weapon MOUNTED on the forearm"}
+# the weapon whose atlas frame gives a group's length; (length, fist place from the butt 0..1) when the atlas is absent.
+# The five new groups have no atlas weapon yet: longgun is pole length; bow, object, float and mount are provisional
+# (heavy, knife, sword and knife length) until their line's pilot states them.
+GROUP_WEAPON = {"sword": "long_sword", "knife": "large_dagger", "fencing": "rapier", "heavy": "giant_sword", "pole": "staff", "longgun": "staff"}
+GROUP_FALLBACK = {"sword": (34, 0.15), "knife": (21, 0.24), "fencing": (37, 0.22), "heavy": (46, 0.2),
+                  "pole": (57, 1 / 3), "nunchaku": (16, 0.25),
+                  "longgun": (57, 0.3), "bow": (46, 0.5), "object": (21, 0.5), "float": (34, 0.0), "mount": (21, 0.0)}
+FIXED_FRAC = {"pole", "longgun", "bow", "object", "float", "mount"}     # the fist place is stated, not read from the atlas
+NO_FIST = {"float", "mount"}                                             # a rod with no hand on it
+NO_STUB = {"longgun", "bow", "object", "float", "mount"}                # the butt never ends inside a fist
+TWO_HANDS = {"heavy", "longgun"}
+PATHS, PLACES = ["lunge", "dash", "leap", "place"], ["held", "dual", "float", "mount"]
 PROFILE_KEYS = {"slash": ["SLASH_WIND", "SLASH_STRIKE", "SLASH_FOLLOW"], "heavy": ["HEAVY_RAISE", "HEAVY_STRIKE", "HEAVY_FOLLOW"],
                 "thrust": ["THRUST_DRAW", "THRUST_LUNGE", "THRUST_RECOVER"], "punch": ["PUNCH_CHAMBER", "PUNCH_JAB", "PUNCH_RECOVER"],
-                "flail": ["FLAIL_WIND", "FLAIL_WHIRL", "FLAIL_SNAP"]}
+                "flail": ["FLAIL_WIND", "FLAIL_WHIRL", "FLAIL_SNAP"]}       # the classic profiles: a move's `guide_from`
 A_KEYS = ["READY", "CAST", "HURT", "DOWN", "VICTORY", "KNEEL", "READY_GAUGE", "VICTORY_B", "DEFEND"]
 W_KEYS = ["WALK_A", "WALK_B", "WALK_C", "WALK_D"]
 ACTION_KEYS = ["OFFHAND", "CHANT_B", "ITEM", "EVADE"]
-NO_ROD = {"HURT"} | set(PROFILE_KEYS["punch"])       # plan 4: no rod on HURT and the punch keys
+NO_ROD = {"HURT"}                                     # plan 4: no rod on HURT
 SHEETS = ["A", "W", "C", "D", "E"]
+ATTACK_SHEETS = ("C", "E")
 S, SLOT, OX, OY = 4, 512, 150, 150                    # guide px per native px; a figure's slot; the cell's place in it
+# the second rod of a `place: dual` class (one rod per hand): shaft and tip, a card's `second_rod` may override them;
+# the non-attack keys that carry it unless the card lists others (the keys whose free hand has something else to do
+# keep one rod: CAST, CHANT_B, ITEM, OFFHAND, KNEEL, DOWN)
+SECOND = ((255, 128, 0), (0, 0, 255))
+SECOND_KEYS = ["READY", "VICTORY", "READY_GAUGE", "VICTORY_B", "DEFEND", "EVADE"] + W_KEYS
+TOL2 = 90.0                                           # RGB distance that still reads as a second-rod colour
+MARK_FAR = 120.0                                      # RGB distance every outfit colour keeps from every marker colour
 
 
-def rod_types(families: list[str]) -> list[str]:
-    got = {FAMILY_TYPE.get(f) for f in families}
-    return [t for t in TYPES if t in got]
+def hex_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def todo(v) -> bool:
+    return isinstance(v, str) and v.startswith("TODO")
+
+
+def group_of(c: dict, family: str) -> str | None:
+    return (c.get("regroup") or {}).get(family) or FAMILY_GROUP.get(family)
 
 
 def rod_dims() -> dict[str, tuple[float, float]]:
-    """type -> (length in native px, the fist's place along it from the butt): the weapon atlas's level frame."""
-    out = dict(TYPE_FALLBACK)
+    """group -> (length in native px, the fist's place along it from the butt): the weapon atlas's level frame."""
+    out = dict(GROUP_FALLBACK)
     p = GAME / "assets/sprites/weapons-ai.json"
     if p.exists():
         d = json.loads(p.read_text())["weapons"]
-        for t, wid in TYPE_WEAPON.items():
+        for t, wid in GROUP_WEAPON.items():
             if wid in d:
                 x, y, w, h, gx, gy = d[wid]["frames"][0][:6]
-                out[t] = (float(w), 1 / 3 if t == "pole" else round((w - gx) / w, 2))
+                out[t] = (float(w), GROUP_FALLBACK[t][1] if t in FIXED_FRAC else round((w - gx) / w, 2))
     return out
 
 
@@ -126,25 +161,49 @@ def load_card(name: str) -> tuple[dict, str]:
     raise SystemExit(f"no card holds {name}: python3 -I card.py new <base class>")
 
 
-def sheet_plan(profiles: list[str]) -> dict[str, dict]:
-    """The sheets of a class from its drawn profiles (plan 2, with section 0: no run sheet).
-    sheet -> {grid: [cols, rows], cells: [[KEY, col, row], ...], rows: [[KEY, ...], ...], profiles: [...]}"""
-    weapons = [p for p in profiles if p != "punch"]
+def moves(c: dict) -> list[dict]:
+    """The class's moves that have an id (a draft's TODO move is not planned)."""
+    return [m for m in c.get("moves") or [] if isinstance(m, dict) and re.fullmatch(r"[a-z][a-z0-9_]*", str(m.get("id", "")))]
+
+
+def lst(v, every: list[str]) -> list[str]:
+    """A card list; the word `any` stands for all of `every`; TODO entries are left out."""
+    if v == "any":
+        return list(every)
+    return [x for x in (v or []) if isinstance(x, str) and not todo(x)] if isinstance(v, list) else []
+
+
+def families(c: dict) -> list[str]:
+    return lst(c.get("families"), FAMILIES)
+
+
+def move_keys(mid: str) -> list[str]:
+    return [f"MV_{mid.upper()}_K{i}" for i in (1, 2, 3)]
+
+
+def move_of(c: dict, key: str) -> dict | None:
+    m = re.fullmatch(r"MV_(.+)_K[123]", key)
+    return next((x for x in moves(c) if m and x["id"].upper() == m.group(1)), None)
+
+
+def is_move_key(key: str) -> bool:
+    return bool(re.fullmatch(r"MV_.+_K[123]", key))
+
+
+def sheet_plan(c: dict) -> dict[str, dict]:
+    """The sheets of a class (REMIX_ATTACK_PLAN.md 5.3; no run sheet): A static, W walk, D the four action keys,
+    C one row of three keys per move (three moves at most), E the fourth move.
+    sheet -> {grid: [cols, rows], cells: [[KEY, col, row], ...], rows: [[KEY, ...], ...], moves: [id, ...]}"""
     def grid(rows, cols):
         return {"grid": [cols, len(rows)], "rows": [r for r in rows if r],
                 "cells": [[k, c, r] for r, row in enumerate(rows) for c, k in enumerate(row)]}
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
-    if len(profiles) <= 3:
-        c, d, e = profiles, None, []
-    else:
-        c, d, e = weapons[:3], "punch", weapons[3:]
-    out["C"] = grid([PROFILE_KEYS[p] for p in c], 3); out["C"]["profiles"] = c
-    if d:
-        out["D"] = grid([ACTION_KEYS[0:3], ACTION_KEYS[3:4], PROFILE_KEYS[d]], 3); out["D"]["profiles"] = [d]
-    else:
-        out["D"] = grid([ACTION_KEYS[0:2], ACTION_KEYS[2:4]], 2)
-    if e:
-        out["E"] = grid([PROFILE_KEYS[p] for p in e], 3); out["E"]["profiles"] = e
+    ids = [m["id"] for m in moves(c)]
+    for s, part in (("C", ids[:3]), ("D", None), ("E", ids[3:])):
+        if s == "D":
+            out["D"] = grid([ACTION_KEYS[0:2], ACTION_KEYS[2:4]], 2)
+        elif part:
+            out[s] = grid([move_keys(i) for i in part], 3); out[s]["moves"] = part
     return out
 
 
@@ -152,16 +211,49 @@ def key_sheet(plan: dict[str, dict]) -> dict[str, str]:
     return {k: s for s, p in plan.items() for k, _, _ in p["cells"]}
 
 
-def profile_of(key: str) -> str | None:
-    return next((p for p, ks in PROFILE_KEYS.items() if key in ks), None)
+def row_group(c: dict, m: dict) -> str | None:
+    """The group a move's row is first drawn with: the class's base group when the move serves it, else the move's
+    first rod group; None for a bare-hand move (fist only)."""
+    g = [x for x in lst(m.get("groups"), GROUPS) if x != "fist"]
+    return c["base_group"] if c["base_group"] in g else (g[0] if g else None)
 
 
 def key_rod(c: dict, key: str) -> str | None:
-    """The rod type a key is drawn with: none on HURT / punch, the row's own type on an attack row, else the base."""
+    """The group a key's rod is drawn with: none on HURT, the row's own group on an attack row, else the base group."""
     if key in NO_ROD:
         return None
-    p = profile_of(key)
-    return c["attack_rods"][p] if p else c["base_rod"]
+    m = move_of(c, key)
+    return row_group(c, m) if m else c["base_group"]
+
+
+def key_copies(c: dict, key: str) -> list[str]:
+    """The groups whose copy changes this key's rod: on an attack row the move's other groups, else every other group
+    of the class."""
+    own = key_rod(c, key); m = move_of(c, key)
+    if own is None:
+        return []
+    return [g for g in lst(m["groups"] if m else c.get("groups"), GROUPS) if g not in ("fist", own)]
+
+
+def second(c: dict) -> dict | None:
+    """The second rod of a class with a `place: dual` move: its colours, its group and keys off the attack sheets."""
+    if not any(m.get("place") == "dual" for m in moves(c)):
+        return None
+    d = c.get("second_rod") or {}
+    return {"shaft": hex_rgb(d["shaft"]) if d.get("shaft") else SECOND[0], "tip": hex_rgb(d["tip"]) if d.get("tip") else SECOND[1],
+            "group": d.get("group") or c["base_group"], "keys": d["keys"] if "keys" in d else SECOND_KEYS,
+            "names": d.get("names") or ["orange", "blue"]}
+
+
+def key_rod2(c: dict, key: str) -> str | None:
+    """The group of a key's second rod (the other hand's), or None."""
+    sr = second(c)
+    if not sr or key in NO_ROD:
+        return None
+    m = move_of(c, key)
+    if m:
+        return (m.get("off_group") or row_group(c, m)) if m.get("place") == "dual" else None
+    return sr["group"] if key in sr["keys"] else None
 
 
 # ---------------------------------------------------------------- pixels
@@ -172,10 +264,10 @@ def rgb_of(path) -> np.ndarray:
     return np.asarray(im.convert("RGB")).copy()
 
 
-def rod_masks(rgb: np.ndarray, tol: float = 90.0) -> tuple[np.ndarray, np.ndarray]:
-    """(green, cyan) px of the marker rod (the importer's rule: hero_grip_rod.masks)."""
+def rod_masks(rgb: np.ndarray, tol: float = 90.0, pair=(GREEN, CYAN)) -> tuple[np.ndarray, np.ndarray]:
+    """(shaft, tip) px of a marker rod: green and cyan (the importer's rule, hero_grip_rod.masks), or a second pair."""
     c = rgb.astype(np.float32)
-    dg = np.sqrt(((c - GREEN) ** 2).sum(-1)); dc = np.sqrt(((c - CYAN) ** 2).sum(-1))
+    dg = np.sqrt(((c - pair[0]) ** 2).sum(-1)); dc = np.sqrt(((c - pair[1]) ** 2).sum(-1))
     return (dg <= tol) & (dg < dc), (dc <= tol) & (dc <= dg)
 
 
