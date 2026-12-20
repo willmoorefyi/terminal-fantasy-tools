@@ -1,0 +1,177 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
+#     id              snake_case; the game's frames are mv_<id>_k1..k3
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', group: <group>,
+#                     keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue #0000FF tip, the
+#                     base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: legionnaire
+pair_sheet: user_art/legionnaire/battle_2026-11-26.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes (the shield and the centurion's crest and cape stay inside the cell); the spear is the game's overlay, not painted
+classes:
+  legionnaire:
+    role: base
+    row: 0
+    name: Legionnaire
+    model: warrior
+    families: [sword, spear]
+    groups: [sword, pole]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: stab
+      families: [sword, spear]
+      path: lunge
+      place: held
+      groups: [sword, pole]
+      guide_from: thrust
+      k1: crouched behind the shield, the rod hand drawn back at hip height, the rod level and pointing at the enemy beside the shield's edge
+      k2: a short hard stab straight forward past the shield's edge at belly height, the rod arm stretched out and the rod level, the shield still covering the body, the front knee bent
+      k3: the rod pulled straight back to the hip, still level, the shield forward again, the eyes on the enemy over the shield's rim
+    fallback: stab
+    fallback_group: sword
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the hero''s FAR hand, the hand of the arm farther from the viewer: the same arm that holds the green rod in image 2. The shield is always on the NEAR arm, the arm nearer the viewer: the same arm that carries the shield in image 2. The rod and the shield never swap arms.'
+    age: a young adult of about twenty, clean-shaven, sturdy and broad-shouldered
+    outfit:
+    - 'Head: a plain rounded steel helmet (#A4ABB6, #75747A, highlight #E5E0D9) with a gold band across the brow (#E2A638, #B77B2D), steel cheek guards and a short neck guard at the back. No crest and no plume. A clean-shaven young face (skin #F7C39B, #DD986C, shade #AB7350) with short brown hair (#53362B) just showing under the helmet.'
+    - 'Body: a segmented plate cuirass of horizontal steel bands (#A4ABB6, #75747A, shade #382C35) round the chest and belly, with banded steel plates over both shoulders.'
+    - 'Tunic: a short-sleeved red tunic (#C84B35, #A12E25, shade #681E23) under the armour; it shows at the upper arms and as a skirt to the middle of the thigh.'
+    - 'Waist: a leather belt with a short apron of hanging leather straps (#815238, #53362B) with small gold studs (#E2A638) over the front of the skirt.'
+    - 'Arms and legs: bare, in the skin colours. Feet: strapped brown leather sandals (#815238, #53362B).'
+    - 'Never: no cape, no crest, no beard, no trousers, no boots, no blue or green in the outfit.'
+    palette:
+    - {hex: '#171318', px: 2494, hue: outline}
+    - {hex: '#A12E25', px: 1519, hue: red-brown}
+    - {hex: '#815238', px: 1291, hue: red-brown}
+    - {hex: '#E2A638', px: 1228, hue: orange / skin}
+    - {hex: '#C84B35', px: 1219, hue: red}
+    - {hex: '#53362B', px: 1213, hue: red-brown}
+    - {hex: '#75747A', px: 1052, hue: grey}
+    - {hex: '#382C35', px: 1049, hue: purple}
+    - {hex: '#B77B2D', px: 913, hue: brown}
+    - {hex: '#DD986C', px: 832, hue: red-brown}
+    - {hex: '#681E23', px: 651, hue: red-brown}
+    - {hex: '#AB7350', px: 542, hue: red-brown}
+    - {hex: '#F7C39B', px: 461, hue: orange / skin}
+    - {hex: '#A4ABB6', px: 390, hue: grey}
+    - {hex: '#E5E0D9', px: 292, hue: white}
+    - {hex: '#F8D77B', px: 247, hue: orange / skin}
+    personality:
+      READY: He stands low and compact behind the shield, the rod hand at the hip.
+      walk: A steady drilled march, the shield held still.
+    props_painted:
+    - name: the shield
+      prop: 'The shield: a tall, curved rectangular shield, as tall as from the hero''s shoulder to the knee and about as wide as the body, with a red face (#C84B35, #A12E25), a gold rim (#E2A638, #B77B2D), a round gold boss at its centre (#E2A638, #F8D77B) and a gold emblem of wings and bolts spreading from the boss (#E2A638, #F8D77B). It is strapped to the forearm of the NEAR arm (the arm nearer the viewer) and carried between the hero and the enemy. Where a figure below speaks of the free arm or the free hand, it is this arm and its hand: the shield stays strapped to the forearm while the hand opens, reaches or holds a small bottle'
+      keys: all
+      model_shield: true
+      walk: 'The shield arm does not swing: the shield is carried upright and still, held ahead of the chest toward the LEFT, at the same height and the same angle in all four figures, high enough that its bottom edge stays above the knees and clear of the legs: both hip joins, both thighs and both knees stay in view.'
+      rod_rule: 'THE SHIELD AND THE ROD: the fist that holds the rod is drawn in full view in every figure, beside or below the shield''s edge, never hidden behind the shield. If part of the rod''s shaft passes behind the shield, that part is simply hidden: the parts in view stay on one straight line, and the cyan tip is always in view beyond the shield''s edge. The rod never lies across the shield''s face.'
+    signature_weapon:
+      what: a short broad sword in most poses and a spear in one
+      keep_on: []
+    pose_overrides:
+      READY: 'battle stance, low and compact behind the shield: knees bent, the shield held forward so it covers the body from the shoulder to the knee, the eyes on the enemy over its rim; the rod fist is drawn back at the hip, just behind the shield''s rear edge, and the rod is level, pointing left at the enemy, its cyan tip in view beyond the shield''s front edge'
+      DEFEND: crouched low behind the shield, which is planted forward and covers the body from the chin to the shin; the helmet and the eyes show above its rim; the rod fist is low, just behind the shield's rear edge, the rod level and pointing left, its cyan tip in view beyond the shield's front edge. The face stays fully drawn
+  centurion:
+    role: promoted
+    row: 1
+    name: Centurion
+    model: knight
+    families: [sword, spear]
+    groups: [sword, pole]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: shield_stab
+      families: [sword]
+      path: lunge
+      place: held
+      groups: [sword]
+      guide_from: thrust
+      k1: a step forward leading with the shield, which is held out in front at arm's length; the rod fist is back at the hip, the rod level and pointing at the enemy
+      k2: the shield swings aside, toward the viewer, and the rod stabs straight forward through the gap, the rod arm stretched out and the rod level at chest height, the front knee bent
+      k3: recovered, standing upright behind the shield, which is back in front of the body; the rod is held low, its fist by the thigh, pointing forward and down
+    - id: overhand
+      families: [spear]
+      path: lunge
+      place: held
+      groups: [pole]
+      guide_from: heavy
+      hands: one
+      k1: 'the rod raised overhand: its fist above the shoulder beside the helmet, the rod sloping down toward the enemy with the cyan tip lowest and farthest left; the shield forward in front of the body'
+      k2: 'a downward overhand stab over the shield''s top rim: the rod arm driven forward and down from the shoulder, the rod pointing down and left past the rim, the front knee bent, the shield still in front of the body'
+      k3: the rod drawn back up to the shoulder, its fist beside the helmet again, the rod sloping down toward the enemy; the weight back on the rear leg, the shield forward
+    fallback: shield_stab
+    fallback_group: sword
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the hero''s FAR hand, the hand of the arm farther from the viewer: the same arm that holds the green rod in image 2. The shield is always on the NEAR arm, the arm nearer the viewer: the same arm that carries the shield in image 2. The rod and the shield never swap arms.'
+    age: about thirty, with short dark stubble on the jaw, the same sturdy broad-shouldered build as before promotion
+    outfit:
+    - 'Head: a rounded steel helmet (#A8AEB9, #797982, highlight #E5E0DC) with a gold band across the brow (#D6A140, #AD7430), steel cheek guards and a neck guard, topped by a transverse crest of red horsehair (#BD4734, #952A24, shade #631E27): a stiff fan standing up over the crown, drawn as image 1 shows it. Short dark stubble (#54382B) on the jaw and chin; skin #F7C29A, #DF9C70, shade #AA7350.'
+    - 'Body: a segmented plate cuirass of horizontal steel bands (#A8AEB9, #797982, shade #392D36) with banded shoulder plates, and a round gold brooch (#D6A140, #F2D189) at the shoulder where the cape is pinned.'
+    - 'Cape: a red cape (#952A24, #BD4734, shade #631E27) hanging from both shoulders down the back to the knee.'
+    - 'Tunic and waist: a short-sleeved red tunic (#BD4734, #952A24) under the armour, as a skirt to the middle of the thigh, with a belt and an apron of hanging leather straps (#805337, #54382B) with gold studs (#D6A140).'
+    - 'Legs and feet: gold greaves (#D6A140, #AD7430, highlight #F2D189) on both shins, bare knees and thighs, strapped brown leather sandals (#805337, #54382B). Arms bare, in the skin colours.'
+    - 'Never: no trousers, no boots, no full beard, no blue or green in the outfit.'
+    palette:
+    - {hex: '#952A24', px: 2751, hue: red-brown}
+    - {hex: '#171319', px: 2533, hue: outline}
+    - {hex: '#392D36', px: 2011, hue: purple}
+    - {hex: '#BD4734', px: 1389, hue: red}
+    - {hex: '#631E27', px: 1363, hue: red-brown}
+    - {hex: '#797982', px: 1178, hue: grey}
+    - {hex: '#54382B', px: 1176, hue: red-brown}
+    - {hex: '#AD7430', px: 857, hue: brown}
+    - {hex: '#D6A140', px: 815, hue: orange / skin}
+    - {hex: '#805337', px: 633, hue: red-brown}
+    - {hex: '#A8AEB9', px: 580, hue: grey}
+    - {hex: '#DF9C70', px: 540, hue: red-brown}
+    - {hex: '#AA7350', px: 434, hue: red-brown}
+    - {hex: '#E5E0DC', px: 341, hue: white}
+    - {hex: '#F2D189', px: 247, hue: orange / skin}
+    - {hex: '#F7C29A', px: 199, hue: orange / skin}
+    personality:
+      READY: He stands a little more upright than before promotion, chin up, the shield in front and the rod hand at the hip.
+      walk: A steady drilled march, upright, chin up, the shield held still.
+    props_painted:
+    - name: the shield
+      prop: 'The shield: a tall, curved rectangular shield, as tall as from the hero''s shoulder to the knee and about as wide as the body, with a red face (#BD4734, #952A24), a steel rim (#A8AEB9, #797982), a round silver boss at its centre (#E5E0DC, #A8AEB9) and a gold wreath round the boss (#D6A140, #AD7430). It is strapped to the forearm of the NEAR arm (the arm nearer the viewer) and carried between the hero and the enemy. Where a figure below speaks of the free arm or the free hand, it is this arm and its hand: the shield stays strapped to the forearm while the hand opens, reaches or holds a small bottle'
+      keys: all
+      model_shield: true
+      walk: 'The shield arm does not swing: the shield is carried upright and still, held ahead of the chest toward the LEFT, at the same height and the same angle in all four figures, high enough that its bottom edge stays above the knees and clear of the legs: both hip joins, both thighs and both knees stay in view.'
+      rod_rule: 'THE SHIELD AND THE ROD: the fist that holds the rod is drawn in full view in every figure, beside or below the shield''s edge, never hidden behind the shield. If part of the rod''s shaft passes behind the shield, that part is simply hidden: the parts in view stay on one straight line, and the cyan tip is always in view beyond the shield''s edge. The rod never lies across the shield''s face.'
+    signature_weapon:
+      what: a short broad sword in most poses and a spear in one
+      keep_on: []
+    pose_overrides: {}
+    changes: the transverse red crest on the helmet, the red cape, the gold greaves, the stubble, and the shield's steel rim and silver boss in place of the gold ones. On sheets drawn from the legionnaire's the poses do not change.
+    own_pose: []
