@@ -32,10 +32,12 @@ def weapon_silhouette(wid: str) -> Image.Image:
     """The present card picture of `wid` at its present size (a px frame at its sheet's art-pixel size) as a mask,
     its 8 px grain smoothed away."""
     meta = json.loads((C.GAME / "assets/sprites/item-portraits.json").read_text())
+    if wid not in meta["frames"]:                    # a new weapon (pass RG): a rough shape of its family's size
+        return ishapes.weapon(C.items()[wid]["family"])
     f = meta["frames"][wid]
     page = Image.open(C.GAME / "assets/sprites" / meta["pages"][f["page"]]).convert("RGBA")
     alpha = page.crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"])).getchannel("A")
-    k = f["artPx"] if f["mode"] == "px" else 1
+    k = f.get("artPx", 1) if f.get("mode") == "px" else 1   # index version 3 has neither field: source size
     big = Image.new("L", (alpha.width * k + 12, alpha.height * k + 12), 0)
     big.paste(alpha.resize((alpha.width * k, alpha.height * k), Image.NEAREST), (6, 6))
     big = big.filter(ImageFilter.GaussianBlur(k / 2.5 if k > 1 else 1.0)).point(lambda v: 255 if v >= 128 else 0)

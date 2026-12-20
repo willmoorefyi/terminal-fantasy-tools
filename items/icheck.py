@@ -32,7 +32,7 @@ def check_cell(rgb: np.ndarray, guide: np.ndarray, lay: dict, iid: str, rs: floa
     """(the faults of one cell, its measures)."""
     box = [v * rs for v in lay["boxes"][iid]]
     ph = [v * rs for v in lay["placeholders"][iid]]
-    sub, keep = P.crop(rgb, box, False)
+    sub, keep = P.crop(rgb, box)
     if not keep.any():
         return ["no drawing in the box"], ""
     fails = []

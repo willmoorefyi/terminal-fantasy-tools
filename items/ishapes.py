@@ -16,9 +16,34 @@ KINDS = {
 }
 
 
+# pass RG: a new weapon has no card picture to take a silhouette from. (width, height) of a rough shape per family,
+# in the proportions the row allows (a row's box is 720 x 142 at most): "bar" a rounded bar, "round" an ellipse.
+WEAPONS = {
+    "spear": ("bar", 700, 90), "polearm": ("bar", 700, 110), "staff": ("bar", 700, 64), "musket": ("bar", 700, 100),
+    "great_sword": ("bar", 700, 110), "sword": ("bar", 640, 96), "katana": ("bar", 640, 80), "rapier": ("bar", 640, 90),
+    "axe": ("bar", 600, 140), "hammer": ("bar", 600, 140), "mace": ("bar", 560, 120), "flail": ("bar", 620, 140),
+    "scythe": ("bar", 640, 140), "kusarigama": ("bar", 560, 140), "knife": ("bar", 400, 80), "pistol": ("bar", 380, 140),
+    "bow": ("bar", 560, 140), "crossbow": ("bar", 520, 140), "whip": ("round", 360, 140), "claw": ("round", 300, 140),
+    "chakram": ("round", 140, 140), "orb": ("round", 140, 140),
+}
+LINES = {"costume": "body", "longcoat": "body", "hide": "body", "garb": "robe", "cloak": "robe", "hat": "helmet",
+         "hood": "helmet", "bracers": "glove", "ring": "ring"}     # pass RG: a Remix armour record names its line
+
+
+def weapon(family: str) -> Image.Image:
+    """The solid placeholder mask of a new weapon of `family` (ilayout scales it to the row)."""
+    what, w, h = WEAPONS[family]
+    m = Image.new("L", (w, h), 0)
+    dr = ImageDraw.Draw(m)
+    dr.ellipse((0, 0, w - 1, h - 1), fill=255) if what == "round" else dr.rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 3, fill=255)
+    return m
+
+
 def kind(item: dict) -> str:
     """The placeholder kind of an item of items.yaml, from its type, slot and name."""
     name, slot = item["name"].lower(), item.get("slot")
+    if "line" in item:
+        return LINES.get(item["line"], "thing")
     if item["type"] == "consumable":
         return "hut" if name in ("tent", "cabin", "house") else "thing" if "down" in name else "bottle"
     if item["type"] == "armor":

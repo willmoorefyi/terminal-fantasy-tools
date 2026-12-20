@@ -42,3 +42,7 @@ Each cell is cut exactly as the game cuts it (it imports the game's `assets-src/
 Not measured, checked by eye on the game's contact sheet (`item_portrait.py review`): each picture is the item its name says (a swap passes every measured check), no two pictures of a sheet are confusable at shop size, the style is style D, the names were kept.
 
 A guide run through `icheck.py` fails every cell (the placeholders are still there). That is the quickest test that the tool and the game checkout agree.
+
+## Remix gear (pass RG, 2026-12-20)
+
+`icommon.items()` also reads the game's `assets/data/remix/items.yaml` (133 records, sheets `rw1`..`rw19` and `ri1`..`ri6`). A Remix weapon has no present card picture, so `ilayout.py` draws a plain placeholder of its family's size (`ishapes.WEAPONS`); a Remix armour piece takes its placeholder from its `line` (`ishapes.LINES`). These sheets were rendered with Gemini (guide plus a recorded classic sheet as the style reference), three rows or fewer for long or chained weapons.

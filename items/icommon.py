@@ -19,7 +19,11 @@ def art() -> dict:
 
 
 def items() -> dict[str, dict]:
-    return {i["id"]: i for i in yaml.safe_load((GAME / "assets/data/items.yaml").read_text())}
+    """The classic items and, when the checkout has them, the Remix gear records (pass RG, assets/data/remix/items.yaml)."""
+    rows = yaml.safe_load((GAME / "assets/data/items.yaml").read_text())
+    remix = GAME / "assets/data/remix/items.yaml"
+    rows += yaml.safe_load(remix.read_text()) if remix.exists() else []
+    return {i["id"]: i for i in rows}
 
 
 def sheet_ids(sheet: str, only: str | None) -> list[str]:
