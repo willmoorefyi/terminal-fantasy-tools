@@ -4,14 +4,19 @@ on any FAIL.
   checks.py layout <render> <layout.json>
       the planned number of figures; each figure inside its box; its feet within 6 render px of the row line
       (the layout's planned line, else the median of its row's figures)
-  checks.py rods <rod drawing> <layout.json> [--base sword|pole] [--type <rod type>]
+  checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>]
       one rod per rod-holding figure; none on the keys that must have none; green #00FF00 / cyan #00FFFF nowhere
-      else; each rod straight; its length within 15 % of the stated length (the key's own type in the layout, else
-      --base; --type: every rod is that type, for a per-type copy; a rod whose butt ends inside the fist is
-      measured against the stated length less its butt stub)
+      else; each rod straight; its length within 15 % of the stated length (the key's own hold group in the layout,
+      else --base); a rod whose butt ends inside the fist is measured against the stated length less its butt stub.
+      --group <group> (or --type): a group copy. Each key whose rod that copy changes (the layout's `copies`; on an
+      attack sheet only the rows whose move serves the group) is measured as that group, the others as drawn; with
+      a layout that has no such list (recipe-layout) every rod is that group.
+      A `place: dual` class: the figures the layout gives a second rod must hold exactly one more rod in the second
+      marker pair (the layout's `second_rod` colours, orange #FF8000 with a blue #0000FF tip unless the card says
+      otherwise), counted and measured the same way; no other figure may show those colours
   checks.py bare <rod drawing> <bare copy> <layout.json>
       the copy scaled to the drawing by nearest when the sizes differ; at most 2 % of a figure's px changed outside
-      its rod band and fist boxes; no green or cyan left; the figure's box within 2 px
+      its rod band and fist boxes; no marker colour left (either rod of a dual class); the figure's box within 2 px
   checks.py recipe-layout <classic class> <job> <out.json>
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
@@ -43,10 +48,16 @@ OWN = 8.0             # native px: a rod piece this close to a figure is that fi
 class Sheet:
     def __init__(self, path, lay: dict, rgb: np.ndarray | None = None):
         self.rgb = C.rgb_of(path) if rgb is None else rgb
-        self.lay = lay; h, w = self.rgb.shape[:2]
+        self.lay = lay; h, w = self.rgb.shape[:2]; self.newclass = "newclass" in lay
         self.boxes, self.k = C.scaled_boxes(lay, (w, h))
         self.ks = float(lay.get("scale", 4.0)) * self.k           # render px per native px
         g, c = C.rod_masks(self.rgb); self.green, self.cyan, self.rod = g, c, g | c
+        sr = lay.get("newclass", {}).get("second_rod")           # a dual class: the other hand's rod, its own colours
+        self.pair2 = (C.hex_rgb(sr["shaft"]), C.hex_rgb(sr["tip"])) if sr else None
+        self.rod1 = self.rod; self.rod2 = self.tip2 = np.zeros_like(g)
+        if self.pair2:
+            g2, c2 = C.rod_masks(self.rgb, C.TOL2, self.pair2); self.rod2, self.tip2 = g2 | c2, c2
+            self.rod = self.rod | self.rod2
         fg = C.fg_mask(self.rgb)
         self.body = fg & ~C.grow(self.rod, 2)
         # a figure = a connected piece of the render (its rod included, so a rod across the body does not split it),
@@ -113,9 +124,10 @@ def layout(render, layp) -> bool:
     return good
 
 
-def rod_lines(s: Sheet) -> dict[str, dict]:
-    """Per key: its rod pieces, the fitted line and what lies off it."""
-    lab, n = C.label8(s.rod); sz = np.bincount(lab.ravel(), minlength=n + 1)
+def rod_lines(s: Sheet, second: bool = False) -> dict[str, dict]:
+    """Per key: its rod pieces, the fitted line and what lies off it (second: the second marker pair's rod)."""
+    rod, tip = (s.rod2, s.tip2) if second else (s.rod1, s.cyan)
+    lab, n = C.label8(rod); sz = np.bincount(lab.ravel(), minlength=n + 1)
     near = {k: C.grow(s.figmask & box_mask(s, k), int(round(OWN * s.ks))) for k in s.boxes}
     own: dict[str, list[int]] = {k: [] for k in s.boxes}
     for i in range(1, n + 1):
@@ -143,7 +155,7 @@ def rod_lines(s: Sheet) -> dict[str, dict]:
         t = q[:, 0] * d[0] + q[:, 1] * d[1]; perp = q[:, 0] * d[1] - q[:, 1] * d[0]
         ts = np.sort(t); gaps = [(ts[j] + ts[j + 1]) / 2 for j in np.nonzero(np.diff(ts) > 3.0 * s.ks)[0]]
         out[k] = {"c": c, "d": d, "t": t, "len": float(t.max() - t.min()), "rms": float(np.sqrt((perp ** 2).mean())),
-                  "cyan_t": t[s.cyan[ys, xs]], "off": [(i, int(sz[i])) for i in off], "px": int(len(t)),
+                  "cyan_t": t[tip[ys, xs]], "off": [(i, int(sz[i])) for i in off], "px": int(len(t)),
                   "marks": [float(t.min()), float(t.max())] + gaps}
     return out
 
@@ -159,28 +171,45 @@ def box_mask(s: Sheet, key: str) -> np.ndarray:
     return m
 
 
+def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tuple[bool, str]:
+    """One rod against its group's stated length: straight, alone on its line, the length, the tip."""
+    full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
+    stub = ", butt hidden in the fist" + (" (a pole is held a third of the way up: look at this rod; an unchanged sword rod measures the same)" if t == "pole" and s.newclass else "")
+    cands = [(full, "")] + ([] if t in C.NO_STUB else [(hid, stub)])
+    want, how = min(cands, key=lambda w: abs(r["len"] / w[0] - 1))
+    dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
+    lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
+    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() \
+        else f"{tipname} at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else f"{tipname} off the tip"
+    ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith(f"{tipname} at"))
+    return ok, (f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (marker colour off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "
+                f"straight to {r['rms'] / s.ks:.2f} native px (limit {RESIDUAL}); length {r['len']:.0f} px = {r['len'] / s.ks:.1f} native, "
+                f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
+
+
 def rods(render, layp, base: str | None, typ: str | None) -> bool:
     lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
-    dims = C.rod_dims(); figs = lay.get("newclass", {}).get("figures", {}); none = no_rod_keys(lay)
-    base = base or lay.get("newclass", {}).get("base_rod") or "sword"
-    lines = rod_lines(s)
+    dims = C.rod_dims(); nc = lay.get("newclass", {}); figs = nc.get("figures", {}); none = no_rod_keys(lay)
+    base = base or nc.get("base_group") or nc.get("base_rod") or "sword"
+    if typ and typ not in dims:
+        raise SystemExit(f"--group {typ}: one of {', '.join(dims)}")
+    lines = rod_lines(s); lines2 = rod_lines(s, True) if s.pair2 else {}
     for k in lay["keys"]:
-        r = lines[k]
+        r = lines[k]; r2 = lines2.get(k); f = figs.get(k, {})
         if k in none:
-            good &= say(r is None, k, "no rod, as planned" if r is None else f"{r['px']} px of green / cyan on a key that holds no rod"); continue
+            good &= say(r is None and r2 is None, k, "no rod, as planned" if r is None and r2 is None else f"{(r or r2)['px']} px of a marker colour on a key that holds no rod"); continue
         if r is None:
             good &= say(False, k, "no rod found"); continue
-        t = typ or (figs.get(k, {}).get("rod") if figs else None) or base
-        full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
-        want, how = min(((full, ""), (hid, ", butt hidden in the fist")), key=lambda w: abs(r["len"] / w[0] - 1))
-        dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
-        lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
-        tip = "no cyan tip" if not ct.size else "cyan at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() \
-            else "cyan at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else "cyan off the tip"
-        ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith("cyan at"))
-        good &= say(ok, k, f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (green / cyan off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "
-                           f"straight to {r['rms'] / s.ks:.2f} native px (limit {RESIDUAL}); length {r['len']:.0f} px = {r['len'] / s.ks:.1f} native, "
-                           f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
+        t = (typ if typ and (not figs or typ in (f.get("copies") or [])) else None) or f.get("rod") or base
+        ok, text = measure(s, r, t, dims)
+        good &= say(ok, k, text + (" (unchanged by this copy)" if typ and t != typ else ""))
+        if f.get("rod2"):
+            if r2 is None:
+                good &= say(False, k, "second rod: none found (one rod per hand is planned)")
+            else:
+                ok, text = measure(s, r2, f["rod2"], dims, "blue"); good &= say(ok, k, "second rod: " + text)
+        elif r2 is not None:
+            good &= say(False, k, f"second rod: {r2['px']} px of the second marker pair on a key planned with one rod")
     return good
 
 
@@ -192,8 +221,9 @@ def bare(drawing, copy, layp) -> bool:
         brgb = np.asarray(Image.fromarray(brgb).resize((a.rgb.shape[1], a.rgb.shape[0]), Image.NEAREST))
     b = Sheet(None, lay, brgb)
     print(f"drawing {a.rgb.shape[1]} x {a.rgb.shape[0]}, copy {size0[0]} x {size0[1]}" + (f" (scaled by nearest x{a.rgb.shape[1] / size0[0]:.3f})" if size0 != (a.rgb.shape[1], a.rgb.shape[0]) else ""))
-    skip = C.grow(a.rod, int(round(BAND * a.ks))); lines = rod_lines(a); half = int(round(FIST * a.ks))
-    for r in [x for x in lines.values() if x]:
+    skip = C.grow(a.rod, int(round(BAND * a.ks))); half = int(round(FIST * a.ks))
+    lines = list(rod_lines(a).values()) + (list(rod_lines(a, True).values()) if a.pair2 else [])
+    for r in [x for x in lines if x]:
         for t in r["marks"]:
             x, y = (r["c"] + t * r["d"]).round().astype(int)
             skip[max(0, y - half):y + half + 1, max(0, x - half):x + half + 1] = True
@@ -208,7 +238,7 @@ def bare(drawing, copy, layp) -> bool:
         ba, bb = bbox(a.crop(a.figmask & ~skip, k)), bbox(b.crop(b.figmask & ~skip, k))      # the figure less its rod band and fists
         box = max(abs(p - q) for p, q in zip(ba, bb))
         ok = share <= CHANGED_MAX and left <= MIN_PIECE * a.ks ** 2 and box <= BOX_PX
-        good &= say(ok, k, f"changed outside the rod band and fist boxes {share:.1%} of {n} px (limit {CHANGED_MAX:.0%}); green / cyan left {left} px; figure box moved {box} px (limit {BOX_PX:.0f})")
+        good &= say(ok, k, f"changed outside the rod band and fist boxes {share:.1%} of {n} px (limit {CHANGED_MAX:.0%}); marker colour left {left} px; figure box moved {box} px (limit {BOX_PX:.0f})")
     return good
 
 
@@ -225,7 +255,7 @@ if __name__ == "__main__":
         if name in a:
             i = a.index(name); v = a[i + 1]; del a[i:i + 2]; return v
         return None
-    base, typ = opt("--base"), opt("--type")
+    base, typ = opt("--base"), opt("--group") or opt("--type")
     if len(a) == 3 and a[0] == "layout":
         ok = layout(a[1], a[2])
     elif len(a) == 3 and a[0] == "rods":
