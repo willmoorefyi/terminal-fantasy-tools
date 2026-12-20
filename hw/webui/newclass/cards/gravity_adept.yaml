@@ -1,0 +1,184 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
+#     id              snake_case; the game's frames are mv_<id>_k1..k3
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: gravity_adept
+pair_sheet: user_art/gravity_adept/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes; the hovering rod is the game's overlay and is not part of the cell
+classes:
+  gravity_adept:
+    role: base
+    row: 0
+    name: Gravity Adept
+    model: black_mage
+    families: [staff, orb, sword, great_sword, hammer, mace, chakram]
+    groups: [float]
+    base_group: float
+    regroup: {}
+    moves:
+    - id: hover_strike
+      families: [staff, orb, sword, great_sword, hammer, mace, chakram]
+      path: place
+      place: float
+      groups: [float]
+      guide_from: null
+      k1: both open hands lift to chest height, the palms toward each other, and the rod hovers upright between and just ahead of them, not touched
+      k2: one hand thrusts forward toward the enemy, palm out, the fingers spread; the rod is level, its cyan tip toward the enemy, already an arm's length ahead of that hand; the other hand stays open at the chest. Keep the whole figure and the rod inside its own third of the image
+      k3: the forward hand drawn back to the chest, the rod upright in front of the chest again, both hands open beside it
+    fallback: hover_strike
+    fallback_group: float
+    rod_notes:
+    - 'On every figure that has a rod, the rod hovers in the air in front of the hero''s open hands and is NEVER gripped: both hands are drawn OPEN, a few pixels clear of the rod. Image 2''s character closes a fist where its weapon would be: my hero''s hands are open instead.'
+    - 'The hovering rod is the only thing in the air: no glow, ring, spark, shadow or line joins it to the hero.'
+    rod_hand: LEFT
+    age: a young adult of about twenty, slight, quick and alert
+    outfit:
+    - 'Head: swept-up spiky white hair (#F8F5EF, #D9DDE1); a narrow visor across the eyes glowing violet (#A694FF, #6846D8); skin #F1C5A8, #D49B88, shade #9C6761.'
+    - 'Body: a light grey one-piece work suit (#B5BFCA, #858FA5, shade #586178) with an orange patch on each shoulder (#EE893A, #9E421F) and a round violet ring emblem in the middle of the chest (#A694FF, #6846D8, #3B258A).'
+    - 'Back: a dark machine pack (#3B4055, #272838) with a thin hoop of cable arching out behind it (#586178).'
+    - 'Hands: white gloves (#F8F5EF, #D9DDE1). Feet: dark grey boots (#586178, #3B4055).'
+    - 'Never: no robe, no hat, no cape; no green or cyan in the outfit; none of image 1''s floating rocks, rings of light or other effects.'
+    palette:
+    - {hex: '#171927', px: 2480, hue: blue}
+    - {hex: '#586178', px: 1335, hue: blue}
+    - {hex: '#858FA5', px: 1296, hue: blue}
+    - {hex: '#272838', px: 1188, hue: blue}
+    - {hex: '#D9DDE1', px: 1175, hue: white}
+    - {hex: '#3B4055', px: 1024, hue: blue}
+    - {hex: '#B5BFCA', px: 927, hue: grey}
+    - {hex: '#F8F5EF', px: 829, hue: white}
+    - {hex: '#F1C5A8', px: 624, hue: red-brown}
+    - {hex: '#9C6761', px: 489, hue: red-brown}
+    - {hex: '#3B258A', px: 378, hue: blue}
+    - {hex: '#D49B88', px: 250, hue: red-brown}
+    - {hex: '#A694FF', px: 217, hue: blue}
+    - {hex: '#6846D8', px: 181, hue: blue}
+    - {hex: '#EE893A', px: 166, hue: orange / skin}
+    - {hex: '#9E421F', px: 74, hue: red-brown}
+    personality:
+      READY: He stands with the knees bent and both open hands forward, the rod hovering upright in front of them.
+      walk: A careful, even step, both open hands held forward, the rod drifting just ahead.
+    props_painted: []
+    signature_weapon:
+      what: a short ring-mouthed projector held in one hand, with rings of light in front of it
+      keep_on: []
+    pose_overrides:
+      READY: battle stance, knees bent, weight forward, eyes on the enemy to the left; both open hands are held forward at chest height and the rod hovers upright just ahead of them
+      CAST: standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand is open at the waist, palm up, and the rod hovers upright just above that palm
+      VICTORY: standing tall in triumph, both open hands raised above the shoulders, the rod hovering upright between them, over the head
+      KNEEL: down on one knee, head low, exhausted, both open hands hanging toward the ground; the rod hovers low beside the forward knee, tilted, its cyan tip up
+      READY_GAUGE: stepping forward, eager, ready to act, both open hands pushed forward at chest height, the rod hovering upright ahead of them
+      VICTORY_B: relaxed, standing easy, one open hand at the hip and the other held out palm up, the rod hovering upright above the open palm
+      DEFEND: crouched low, guarding, both open palms pushed forward, the rod hovering level across in front of them like a bar. The face stays fully drawn
+      OFFHAND: lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open, drawn back at the hip, and the rod hovers upright beside it. Nothing crosses in front of the legs
+      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist and the rod hovers upright beside it'
+      ITEM: standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist and the rod hovers upright beside it
+      EVADE: dodging back to the right, one foot lifted, both open hands thrown up to balance, the rod hovering upright between the hero and the enemy
+  void_walker:
+    role: promoted
+    row: 1
+    name: Void Walker
+    model: black_wizard
+    families: [staff, orb, sword, great_sword, hammer, mace, chakram]
+    groups: [float]
+    base_group: float
+    regroup: {}
+    moves:
+    - id: rift_strike
+      families: [staff, orb, sword, great_sword, hammer, mace, chakram]
+      path: place
+      place: float
+      groups: [float]
+      guide_from: null
+      no_rod: [k2]
+      k1: 'both hands close in round the hovering rod, which stands upright in front of the chest: one open palm on each side of it, a few pixels away, not touching'
+      k2: both hands flung wide apart, the fingers spread, the chest open toward the enemy; the rod has vanished
+      k3: both hands open in front of the chest again, the rod back upright between and just ahead of them, not touched
+    fallback: rift_strike
+    fallback_group: float
+    rod_notes:
+    - 'On every figure that has a rod, the rod hovers in the air in front of the hero''s open hands and is NEVER gripped: both hands are drawn OPEN, a few pixels clear of the rod. Image 2''s character closes a fist where its weapon would be: my hero''s hands are open instead.'
+    - 'The hovering rod is the only thing in the air: no glow, ring, spark, shadow or line joins it to the hero.'
+    rod_hand: LEFT
+    age: about thirty, lean and still, with a sharper, older face
+    outfit:
+    - 'Head: swept-up white hair (#FBFBFF, #D8DDF1), no visor; pale skin #DFB2A1, shade #B48480, #845C64.'
+    - 'Body: a close-fitting dark navy suit (#20233D, #171828, light #293257) with a violet ring emblem in the middle of the chest (#B6A3FF, #7957EE, #4D31A9).'
+    - 'Ring: one thin hoop of pale light (#9DA9C9, #6E7DA8, #B6A3FF) tilted round the waist, drawn in every figure.'
+    - 'Shards: two or three small dark crystal shards (#302366, #43517B) hanging in the air close to the shoulders and the hip, drawn in every figure, small and close to the body.'
+    - 'Hands: white gloves (#FBFBFF, #D8DDF1). Feet: dark boots (#171828, #845C64).'
+    - 'Never: no robe, no hat, no cape, no pack; no green or cyan in the outfit; the dark orb of image 1 is not drawn.'
+    palette:
+    - {hex: '#171828', px: 2321, hue: blue}
+    - {hex: '#090916', px: 1950, hue: outline}
+    - {hex: '#20233D', px: 1244, hue: blue}
+    - {hex: '#293257', px: 895, hue: blue}
+    - {hex: '#FBFBFF', px: 860, hue: white}
+    - {hex: '#DFB2A1', px: 776, hue: red-brown}
+    - {hex: '#302366', px: 682, hue: blue}
+    - {hex: '#845C64', px: 669, hue: red-brown}
+    - {hex: '#43517B', px: 371, hue: blue}
+    - {hex: '#4D31A9', px: 323, hue: blue}
+    - {hex: '#D8DDF1', px: 258, hue: white}
+    - {hex: '#9DA9C9', px: 257, hue: blue}
+    - {hex: '#B48480', px: 248, hue: red-brown}
+    - {hex: '#6E7DA8', px: 212, hue: blue}
+    - {hex: '#B6A3FF', px: 207, hue: blue}
+    - {hex: '#7957EE', px: 73, hue: blue}
+    personality:
+      READY: He stands straighter and stiller than before promotion, both open hands forward, the rod hovering upright in front of them.
+      walk: A slow gliding step, both open hands held forward, the rod drifting just ahead.
+    props_painted: []
+    signature_weapon:
+      what: a dark orb hovering over one hand
+      keep_on: []
+    pose_overrides:
+      READY: battle stance, knees bent, weight forward, eyes on the enemy to the left; both open hands are held forward at chest height and the rod hovers upright just ahead of them
+      CAST: standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand is open at the waist, palm up, and the rod hovers upright just above that palm
+      VICTORY: standing tall in triumph, both open hands raised above the shoulders, the rod hovering upright between them, over the head
+      KNEEL: down on one knee, head low, exhausted, both open hands hanging toward the ground; the rod hovers low beside the forward knee, tilted, its cyan tip up
+      READY_GAUGE: stepping forward, eager, ready to act, both open hands pushed forward at chest height, the rod hovering upright ahead of them
+      VICTORY_B: relaxed, standing easy, one open hand at the hip and the other held out palm up, the rod hovering upright above the open palm
+      DEFEND: crouched low, guarding, both open palms pushed forward, the rod hovering level across in front of them like a bar. The face stays fully drawn
+      OFFHAND: lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open, drawn back at the hip, and the rod hovers upright beside it. Nothing crosses in front of the legs
+      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist and the rod hovers upright beside it'
+      ITEM: standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist and the rod hovers upright beside it
+      EVADE: dodging back to the right, one foot lifted, both open hands thrown up to balance, the rod hovering upright between the hero and the enemy
+    changes: the dark navy suit in place of the grey one, no visor and no pack, the hoop of light round the waist and the floating shards. On sheets drawn from the gravity adept's the poses do not change.
+    own_pose: []
