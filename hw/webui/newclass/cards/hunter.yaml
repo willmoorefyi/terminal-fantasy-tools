@@ -1,12 +1,36 @@
-# The action plan of one pair (docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with the user before its renders.
-# Written by `card.py new`; lines starting with TODO are for a person. Check it with `card.py check <base>`.
-#   rod_types         the types that get a rod render (spec 0.2); a promoted class may list fewer, never without sword
-#   base_rod          the type of every sheet's first rod drawing (the model's recipe: sword or pole)
-#   attack_rods       the type each attack row of sheets C / E is drawn with
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
+#     id              snake_case; the game's frames are mv_<id>_k1..k3
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
 #   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
-#   personality       one line per sheet / key group; they go into the prompt's pose paragraphs
-#   motion_overrides  rows to enter in weapon-motion.yaml: {family: profile}
-#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}]
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
@@ -20,18 +44,31 @@ classes:
     row: 0
     name: Hunter
     model: thief
-    profiles: [slash, thrust, punch]
-    families: [sword, katana, rapier, knife]
-    base_rod: sword
-    rod_types: [sword, knife, fencing]
-    attack_rods:
-      slash: sword
-      thrust: fencing
-    sheets:
-      A: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND]
-      W: [WALK_A, WALK_B, WALK_C, WALK_D]
-      C: [slash, thrust, punch]
-      D: [OFFHAND, CHANT_B, ITEM, EVADE]
+    families: [bow, crossbow, knife]
+    groups: [bow, longgun, knife]
+    base_group: bow
+    regroup: {}
+    moves:
+    - id: shoot
+      families: [bow, crossbow]
+      path: place
+      place: held
+      groups: [bow, longgun]
+      guide_from: null
+      k1: 'TODO: the wind-up, in words'
+      k2: 'TODO: the contact'
+      k3: 'TODO: the follow-through'
+    - id: cut
+      families: [knife]
+      path: dash
+      place: held
+      groups: [knife]
+      guide_from: slash
+      k1: 'TODO: the wind-up, in words'
+      k2: 'TODO: the contact'
+      k3: 'TODO: the follow-through'
+    fallback: cut
+    fallback_group: knife
     rod_hand: LEFT
     age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
     outfit:
@@ -56,10 +93,6 @@ classes:
     personality:
       READY: 'TODO: how this hero stands ready (one line)'
       walk: 'TODO: how this hero walks (one line)'
-      slash: 'TODO: how this hero swings a blade'
-      thrust: 'TODO: how this hero stabs'
-      punch: 'TODO: how this hero punches'
-    motion_overrides: {}
     props_painted: []
     signature_weapon:
       what: 'TODO: the weapon painted on the pair sheet'
@@ -70,21 +103,40 @@ classes:
     row: 1
     name: Ranger
     model: ninja
-    profiles: [slash, heavy, thrust, flail, punch]
-    families: [sword, katana, great_sword, rapier, knife, axe, hammer, staff, nunchaku, claw]
-    base_rod: sword
-    rod_types: [sword, knife, fencing, heavy, pole, nunchaku]
-    attack_rods:
-      slash: sword
-      heavy: heavy
-      thrust: fencing
-      flail: nunchaku
-    sheets:
-      A: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND]
-      W: [WALK_A, WALK_B, WALK_C, WALK_D]
-      C: [slash, heavy, thrust]
-      D: [OFFHAND, CHANT_B, ITEM, EVADE, PUNCH_CHAMBER, PUNCH_JAB, PUNCH_RECOVER]
-      E: [flail]
+    families: [bow, crossbow, knife, sword, spear]
+    groups: [bow, longgun, knife, sword, pole]
+    base_group: bow
+    regroup: {}
+    moves:
+    - id: kneel_shot
+      families: [bow, crossbow]
+      path: place
+      place: held
+      groups: [bow, longgun]
+      guide_from: null
+      k1: 'TODO: the wind-up, in words'
+      k2: 'TODO: the contact'
+      k3: 'TODO: the follow-through'
+    - id: cut
+      families: [knife, sword]
+      path: dash
+      place: held
+      groups: [knife, sword]
+      guide_from: slash
+      k1: 'TODO: the wind-up, in words'
+      k2: 'TODO: the contact'
+      k3: 'TODO: the follow-through'
+    - id: throw_spear
+      families: [spear]
+      path: 'TODO: lunge | dash | leap | place'
+      place: held
+      groups: [pole]
+      guide_from: null
+      k1: 'TODO: the wind-up, in words'
+      k2: 'TODO: the contact'
+      k3: 'TODO: the follow-through'
+    fallback: cut
+    fallback_group: knife
     rod_hand: LEFT
     age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
     outfit:
@@ -109,12 +161,6 @@ classes:
     personality:
       READY: 'TODO: how this hero stands ready (one line)'
       walk: 'TODO: how this hero walks (one line)'
-      slash: 'TODO: how this hero swings a blade'
-      heavy: 'TODO: how this hero swings a two-handed weapon'
-      thrust: 'TODO: how this hero stabs'
-      flail: 'TODO: how this hero whirls a nunchaku'
-      punch: 'TODO: how this hero punches'
-    motion_overrides: {}
     props_painted: []
     signature_weapon:
       what: 'TODO: the weapon painted on the pair sheet'
