@@ -177,33 +177,67 @@ def families(c: dict) -> list[str]:
     return lst(c.get("families"), FAMILIES)
 
 
-def move_keys(mid: str) -> list[str]:
-    return [f"MV_{mid.upper()}_K{i}" for i in (1, 2, 3)]
+def move_paras(m: dict) -> list:
+    """A move's key paragraphs in order: `keys: [...]` (3 to 6), or the three of `k1`, `k2`, `k3`."""
+    if isinstance(m.get("keys"), list):
+        return list(m["keys"])
+    return [m.get("k1"), m.get("k2"), m.get("k3")]
+
+
+def move_keys(m: dict) -> list[str]:
+    return [f"MV_{m['id'].upper()}_K{i + 1}" for i in range(len(move_paras(m)))]
+
+
+def move_cells(m: dict) -> list[int]:
+    """Per key, which of the three cells (1..3) of the move's `guide_from` profile seeds its guide figure: the card's
+    `guide_cells`, else 1, 2, 3 and the third for every later key."""
+    n = len(move_paras(m)); g = m.get("guide_cells")
+    return list(g) if isinstance(g, list) and len(g) == n else [min(i, 2) + 1 for i in range(n)]
+
+
+MOVE_KEY = re.compile(r"MV_(.+)_K([1-6])")
 
 
 def move_of(c: dict, key: str) -> dict | None:
-    m = re.fullmatch(r"MV_(.+)_K[123]", key)
+    m = MOVE_KEY.fullmatch(key)
     return next((x for x in moves(c) if m and x["id"].upper() == m.group(1)), None)
 
 
 def is_move_key(key: str) -> bool:
-    return bool(re.fullmatch(r"MV_.+_K[123]", key))
+    return bool(MOVE_KEY.fullmatch(key))
+
+
+def key_no(key: str) -> int:
+    """1..6: which key of its move."""
+    return int(MOVE_KEY.fullmatch(key).group(2))
+
+
+def move_rows(m: dict) -> list[list[str]]:
+    """A move's keys in rows of three: one row for three keys, two for four to six (3 x 2, top row first)."""
+    ks = move_keys(m)
+    return [ks[i:i + 3] for i in range(0, len(ks), 3)]
 
 
 def sheet_plan(c: dict) -> dict[str, dict]:
     """The sheets of a class (REMIX_ATTACK_PLAN.md 5.3; no run sheet): A static, W walk, D the four action keys,
-    C one row of three keys per move (three moves at most), E the fourth move.
+    C one row of three keys per move, or two rows (3 x 2) for a move of four to six keys (three moves and three rows
+    at most), E the moves that do not fit.
     sheet -> {grid: [cols, rows], cells: [[KEY, col, row], ...], rows: [[KEY, ...], ...], moves: [id, ...]}"""
     def grid(rows, cols):
         return {"grid": [cols, len(rows)], "rows": [r for r in rows if r],
                 "cells": [[k, c, r] for r, row in enumerate(rows) for c, k in enumerate(row)]}
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
-    ids = [m["id"] for m in moves(c)]
-    for s, part in (("C", ids[:3]), ("D", None), ("E", ids[3:])):
+    part: dict[str, list[dict]] = {"C": [], "E": []}; used = 0
+    for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the rest
+        if not part["E"] and i < 3 and used + len(move_rows(m)) <= 3:
+            part["C"].append(m); used += len(move_rows(m))
+        else:
+            part["E"].append(m)
+    for s in ("C", "D", "E"):
         if s == "D":
             out["D"] = grid([ACTION_KEYS[0:2], ACTION_KEYS[2:4]], 2)
-        elif part:
-            out[s] = grid([move_keys(i) for i in part], 3); out[s]["moves"] = part
+        elif part[s]:
+            out[s] = grid([r for m in part[s] for r in move_rows(m)], 3); out[s]["moves"] = [m["id"] for m in part[s]]
     return out
 
 

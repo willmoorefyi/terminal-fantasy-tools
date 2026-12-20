@@ -1,0 +1,150 @@
+"""fix.py <class> <sheet> <KEY> [<KEY>] [--attach] [--force]   a fix pack: one figure, or two side by side, of an accepted sheet.
+
+A sheet is not rendered again for one or two wrong figures (ff-game docs/REMIX_ATTACK_PLAN.md, the first feedback
+round, 3.3). This writes a small sheet that holds only the named keys, in the class's own pack, under names of its
+own: nothing of the accepted sheet (its guide, layout, prompts, senders and renders) is read for writing or changed.
+With <tag> = <sheet>-fix_<key>[-<key>] (keys in lower case, in the order given = left to right):
+  guide_<tag>.png        the model's figure of each key on a 1536 x 1024 canvas, to mark the place and the size; a key
+                         with a `pose_overrides` line on the card is shown without a rod (the pose is the card's own)
+  layout_<tag>.json      the whole sheet's layout fields for these keys (canvas, keys, boxes, grips, scale, heights,
+                         k_groups, cell, newclass) plus `model_heights` (the heights the figures are meant to stand
+                         at, native px: with `scale` the importer sizes a fix to the sheet's class height) and
+                         `fix: {sheet, keys}`
+  PROMPT_<tag>.md, PROMPT_<tag>_bare.md, PROMPT_<tag>_rod_<group>.md
+                         the same three request kinds as a whole sheet: the rod drawing (a new chat; it attaches
+                         look.png, the guide and the sheet's accepted bare copy out/<sheet>-bare.png, "the hero
+                         already drawn in this style"), its bare copy, one copy per further hold group of the keys
+  js/<tag>_draw.js, js/<tag>_bare.js, js/<tag>_rod_<group>.js
+                         the senders, in the form and run order of prompt.py's
+The renders are filed as out/<tag>.png, out/<tag>-bare.png, out/<tag>-rod_<group>.png and checked with checks.py
+(layout, rods, bare) against layout_<tag>.json.
+--attach: the copy senders open a new chat with out/<tag>.png pasted. An accepted fix drawing (out/<tag>.png) is not
+written over without --force.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import fixtext as T  # noqa: E402
+import guide as G   # noqa: E402
+from copies import bare, copy_groups, group_copy  # noqa: E402
+from send import sender  # noqa: E402
+from words import MISSING  # noqa: E402
+
+CANVAS = [3 * C.SLOT, 2 * C.SLOT]             # 3:2, a slot a third of the width as on sheets A and C
+
+
+def tag(sheet: str, keys: list[str]) -> str:
+    return f"{sheet}-fix_{'-'.join(k.lower() for k in keys)}"
+
+
+def compose(cls: str, sheet: str, keys: list[str]) -> tuple[Image.Image, dict, list[str]]:
+    """The guide image, the layout and the notes of a fix; nothing is written."""
+    card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls)
+    plan = C.sheet_plan(c)
+    if sheet not in plan or any(k not in [x[0] for x in plan[sheet]["cells"]] for k in keys) or len(set(keys)) != len(keys):
+        raise SystemExit(f"{cls} sheet {sheet} draws {', '.join(x[0] for x in plan.get(sheet, {'cells': []})['cells']) or 'nothing'}: name one or two of those keys")
+    wholep = pk / f"layout_{sheet}.json"
+    if not wholep.exists():
+        raise SystemExit(f"{wholep} is missing: a fix is made for a sheet that has been drawn (prompt.py {cls} {sheet})")
+    whole = json.loads(wholep.read_text()); over = c.get("pose_overrides") or {}
+    dims = C.rod_dims(); sr = C.second(c); note: list[str] = []
+    im = Image.new("RGBA", tuple(CANVAS), C.MAG + (255,))
+    xs = [C.SLOT] if len(keys) == 1 else [C.SLOT // 2, C.SLOT // 2 + C.SLOT]; y = C.SLOT // 2
+    lay = {"class": cls, "sheet": sheet, "name": tag(sheet, keys), "fix": {"sheet": sheet, "keys": list(keys)},
+           "canvas": list(CANVAS), "keys": [], "boxes": {}, "grips": {}, "scale": float(C.S), "heights": {}, "model_heights": {},
+           "k_groups": [list(keys)], "cell": card["cell"],
+           "newclass": {"base_group": c["base_group"], "feet": {}, "slots": {}, "figures": {},
+                        "rod_px": {t: round(v[0] * C.S, 1) for t, v in dims.items()}, "moves": {}}}
+    if sr:
+        lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
+    for key, x in zip(keys, xs):
+        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); own = key in over
+        slot, info = G.from_cell(c["model"], src, key, None if own else group, dims, note, seeded and not own)
+        wf = whole["newclass"]["figures"].get(key, {})
+        if own and group:                 # the card's own pose: no rod in the guide, the prompt places it in words
+            info.update({"rod": group, "guide_rod": False, "rod_px": round(dims[group][0] * C.S, 1), "grip": whole["grips"].get(key, "front")})
+            if wf.get("hand"):
+                info["hand"] = wf["hand"]
+        im.alpha_composite(slot, (x, y))
+        lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + C.SLOT - 6, y + C.SLOT - 6]
+        lay["grips"][key] = whole["grips"].get(key, info["grip"]) if info.get("rod") else info["grip"]
+        if info.get("height"):
+            lay["heights"][key] = lay["model_heights"][key] = info["height"]
+        nc = lay["newclass"]; nc["slots"][key] = [x, y]
+        if info.get("feet") is not None:
+            nc["feet"][key] = y + info.pop("feet")
+        info["copies"] = C.key_copies(c, key) if info.get("rod") else []
+        info["rod2"] = C.key_rod2(c, key) if info.get("rod") else None
+        info["own_pose"] = own
+        nc["figures"][key] = {k: v for k, v in info.items() if k != "height"}
+    return im, lay, note
+
+
+def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bool = False) -> bool:
+    card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); name = tag(sheet, keys)
+    if not C.classes()[cls].get("copyOf"):
+        raise SystemExit(f"{cls} is a classic class: its pack is not written by this tool")
+    done = (pk / "out" / f"{name}.png").exists() and not force
+    if done and not attach:
+        raise SystemExit(f"{pk / 'out' / (name + '.png')} is an accepted fix drawing: nothing is written. Its copy senders for a new chat: --attach; to rewrite it: --force.")
+    sheet_bare = pk / "out" / f"{sheet}-bare.png"
+    if done:
+        lay = json.loads((pk / f"layout_{name}.json").read_text())
+    else:
+        im, lay, note = compose(cls, sheet, keys)
+        im.convert("RGB").save(pk / f"guide_{name}.png")
+        (pk / f"layout_{name}.json").write_text(json.dumps(lay, indent=1) + "\n")
+        print(f"{cls} {name}: {pk / f'guide_{name}.png'} {CANVAS[0]} x {CANVAS[1]}, {len(keys)} figure{'s' if len(keys) > 1 else ''}; {pk / f'layout_{name}.json'}")
+        for n in note:
+            print("  NOTE", n)
+    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
+    std = C.atlas(c["model"])[0]["native_heights"]["ready"]; figs = lay["newclass"]["figures"]
+    files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}_bare.png", str(sheet_bare))]
+    ok = True
+    if not done:
+        text = T.drawing(card, cls, sheet, lay)
+        (pk / f"PROMPT_{name}.md").write_text(text)
+        print(f"  {pk / f'PROMPT_{name}.md'} ({len(text.split())} words, {len(files)} images)")
+        ok = sender(pk / "js" / f"{name}_draw.js", f"{cls} {name}", text, files, True)
+    src = "the attached image" if attach else "the image you just drew"
+    pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
+    b = bare(lay, src, T.bare_extras(c, lay)); (pk / f"PROMPT_{name}_bare.md").write_text(b)
+    ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
+    src = "the attached image" if attach else "the FIRST image you drew in this chat (the one with the green rod)"
+    groups = copy_groups(lay)
+    for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
+        if old.stem.split("_rod_")[1] not in groups:
+            old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
+    for g in groups:
+        change = [k for k in lay["keys"] if g in (figs[k].get("copies") or [])]
+        hold = T.HOLD_COPY.get(g) if all(figs[k].get("own_pose") for k in change) else None
+        r = group_copy(c, lay, g, src, std, hold); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
+        ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
+    for m in dict.fromkeys(MISSING):
+        print(f"  TODO in the card -> placeholder {{{m}}}")
+    if not (pk / "js" / f"{name}_draw.js").exists() and not attach:      # no drawing chat: its follow-ups cannot be sent
+        for f in (pk / "js").glob(f"{name}_*.js"):
+            f.unlink()
+    if not ok:
+        need = [p for _, p in files + pick if not os.path.exists(p)]
+        print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
+              + (f" A fix attaches the sheet's accepted bare copy: file it as {sheet_bare}, then run this command again." if str(sheet_bare) in need else ""))
+        return False
+    run = [f"js/{name}_draw.js", f"js/{name}_bare.js"] + [f"js/{name}_rod_{g}.js" for g in groups]
+    print(f"  {len(run)} requests, in this order, one chat: {', '.join(run)}")
+    print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
+    return True
+
+
+if __name__ == "__main__":
+    pos, _, flags = G.args(sys.argv[1:])
+    if not 3 <= len(pos) <= 4:
+        raise SystemExit(__doc__)
+    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags) else 1)

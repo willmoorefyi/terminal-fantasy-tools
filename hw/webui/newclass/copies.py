@@ -1,0 +1,77 @@
+"""The copy prompts of a rod drawing: the bare copy (every rod removed) and one copy per further hold group."""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import poses as P   # noqa: E402
+from words import grip_words, names, place, second_names  # noqa: E402
+
+
+def bare(lay: dict, src: str, extras: list[str] | None = None) -> str:
+    """The bare copy's text; `extras`: the "Most important" clauses to use in place of the sheet's own (a fix)."""
+    sr = lay["newclass"].get("second_rod") if any(f.get("rod2") for f in lay["newclass"]["figures"].values()) else None
+    t = P.BARE.format(src=src, second=f" and the whole {second_names(lay)[0]} shaft and its {second_names(lay)[1]} tip" if sr else ""); extra = []
+    if "ITEM" in lay["keys"]:
+        extra.append(P.BARE_ITEM)
+    if {"CAST", "CHANT_B", "OFFHAND"} & set(lay["keys"]):
+        extra.append(P.BARE_CAST)
+    rods = {f.get("rod") for f in lay["newclass"]["figures"].values() if f.get("rod")}
+    if rods and rods <= C.NO_FIST:
+        extra.insert(0, "no hand held a rod in this image, so no hand changes: every open hand stays OPEN exactly as drawn, and nothing is closed into a fist.")
+    if extras is not None:
+        extra = [x for x in extra if x.startswith("no hand held")] + extras
+    if extra:
+        t += "\n\nMost important: " + " Also: ".join(extra)
+    return t + "\n"
+
+
+def copy_groups(lay: dict) -> list[str]:
+    """The hold groups this sheet needs a copy for, in the groups' order."""
+    figs = lay["newclass"]["figures"]
+    return [g for g in C.GROUPS if any(g in (f.get("copies") or []) for f in figs.values())]
+
+
+def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | None = None) -> str:
+    """A further hold group (spec 0.3, plan 5.3): the same hand and angle, only the rod changes; on an attack sheet
+    only in the rows whose move serves the group. `hold`: how the rod is held in this copy, in place of the group's
+    usual words; the rod then keeps its line, its angle and its fist whatever the group (a fix of a pose of the
+    card's own: a long gun trailing from a limp arm is not raised to the shoulder)."""
+    dims = C.rod_dims(); L, frac = dims[g]; figs = lay["newclass"]["figures"]
+    holders = [k for k in lay["keys"] if figs[k].get("rod")]
+    change = [k for k in holders if g in (figs[k].get("copies") or [])]; keep = [k for k in holders if k not in change]
+    rows = lambda ks: sorted({place(lay, k).split(",")[0] for k in ks})      # noqa: E731
+    was = sorted({figs[k]["rod"] for k in change}, key=C.GROUPS.index)
+    ratio = f"about {L / dims[was[0]][0]:.2f} times the rod in the drawing: " if len(was) == 1 else ""
+    if keep:
+        mv = lambda ks: ", ".join(dict.fromkeys(C.move_of(c, k)["id"].replace("_", " ").upper() for k in ks))   # noqa: E731
+        scope = (f"the rod of the figures of {' and '.join(rows(change))} (the attack {mv(change)})" if len(lay["k_groups"]) > 1 else "the rod") \
+            if all(C.is_move_key(k) for k in change) else "the rod of " + names(change)
+        kept = (f" The rods of {' and '.join(rows(keep))} (the attack {mv(keep)}) are NOT changed: that attack is not played with this weapon, so its figures stay exactly as they are, rods included." if all(C.is_move_key(k) for k in keep)
+                else f" The rods of {names(keep)} are NOT changed.")
+        which, every = f"In each of those figures", f"Every changed rod is the same length."
+    else:
+        scope, kept, which, every = "every green rod", "", "In every figure that holds a rod", "Every green rod in the image is the same length."
+    if g in ("longgun", "bow", "float", "mount", "object") and not hold:
+        how = (f"{which}, the green rod is redrawn to stand for {C.group_name(c, g)}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
+               "Move only the rod and, where the new hold needs it, the forearms and hands that hold it; the head, the body, the legs, the feet and the outfit do not change.")
+        one = "the rod and how it is held"
+    else:
+        how = (f"{which}, redraw the rod along the same line, at the same angle, through the same fist, which does not move. Its new length is {ratio}about {round(100 * L / std)} % of the standing hero's height. "
+               f"{hold or grip_words(g, frac)} The cyan tip stays on the side where it already is.")
+        one = "the length of the rod" if keep else "the length of every rod"
+    second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
+    return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
+
+{how} The rod stays perfectly straight, flat pure green (#00FF00), about 3 pixels thick, with no outline, shading or highlight; ONLY the last 3 pixels at its TIP end are pure cyan (#00FFFF). {every}
+
+Where the new rod is shorter, fill in what the old rod covered (the body, the clothes, or flat magenta); no green or cyan may remain where the old rod was. Where it is longer, it runs on along the same line.
+
+A rod lying on the ground (not held) changes to the same new length about its middle, along the same line, with NO hand or fist drawn on it. A figure that holds no rod stays without one.
+
+The rod stays in exactly the same hand or hands in each figure. The fingers stay drawn OVER the rod, so the rod passes through the fist and shows on both sides of it. Do not move it to the other hand, do not bend it.
+
+Change nothing else, pixel for pixel: the same figures in the same places and at the same size, the same poses, the same colours, the same flat pure magenta (#FF00FF) background, no text or lines. Output the image at the same size as the drawing.
+"""

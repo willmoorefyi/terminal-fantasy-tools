@@ -17,6 +17,7 @@ from PIL import Image
 
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import common as C  # noqa: E402
+from cardhead import HEAD  # noqa: E402
 
 TODO = "TODO"
 PERSON = {"READY": "how this hero stands ready (one line)", "walk": "how this hero walks (one line)"}
@@ -95,48 +96,6 @@ def _map(d, v):       # a palette row on one line
 Dumper.add_representer(list, _seq)
 Dumper.add_representer(dict, _map)
 
-HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
-# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
-# `card.py check <base>`.
-#   families          the class's weapon families (a list, or the word any)
-#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
-#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
-#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
-#   regroup           {family: group}: a family held in another group than its default (axe: sword)
-#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
-#     id              snake_case; the game's frames are mv_<id>_k1..k3
-#     families        the families that play it (a family is in one move only), or any
-#     path            lunge | dash | leap | place        place: held | dual | float | mount
-#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
-#                     with the first listed, and copied for the others
-#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
-#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
-#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
-#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
-#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
-#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
-#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
-#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
-#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
-#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
-#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
-#                     outfit colour within 120 of one of them
-#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
-#   rod_notes         (optional) lines added to the prompt's THE ROD section
-#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
-#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
-#                     replaces the screen-side hand sentences read from the pose guide
-#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
-#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
-#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
-#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
-#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
-#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
-#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
-#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
-"""
-
-
 def far(rgb, marks) -> float:
     return min(sum((a - b) ** 2 for a, b in zip(rgb, m)) ** 0.5 for m in marks)
 
@@ -176,6 +135,8 @@ def check(base: str, strict: bool = False) -> int:
             e(f"moves: an id is used twice ({ids})")
         if len(ms) > 4:
             e(f"moves: {len(ms)}; sheets C and E hold four")
+        if sum(len(C.move_rows(m)) for m in ms if m["id"] in C.sheet_plan(c).get("E", {}).get("moves", [])) > 3:
+            e("moves: sheet E would hold more than three rows (a move of four to six keys takes two)")
         for m in ms:
             me = lambda s, m=m: err.append(f"{cid}.moves.{m['id']}: {s}")     # noqa: E731
             mf, mg = C.lst(m.get("families"), fams), C.lst(m.get("groups"), groups)
@@ -202,11 +163,19 @@ def check(base: str, strict: bool = False) -> int:
                 me(f"place {m.get('place')}: one of {C.PLACES}")
             if "guide_from" not in m or (m["guide_from"] is not None and not C.todo(m["guide_from"]) and m["guide_from"] not in C.PROFILE_KEYS):
                 me(f"guide_from {m.get('guide_from', '(missing)')}: one of {list(C.PROFILE_KEYS)} or null")
-            for k in ("k1", "k2", "k3"):
-                if not isinstance(m.get(k), str) or len(m[k].strip()) < 12:
+            paras = C.move_paras(m); kn = [f"k{i + 1}" for i in range(len(paras))]
+            if "keys" in m and any(k in m for k in ("k1", "k2", "k3")):
+                me("keys and k1 / k2 / k3: give the paragraphs one way only")
+            if not 3 <= len(paras) <= 6:
+                me(f"keys: {len(paras)} paragraphs; a move draws 3 to 6 keys")
+            for k, t in zip(kn, paras):
+                if not isinstance(t, str) or len(t.strip()) < 12:
                     me(f"{k}: the pose paragraph is missing")
-            if any(k not in ("k1", "k2", "k3") for k in m.get("no_rod") or []):
-                me(f"no_rod {m['no_rod']}: a list of k1, k2, k3")
+            if any(k not in kn for k in m.get("no_rod") or []):
+                me(f"no_rod {m['no_rod']}: a list of {', '.join(kn)}")
+            gc = m.get("guide_cells")
+            if gc is not None and (not isinstance(gc, list) or len(gc) != len(paras) or any(x not in (1, 2, 3) for x in gc)):
+                me(f"guide_cells {gc}: one of 1, 2, 3 per key ({len(paras)} keys)")
             if m.get("hands") not in (None, "one", "both"):
                 me(f"hands {m['hands']}: one or both")
             if m.get("off_group") and (m.get("place") != "dual" or m["off_group"] not in groups):
@@ -240,6 +209,11 @@ def check(base: str, strict: bool = False) -> int:
         for pp in c.get("props_painted") or []:
             if pp.get("keys") != "all" and any(k not in keys for k in pp.get("keys") or [None]):
                 e(f"props_painted {pp}: keys is `all` or a list of drawn keys")
+            for nt in pp.get("notes") or []:
+                if not isinstance(nt, dict) or not isinstance(nt.get("text"), str) or not nt.get("keys") or any(k not in keys for k in nt["keys"]):
+                    e(f"props_painted notes {nt}: {{keys: [drawn keys], text: \"...\"}}")
+        if bg in ("bow", "longgun") and "KNEEL" not in (c.get("pose_overrides") or {}):
+            e(f"pose_overrides: KNEEL is missing. A {bg} class needs its own wounded KNEEL (README, 'The KNEEL rule'): the stock words lean on an upright rod in front, which reads as taking aim")
         for g in c.get("group_names") or {}:
             if g not in groups:
                 e(f"group_names {g}: not a group of the class")

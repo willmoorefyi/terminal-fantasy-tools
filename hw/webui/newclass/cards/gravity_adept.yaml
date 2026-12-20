@@ -6,8 +6,9 @@
 #                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
 #   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
 #   regroup           {family: group}: a family held in another group than its default (axe: sword)
-#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
-#     id              snake_case; the game's frames are mv_<id>_k1..k3
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
 #     families        the families that play it (a family is in one move only), or any
 #     path            lunge | dash | leap | place        place: held | dual | float | mount
 #     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
@@ -15,6 +16,10 @@
 #     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
 #                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
 #     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
 #     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
@@ -33,9 +38,12 @@
 #   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
 #                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
 #                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
-#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
-#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: gravity_adept
 pair_sheet: user_art/gravity_adept/battle_2026-11-27.png

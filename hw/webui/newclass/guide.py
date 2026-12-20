@@ -1,8 +1,15 @@
-"""guide.py <class> <sheet>   compose the pose guide of sheet A | W | C | D | E for a new class, from its card.
+"""guide.py <class> <sheet> [--as <name>] [--force]   compose the pose guide of sheet A | W | C | D | E for a new class.
 
-Sheets C and E hold one row of three keys (MV_<ID>_K1..K3) per move of the card; a move's figures are seeded from the
-model's cells of its `guide_from` profile (slash | heavy | thrust | punch | flail), or, with `guide_from: null`, from
-the model's READY cell without a rod (a stand-in for the place and the size only: the pose is the card's own).
+Sheets C and E hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
+first) for a move of four to six keys; a move's figures are seeded from the model's cells of its `guide_from` profile
+(slash | heavy | thrust | punch | flail; a move of more than three keys names the cell of each key in `guide_cells`),
+or, with `guide_from: null`, from the model's READY cell without a rod (a stand-in for the place and the size only:
+the pose is the card's own).
+
+--as <name>: the files are named <name> in place of the sheet's letter (guide_<name>.png, layout_<name>.json), for a
+second version of a sheet whose first render is accepted (the barbarian's six-key sheet C is `--as C6`).
+An accepted render is never left with another layout: when out/<name>.png exists and the layout would change, the
+script stops and says so (--as, or --force to rewrite).
 
 Writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
   guide_<sheet>.png     the classic model class's approved hw cells, x4 nearest on flat magenta, in the planned grid,
@@ -115,10 +122,11 @@ def seed_of(c: dict, key: str) -> tuple[str, bool]:
     if not m:
         return key, True
     gf = m.get("guide_from")
-    return (C.PROFILE_KEYS[gf][int(key[-1]) - 1], True) if gf in C.PROFILE_KEYS else ("READY", False)
+    return (C.PROFILE_KEYS[gf][C.move_cells(m)[C.key_no(key) - 1] - 1], True) if gf in C.PROFILE_KEYS else ("READY", False)
 
 
-def build(cls: str, sheet: str) -> dict:
+def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
+    """The guide image, the layout and the notes of one sheet; nothing is written."""
     card, base = C.load_card(cls); c = card["classes"][cls]
     plan = C.sheet_plan(c)
     if sheet not in plan:
@@ -135,7 +143,7 @@ def build(cls: str, sheet: str) -> dict:
            "heights": {}, "k_groups": sp["rows"], "cell": card["cell"],
            "newclass": {"base_group": c["base_group"], "feet": {}, "slots": {}, "figures": {},
                         "rod_px": {t: round(v[0] * S, 1) for t, v in dims.items()},
-                        "moves": {m["id"]: {"keys": C.move_keys(m["id"]), "groups": C.lst(m.get("groups"), C.GROUPS), "row_group": C.row_group(c, m),
+                        "moves": {m["id"]: {"keys": C.move_keys(m), "groups": C.lst(m.get("groups"), C.GROUPS), "row_group": C.row_group(c, m),
                                             "path": m.get("path"), "place": m.get("place"), "guide_from": m.get("guide_from")}
                                   for m in C.moves(c) if m["id"] in sp.get("moves", [])}}}
     if sr:
@@ -165,21 +173,41 @@ def build(cls: str, sheet: str) -> dict:
         info["copies"] = C.key_copies(c, key) if info.get("rod") else []
         info["rod2"] = C.key_rod2(c, key) if info.get("rod") else None
         nc["figures"][key] = {k: v for k, v in info.items() if k != "height"}
-    for row in sp["rows"]:       # an attack row never changes hands: the row's first figure names the hand (the fist's
-        f = [lay["newclass"]["figures"][k] for k in row]      # screen side misreads an arm crossed over the body)
-        if C.is_move_key(row[0]) and f[0].get("hand") in ("LEFT", "RIGHT"):
+    for mv in lay["newclass"]["moves"].values():   # a move never changes hands: its first figure names the hand (the
+        f = [lay["newclass"]["figures"][k] for k in mv["keys"]]      # fist's screen side misreads an arm crossed over the body)
+        if f[0].get("hand") in ("LEFT", "RIGHT"):
             for x in f:
                 if x.get("hand") in ("LEFT", "RIGHT"):
                     x["hand"] = f[0]["hand"]
+    return im, lay, note
+
+
+def guard(pk, name: str, lay: dict, force: bool) -> None:
+    """An accepted render keeps the layout it was drawn from."""
+    old = pk / f"layout_{name}.json"
+    if force or not ((pk / "out" / f"{name}.png").exists() and old.exists()):
+        return
+    if json.loads(old.read_text()) != lay:
+        raise SystemExit(f"{pk / 'out' / (name + '.png')} is an accepted render drawn from {old.name}, and the card now plans another layout for it. "
+                         f"Nothing is written. Another version of the sheet: --as <name> (e.g. {name}6); to rewrite the accepted sheet's files: --force.")
+
+
+def build(cls: str, sheet: str, name: str | None = None, force: bool = False) -> dict:
+    name = name or sheet
+    im, lay, note = compose(cls, sheet); canvas = lay["canvas"]
+    card, base = C.load_card(cls); c = card["classes"][cls]; sr = C.second(c)
+    if name != sheet:
+        lay["name"] = name
     pk = C.pack(cls, mkdir=True)
-    im.convert("RGB").save(pk / f"guide_{sheet}.png")
-    (pk / f"layout_{sheet}.json").write_text(json.dumps(lay, indent=1) + "\n")
+    guard(pk, name, lay, force)
+    im.convert("RGB").save(pk / f"guide_{name}.png")
+    (pk / f"layout_{name}.json").write_text(json.dumps(lay, indent=1) + "\n")
     sh = Image.open(C.GEN / card["pair_sheet"]).convert("RGBA"); ch = card["cell"][1]
     rowim = sh.crop((0, c["row"] * ch, sh.width, (c["row"] + 1) * ch)).resize((sh.width * 8, ch * 8), Image.NEAREST)
     look = Image.new("RGBA", rowim.size, C.MAG + (255,)); look.alpha_composite(rowim); look.convert("RGB").save(pk / "look.png")
     figs = lay["newclass"]["figures"]
     with_rod = [k for k in lay["keys"] if figs[k].get("rod")]
-    print(f"{cls} {sheet}: {pk / f'guide_{sheet}.png'} {canvas[0]} x {canvas[1]}, {len(lay['keys'])} figures")
+    print(f"{cls} {sheet}: {pk / f'guide_{name}.png'} {canvas[0]} x {canvas[1]}, {len(lay['keys'])} figures")
     print(f"  rods drawn from the atlas grips: {', '.join(f'{k} ({figs[k]['rod']})' for k in with_rod if figs[k].get('guide_rod', True)) or 'none'}")
     print(f"  a rod asked for in words only: {', '.join(f'{k} ({figs[k]['rod']})' for k in with_rod if not figs[k].get('guide_rod', True)) or 'none'}")
     print(f"  without a rod: {', '.join(k for k in lay['keys'] if k not in with_rod) or 'none'}")
@@ -190,7 +218,16 @@ def build(cls: str, sheet: str) -> dict:
     return lay
 
 
+def args(argv: list[str]) -> tuple[list[str], str | None, set[str]]:
+    """(the positional arguments, the --as name, the flags) of a command line."""
+    a = list(argv); name = None
+    if "--as" in a:
+        i = a.index("--as"); name = a[i + 1]; del a[i:i + 2]
+    return [x for x in a if not x.startswith("--")], name, {x for x in a if x.startswith("--")}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    pos, name, flags = args(sys.argv[1:])
+    if len(pos) != 2:
         raise SystemExit(__doc__)
-    build(sys.argv[1], sys.argv[2])
+    build(pos[0], pos[1], name, "--force" in flags)
