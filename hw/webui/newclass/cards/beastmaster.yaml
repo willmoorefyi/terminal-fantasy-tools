@@ -1,0 +1,206 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E):
+#     id              snake_case; the game's frames are mv_<id>_k1..k3
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: beastmaster
+pair_sheet: user_art/beastmaster/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes; the whip's lash is the game's overlay and is not part of the cell
+classes:
+  beastmaster:
+    role: base
+    row: 0
+    name: Beastmaster
+    model: monk
+    families: [whip, claw, knife, axe]
+    groups: [nunchaku, knife, sword, fist]
+    base_group: nunchaku
+    regroup:
+      axe: sword
+    group_names:
+      nunchaku: the HANDLE of a whip (my game draws the lash)
+    moves:
+    - id: lash
+      families: [whip]
+      path: place
+      place: held
+      groups: [nunchaku]
+      guide_from: flail
+      k1: the handle drawn back over the shoulder, its fist beside the hood, the rod pointing up and back; the free hand is stretched forward toward the enemy, the weight on the back foot
+      k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
+      k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
+    - id: cut
+      families: [knife, axe]
+      path: dash
+      place: held
+      groups: [knife, sword]
+      guide_from: slash
+      k1: springing in low, the rod hand drawn back beside the hip, the rod pointing back and up, the free hand out in front
+      k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
+      k3: 'the cut finished high: the rod fist above the far shoulder, the rod pointing up and back, the weight forward'
+    - id: rake
+      families: [claw]
+      path: lunge
+      place: held
+      groups: [fist]
+      guide_from: punch
+      k1: 'crouched low, both hands closed fists: one drawn back beside the ribs, the other up in front of the face'
+      k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
+      k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
+    fallback: cut
+    fallback_group: knife
+    rod_notes:
+    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
+    rod_hand: LEFT
+    age: a young adult of about twenty, broad and heavily muscled
+    outfit:
+    - 'Head: a hood made from the head of a great spotted cat: tan fur (#DFAA70, #C38F5C) with dark spots (#75462E), its two long cream fangs (#F7E4C2, #F1C58C) hanging down either side of the face; the face is in the hood''s shadow, brown skin #9E623E, shade #75462E.'
+    - 'Shoulders and back: the same spotted pelt (#DFAA70, #C38F5C, shade #A77B54) draped over both shoulders and down the back.'
+    - 'Torso and arms: bare and muscular, brown skin #C38F5C, #9E623E, shade #75462E.'
+    - 'Waist: a leather belt (#685043) with a small steel buckle (#B0A9A3) and one curved cream fang (#F7E4C2) hanging at the hip.'
+    - 'Legs: dark leather trousers (#4C3730, shade #332729). Feet: brown hide boots (#75462E, #4C3730).'
+    - 'Never: no shirt, no armour, no hat other than the hood; no blue or green in the outfit.'
+    palette:
+    - {hex: '#4C3730', px: 3343, hue: red-brown}
+    - {hex: '#332729', px: 3233, hue: red-brown}
+    - {hex: '#1B1617', px: 2625, hue: outline}
+    - {hex: '#75462E', px: 1552, hue: red-brown}
+    - {hex: '#C38F5C', px: 1070, hue: brown}
+    - {hex: '#9E623E', px: 894, hue: red-brown}
+    - {hex: '#DFAA70', px: 846, hue: orange / skin}
+    - {hex: '#685043', px: 560, hue: red-brown}
+    - {hex: '#8A6147', px: 470, hue: red-brown}
+    - {hex: '#A77B54', px: 406, hue: brown}
+    - {hex: '#F7E4C2', px: 218, hue: orange / skin}
+    - {hex: '#F1C58C', px: 152, hue: orange / skin}
+    - {hex: '#B0A9A3', px: 60, hue: grey}
+    - {hex: '#514743', px: 38, hue: red-brown}
+    - {hex: '#8E8989', px: 19, hue: grey}
+    - {hex: '#6C686A', px: 3, hue: grey}
+    personality:
+      READY: A low prowling crouch, the head forward, the free hand out in front.
+      walk: A stalking prowl, low, the head forward.
+    props_painted: []
+    signature_weapon:
+      what: a long leather whip, coiled at the hip or cracked
+      keep_on: []
+    pose_overrides: {}
+  summoner:
+    role: promoted
+    row: 1
+    name: Summoner
+    model: master
+    families: [whip, claw, knife, axe, staff]
+    groups: [nunchaku, knife, sword, pole, fist]
+    base_group: nunchaku
+    regroup:
+      axe: sword
+    group_names:
+      nunchaku: the HANDLE of a whip (my game draws the lash)
+    moves:
+    - id: lash
+      families: [whip]
+      path: place
+      place: held
+      groups: [nunchaku]
+      guide_from: flail
+      k1: the handle drawn back over the shoulder, its fist beside the hood, the rod pointing up and back; the free hand is stretched forward toward the enemy, the weight on the back foot
+      k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
+      k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
+    - id: cut
+      families: [knife, axe]
+      path: dash
+      place: held
+      groups: [knife, sword]
+      guide_from: slash
+      k1: springing in low, the rod hand drawn back beside the hip, the rod pointing back and up, the free hand out in front
+      k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
+      k3: 'the cut finished high: the rod fist above the far shoulder, the rod pointing up and back, the weight forward'
+    - id: rake
+      families: [claw]
+      path: lunge
+      place: held
+      groups: [fist]
+      guide_from: punch
+      k1: 'crouched low, both hands closed fists: one drawn back beside the ribs, the other up in front of the face'
+      k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
+      k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
+    - id: command
+      families: [staff]
+      path: place
+      place: held
+      groups: [pole]
+      guide_from: null
+      k1: standing tall, the rod planted upright with its butt on the ground beside the front foot, its fist at chest height, the free hand open at the side
+      k2: the rod lifted and levelled, pointing straight at the enemy at shoulder height at the end of the outstretched arm, the free hand raised open behind, the head thrown back in a call
+      k3: the rod lowered again, upright with its butt back on the ground, the fist at chest height, the free hand dropping, the head bowed
+    fallback: cut
+    fallback_group: knife
+    rod_notes:
+    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
+    rod_hand: LEFT
+    age: about thirty, broad and heavy, the face hidden in the hood's shadow
+    outfit:
+    - 'Head: a hood made from the skull of a great cat, bleached bone (#F5E4C6, #D4A571) with two long fangs hanging either side of the face, and a long shaggy mane of dark fur (#624834, #4B382E) down the back; the face is in shadow (#825A3C, #624834) and the skull''s eye sockets are dark (#322628).'
+    - 'Torso and arms: bare, tan skin #D4A571, #BC8E59, shade #9D6F46, with a string of small teeth (#F5E4C6) round the neck.'
+    - 'Robe: a ragged robe of layered dark pelts (#825A3C, #624834, shade #4B382E) from the waist to the shins, its hem torn into strips, with a leather belt and a small grey buckle (#8B817A, #5B5458).'
+    - 'Legs and feet: shins wrapped in pale hide (#E9BC8B, #BC8E59), feet in dark hide wraps (#624834, #4B382E).'
+    - 'Never: no glow anywhere (image 1''s glowing eyes and spirit shape are not drawn), no blue, cyan or green in the outfit; the skull-topped staff of image 1 is not drawn.'
+    palette:
+    - {hex: '#19171A', px: 4114, hue: outline}
+    - {hex: '#4B382E', px: 3474, hue: red-brown}
+    - {hex: '#322628', px: 2674, hue: red-brown}
+    - {hex: '#624834', px: 1939, hue: brown}
+    - {hex: '#825A3C', px: 1428, hue: brown}
+    - {hex: '#9D6F46', px: 1095, hue: brown}
+    - {hex: '#BC8E59', px: 821, hue: brown}
+    - {hex: '#D4A571', px: 674, hue: orange / skin}
+    - {hex: '#F5E4C6', px: 588, hue: orange / skin}
+    - {hex: '#8B817A', px: 563, hue: grey}
+    - {hex: '#E9BC8B', px: 409, hue: orange / skin}
+    - {hex: '#5B5458', px: 320, hue: grey}
+    personality:
+      READY: He stands taller and stiller than before promotion, the free hand open and a little raised.
+      walk: A slow heavy tread, upright, the robe swaying.
+    props_painted: []
+    signature_weapon:
+      what: a tall staff topped with a beast's skull
+      keep_on: []
+    pose_overrides: {}
+    changes: the bone skull hood with its long mane, the ragged pelt robe to the shins, the tooth necklace; none of image 1's glow. On sheets drawn from the beastmaster's the poses do not change.
+    own_pose: []
