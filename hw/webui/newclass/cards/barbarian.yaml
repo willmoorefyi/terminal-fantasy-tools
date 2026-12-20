@@ -17,12 +17,15 @@
 #     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
 #   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
 #   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
 #                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
 #                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
 #                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
 #                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
 #   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
 #   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
 #                     replaces the screen-side hand sentences read from the pose guide
@@ -37,7 +40,7 @@
 pair: barbarian
 pair_sheet: user_art/barbarian/battle_2026-11-26.png
 cell: [80, 80]
-cell_note: 'TODO: 80 x 80 fits, or oversize (wings, a lance); say which'
+cell_note: '80 x 80 fits both classes on the ground; the berserker''s leap key is drawn with the feet off the ground line, so `checks.py layout` reports its feet: that one line is expected'
 classes:
   barbarian:
     role: base
@@ -48,26 +51,35 @@ classes:
     groups: [sword]
     base_group: sword
     regroup: {}
+    group_names:
+      sword: ANY weapon, gripped at its butt end like a club
     moves:
-    - id: cross_slash
+    - id: cross
       families: any
-      path: 'TODO: lunge | dash | leap | place'
+      path: lunge
       place: dual
       groups: [sword]
       guide_from: slash
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
-    fallback: cross_slash
+      k1: a low wide stance, the chest thrust forward, both arms flung wide open to the sides and back, a rod in each fist pointing up and outward
+      k2: a lunge onto the bent front knee, both arms swung in hard together so that the two rods cross each other in an X in front of the chest, their tips forward toward the enemy
+      k3: both arms swung on through and apart again, each fist low beside its own hip, both rods pointing down and forward, the body bent over the front knee, the head up and glaring
+    fallback: cross
     fallback_group: sword
     second_rod:
       shaft: '#FFFF00'
       tip: '#0000FF'
       names: [yellow, blue]
+      group: sword
+      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
     rod_hand: LEFT
-    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    age: a young adult of about twenty, tall and heavily muscled, clean-shaven
     outfit:
-    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    - 'Head: a rounded steel helmet (#A4A7B6, #767684, shade #4D4C5A) with two short curved cream horns (#F7E8CA, #D6DCE4); long auburn hair (#A84F23, #9E6944) falling from under it to the shoulders; a clean-shaven face, skin #F6BD91, #DF9466, shade #AD6752.'
+    - 'Shoulders: a shaggy grey fur mantle (#A4A7B6, #767684, shade #4D4C5A) over both shoulders, held by a leather strap across the chest (#744A31).'
+    - 'Torso and arms: bare and muscular, in the skin colours, with leather wraps round both wrists (#744A31, #50352E).'
+    - 'Waist: a wide leather belt (#50352E) with a round steel buckle (#767684, #A4A7B6).'
+    - 'Legs: brown trousers (#744A31, #50352E, shade #30252B). Feet: dark boots (#4D4C5A) with a thick cuff of grey fur at the top (#A4A7B6, #767684).'
+    - 'Never: no shield, no body armour, no cape, no beard; no green, blue or yellow in the outfit.'
     palette:
     - {hex: '#18131B', px: 2955, hue: outline}
     - {hex: '#50352E', px: 1969, hue: red-brown}
@@ -86,13 +98,15 @@ classes:
     - {hex: '#DA852F', px: 27, hue: orange / skin}
     - {hex: '#6E9AB1', px: 1, hue: blue}
     personality:
-      READY: 'TODO: how this hero stands ready (one line)'
-      walk: 'TODO: how this hero walks (one line)'
+      READY: A low, wide crouch, both arms held out from the body, a rod in each fist.
+      walk: A heavy stomp, the knees bent, the shoulders rolling.
     props_painted: []
     signature_weapon:
-      what: 'TODO: the weapon painted on the pair sheet'
+      what: two short-hafted axes, one in each hand
       keep_on: []
-    pose_overrides: {}
+    pose_overrides:
+      CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
+      DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
   berserker:
     role: promoted
     row: 1
@@ -102,26 +116,35 @@ classes:
     groups: [sword]
     base_group: sword
     regroup: {}
+    group_names:
+      sword: ANY weapon, gripped at its butt end like a club
     moves:
-    - id: leap_slash
+    - id: leap_cross
       families: any
       path: leap
       place: dual
       groups: [sword]
-      guide_from: slash
-      k1: 'TODO: the wind-up, in words'
-      k2: 'TODO: the contact'
-      k3: 'TODO: the follow-through'
-    fallback: leap_slash
+      guide_from: heavy
+      k1: airborne at the top of a leap, the knees tucked up and the feet clear of the ground, both arms stretched overhead, a rod in each fist pointing up and back, the cloak flying up behind
+      k2: 'coming down: both arms brought down together in front of the body, the two rods crossing each other in an X at chest height with their tips forward, the front foot reaching for the ground'
+      k3: landed in a deep crouch on both feet, both fists low in front of the knees, both rods pointing down and forward, the head up, roaring
+    fallback: leap_cross
     fallback_group: sword
     second_rod:
       shaft: '#FFFF00'
       tip: '#0000FF'
       names: [yellow, blue]
+      group: sword
+      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
     rod_hand: LEFT
-    age: 'TODO: age and build in a few words (a base class is a young adult, a promoted one about thirty)'
+    age: about thirty, tall and massive, with a full auburn beard
     outfit:
-    - 'TODO: one line per outfit part with its hex colours from `palette` (hair, face, top, arms, waist, legs, feet), then what the hero never wears or is never coloured'
+    - 'Head: a rounded steel helmet (#A4A7B6, #767684, shade #4D4C5A) with two short curved cream horns (#F7E8CA, #D6DCE4); long auburn hair and a full auburn beard (#A84F23, #DA852F, shade #9E6944); skin #F6BD91, #DF9466, shade #AD6752.'
+    - 'Cloak: a heavy brown fur cloak (#744A31, #50352E, shade #30252B) over both shoulders and down the back to the knee.'
+    - 'Torso and arms: bare and muscular, in the skin colours, with leather wraps round both wrists (#744A31, #50352E).'
+    - 'Waist: a wide leather belt (#50352E) with a round steel buckle (#767684, #A4A7B6).'
+    - 'Legs: brown trousers (#744A31, #50352E, shade #30252B). Feet: dark boots (#4D4C5A) with a thick cuff of grey fur at the top (#A4A7B6, #767684).'
+    - 'Never: no shield, no body armour; no green, blue or yellow in the outfit.'
     palette:
     - {hex: '#18131B', px: 3198, hue: outline}
     - {hex: '#50352E', px: 2720, hue: red-brown}
@@ -140,12 +163,14 @@ classes:
     - {hex: '#DA852F', px: 144, hue: orange / skin}
     - {hex: '#6E9AB1', px: 7, hue: blue}
     personality:
-      READY: 'TODO: how this hero stands ready (one line)'
-      walk: 'TODO: how this hero walks (one line)'
+      READY: A low, wide crouch, heavier and lower than before promotion, a rod in each fist.
+      walk: A heavy stomp, the knees bent, the shoulders rolling.
     props_painted: []
     signature_weapon:
-      what: 'TODO: the weapon painted on the pair sheet'
+      what: two short-hafted axes, one in each hand
       keep_on: []
-    pose_overrides: {}
-    changes: 'TODO: what the promoted class changes beyond the outfit'
+    pose_overrides:
+      CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
+      DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
+    changes: the full auburn beard and the long brown fur cloak in place of the grey fur mantle. On sheets drawn from the barbarian's the poses do not change.
     own_pose: []
