@@ -65,11 +65,19 @@ classes:
     families: [crossbow, pistol, sword, knife]
     groups: [longgun, knife, sword]
     base_group: longgun
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [26, 46], other: [48, 46], rod: 35}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       longgun: a CROSSBOW (a long weapon held at the shoulder to shoot)
     moves:
     - id: fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [32, 36], other: [22, 30], rod: 30}
+      - {pose: ready, lean: -3, drop: 1, main: [27, 31], other: [16, 32], rod: 0}
+      - {pose: ready, lean: 4, drop: 0, main: [33, 29], other: [24, 21], rod: 45}
       families: [crossbow, pistol]
       path: place
       place: held
@@ -80,6 +88,10 @@ classes:
       k2: 'the shot: the rod level at shoulder height, its butt end against the shoulder, the rear fist a third of the way along it, the front hand under its middle, the cyan tip toward the enemy; the cheek down beside the rod, both eyes still drawn, the knees a little bent. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the kick: the body rocked back onto the rear foot, the front foot lifting its toe; the rod is still in both fists but tipped up, its cyan tip above head height on the enemy side. Both fists are on the rod, the same fist nearer the tip'
     - id: backhand
+      skeleton:
+      - {pose: atk_wind, main: [42, 28], other: [50, 50], rod: 135}
+      - {pose: atk_hit, main: [10, 34], other: [50, 48], rod: 0}
+      - {pose: ready, lean: 2, drop: 0, main: [16, 30], other: [48, 48], rod: 45}
       families: [sword, knife]
       path: dash
       place: held
@@ -143,12 +155,20 @@ classes:
     families: [crossbow, pistol, sword, knife, mace, flail]
     groups: [longgun, knife, sword, nunchaku]
     base_group: longgun
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [26, 46], other: [48, 46], rod: 35}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       longgun: a CROSSBOW (a long weapon held at the shoulder to shoot)
       nunchaku: the HANDLE of a flail (my game draws the chain and the head)
     moves:
     - id: fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [32, 36], other: [22, 30], rod: 30}
+      - {pose: ready, lean: -3, drop: 1, main: [27, 31], other: [16, 32], rod: 0}
+      - {pose: ready, lean: 4, drop: 0, main: [33, 29], other: [24, 21], rod: 45}
       families: [crossbow, pistol]
       path: place
       place: held
@@ -159,6 +179,10 @@ classes:
       k2: 'the shot: the rod level at shoulder height, its butt end against the shoulder, the rear fist a third of the way along it, the front hand under its middle, the cyan tip toward the enemy; the cheek down beside the rod, both eyes still drawn, the knees a little bent. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the kick: the body rocked back onto the rear foot, the front foot lifting its toe; the rod is still in both fists but tipped up, its cyan tip above head height on the enemy side. Both fists are on the rod, the same fist nearer the tip'
     - id: overhead
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [34, 6], other: [40, 36], rod: 90}
+      - {pose: atk_hit, main: [10, 36], other: [46, 48], rod: 350}
+      - {pose: atk_follow, drop: 6, main: [20, 60], other: [48, 46], rod: 315}
       families: [sword, knife, mace]
       path: lunge
       place: held
@@ -169,6 +193,10 @@ classes:
       k2: 'the blow falls: a long step onto the bent front knee, the rod arm brought straight down in front from its own shoulder, its fist at chest height ahead of the body, the rod pointing forward and a little down toward the enemy; the free fist drawn back to the hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the blow carried through: the rod fist low in front of the front knee, the rod pointing down and forward with its tip just above the ground; the rod arm hangs on its own side and does not cross the body; the head up, the eyes on the enemy. The rod stays in the same fist'
     - id: lash
+      skeleton:
+      - {pose: atk_wind, main: [40, 10], other: [30, 36], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [30, 38], rod: 350}
+      - {pose: atk_follow, main: [22, 58], other: [46, 44], rod: 315}
       families: [flail]
       path: lunge
       place: held
