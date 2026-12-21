@@ -48,7 +48,8 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
 #   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
 #                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
-#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
+#                     POINTS TO GET RIGHT while the sheet has no accepted render; and
 #                     of a fix of that sheet)
 #   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
 #   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made

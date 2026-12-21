@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import guide as G   # noqa: E402
 import poses as P   # noqa: E402
+import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
@@ -94,7 +95,7 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         if not f.get("rod"):
             body += ". NO rod in this figure" + ("" if C.row_group(c, m) is None else ": the hand that held it is empty")
     elif key in P.WALK:
-        body = P.WALK[key][0] if prop or f.get("rod2") or f.get("rod") in C.NO_FIST else ". ".join(P.WALK[key])
+        body = P.WALK[key][0] if prop or f.get("rod2") or f.get("rod") == "float" else ". ".join(P.WALK[key])
     else:
         body = over or P.BODY[key]
     t = head + body + "."
@@ -211,15 +212,19 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
     wh = what(lay, sheet)
     if sheet == "W":
         f0 = figs["WALK_A"]; prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
-        hover = f0.get("rod") in C.NO_FIST
+        mount = f0.get("rod") == "mount"; hover = f0.get("rod") in C.NO_FIST and not mount
+        far = "the arm farther from the viewer" if K.main_arm(c) == "far" else "the arm nearer the viewer"
         hand = c.get("hand_rule") or f"The rod is carried in the {f0.get('hand', c['rod_hand'])}-side hand."
         other = (f"The other hand carries the {second_names(lay)[0]} rod the same way: low, pointing forward and down, at the same angle in all four figures." if sr2
                  else prop["walk"] if prop else "The other hand holds nothing: a closed fist that swings opposite to the legs.")
-        arms = P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
-        check = P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
+        arms = P.WALK_ARMS_MOUNT if mount else P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
+        check = P.WALK_CHECK_MOUNT if mount else P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
                    + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
+                      f"- The rod is MOUNTED on the weapon arm, {far}: it lies along the top of that forearm, from near the elbow to past the knuckles, where the cyan tip is. That arm is bent at the elbow with its forearm level at waist height, pointing LEFT, "
+                      "its hand a closed fist under the rod, and it is held still at the same height and the same angle in all four figures. The rod is never in a hand, never in the air and never on the other arm. "
+                      "The other hand holds nothing: a closed fist that swings opposite to the legs.\n" if mount else
                       f"- {hand} The rod fist is {f0.get('fist', 'at waist height')}, the rod pointing {f0.get('points', 'to the lower left')}, and it stays in that hand, at the same angle, in all four figures. Follow the rod arm from the hand back to its shoulder: it is the same shoulder in every figure. {other}\n") +
                    f"- {P.WALK_LEGS}\n" + "\n".join(figure(c, lay, k, False) for k in keys) + f"\n- {arms}\n- {P.WALK_HEM}\n\n{check}")
     else:
@@ -260,7 +265,7 @@ THE ROD
 
 {figtext}
 
-{sheet_notes(c, sheet)}ANATOMY CHECK (do this for every figure before you finish)
+{sheet_notes(c, sheet, not (pk / "out" / (C.live(c, sheet) + ".png")).exists())}ANATOMY CHECK (do this for every figure before you finish)
 
 - Exactly two arms, each coming out of its own shoulder; exactly two hands; exactly two legs and two feet, both visible.
 - The rod is where this prompt says for that figure (in the hand or hands it names, or hovering where it says), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.{"" if not sr2 else chr(10) + f"- Where a figure holds two rods, count them: one green rod with a cyan tip and one {second_names(lay)[0]} rod with a {second_names(lay)[1]} tip, one in each hand."}

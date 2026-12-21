@@ -54,6 +54,10 @@ WALK_ARMS_DUAL = ("ARMS: the hero has exactly TWO arms in every figure, no more,
                   "Neither arm swings with the legs: each fist stays at the same height in all four figures.")
 WALK_ARMS_FLOAT = ("ARMS: the hero has exactly TWO arms in every figure, no more, and both hands are OPEN and empty. Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, hand. "
                    "Neither arm swings with the legs: both hands stay held forward at the same height in all four figures, and the rod hovers just ahead of them, touched by nothing.")
+WALK_ARMS_MOUNT = ("ARMS: the hero has exactly TWO arms in every figure, no more: the WEAPON ARM, with the rod lying along the top of its forearm, and the FREE ARM (ending in an empty fist). "
+                   "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, fist. The weapon arm does not swing with the legs: it stays bent at the elbow, "
+                   "its forearm level at the same height and the same angle in all four figures, its hand a closed fist with NO fingers round the rod. "
+                   "The free arm swings from its shoulder like a pendulum: when its fist is FORWARD there is NO arm or fist at the back or at the hip; when its fist is BACK there is NO fist in front of the body. Never draw a second free fist.")
 _CHECK_LEGS = ("CHECK BEFORE YOU FINISH, by the skeleton, not by colour: in CONTACT 1 the near thigh angles FORWARD from the hip, in CONTACT 2 it angles BACK; in PASS 1 the near leg carries the weight, in PASS 2 the far leg does. "
                "Both legs are lit normally in every figure. ")
 _CHECK_COPIES = ("The two left figures must NOT be copies of each other, and the two right figures must NOT be copies of each other: all four poses are different drawings. ")
@@ -62,6 +66,8 @@ WALK_CHECK = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and
               + "Count the arms in each figure: two shoulders, two arms, two hands (one on the rod, one empty fist). " + _CHECK_CLEAR)
 WALK_CHECK_PROP = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands (one on the rod, one on {name}). " + _CHECK_CLEAR
 WALK_CHECK_FLOAT = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two open hands, and no hand on the rod. " + _CHECK_CLEAR
+WALK_CHECK_MOUNT = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and behind the hip in CONTACT 2. " + _CHECK_COPIES
+                    + "Count the arms in each figure: two shoulders, two arms, two closed fists; the rod lies on the weapon forearm, it is in no hand and never in the air. " + _CHECK_CLEAR)
 WALK_CHECK_DUAL = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands, one rod in each. " + _CHECK_CLEAR.replace("The whole rod stays", "Each rod stays")
 
 # the proven no-weapon copy text (the bare round of pass HW, D-HW44), with "rod" for "weapon"; {src} is the image named

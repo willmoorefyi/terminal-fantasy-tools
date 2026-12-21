@@ -39,9 +39,20 @@ def names(keys: list[str]) -> str:
     return ", ".join(dict.fromkeys(out))
 
 
-def grip_words(g: str, frac: float, tip: str = "cyan") -> str:
-    """How a group's rod is held (plan 3)."""
-    return _grip(g, frac).replace("cyan tip", f"{tip} tip")
+CARRIED = ("It is CARRIED in ONE hand, the weapon hand, at the place and the angle each figure says: the fist closes round the rod about a third of the way along from its butt end, "
+           "so a third of the rod shows behind the fist and two thirds, with the cyan tip, beyond it. It is NOT raised to the shoulder and NOT aimed at the enemy in these figures; "
+           "the other hand is on it only where a figure says so.")
+
+
+def grip_words(g: str, frac: float, tip: str = "cyan", carried: bool = False) -> str:
+    """How a group's rod is held (plan 3). `carried`: a long gun off its firing rows (one hand, not shouldered)."""
+    return (CARRIED if carried and g == "longgun" else _grip(g, frac)).replace("cyan tip", f"{tip} tip")
+
+
+def firing(c: dict, key: str) -> bool:
+    """A key of a move drawn with the long-gun group: the only figures where a long gun is shouldered in both hands."""
+    m = C.move_of(c, key)
+    return bool(m) and C.row_group(c, m) == "longgun"
 
 
 def _grip(g: str, frac: float) -> str:
@@ -78,7 +89,12 @@ def rod_words(c: dict, lay: dict, std: float, holds: dict | None = None) -> str:
         keys = [k for k in lay["keys"] if figs[k].get("rod") == t]
         who = "Every green rod in this image" if len(used) == 1 else "The green rod of " + names(keys)
         seen = "" if not all(figs[k].get("guide_rod", True) for k in keys) else ", as the rods of image 2"
-        out.append(f"- {who} stands for {C.group_name(c, t)} and is the same length: about {pct} % of the standing hero's height (about {px} pixels in an image the size of image 2){seen}. {holds.get(t) or grip_words(t, frac)}")
+        fire = [k for k in keys if firing(c, k)]; carry = [k for k in keys if k not in fire]
+        if t == "longgun" and c["base_group"] == "longgun" and carry and not holds.get(t):      # shouldered on the firing rows only
+            how = grip_words(t, frac, carried=True) if not fire else f"In {names(fire)} (the firing figures): {grip_words(t, frac)} In {names(carry)}: {grip_words(t, frac, carried=True)}"
+        else:
+            how = holds.get(t) or grip_words(t, frac)
+        out.append(f"- {who} stands for {C.group_name(c, t)} and is the same length: about {pct} % of the standing hero's height (about {px} pixels in an image the size of image 2){seen}. {how}")
     two = [k for k in lay["keys"] if figs[k].get("rod2")]
     if two:
         sr = lay["newclass"]["second_rod"]; n1, n2 = sr.get("names", ["orange", "blue"]); g2 = sorted({figs[k]["rod2"] for k in two}, key=C.GROUPS.index)
@@ -137,13 +153,15 @@ def corr(c: dict, key: str) -> str:
     return f" CORRECTION, the most important point of this figure: {t.rstrip('.')}." if t else ""
 
 
-def sheet_notes(c: dict, sheet: str) -> str:
-    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E: [lines]}`), or nothing."""
+def sheet_notes(c: dict, sheet: str, first: bool = False) -> str:
+    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E: [lines]}`), or nothing. `first`: the
+    sheet has no accepted render yet, so nothing was got wrong: the lines stand under a neutral heading."""
     n = c.get("sheet_notes") or {}
     lines = list(n.get("all") or []) + list(n.get(sheet) or [])
     if not lines:
         return ""
-    return "CORRECTIONS (earlier drawings got these wrong; they come before everything else)\n\n" + "\n".join("- " + x for x in lines) + "\n\n"
+    head = "POINTS TO GET RIGHT ON THIS SHEET (they come before everything else)" if first else "CORRECTIONS (earlier drawings got these wrong; they come before everything else)"
+    return head + "\n\n" + "\n".join("- " + x for x in lines) + "\n\n"
 
 
 def character(card: dict, cls: str, keys: list[str] | None = None) -> str:
@@ -176,7 +194,7 @@ def sticks(c: dict, lay: dict, n: int, name: str) -> tuple[str, str]:
     figs = lay["newclass"]["figures"]; keys = lay["keys"]
     arm = {K.key_arm(c, k) for k in keys if figs[k].get("rod") and figs[k]["rod"] not in C.NO_FIST}
     col = {"far": "BLUE", "near": "ORANGE"}
-    hover = any(figs[k].get("rod") in C.NO_FIST for k in keys)
+    hover = any(figs[k].get("rod") == "float" for k in keys); mount = any(figs[k].get("rod") == "mount" for k in keys)
     held = (f" The green line is the rod: it ends in the hand of the {col[next(iter(arm))]} arm." if len(arm) == 1
             else " The green line is the rod: in each row it is in the hand of the arm the diagram gives it." if arm else "")
     two = f" The second line, in the {second_names(lay)[0]} rod's colours, is the other rod: it stays in the other arm's hand in the same way." if any(figs[k].get("rod2") for k in keys) else ""
@@ -186,6 +204,7 @@ def sticks(c: dict, lay: dict, n: int, name: str) -> tuple[str, str]:
            f"Each stick figure shows where the head, the two shoulders, elbows and hands, the hips, the knees and the feet of that figure go, and where the rod goes. It faces left, like the hero. "
            "ORANGE is the arm NEARER the viewer; BLUE is the arm FARTHER from the viewer. BROWN is the near leg; TEAL is the far leg."
            + held + two + (" A green line that touches no hand is a rod that hovers: no hand holds it." if hover else "")
+           + (f" The green line along a forearm is the mounted rod: it lies on the forearm of the {col[K.main_arm(c)]} arm in every figure and is in no hand." if mount else "")
            + " The rod stays in the same coloured arm's hand in every figure of this row: it never passes to the other arm, also where the arms cross or the body turns. "
            "Image 2 and the descriptions give the pose; the stick figure settles which arm is which, which hand holds the rod and which way the rod's tip points. "
            "Do not draw the stick figure, its colours, its lines, its frames or its labels: none of it is part of the picture, and the hero's arms and legs keep their own colours.")

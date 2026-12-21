@@ -208,6 +208,11 @@ def pose(card: dict, cls: str, key: str, fit: bool = True) -> dict:
     sk["group"], sk["group2"] = group, C.key_rod2(c, key)
     if not group:
         sk["rod"] = None
+    elif group == "mount":                                # it lies along the weapon forearm, from near the elbow to past the knuckles
+        s = sk["arm"][0]; el, hd = sk["j"][f"el_{s}"], sk["j"][f"hand_{s}"]; d = max(1e-6, math.dist(el, hd))
+        u = [(hd[0] - el[0]) / d, (hd[1] - el[1]) / d]; L = C.GROUP_FALLBACK["mount"][0]
+        sk["float"] = [hd[0] - u[0] * (L / 2 - 4), hd[1] - u[1] * (L / 2 - 4) - 1.5]
+        sk["rod"] = None if entry(c, key)[0].get("rod") == "none" else math.degrees(math.atan2(-u[1], -u[0])) % 360
     elif group in C.NO_FIST:                              # no hand holds it: it hovers ahead of the chest unless stated
         j = sk["j"]; sk["float"] = sk.get("float") or [j["sh_f"][0] - 14, j["sh_f"][1] + 8]
         e = entry(c, key)[0]                              # upright unless the card states its angle (rod: none = gone)

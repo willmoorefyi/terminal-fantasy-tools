@@ -63,6 +63,11 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
         how = (f"{which}, redraw the rod along the same line, at the same angle, through the same fist, which does not move. Its new length is {ratio}about {round(100 * L / std)} % of the standing hero's height. "
                f"{hold or grip_words(g, frac)} The cyan tip stays on the side where it already is.")
         one = "the length of the rod" if keep else "the length of every rod"
+    if g not in C.TWO_HANDS and any(figs[k]["rod"] in C.TWO_HANDS for k in change) and not hold:
+        two = [k for k in change if figs[k]["rod"] in C.TWO_HANDS]
+        how += (f" In {names(two) if len(two) < len(change) else 'these figures'} the drawing has TWO hands on the long rod. The new rod is held by ONE hand only: the REAR fist, the one nearer the rod's butt end. "
+                "That is the hero's weapon hand, the same hand that holds the rod in READY and in every other figure; it stays closed round the rod exactly where it is. "
+                "The FRONT hand, the support hand nearer the tip, lets go and stays where it is as an empty closed fist. The rod is NEVER moved into the front hand, and the two hands do not swap.")
     second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
     note = (c.get("copy_notes") or {}).get(g); note = f"\n\n{note.rstrip('.')}." if note else ""
     return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
