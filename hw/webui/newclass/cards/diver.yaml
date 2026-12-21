@@ -65,9 +65,16 @@ classes:
     families: [spear, knife, hammer, harpoon]
     groups: [pole, knife, heavy]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: lunge
+      skeleton:
+      - {pose: defend, main: [44, 50], other: [24, 36], rod: 0}
+      - {pose: atk_hit, main: [10, 42], other: [48, 50], rod: 0}
+      - {pose: defend, lean: -3, main: [42, 50], other: [24, 36], rod: 0}
       families: [spear, knife, hammer]
       path: lunge
       place: held
@@ -78,6 +85,10 @@ classes:
       k2: 'a slow weighted lunge, made by the rod arm: one long heavy step onto the bent front knee, the whole body leaning in behind the rod arm, which is pushed straight forward at belly height, the rod level; the free fist is swung back beside its own hip. The rod stays in the same fist in all three figures. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: the rod drawn straight back to the hip along its own line, still level, the body still low and leaning forward, the rear foot dragging up behind, the free fist forward at chest height again. The rod stays in the same fist in all three figures.
     - id: harpoon_throw
+      skeleton:
+      - {pose: atk_wind, main: [36, 16], other: [16, 30], rod: 0}
+      - {pose: atk_hit, main: [8, 22], other: [50, 48], rod: 0}
+      - {pose: ready, lean: 5, drop: 0, main: [22, 36], other: [30, 38], rod: none}
       families: [harpoon]
       path: place
       place: held
@@ -139,9 +150,16 @@ classes:
     families: [spear, knife, hammer, harpoon]
     groups: [pole, knife, heavy]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: lunge
+      skeleton:
+      - {pose: defend, main: [44, 50], other: [24, 36], rod: 0}
+      - {pose: atk_hit, main: [10, 42], other: [48, 50], rod: 0}
+      - {pose: defend, lean: -3, main: [42, 50], other: [24, 36], rod: 0}
       families: [spear, knife]
       path: lunge
       place: held
@@ -152,6 +170,10 @@ classes:
       k2: 'a slow weighted lunge, made by the rod arm: one long heavy step onto the bent front knee, the whole body leaning in behind the rod arm, which is pushed straight forward at belly height, the rod level; the free fist is swung back beside its own hip. The rod stays in the same fist in all three figures. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: the rod drawn straight back to the hip along its own line, still level, the body still low and leaning forward, the rear foot dragging up behind, the free fist forward at chest height again. The rod stays in the same fist in all three figures.
     - id: harpoon_throw
+      skeleton:
+      - {pose: atk_wind, main: [36, 16], other: [16, 30], rod: 0}
+      - {pose: atk_hit, main: [8, 22], other: [50, 48], rod: 0}
+      - {pose: ready, lean: 5, drop: 0, main: [22, 36], other: [30, 38], rod: none}
       families: [harpoon]
       path: place
       place: held
@@ -162,6 +184,10 @@ classes:
       k2: 'the throw, made by the rod arm: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist; the free fist is swept back beside its own hip. The rod is in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'hauling back: leaning back on the rear foot, the arms bent, both hands closed fists held one ahead of the other in front of the chest, as if pulling a line in hand over hand; no line, rope or chain is drawn; the eyes on the enemy'
     - id: anchor_drop
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [36, 6], other: [38, 10], rod: 100}
+      - {pose: atk_hit, drop: 6, main: [22, 52], other: [26, 50], rod: 0}
+      - {pose: atk_follow, drop: 10, main: [22, 62], other: [26, 60], rod: 330}
       families: [hammer]
       path: lunge
       place: held
