@@ -65,9 +65,17 @@ classes:
     families: [gun, crossbow, pistol, knife]
     groups: [longgun, knife]
     base_group: longgun
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [34, 46], other: [25, 39], rod: 40}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [30, 31], other: [19, 32], rod: 0}
+      - {pose: ready, lean: -3, drop: 1, main: [27, 31], other: [16, 32], rod: 0}
+      - {pose: ready, lean: 4, drop: 0, main: [33, 29], other: [23, 24], rod: 30}
       families: [gun, crossbow, pistol]
       path: place
       place: held
@@ -78,6 +86,10 @@ classes:
       k2: 'the shot: the rod level at the shoulder and steady, the cheek down beside it, the eyes sighting along it at the enemy, the front knee a little bent, the weight forward. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure and the rod inside its own third of the image.'
       k3: 'the recoil: the body rocked back onto the rear foot, the shoulders pushed back, the rod kicked up so that its cyan tip points up and forward, the butt end still at the shoulder, the head lifted clear of it. Both fists are on the rod, the same fist nearer the tip.'
     - id: cut
+      skeleton:
+      - {pose: atk_wind, main: [30, 24], other: [18, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
+      - {pose: atk_follow, main: [24, 54], other: [48, 44], rod: 315}
       families: [knife]
       path: dash
       place: held
@@ -141,9 +153,17 @@ classes:
     families: [gun, crossbow, pistol, knife]
     groups: [longgun, knife]
     base_group: longgun
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [34, 46], other: [25, 39], rod: 40}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: kneel_fire
+      skeleton:
+      - {pose: kneel, lean: 0, main: [30, 45], other: [19, 46], rod: 0}
+      - {pose: kneel, lean: 0, main: [28, 45], other: [17, 46], rod: 0}
+      - {pose: kneel, lean: 3, main: [33, 43], other: [23, 38], rod: 30}
       families: [gun, crossbow, pistol]
       path: place
       place: held
@@ -154,6 +174,10 @@ classes:
       k2: 'kneeling and aiming, upright and steady, NOT hurt: the rear knee on the ground, the front foot flat, the back straight, the head up with the cheek beside the rod, the eyes sighting along it; the rod level at the shoulder, the front elbow resting on the front knee. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure and the rod inside its own third of the image.'
       k3: 'still kneeling upright, the recoil: the shoulders rocked back a little, the rod''s cyan tip kicked up and forward, the butt end still at the shoulder, the head lifted, the back straight. Both fists are on the rod, the same fist nearer the tip.'
     - id: cut
+      skeleton:
+      - {pose: atk_wind, main: [30, 24], other: [18, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
+      - {pose: atk_follow, main: [24, 54], other: [48, 44], rod: 315}
       families: [knife]
       path: dash
       place: held
