@@ -65,9 +65,16 @@ classes:
     families: [staff, mace, spear, knife]
     groups: [pole, sword, knife]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: stamp_sweep
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [28, 36], other: [52, 30], foot_f: [26, 62], knee_f: [24, 52], rod: 90}
+      - {pose: atk_hit, drop: 8, main: [16, 58], other: [58, 44], rod: 5}
+      - {pose: ready, main: [14, 48], other: [46, 48], rod: 45}
       families: [staff, mace, spear, knife]
       path: lunge
       place: held
@@ -126,11 +133,18 @@ classes:
     families: [staff, mace, spear, knife, scythe, whip]
     groups: [pole, sword, knife, heavy, nunchaku]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: thump
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [26, 30], other: [46, 46], rod: 90}
+      - {pose: defend, main: [24, 48], other: [48, 52], rod: 90}
+      - {pose: ready, lean: 0, drop: 0, main: [24, 38], other: [48, 50], rod: 90}
       families: [staff, mace, spear]
       path: lunge
       place: held
@@ -140,6 +154,10 @@ classes:
       k2: 'the knees bend and the rod arm drives straight down: the rod is upright with its butt end on the ground just ahead of the front foot, its fist at waist height; the head is bowed over it; the free hand is open, pressed down flat at hip height on its own side. The rod stays in the same fist.'
       k3: 'straightening: the rod still upright with its butt end on the ground, its fist at chest height; the head up, the eyes on the enemy; the free hand relaxed at its own side. The rod stays in the same fist.'
     - id: hook_pull
+      skeleton:
+      - {pose: atk_hit, drop: 0, main: [10, 28], other: [40, 38], rod: 20}
+      - {pose: atk_hit, main: [9, 36], other: [40, 38], rod: 270}
+      - {pose: atk_wind, main: [42, 50], other: [58, 44], rod: 330}
       families: [knife, scythe]
       path: lunge
       place: held
@@ -150,6 +168,10 @@ classes:
       k2: 'the hook: the rod arm at full reach at chest height, its fist turned over so that the rod points straight down from the fist, the cyan tip lowest; the front knee bent, the body leaning in; the free hand at the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the pull: the weight thrown back onto the rear leg, the rod arm bent and its fist drawn in to its own hip, the rod pointing forward and down; the free arm swung back on its own side for balance. The rod arm stays on its own side of the body. The rod stays in the same fist.'
     - id: vine_lash
+      skeleton:
+      - {pose: atk_wind, main: [34, 18], other: [14, 32], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [50, 50], rod: 0}
+      - {pose: atk_follow, main: [22, 58], other: [54, 46], rod: 315}
       families: [whip]
       path: lunge
       place: held
