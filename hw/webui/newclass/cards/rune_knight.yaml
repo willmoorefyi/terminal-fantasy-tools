@@ -65,9 +65,20 @@ classes:
     families: [sword, great_sword, katana, mace, spear]
     groups: [sword, heavy, pole]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [30, 28], other: [22, 40], rod: 45}
+      DEFEND: {main: [30, 56], other: [20, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [28, 36], rod: 320}
+      OFFHAND: {main: [48, 48], other: [14, 36], rod: 45}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: rune_cut
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [14, 16], other: [26, 40], rod: 45}
+      - {pose: atk_hit, main: [16, 46], other: [28, 40], rod: 330}
+      - {pose: atk_follow, main: [22, 58], other: [26, 44], rod: 315}
       families: [sword, great_sword, katana, mace, spear]
       path: lunge
       place: held
@@ -145,9 +156,20 @@ classes:
     families: [sword, great_sword, katana, mace, spear]
     groups: [sword, heavy, pole]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [30, 28], other: [22, 40], rod: 45}
+      DEFEND: {main: [30, 56], other: [20, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [28, 36], rod: 320}
+      OFFHAND: {main: [48, 48], other: [14, 36], rod: 45}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: salute_sweep
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [30, 26], other: [26, 40], foot_f: [38, 76], foot_n: [43, 76], rod: 90}
+      - {pose: atk_hit, main: [10, 36], other: [30, 42], rod: 0}
+      - {pose: ready, main: [24, 52], other: [26, 40], rod: 315}
       families: [sword, great_sword, katana, mace, spear]
       path: lunge
       place: held
