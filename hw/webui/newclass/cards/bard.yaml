@@ -65,11 +65,19 @@ classes:
     families: [instrument, rapier, knife]
     groups: [object, fencing, knife]
     base_group: object
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [28, 38], other: [34, 50], rod: 30}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       object: 'an INSTRUMENT (a lute or a harp, which my game draws): the rod lies along its neck'
     moves:
     - id: strum
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [28, 38], other: [52, 14], rod: 30}
+      - {pose: ready, lean: -3, drop: 2, main: [26, 40], other: [42, 52], rod: 30}
+      - {pose: ready, lean: 0, drop: 0, main: [28, 38], other: [52, 54], rod: 30}
       families: [instrument]
       path: place
       place: held
@@ -79,6 +87,10 @@ classes:
       k2: 'the strum: the free arm swings down on its own side, its open hand with the fingers spread passing just below the rod''s lower end in front of its own hip; the body leans into it, the front knee bent, the mouth open in song; the rod has not moved: the rod is held across the front of the chest in its fist, slanting up toward the enemy with the cyan tip uppermost. The rod stays in the same fist.'
       k3: the free arm has swung through and is held out low on its own side, its open hand beside its own thigh; the body upright again, the head bowed toward the rod; the rod is held across the front of the chest in its fist, slanting up toward the enemy with the cyan tip uppermost. The rod stays in the same fist.
     - id: flourish_cut
+      skeleton:
+      - {pose: atk_wind, main: [32, 16], other: [62, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 36], other: [58, 40], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [24, 52], other: [48, 9], rod: 315}
       families: [rapier, knife]
       path: dash
       place: held
@@ -141,11 +153,19 @@ classes:
     families: [instrument, rapier, knife]
     groups: [object, fencing, knife]
     base_group: object
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [28, 38], other: [34, 50], rod: 30}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       object: 'an INSTRUMENT (a lute or a harp, which my game draws): the rod lies along its neck'
     moves:
     - id: windmill_strum
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [28, 38], other: [46, 8], rod: 30}
+      - {pose: ready, lean: -3, drop: 2, main: [26, 40], other: [42, 52], rod: 30}
+      - {pose: ready, lean: 0, drop: 0, main: [28, 38], other: [58, 16], rod: 30}
       families: [instrument]
       path: place
       place: held
@@ -155,6 +175,10 @@ classes:
       k2: 'the windmill strum: the free arm has swung down in a full circle on its own side, its open hand with the fingers spread passing just below the rod''s lower end in front of its own hip; the body leans back, the head thrown back, the front knee bent, the coat tails flying; the rod has not moved: the rod is held across the front of the chest in its fist, slanting up toward the enemy with the cyan tip uppermost. The rod stays in the same fist.'
       k3: 'the free arm has carried on round and up on its own side: its open hand is high behind its own shoulder, the arm a little bent; the body upright, the head bowed toward the rod; the rod is held across the front of the chest in its fist, slanting up toward the enemy with the cyan tip uppermost. Keep the whole figure, the raised arm and the coat inside its own third of the image. The rod stays in the same fist.'
     - id: flourish_cut
+      skeleton:
+      - {pose: atk_wind, main: [32, 16], other: [62, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 36], other: [58, 40], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [24, 52], other: [48, 9], rod: 315}
       families: [rapier, knife]
       path: dash
       place: held
