@@ -17,6 +17,14 @@ on any FAIL.
   checks.py bare <rod drawing> <bare copy> <layout.json>
       the copy scaled to the drawing by nearest when the sizes differ; at most 2 % of a figure's px changed outside
       its rod band and fist boxes; no marker colour left (either rod of a dual class); the figure's box within 2 px
+  checks.py skeleton <render> <layout.json> [--bare <bare copy>]
+      the pose model (skel.py, skelcheck.py): per figure the fist's place against the skeleton's main hand, the arm
+      it is on, the rod's direction (an upside-down weapon), with --bare the fist in a hand, the body's place; and
+      one arm per sequence. The skeletons are sticks_<name>.json beside the layout, else built from the card
+  checks.py skeleton-atlas <class> [<class> ...] [--game <checkout>] [--md]
+      the same on an imported class's built atlas (skelaudit.py); --md writes review/ra/skeleton/AUDIT.md
+  checks.py skeleton-selftest
+      synthetic figures: a clean sheet passes; a swap, a reversed rod and a rod beside the fist fail
   checks.py recipe-layout <classic class> <job> <out.json>
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
@@ -256,7 +264,18 @@ if __name__ == "__main__":
             i = a.index(name); v = a[i + 1]; del a[i:i + 2]; return v
         return None
     base, typ = opt("--base"), opt("--group") or opt("--type")
-    if len(a) == 3 and a[0] == "layout":
+    if a and a[0].startswith("skeleton"):
+        import skelaudit, skelcheck
+        barep, gamep = opt("--bare"), opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
+        if a[0] == "skeleton" and len(a) == 3:
+            ok = skelcheck.render(a[1], a[2], barep)
+        elif a[0] == "skeleton-atlas" and len(a) >= 2:
+            ok = skelaudit.run(a[1:], skelaudit.game(gamep), md)
+        elif a[0] == "skeleton-selftest":
+            ok = skelaudit.selftest()
+        else:
+            raise SystemExit(__doc__)
+    elif len(a) == 3 and a[0] == "layout":
         ok = layout(a[1], a[2])
     elif len(a) == 3 and a[0] == "rods":
         ok = rods(a[1], a[2], base, typ)

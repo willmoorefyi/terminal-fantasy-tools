@@ -44,6 +44,26 @@
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: barbarian
 pair_sheet: user_art/barbarian/battle_2026-11-26.png
@@ -63,6 +83,13 @@ classes:
       sword: ANY weapon, gripped at its butt end like a club
     moves:
     - id: cross
+      skeleton:
+      - {pose: ready, lean: -3, drop: 4, main: [20, 34], other: [58, 34], rod: 120, rod2: 135}
+      - {pose: atk_hit, main: [14, 36], other: [58, 34], rod: 0, rod2: 135}
+      - {pose: atk_follow, main: [20, 56], other: [50, 22], rod: 315, rod2: 135}
+      - {pose: atk_hit, main: [20, 56], other: [18, 38], rod: 315, rod2: 0}
+      - {pose: atk_follow, drop: 6, main: [20, 58], other: [34, 60], rod: 315, rod2: 315}
+      - {pose: ready, main: [26, 52], other: [50, 52], rod: 315, rod2: 315}
       families: any
       path: lunge
       place: dual
@@ -84,6 +111,15 @@ classes:
       group: sword
       keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      VICTORY_B: {main: [22, 44], other: [54, 44], rod: 70, rod2: 110}
+      DEFEND: {main: [22, 40], other: [58, 46], rod: 100, rod2: 80}
+      WALK_A: {other: [50, 50], rod2: 330}
+      WALK_B: {other: [50, 50], rod2: 330}
+      WALK_C: {other: [50, 50], rod2: 330}
+      WALK_D: {other: [50, 50], rod2: 330}
+      CAST: {main: [20, 10], other: [56, 10], rod: 90, rod2: 90}
     age: a young adult of about twenty, tall and heavily muscled, clean-shaven
     outfit:
     - 'Head: a rounded steel helmet (#A4A7B6, #767684, shade #4D4C5A) with two short curved cream horns (#F7E8CA, #D6DCE4); long auburn hair (#A84F23, #9E6944) falling from under it to the shoulders; a clean-shaven face, skin #F6BD91, #DF9466, shade #AD6752.'
@@ -139,6 +175,13 @@ classes:
       sword: ANY weapon, gripped at its butt end like a club
     moves:
     - id: leap_cross
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, air: 12, main: [28, 6], other: [50, 6], foot_f: [30, 58], foot_n: [48, 60], rod: 120, rod2: 135}
+      - {pose: atk_hit, air: 6, main: [14, 32], other: [48, 4], foot_f: [22, 74], foot_n: [50, 64], rod: 0, rod2: 135}
+      - {pose: atk_follow, main: [20, 56], other: [46, 10], rod: 315, rod2: 135}
+      - {pose: atk_follow, main: [20, 56], other: [18, 40], rod: 315, rod2: 0}
+      - {pose: atk_follow, drop: 8, main: [18, 60], other: [32, 62], rod: 315, rod2: 315}
+      - {pose: ready, main: [24, 52], other: [52, 52], rod: 315, rod2: 225}
       families: any
       path: leap
       place: dual
@@ -160,6 +203,15 @@ classes:
       group: sword
       keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      DEFEND: {main: [22, 40], other: [48, 40], rod: 100, rod2: 80}
+      WALK_A: {other: [50, 50], rod2: 330}
+      WALK_B: {other: [50, 50], rod2: 330}
+      WALK_C: {other: [50, 50], rod2: 330}
+      WALK_D: {other: [50, 50], rod2: 330}
+      CAST: {main: [20, 10], other: [56, 10], rod: 90, rod2: 90}
+      OFFHAND: {main: [50, 40], other: [12, 34], rod: 135}
     age: about thirty, tall and massive, with a full auburn beard
     outfit:
     - 'Head: a rounded steel helmet (#A4A7B6, #767684, shade #4D4C5A) with two short curved cream horns (#F7E8CA, #D6DCE4); long auburn hair and a full auburn beard (#A84F23, #DA852F, shade #9E6944); skin #F6BD91, #DF9466, shade #AD6752.'

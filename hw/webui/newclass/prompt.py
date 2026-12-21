@@ -1,4 +1,4 @@
-"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force]   the prompts and playwright senders of one sheet
+"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini]   the prompts and playwright senders of one sheet
 (A | W | C | D | E) of a new class.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
@@ -23,6 +23,11 @@ An accepted drawing keeps its files: when out/<name>.png exists the script stops
 --attach --only bare | rod_<group> [--redo <suffix>]: one copy of an accepted drawing made again in its own chat; only
 that prompt and sender are written, as PROMPT_<name>_<copy>-<suffix>.md and js/<name>_<copy>-<suffix>.js, and the
 render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files stay.
+--via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
+js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside the ChatGPT ones, which are not touched;
+they save ~/Downloads/gmimg_<k>.png and return {stop: true, msg} on a quota or limit message (send.py). The prompts
+are the same files.
+Every drawing prompt attaches sticks_<name>.png, the stick-figure diagram of the sheet (guide.py, skeleton.py).
 One figure or two of an accepted sheet are redrawn with fix.py, not with this script.
 """
 from __future__ import annotations
@@ -36,8 +41,9 @@ import common as C  # noqa: E402
 import guide as G   # noqa: E402
 import poses as P   # noqa: E402
 from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
-from send import sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
+import send  # noqa: E402
+from send import kept, sender  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -198,6 +204,10 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
     if sheet != "A":
         files.append(("sheetA_bare.png", str(pk / "out" / "A-bare.png")))
         imgs.append(f"{len(files)}. `sheetA_bare.png`, MY {noun} IN THIS VIEW: the hero already drawn in this style, without a rod. Use it for the angle, the size and how the outfit looks from this side.")
+    files.append((f"sticks_{name}.png", str(pk / f"sticks_{name}.png")))
+    stick_img, stick_sec = sticks(c, lay, len(files), name); imgs.append(stick_img)
+    if sheet == "W":
+        stick_sec += " For the legs, image 3's mannequin is the finer guide; the two agree on which leg is forward."
     wh = what(lay, sheet)
     if sheet == "W":
         f0 = figs["WALK_A"]; prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
@@ -223,7 +233,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
                 parts.append(hand_rule(c, lay, [k for k in keys if not C.is_move_key(k)]))
             parts.append("\n".join(figure(c, lay, k, redraw) for k in row))
         figtext = "\n\n".join(p for p in parts if p)
-    n = len(files); words = {2: "Two", 3: "Three", 4: "Four"}[n]
+    n = len(files); words = {2: "Two", 3: "Three", 4: "Four", 5: "Five"}[n]
     t = f"""I am making sprites for a 16-bit pixel-art RPG. Draw ONE image: {wh} of my {noun}. In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later. {words} images are attached, numbered 1 to {n} in the order of their file names below; read every rule before drawing.
 
 ATTACHED IMAGES
@@ -245,6 +255,8 @@ THE LAYOUT
 THE ROD
 
 {rod_words(c, lay, std)}
+
+{stick_sec}
 
 {figtext}
 
@@ -295,7 +307,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
     groups = copy_groups(lay)
     for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
-        if old.stem.split("_rod_")[1].split("-")[0] not in groups:      # (a redo's suffix follows a hyphen)
+        if old.stem.split("_rod_")[1].split("-")[0].split(".")[0] not in groups:      # (a redo's suffix follows a hyphen)
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
@@ -307,9 +319,8 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         print(f"  WARNING decision N2: {base}'s accepted drawing is not in its pack yet, so this prompt copies the poses of a classic model. Accept {base}'s sheet, then run prompt.py again for the 'same figures, redrawn' form.")
     for m in dict.fromkeys(MISSING):
         print(f"  TODO in the card -> placeholder {{{m}}}")
-    if not (pk / "js" / f"{name}_draw.js").exists() and not attach:      # no drawing chat: its follow-ups cannot be sent
-        for f in (pk / "js").glob(f"{name}_*.js"):
-            f.unlink()
+    if not attach:                                       # no drawing chat: its follow-ups cannot be sent
+        kept(pk, name)
     if not ok:
         need = [p for _, p in files + pick if not os.path.exists(p)]
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
@@ -321,6 +332,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
 
 if __name__ == "__main__":
     pos, opt, flags = G.args(sys.argv[1:])
-    if len(pos) != 2:
+    if len(pos) != 2 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
+    send.VIA = opt.get("--via", "chatgpt")
     sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo")) else 1)

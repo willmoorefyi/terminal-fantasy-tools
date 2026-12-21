@@ -168,3 +168,25 @@ def character(card: dict, cls: str, keys: list[str] | None = None) -> str:
         lines.append("- Promoted class: " + val(c["changes"], "changes: what the promoted class changes beyond the outfit"))
     lines.append("- Use only these colours, plus the rod's marker colours. No new colours, gradients, glows or soft shading.")
     return "\n".join(lines)
+
+
+def sticks(c: dict, lay: dict, n: int, name: str) -> tuple[str, str]:
+    """The stick-figure diagram (skeleton.sheet) in a prompt: its line in the image list and its section."""
+    import skel as K
+    figs = lay["newclass"]["figures"]; keys = lay["keys"]
+    arm = {K.key_arm(c, k) for k in keys if figs[k].get("rod") and figs[k]["rod"] not in C.NO_FIST}
+    col = {"far": "BLUE", "near": "ORANGE"}
+    hover = any(figs[k].get("rod") in C.NO_FIST for k in keys)
+    held = (f" The green line is the rod: it ends in the hand of the {col[next(iter(arm))]} arm." if len(arm) == 1
+            else " The green line is the rod: in each row it is in the hand of the arm the diagram gives it." if arm else "")
+    two = f" The second line, in the {second_names(lay)[0]} rod's colours, is the other rod: it stays in the other arm's hand in the same way." if any(figs[k].get("rod2") for k in keys) else ""
+    img = (f"{n}. `sticks_{name}.png`, THE STICK FIGURES: a diagram, not art. One stick figure per figure of this image, at the same place and the same size as in image 2. "
+           "Read from it which arm is which and where each hand and the rod are. Do NOT draw it.")
+    sec = (f"THE STICK FIGURES (image {n})\n\n"
+           f"Each stick figure shows where the head, the two shoulders, elbows and hands, the hips, the knees and the feet of that figure go, and where the rod goes. It faces left, like the hero. "
+           "ORANGE is the arm NEARER the viewer; BLUE is the arm FARTHER from the viewer. BROWN is the near leg; TEAL is the far leg."
+           + held + two + (" A green line that touches no hand is a rod that hovers: no hand holds it." if hover else "")
+           + " The rod stays in the same coloured arm's hand in every figure of this row: it never passes to the other arm, also where the arms cross or the body turns. "
+           "Image 2 and the descriptions give the pose; the stick figure settles which arm is which, which hand holds the rod and which way the rod's tip points. "
+           "Do not draw the stick figure, its colours, its lines, its frames or its labels: none of it is part of the picture, and the hero's arms and legs keep their own colours.")
+    return img, sec

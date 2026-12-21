@@ -1,0 +1,211 @@
+"""The pose-model audit of an imported class, and the selftest (checks.py skeleton-atlas | skeleton-selftest).
+
+skeleton-atlas <class> ... [--game <checkout>] [--md]
+    reads the game's built atlas (assets/sprites/battle-characters-ai.json, the `<class>@hw` sheet: its cells and
+    its per-frame grips; $TF_GAME_REPO, else the pass's worktree, else tfconfig's checkout) and runs skelcheck's
+    place / arm / direction / fist checks on every key frame the card plans, and the sequence check over the stock
+    sequences and each move's frames (assets/data/weapon-motion.yaml `attackMoves.<class>.moves.<id>.sequence`).
+    Per failing sequence it writes $TF_WIP_DIR/review/ra/skeleton/audit_<class>_<sequence>.png: the cells x4 on
+    magenta with the skeleton laid over each and the recorded grip drawn (a white ring at the fist, a white line to
+    the tip). --md: also $TF_WIP_DIR/review/ra/skeleton/AUDIT.md for the classes named.
+    A LOOK line (not a failure) names a frame whose fist is drawn over the body behind its middle on the front layer
+    while the class holds its weapon in the far arm: a far hand there would be hidden, so it may be the near arm's.
+    The pose model is the card's reading of each pose: a FAIL says the art and the model disagree, and the contact
+    sheet shows which is at fault.
+skeleton-selftest
+    synthetic figures of a card's move drawn from its own skeletons: the clean sheet passes; a rod in the other hand,
+    a reversed rod and a rod beside the fist each fail on their own check.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import skel as K  # noqa: E402
+import skelcheck as V  # noqa: E402
+import skeleton as D  # noqa: E402
+
+WORKTREE = Path("/Users/wlmmoor/personal/ff-game/.claude/worktrees/agent-a6abbc80e01f80235")
+OVER, OVER_R = 0.7, 7     # a fist with this share of figure px in OVER_R px round it lies over the body
+STOCK = dict(K.DATA["sequences"], status=D.STATUS)
+
+
+def game(path: str | None = None) -> Path:
+    if path:
+        return Path(path).expanduser()
+    if os.environ.get("TF_GAME_REPO"):
+        return Path(os.environ["TF_GAME_REPO"]).expanduser()
+    return WORKTREE if WORKTREE.exists() else C.GAME
+
+
+def audit(cls: str, repo: Path) -> dict:
+    """-> {rows: [(sequence, frame, check, ok, text)], seqs: {name: [KEY]}, sheets: [png]} for one class."""
+    card, _ = C.load_card(cls); c = card["classes"][cls]; dims = C.rod_dims()
+    at = json.loads((repo / "assets/sprites/battle-characters-ai.json").read_text())
+    sh = at["sheets"].get(f"{cls}@hw")
+    if not sh:
+        raise SystemExit(f"{cls}@hw is not in {repo}'s atlas")
+    page = Image.open(repo / "assets/sprites" / at["pages"][sh["page"]]["file"]).convert("RGBA")
+    cw, ch = sh["cell"]; cols = sh["cols"]; planned = set(C.key_sheet(C.sheet_plan(c)))
+    seqs = {s: [k for k in ks if k.lower() in sh["poses"]] for s, ks in STOCK.items()}
+    am = (yaml.safe_load((repo / "assets/data/weapon-motion.yaml").read_text()).get("attackMoves") or {}).get(cls, {})
+    for mid, mv in (am.get("moves") or {}).items():
+        seqs[mid] = list(dict.fromkeys(f"MV_{mid.upper()}_K{st['key']}" for st in mv.get("sequence") or []))
+    hands_cols = V.hand_colours(c)
+    rows, cells, info = [], {}, {}
+    for key in dict.fromkeys(k for ks in seqs.values() for k in ks):
+        if key not in planned:
+            rows.append((None, key, "card", False, "the game plays this frame but the card plans no such key")); continue
+        i = sh["poses"].index(key.lower()); x, y = (i % cols) * cw, (sh["row"] + i // cols) * ch
+        im = page.crop((x, y, x + cw, y + ch)); a = np.asarray(im)
+        sk = K.pose(card, cls, key); fr = V.Frame(a[..., 3] > 128, sk, 1.0); g = sh["grips"].get(key.lower())
+        cells[key] = (im, sk, fr, g); res = []
+        if not fr.ok:
+            res = [("cell", False, "an empty cell")]
+        elif g is None:
+            if sk["rod"] is not None:
+                res = [("grip", False, "no grip is recorded, the pose model holds a rod here")]
+        elif sk["rod"] is None and not sk.get("drop_rod") and not g.get("drop"):
+            res = [("grip", False, "a grip is recorded, the pose model holds no rod here")]
+        else:
+            hm = V.hand_mask(a, hands_cols) & (a[..., 3] > 128)
+            at = (g["x"], g["y"])
+            if sk.get("group") in C.NO_FIST and not g.get("drop"):      # a hovering rod's grip is a point of the rod: judged by its middle
+                L, frac = dims[sk["group"]]; u = K.direction(g.get("angle", 90.0)); at = (at[0] + u[0] * (0.5 - frac) * L, at[1] + u[1] * (0.5 - frac) * L)
+            res = V.judge(sk, fr, at, g.get("angle"), False, hm, dropped=bool(g.get("drop")))
+            info[key] = res[-1][1]; res = res[:-1]
+            if sk["arm"] == "far" and g.get("z") == "front" and not g.get("drop") and sk.get("group") not in C.NO_FIST:
+                yy, xx = np.mgrid[0:ch, 0:cw]; cov = float((a[..., 3] > 128)[(xx - g["x"]) ** 2 + (yy - g["y"]) ** 2 <= OVER_R ** 2].mean())
+                dx = fr.native(at)[0] - fr.mid
+                if cov >= OVER and dx >= 2:               # a far hand behind the body's middle is hidden by the body
+                    res.append(("look", None, f"the fist is drawn over the body ({cov:.0%} of the {OVER_R} px round it is figure) {dx:.0f} px behind the body's middle, on the front layer: "
+                                              "a far hand there is hidden by the body, so this may be the NEAR arm's fist; look at the frame"))
+            if g.get("drop"):
+                pass
+            elif g.get("off") and sk.get("group2"):
+                o = g["off"]; res += [("second rod " + n, ok, t) for n, ok, t in V.judge(sk, fr, (o["x"], o["y"]), o.get("angle"), True, hm)[:-1]]
+            elif sk.get("group2"):
+                res.append(("second rod", False, "the pose model gives the other hand a second rod, the atlas records none"))
+        first = next((s for s, ks in seqs.items() if key in ks), None)
+        rows += [(first, key, n, ok, t) for n, ok, t in res]
+    for s, ks in seqs.items():                            # one arm's side per sequence, over the game's own frame lists
+        got = {k: info[k] for k in ks if info.get(k)}
+        if len(got) >= 2:
+            ok = len(set(got.values())) == 1
+            rows.append((s, "(all)", "sequence", ok, f"the weapon is on the {next(iter(got.values()))} arm's side in all {len(got)} frames told" if ok
+                         else "the weapon changes arms: " + ", ".join(f"{k} {v}" for k, v in got.items())))
+    out = C.tfconfig.wip("review", "ra", "skeleton", mkdir=True); sheets = []
+    for s, ks in seqs.items():
+        bad = {k for q, k, n, ok, t in rows if not ok and (k in ks or (q == s and k == "(all)"))}       # (a LOOK row is drawn too)
+        ks = [k for k in ks if k in cells]
+        if not bad or not ks:
+            continue
+        S = 4; im = Image.new("RGB", (len(ks) * cw * S, ch * S + 14), C.MAG); d = ImageDraw.Draw(im)
+        for n, k in enumerate(ks):
+            cell, sk, fr, g = cells[k]; ox = n * cw * S
+            big = cell.resize((cw * S, ch * S), Image.NEAREST); im.paste(big, (ox, 14), big)
+            if fr.ok:
+                lay = dict(sk); lay["j"] = {jn: fr.image(p) for jn, p in sk["j"].items()}; lay["head_r"] = sk["head_r"] * fr.k
+                for f in ("float", "drop_rod"):
+                    if sk.get(f):
+                        lay[f] = fr.image(sk[f])
+                D.draw(im, lay, ox, 14, S, dims, C.second(c), width=2)
+            if g:
+                for q in [g] + ([g["off"]] if g.get("off") else []):
+                    u = K.direction(q.get("angle", 0)); px, py = ox + q["x"] * S, 14 + q["y"] * S
+                    d.ellipse([px - 6, py - 6, px + 6, py + 6], outline=(255, 255, 255), width=2)
+                    d.line([(px, py), (px + u[0] * 14 * S, py + u[1] * 14 * S)], fill=(255, 255, 255), width=2)
+            d.rectangle([ox, 0, ox + cw * S, 13], fill=(150, 0, 0) if k in bad else (30, 30, 30))
+            d.text((ox + 3, 1), k + ("  FAIL" if k in bad else ""), fill=(255, 255, 255))
+        p = out / f"audit_{cls}_{s}.png"; im.save(p); sheets.append(str(p))
+    return {"rows": rows, "seqs": seqs, "sheets": sheets}
+
+
+def run(classes: list[str], repo: Path, md: bool) -> bool:
+    good = True; doc = ["# The pose-model audit of the imported classes", "",
+                        f"`checks.py skeleton-atlas` over the built atlas of `{repo}`: each key frame's recorded grip against the card's skeleton (skel.py). "
+                        "White ring and line on the contact sheets: the recorded grip (the fist, toward the tip); the stick figure: the pose model (orange = the near arm, blue = the far arm). "
+                        f"LOOK rows are not failures: a far-arm fist drawn over the body behind its middle, which the point model cannot tell from the near arm's fist. Limits: place {V.PLACE:.0f} px, direction {V.TURN:.0f} degrees, fist {V.FIST_R:.0f} px. A FAIL says the art and the pose model disagree: read the contact sheet to see which is at fault.", ""]
+    for cls in classes:
+        r = audit(cls, repo); bad = [x for x in r["rows"] if x[3] is False]; look = [x for x in r["rows"] if x[3] is None]; good &= not bad
+        print(f"== {cls}: {len(r['rows'])} checks, {len(bad)} FAIL, {len(look)} LOOK")
+        for s, k, n, ok, t in r["rows"]:
+            print(f"{'LOOK' if ok is None else 'PASS' if ok else 'FAIL'} {cls} {s or '-'} {k} {n}: {t}")
+        doc += [f"## {cls}", "", f"{len(r['rows'])} checks, {len(bad)} fail, {len(look)} to look at. Sequences: {', '.join(f'{s} ({len(ks)})' for s, ks in r['seqs'].items() if ks)}.", ""]
+        if bad or look:
+            doc += ["| sequence | frame | check | finding |", "|---|---|---|---|"] + [f"| {s or '-'} | {k} | {'FAIL ' + n if ok is False else 'LOOK'} | {t} |" for s, k, n, ok, t in bad + look]
+            doc += [""] + [f"Contact sheet: `{p}`" for p in r["sheets"]] + [""]
+        else:
+            doc += ["No finding.", ""]
+    if md:
+        p = C.tfconfig.wip("review", "ra", "skeleton", mkdir=True) / "AUDIT.md"; p.write_text("\n".join(doc) + "\n"); print(p)
+    return good
+
+
+# ---------------------------------------------------------------- selftest
+def synth(card: dict, cls: str, lay: dict, sks: dict, fault: str | None, key: str) -> tuple[np.ndarray, np.ndarray]:
+    """(a rod drawing, its bare copy) of the layout's figures, drawn from their skeletons; `fault` on `key`:
+    swap (the rod in the other hand), reverse (the rod turned round), beside (the rod 7 px off the fist)."""
+    c = card["classes"][cls]; dims = C.rod_dims(); skin = V.hand_colours(c)[0]; S = lay["scale"]; out = []
+    for rods in (True, False):
+        im = Image.new("RGB", tuple(lay["canvas"]), C.MAG); d = ImageDraw.Draw(im)
+        for k in lay["keys"]:
+            sk = sks[k]; j = sk["j"]; x0, y0 = lay["newclass"]["slots"][k]
+            P = lambda p: (x0 + C.OX + p[0] * S, y0 + C.OY + p[1] * S)   # noqa: E731
+            for names in (["hip_f", "knee_f", "foot_f"], ["sh_f", "el_f", "hand_f"], ["head", "neck", "hip_n", "hip_f", "neck"], ["hip_n", "knee_n", "foot_n"], ["sh_n", "el_n", "hand_n"], ["sh_f", "sh_n"]):
+                d.line([P(j[n]) for n in names], fill=(60, 60, 160), width=int(5 * S), joint="curve")
+            hx, hy = P(j["head"]); r = sk["head_r"] * S; d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=(60, 60, 160))
+            ln = K.rod_line(sk, dims)
+            if rods and ln and sk["rod"] is not None:
+                (bx, by), (tx, ty) = ln; mh, oh = K.main_hand(sk), K.off_hand(sk)
+                if fault and k == key:
+                    if fault == "swap":
+                        bx, tx, by, ty = bx + oh[0] - mh[0], tx + oh[0] - mh[0], by + oh[1] - mh[1], ty + oh[1] - mh[1]
+                    elif fault == "reverse":
+                        bx, by, tx, ty = 2 * mh[0] - bx, 2 * mh[1] - by, 2 * mh[0] - tx, 2 * mh[1] - ty
+                    elif fault == "beside":
+                        L = max(1e-6, ((tx - bx) ** 2 + (ty - by) ** 2) ** 0.5); nx, ny = -(ty - by) / L * 7, (tx - bx) / L * 7
+                        bx, tx, by, ty = bx + nx, tx + nx, by + ny, ty + ny
+                L = max(1e-6, ((tx - bx) ** 2 + (ty - by) ** 2) ** 0.5); t = 1 - 3 / L
+                d.line([P((bx, by)), P((tx, ty))], fill=C.GREEN, width=int(2 * S))
+                d.line([P((bx + (tx - bx) * t, by + (ty - by) * t)), P((tx, ty))], fill=C.CYAN, width=int(2 * S))
+            for n in ("hand_n", "hand_f"):
+                px, py = P(j[n]); r = 2.6 * S; d.ellipse([px - r, py - r, px + r, py + r], fill=skin)
+        out.append(np.asarray(im).copy())
+    return out[0], out[1]
+
+
+def selftest() -> bool:
+    import contextlib
+    import io
+    import tempfile
+    import guide as G
+    cls, sheet, key = "ranger", "C", "MV_CUT_K2"
+    card, _ = C.load_card(cls); _, lay, _ = G.compose(cls, sheet)
+    sks = {k: K.pose(card, cls, k) for k in lay["keys"]}; tmp = Path(tempfile.mkdtemp())
+    (tmp / "layout_T.json").write_text(json.dumps(lay)); (tmp / "sticks_T.json").write_text(json.dumps({"skeletons": sks}))
+    good = True
+    for fault, want in ((None, None), ("swap", "arm:"), ("reverse", "direction:"), ("beside", "fist:")):
+        a, b = synth(card, cls, lay, sks, fault, key)
+        Image.fromarray(a).save(tmp / "a.png"); Image.fromarray(b).save(tmp / "b.png")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ok = V.render(str(tmp / "a.png"), str(tmp / "layout_T.json"), str(tmp / "b.png"))
+        fails = [ln for ln in buf.getvalue().splitlines() if ln.startswith("FAIL")]
+        right = ok and not fails if fault is None else (not ok and any(want in ln and key in ln for ln in fails) and (fault != "swap" or any("sequence cut" in ln for ln in fails)))
+        good &= right
+        print(f"{'PASS' if right else 'FAIL'} selftest {fault or 'clean'}: the checks {'pass' if ok else 'fail'}" + ("" if not fails else " (" + "; ".join(ln[5:90] for ln in fails[:4]) + ")"))
+    # the card refusal: a main-weapon arm that changes inside a sequence
+    import copy
+    bad = copy.deepcopy(card); bad["classes"][cls]["moves"][1]["skeleton"][1]["arm"] = "near"
+    err, _ = K.validate(bad, cls); right = any("changes inside the sequence cut" in e for e in err); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest card: an arm change inside a move is {'refused' if right else 'NOT refused'}")
+    return good

@@ -44,6 +44,26 @@
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: legionnaire
 pair_sheet: user_art/legionnaire/battle_2026-11-26.png
@@ -61,6 +81,10 @@ classes:
     regroup: {}
     moves:
     - id: stab
+      skeleton:
+      - {pose: defend, main: [19, 48], other: [34, 44], rod: 0}
+      - {pose: atk_hit, main: [14, 44], other: [28, 40], rod: 0}
+      - {pose: defend, main: [18, 47], other: [34, 44], rod: 0}
       families: [sword, spear]
       path: lunge
       place: held
@@ -72,6 +96,12 @@ classes:
     fallback: stab
     fallback_group: sword
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [16, 50], other: [32, 44], rod: 0}
+      DEFEND: {main: [15, 56], other: [32, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [30, 36], rod: 320}
+      OFFHAND: {main: [66, 44], other: [12, 36], rod: 45}
     hand_rule: 'The rod is always in the hero''s FAR hand, the hand of the arm farther from the viewer: the same arm that holds the green rod in image 2. The shield is always on the NEAR arm, the arm nearer the viewer: the same arm that carries the shield in image 2. The rod and the shield never swap arms.'
     age: a young adult of about twenty, clean-shaven, sturdy and broad-shouldered
     outfit:
@@ -139,6 +169,10 @@ classes:
     regroup: {}
     moves:
     - id: shield_stab
+      skeleton:
+      - {pose: ready, lean: -4, main: [16, 46], other: [4, 40], rod: 0}
+      - {pose: atk_hit, main: [12, 36], other: [40, 44], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 54], other: [26, 40], rod: 330}
       families: [sword]
       path: lunge
       place: held
@@ -148,6 +182,10 @@ classes:
       k2: the shield swings aside, toward the viewer, and the rod stabs straight forward through the gap, the rod arm stretched out and the rod level at chest height, the front knee bent
       k3: recovered, standing upright behind the shield, which is back in front of the body; the rod is held low, its fist by the thigh, pointing forward and down
     - id: overhand
+      skeleton:
+      - {pose: ready, main: [30, 20], other: [38, 46], rod: 340}
+      - {pose: atk_hit, main: [18, 34], other: [28, 42], rod: 315}
+      - {pose: ready, lean: 2, main: [30, 20], other: [38, 46], rod: 340}
       families: [spear]
       path: lunge
       place: held
@@ -160,6 +198,11 @@ classes:
     fallback: shield_stab
     fallback_group: sword
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      DEFEND: {main: [15, 58], other: [32, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [30, 36], rod: 320}
+      OFFHAND: {main: [66, 44], other: [12, 36], rod: 45}
     hand_rule: 'The rod is always in the hero''s FAR hand, the hand of the arm farther from the viewer: the same arm that holds the green rod in image 2. The shield is always on the NEAR arm, the arm nearer the viewer: the same arm that carries the shield in image 2. The rod and the shield never swap arms.'
     age: about thirty, with short dark stubble on the jaw, the same sturdy broad-shouldered build as before promotion
     outfit:

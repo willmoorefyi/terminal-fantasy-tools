@@ -53,5 +53,18 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
 #   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
 #                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 """

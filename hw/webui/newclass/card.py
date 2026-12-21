@@ -261,6 +261,10 @@ def check(base: str, strict: bool = False) -> int:
         walk(c, "")
     if str(card.get("cell_note", "")).startswith(TODO):
         todo.append("cell_note")
+    import skel                                         # the pose model: one main-weapon arm per sequence (skel.validate)
+    for cid in card["classes"]:
+        if not err:
+            e, n = skel.validate(card, cid); err += e; info += n
     for t in todo:
         print("TODO ", t)
     for x in info:

@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import poses as P   # noqa: E402
-from words import BACKGROUND, STYLE, character, corr, rod_words, second_names, sheet_notes, val  # noqa: E402
+from words import BACKGROUND, STYLE, sticks, character, corr, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 # how a group's rod is held on a key of the card's own pose, where the group's usual hold (upright in front, at the
 # shoulder) is exactly what the pose must not show; the description says where the rod lies
@@ -106,7 +106,8 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict) -> str:
         .replace("the same arm that carries the shield in image 2", "the same arm that carries the shield in image 3")
     holds = {g: HOLD[g] for g in HOLD if all(figs[k].get("own_pose") for k in keys if figs[k].get("rod") == g)}
     sr2 = any(figs[k].get("rod2") for k in keys)
-    return f"""I am making sprites for a 16-bit pixel-art RPG. Draw ONE image: {what} of my {noun}, to replace {'a figure' if one else 'two figures'} of a sheet that is already drawn (image 3). In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later. Three images are attached, numbered 1 to 3 in the order of their file names below; read every rule before drawing.
+    stick_img, stick_sec = sticks(c, lay, 4, lay["name"]); imgs.append(stick_img)
+    return f"""I am making sprites for a 16-bit pixel-art RPG. Draw ONE image: {what} of my {noun}, to replace {'a figure' if one else 'two figures'} of a sheet that is already drawn (image 3). In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later. Four images are attached, numbered 1 to 4 in the order of their file names below; read every rule before drawing.
 
 ATTACHED IMAGES
 
@@ -123,6 +124,8 @@ THE STYLE, WHICH MUST NOT CHANGE
 THE LAYOUT
 
 {what[0] + what[1:].lower() if not one else 'One figure'}{' in the middle of the image' if one else ''}, exactly where image 2's {'figure stands' if one else 'figures stand'}, the same size, the feet on image 2's ground line{'' if one else ' (one line for both)'}. The rest of the image is empty magenta.
+
+{stick_sec}
 
 THE ROD
 

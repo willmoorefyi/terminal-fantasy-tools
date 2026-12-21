@@ -18,6 +18,11 @@ Writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
                         (a `place: dual` class) is never drawn in the guide: the prompt places it in words
   layout_<sheet>.json   canvas, keys, boxes per KEY, grips, scale, heights, k_groups (the importer's render-row
                         `layout:` fields) and `newclass`: feet lines, rod lengths, each figure's source and pose facts
+  sticks_<sheet>.png    the stick-figure diagram of the same sheet (skeleton.py): one skeleton per figure at the same
+                        place and scale, the near arm orange, the far arm blue, the rod in its hand; a diagram the
+                        prompt attaches beside the guide (the guide itself is not drawn on: a figure's slot has no
+                        room for a same-scale diagram, and marker lines inside the guide are copied into renders);
+                        sticks_<sheet>.json holds the skeletons for `checks.py skeleton`
   look.png              the class's row of the pair sheet, x8 nearest on magenta
 
 A promoted class takes every key its base class also draws from the base's accepted rod drawing
@@ -203,6 +208,8 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     guard(pk, name, lay, force)
     im.convert("RGB").save(pk / f"guide_{name}.png")
     (pk / f"layout_{name}.json").write_text(json.dumps(lay, indent=1) + "\n")
+    import skeleton                                      # the stick-figure diagram of the same sheet (checks.py skeleton reads its json)
+    skeleton.sheet(card, cls, lay, pk / f"sticks_{name}.png", pk / f"sticks_{name}.json")
     sh = Image.open(C.GEN / card["pair_sheet"]).convert("RGBA"); ch = card["cell"][1]
     rowim = sh.crop((0, c["row"] * ch, sh.width, (c["row"] + 1) * ch)).resize((sh.width * 8, ch * 8), Image.NEAREST)
     look = Image.new("RGBA", rowim.size, C.MAG + (255,)); look.alpha_composite(rowim); look.convert("RGB").save(pk / "look.png")
@@ -219,7 +226,7 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     return lay
 
 
-VALUED = ("--as", "--tag", "--only", "--redo")
+VALUED = ("--as", "--tag", "--only", "--redo", "--via")
 
 
 def args(argv: list[str]) -> tuple[list[str], dict[str, str], set[str]]:

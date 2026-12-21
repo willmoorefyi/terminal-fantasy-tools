@@ -1,4 +1,4 @@
-"""fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach [--only <copy> [--redo <s>]]] [--force]   a fix pack: one figure, or two side by side, of an accepted sheet.
+"""fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach [--only <copy> [--redo <s>]]] [--force] [--via gemini]   a fix pack: one figure, or two side by side, of an accepted sheet.
 
 A sheet is not rendered again for one or two wrong figures (ff-game docs/REMIX_ATTACK_PLAN.md, the first feedback
 round, 3.3). This writes a small sheet that holds only the named keys, in the class's own pack, under names of its
@@ -25,6 +25,8 @@ this, and a contact key (WALK_A, WALK_C) is described as the opposite step of th
 A sheet whose accepted files carry another name (the card's `live: {C: C7}`) is read under that name.
 --attach --only bare | rod_<group> [--redo <s>]: one copy of the accepted fix drawing made again in its own chat;
 only that prompt and sender are written (PROMPT_<tag>_<copy>-<s>.md, js/<tag>_<copy>-<s>.js, out/<tag>-<copy>-<s>.png).
+--via gemini: the senders are written for the Gemini web UI as js/<tag>_draw.gem.js etc. (prompt.py, send.py).
+The drawing also attaches sticks_<tag>.png, the stick-figure diagram of its figures (skeleton.py), as image 4.
 --attach: the copy senders open a new chat with out/<tag>.png pasted. An accepted fix drawing (out/<tag>.png) is not
 written over without --force.
 """
@@ -41,7 +43,8 @@ import common as C  # noqa: E402
 import fixtext as T  # noqa: E402
 import guide as G   # noqa: E402
 from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
-from send import sender  # noqa: E402
+import send  # noqa: E402
+from send import kept, sender  # noqa: E402
 from words import MISSING  # noqa: E402
 
 CANVAS = [3 * C.SLOT, 2 * C.SLOT]             # 3:2, a slot a third of the width as on sheets A and C
@@ -109,13 +112,16 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     else:
         im, lay, note = compose(cls, sheet, keys, sfx, drawn)
         im.convert("RGB").save(pk / f"guide_{name}.png")
+        import skeleton                                  # the stick-figure diagram of the same figures
+        skeleton.sheet(card, cls, lay, pk / f"sticks_{name}.png", pk / f"sticks_{name}.json")
         (pk / f"layout_{name}.json").write_text(json.dumps(lay, indent=1) + "\n")
         print(f"{cls} {name}: {pk / f'guide_{name}.png'} {CANVAS[0]} x {CANVAS[1]}, {len(keys)} figure{'s' if len(keys) > 1 else ''}; {pk / f'layout_{name}.json'}")
         for n in note:
             print("  NOTE", n)
     (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]; figs = lay["newclass"]["figures"]
-    files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}.png" if drawn else f"sheet{sheet}_bare.png", str(sheet_bare))]
+    files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}.png" if drawn else f"sheet{sheet}_bare.png", str(sheet_bare)),
+             (f"sticks_{name}.png", str(pk / f"sticks_{name}.png"))]
     ok = True
     hold_of = lambda g: T.HOLD_COPY.get(g) if all(figs[k].get("own_pose") for k in lay["keys"] if g in (figs[k].get("copies") or [])) else None   # noqa: E731
     if only:
@@ -134,16 +140,15 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the one with the green rod)"
     groups = copy_groups(lay)
     for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
-        if old.stem.split("_rod_")[1].split("-")[0] not in groups:
+        if old.stem.split("_rod_")[1].split("-")[0].split(".")[0] not in groups:
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
         r = group_copy(c, lay, g, src, std, hold_of(g)); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
         ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
     for m in dict.fromkeys(MISSING):
         print(f"  TODO in the card -> placeholder {{{m}}}")
-    if not (pk / "js" / f"{name}_draw.js").exists() and not attach:      # no drawing chat: its follow-ups cannot be sent
-        for f in (pk / "js").glob(f"{name}_*.js"):
-            f.unlink()
+    if not attach:                                       # no drawing chat: its follow-ups cannot be sent
+        kept(pk, name)
     if not ok:
         need = [p for _, p in files + pick if not os.path.exists(p)]
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
@@ -157,6 +162,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
 
 if __name__ == "__main__":
     pos, opt, flags = G.args(sys.argv[1:])
-    if not 3 <= len(pos) <= 4:
+    if not 3 <= len(pos) <= 4 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
+    send.VIA = opt.get("--via", "chatgpt")
     sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo")) else 1)

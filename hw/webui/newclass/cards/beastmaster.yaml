@@ -44,6 +44,26 @@
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: beastmaster
 pair_sheet: user_art/beastmaster/battle_2026-11-27.png
@@ -64,6 +84,10 @@ classes:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: lash
+      skeleton:
+      - {pose: atk_wind, main: [44, 20], other: [16, 34], rod: 115}
+      - {pose: atk_hit, main: [10, 30], other: [48, 42], rod: 0}
+      - {pose: atk_follow, main: [22, 56], other: [48, 44], rod: 315}
       families: [whip]
       path: place
       place: held
@@ -73,6 +97,10 @@ classes:
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
     - id: cut
+      skeleton:
+      - {pose: atk_follow, lean: -3, main: [50, 48], other: [18, 36], rod: 150}
+      - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
+      - {pose: ready, lean: -4, main: [30, 12], other: [48, 44], rod: 135}
       families: [knife, axe]
       path: dash
       place: held
@@ -82,6 +110,10 @@ classes:
       k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
       k3: 'the cut finished high: the rod fist above the far shoulder, the rod pointing up and back, the weight forward'
     - id: rake
+      skeleton:
+      - {pose: defend, main: [26, 26], other: [46, 40], rod: none}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: none}
+      - {pose: atk_follow, main: [24, 58], other: [30, 26], rod: none}
       families: [claw]
       path: lunge
       place: held
@@ -95,6 +127,7 @@ classes:
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
+    main_arm: far
     age: a young adult of about twenty, broad and heavily muscled
     outfit:
     - 'Head: a hood made from the head of a great spotted cat: tan fur (#DFAA70, #C38F5C) with dark spots (#75462E), its two long cream fangs (#F7E4C2, #F1C58C) hanging down either side of the face; the face is in the hood''s shadow, brown skin #9E623E, shade #75462E.'
@@ -151,6 +184,10 @@ classes:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: lash
+      skeleton:
+      - {pose: atk_wind, main: [44, 20], other: [16, 34], rod: 115}
+      - {pose: atk_hit, main: [10, 30], other: [48, 42], rod: 0}
+      - {pose: atk_follow, main: [22, 56], other: [48, 44], rod: 315}
       families: [whip]
       path: place
       place: held
@@ -160,6 +197,10 @@ classes:
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
     - id: cut
+      skeleton:
+      - {pose: atk_follow, lean: -3, main: [50, 48], other: [18, 36], rod: 150}
+      - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
+      - {pose: ready, lean: -4, main: [30, 12], other: [48, 44], rod: 135}
       families: [knife, axe]
       path: dash
       place: held
@@ -169,6 +210,10 @@ classes:
       k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
       k3: 'the cut finished high: the rod fist above the far shoulder, the rod pointing up and back, the weight forward'
     - id: rake
+      skeleton:
+      - {pose: defend, main: [26, 26], other: [46, 40], rod: none}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: none}
+      - {pose: atk_follow, main: [24, 58], other: [30, 26], rod: none}
       families: [claw]
       path: lunge
       place: held
@@ -178,6 +223,10 @@ classes:
       k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
       k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
     - id: command
+      skeleton:
+      - {pose: victory_b, main: [24, 38], other: [50, 48], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [54, 22], rod: 0}
+      - {pose: victory_b, main: [24, 38], other: [50, 48], rod: 90}
       families: [staff]
       path: place
       place: held
@@ -191,6 +240,7 @@ classes:
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
+    main_arm: far
     age: about thirty, broad and heavy, the face hidden in the hood's shadow
     outfit:
     - 'Head: a hood made from the skull of a great cat, bleached bone (#F5E4C6, #D4A571) with two long fangs hanging either side of the face, and a long shaggy mane of dark fur (#624834, #4B382E) down the back; the face is in shadow (#825A3C, #624834) and the skull''s eye sockets are dark (#322628).'

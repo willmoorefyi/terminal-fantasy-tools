@@ -1,0 +1,82 @@
+# The stock poses of the skeleton pose model (skel.py), defined once. The hero faces LEFT in an 80 x 80 native cell, the
+# feet on row 76. A pose is the base figure plus what it changes:
+#   lean   px the head, neck and shoulders move in x (- = forward, toward the enemy on the left)
+#   drop   px the head, neck, shoulders and hips sink (a crouch); air: px the whole figure is lifted (a leap)
+#   main   the hand that holds the main weapon [x, y]; other: the other hand
+#   foot_n, foot_f   the near and the far foot; knee_n, knee_f only where the bend is not the plain one (a kneel)
+#   rod    the main rod's angle in degrees (0 = the tip points left, 90 = up, 180 = right, 270 = down), or none;
+#          rod2: the second rod's angle (a dual class, in the other hand); float: [x, y] where a rod no hand holds
+#          hovers (its middle); drop: [x, y] where a dropped rod lies (its middle)
+#   joints {name: [x, y]}   any joint stated outright (a figure lying down)
+# The elbows and knees not stated are placed by two-bone geometry (bones below). Near = the limb nearer the viewer
+# (the hero's shoulder on the screen RIGHT), far = the limb farther from the viewer (the shoulder on the screen LEFT,
+# which is the forward one): the classic models hold the weapon in the far hand and the shield on the near arm.
+base:
+  head: [38, 17]
+  head_r: 8
+  neck: [39, 27]
+  sh_n: [44, 30]
+  sh_f: [35, 30]
+  hip_n: [43, 51]
+  hip_f: [37, 51]
+  foot_n: [46, 76]
+  foot_f: [33, 76]
+bones: {upper_arm: 11, forearm: 11, thigh: 13, shin: 13}
+colours:            # the same for every class
+  arm_n: [255, 128, 0]      # the arm nearer the viewer: orange
+  arm_f: [0, 96, 255]       # the arm farther from the viewer: blue
+  leg_n: [150, 60, 20]      # the near leg: brown
+  leg_f: [0, 150, 150]      # the far leg: teal
+  body: [235, 235, 235]     # head, neck, torso, hips
+  joint: [40, 40, 40]
+poses:
+  ready:       {lean: -2, drop: 2, main: [24, 40], other: [50, 42], foot_f: [30, 76], foot_n: [48, 76], rod: 45}
+  ready_gauge: {lean: -4, main: [22, 30], other: [50, 40], foot_f: [27, 76], foot_n: [49, 76], rod: 100}
+  cast:        {main: [27, 48], other: [47, 8], rod: 330}
+  hurt:        {lean: 5, main: [26, 34], other: [52, 30], foot_f: [36, 76], foot_n: [51, 72], rod: none}
+  down:
+    rod: none
+    drop_rod: [20, 78]
+    joints: {head: [15, 69], neck: [24, 71], sh_f: [27, 70], sh_n: [28, 73], el_f: [20, 75], el_n: [36, 76], main: [12, 76], other: [43, 76],
+             hip_f: [48, 71], hip_n: [48, 74], knee_f: [58, 72], knee_n: [58, 75], foot_f: [69, 73], foot_n: [69, 76]}
+  victory:     {main: [22, 12], other: [50, 44], rod: 90}
+  victory_b:   {main: [24, 32], other: [50, 44], rod: 120}
+  kneel:       {lean: -3, drop: 14, main: [20, 46], other: [46, 52], foot_f: [28, 76], knee_n: [45, 75], foot_n: [57, 76], rod: 90}
+  defend:      {lean: -2, drop: 7, main: [22, 42], other: [46, 46], foot_f: [28, 76], foot_n: [50, 76], rod: 120}
+  walk_a:      {main: [26, 46], other: [33, 44], foot_n: [28, 76], foot_f: [50, 74], rod: 330}
+  walk_b:      {main: [26, 46], other: [44, 50], foot_n: [40, 76], foot_f: [43, 69], rod: 330}
+  walk_c:      {main: [26, 46], other: [51, 46], foot_f: [28, 76], foot_n: [50, 74], rod: 330}
+  walk_d:      {main: [26, 46], other: [44, 50], foot_f: [40, 76], foot_n: [37, 69], rod: 330}
+  offhand:     {lean: -6, drop: 2, main: [50, 36], other: [14, 34], foot_f: [26, 76], foot_n: [52, 76], rod: 45}
+  chant_b:     {main: [28, 46], other: [18, 30], rod: 80}
+  item:        {main: [28, 50], other: [47, 14], rod: 270}
+  evade:       {lean: 6, main: [30, 44], other: [54, 20], foot_f: [38, 70], foot_n: [50, 76], rod: 30}
+  # the three moments of an attack, for a move whose card states no skeleton (wind-up, contact, follow-through)
+  atk_wind:    {lean: 2, main: [44, 22], other: [24, 38], foot_f: [30, 76], foot_n: [49, 76], rod: 135}
+  atk_hit:     {lean: -6, drop: 2, main: [12, 36], other: [48, 42], foot_f: [24, 76], foot_n: [52, 76], rod: 0}
+  atk_follow:  {lean: -5, drop: 4, main: [26, 56], other: [48, 44], foot_f: [26, 76], foot_n: [51, 76], rod: 330}
+key_pose:          # the stock pose of each non-attack key
+  READY: ready
+  CAST: cast
+  HURT: hurt
+  DOWN: down
+  VICTORY: victory
+  KNEEL: kneel
+  READY_GAUGE: ready_gauge
+  VICTORY_B: victory_b
+  DEFEND: defend
+  WALK_A: walk_a
+  WALK_B: walk_b
+  WALK_C: walk_c
+  WALK_D: walk_d
+  OFFHAND: offhand
+  CHANT_B: chant_b
+  ITEM: item
+  EVADE: evade
+# the sequences in which the main-weapon arm may not change (each move adds READY and its keys)
+sequences:
+  stand: [READY, READY_GAUGE, DEFEND, KNEEL]
+  walk: [WALK_A, WALK_B, WALK_C, WALK_D]
+  cast: [READY, CAST, CHANT_B]
+  victory: [VICTORY, VICTORY_B]
+  action: [READY, OFFHAND, ITEM, EVADE]

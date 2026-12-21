@@ -44,6 +44,26 @@
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: hunter
 pair_sheet: user_art/hunter/battle_2026-11-26.png
@@ -61,6 +81,10 @@ classes:
     regroup: {}
     moves:
     - id: shoot
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
       families: [bow, crossbow]
       path: place
       place: held
@@ -70,6 +94,10 @@ classes:
       k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
       k3: 'the release: the bow arm still straight out with the rod upright, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     - id: cut
+      skeleton:
+      - {pose: atk_wind, main: [46, 24], other: [20, 36], rod: 135}
+      - {pose: atk_hit, main: [12, 34], other: [48, 42], rod: 0}
+      - {pose: atk_follow, main: [28, 52], other: [48, 44], rod: 315}
       families: [knife]
       path: dash
       place: held
@@ -81,6 +109,11 @@ classes:
     fallback: cut
     fallback_group: knife
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      READY: {lean: 0, drop: 0, main: [24, 44], other: [38, 36], rod: 90}
+      DEFEND: {main: [18, 40], other: [38, 40], rod: 90}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 180}
     age: a young adult of about twenty, lean and light on his feet, clean-shaven
     outfit:
     - 'Head: short tousled brown hair (#664631, #50332B), bare-headed; a clean-shaven young face, skin #F5CCA1, #E4AC78, shade #C18760.'
@@ -133,6 +166,10 @@ classes:
     regroup: {}
     moves:
     - id: kneel_shot
+      skeleton:
+      - {pose: kneel, lean: 0, main: [12, 42], other: [18, 44], rod: 90}
+      - {pose: kneel, lean: 0, main: [12, 42], other: [38, 38], rod: 90}
+      - {pose: kneel, lean: 0, main: [12, 42], other: [42, 36], rod: 90}
       families: [bow, crossbow]
       path: place
       place: held
@@ -142,6 +179,10 @@ classes:
       k2: 'kneeling at full draw: the back straight, the bow arm straight out toward the enemy, the rod upright, the string hand drawn back to the cheek with its elbow high behind it'
       k3: 'still kneeling, the release: the string hand open beside the cheek with the fingers spread, the bow arm steady, the rod upright, the cloak settling behind'
     - id: cut
+      skeleton:
+      - {pose: atk_wind, main: [46, 24], other: [20, 36], rod: 135}
+      - {pose: atk_hit, main: [12, 34], other: [48, 42], rod: 0}
+      - {pose: atk_follow, main: [28, 52], other: [48, 44], rod: 315}
       families: [knife, sword]
       path: dash
       place: held
@@ -151,6 +192,10 @@ classes:
       k2: a short flat cut across at chest height, the rod arm swung out toward the enemy, the rod level, the front knee bent
       k3: 'the cut finished low: the rod fist by the front hip, the rod pointing down and forward, the body already turning to spring back'
     - id: throw
+      skeleton:
+      - {pose: atk_wind, main: [46, 16], other: [16, 30], rod: 0}
+      - {pose: atk_hit, main: [0, 26], other: [50, 40], rod: 0}
+      - {pose: atk_follow, main: [34, 52], other: [50, 40], rod: none}
       families: [spear]
       path: place
       place: held
@@ -163,6 +208,9 @@ classes:
     fallback: cut
     fallback_group: knife
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 180}
     age: about thirty, lean and weathered, with short dark stubble on the jaw
     outfit:
     - 'Head: tousled brown hair (#664837, #463129), bare-headed, the hood down; short stubble on the jaw (#AB7656); skin #F0BD8B, #CC9569, shade #AB7656.'

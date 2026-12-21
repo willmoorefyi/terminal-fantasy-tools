@@ -44,6 +44,26 @@
 #   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
 pair: gravity_adept
 pair_sheet: user_art/gravity_adept/battle_2026-11-27.png
@@ -61,6 +81,10 @@ classes:
     regroup: {}
     moves:
     - id: hover_strike
+      skeleton:
+      - {pose: ready, main: [24, 36], other: [30, 38], float: [18, 34], rod: 90}
+      - {pose: atk_hit, main: [14, 34], other: [40, 40], float: [0, 34], rod: 0}
+      - {pose: ready, main: [28, 38], other: [32, 40], float: [20, 34], rod: 90}
       families: [staff, orb, sword, great_sword, hammer, mace, chakram]
       path: place
       place: float
@@ -75,6 +99,23 @@ classes:
     - 'On every figure that has a rod, the rod hovers in the air in front of the hero''s open hands and is NEVER gripped: both hands are drawn OPEN, a few pixels clear of the rod. Image 2''s character closes a fist where its weapon would be: my hero''s hands are open instead.'
     - 'The hovering rod is the only thing in the air: no glow, ring, spark, shadow or line joins it to the hero.'
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [22, 36], other: [26, 40], float: [14, 36]}
+      CAST: {main: [26, 48], other: [47, 8], float: [26, 28]}
+      VICTORY: {main: [24, 14], other: [52, 14], float: [38, 10]}
+      KNEEL: {main: [26, 62], other: [46, 64], float: [14, 60], rod: 70}
+      READY_GAUGE: {main: [18, 34], other: [24, 38], float: [10, 34]}
+      VICTORY_B: {main: [22, 42], other: [48, 50], float: [22, 22]}
+      DEFEND: {main: [20, 40], other: [24, 46], float: [12, 40], rod: 0}
+      OFFHAND: {main: [10, 34], other: [50, 48], float: [20, 16]}
+      CHANT_B: {main: [18, 30], other: [44, 46], float: [10, 30]}
+      ITEM: {main: [28, 48], other: [47, 14], float: [16, 34]}
+      EVADE: {main: [26, 22], other: [54, 20], float: [14, 36]}
+      WALK_A: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_B: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_C: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_D: {main: [24, 44], other: [28, 46], float: [14, 40]}
     age: a young adult of about twenty, slight, quick and alert
     outfit:
     - 'Head: swept-up spiky white hair (#F8F5EF, #D9DDE1); a narrow visor across the eyes glowing violet (#A694FF, #6846D8); skin #F1C5A8, #D49B88, shade #9C6761.'
@@ -134,6 +175,10 @@ classes:
     regroup: {}
     moves:
     - id: rift_strike
+      skeleton:
+      - {pose: ready, main: [18, 36], other: [28, 38], float: [22, 34], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [16, 24], other: [58, 26], rod: none}
+      - {pose: ready, main: [24, 38], other: [30, 40], float: [18, 34], rod: 90}
       families: [staff, orb, sword, great_sword, hammer, mace, chakram]
       path: place
       place: float
@@ -149,6 +194,23 @@ classes:
     - 'On every figure that has a rod, the rod hovers in the air in front of the hero''s open hands and is NEVER gripped: both hands are drawn OPEN, a few pixels clear of the rod. Image 2''s character closes a fist where its weapon would be: my hero''s hands are open instead.'
     - 'The hovering rod is the only thing in the air: no glow, ring, spark, shadow or line joins it to the hero.'
     rod_hand: LEFT
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [22, 36], other: [26, 40], float: [14, 36]}
+      CAST: {main: [26, 48], other: [47, 8], float: [26, 28]}
+      VICTORY: {main: [24, 14], other: [52, 14], float: [38, 10]}
+      KNEEL: {main: [26, 62], other: [46, 64], float: [14, 60], rod: 70}
+      READY_GAUGE: {main: [18, 34], other: [24, 38], float: [10, 34]}
+      VICTORY_B: {main: [22, 42], other: [48, 50], float: [22, 22]}
+      DEFEND: {main: [20, 40], other: [24, 46], float: [12, 40], rod: 0}
+      OFFHAND: {main: [10, 34], other: [50, 48], float: [20, 16]}
+      CHANT_B: {main: [18, 30], other: [44, 46], float: [10, 30]}
+      ITEM: {main: [28, 48], other: [47, 14], float: [16, 34]}
+      EVADE: {main: [26, 22], other: [54, 20], float: [14, 36]}
+      WALK_A: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_B: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_C: {main: [24, 44], other: [28, 46], float: [14, 40]}
+      WALK_D: {main: [24, 44], other: [28, 46], float: [14, 40]}
     age: about thirty, lean and still, with a sharper, older face
     outfit:
     - 'Head: swept-up white hair (#FBFBFF, #D8DDF1), no visor; pale skin #DFB2A1, shade #B48480, #845C64.'
