@@ -65,9 +65,16 @@ classes:
     families: [great_sword, sword, axe, scythe]
     groups: [sword, heavy]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: drag_cut
+      skeleton:
+      - {pose: ready, lean: -4, main: [46, 52], other: [20, 44], rod: 200}
+      - {pose: atk_hit, drop: 0, main: [12, 30], other: [46, 48], rod: 45}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 6], other: [46, 48], rod: 100}
       families: [great_sword, sword, axe, scythe]
       path: lunge
       place: held
@@ -127,9 +134,16 @@ classes:
     families: [great_sword, sword, axe, scythe]
     groups: [sword, heavy]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: level_sweep
+      skeleton:
+      - {pose: atk_wind, main: [42, 26], other: [22, 44], rod: 135}
+      - {pose: atk_hit, main: [10, 30], other: [46, 48], rod: 0}
+      - {pose: ready, main: [18, 50], other: [46, 48], rod: 315}
       families: [great_sword, sword, axe, scythe]
       path: lunge
       place: held
