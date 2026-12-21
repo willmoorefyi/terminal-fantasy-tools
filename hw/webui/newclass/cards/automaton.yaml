@@ -1,0 +1,214 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: automaton
+pair_sheet: user_art/automaton/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes; the forearm weapon is the game's overlay and is not part of the cell; the automaton's helm spike and wind-up key and the android's hood and cape stay inside it
+classes:
+  automaton:
+    role: base
+    row: 0
+    name: Automaton
+    model: red_mage
+    families: [claw, hammer, tool, pistol, sword]
+    groups: [mount]
+    base_group: mount
+    regroup: {}
+    moves:
+    - id: piston
+      families: [claw, hammer, tool, pistol, sword]
+      path: lunge
+      place: mount
+      groups: [mount]
+      guide_from: thrust
+      k1: a rigid upright stance; the weapon arm (the FAR arm, the arm farther from the viewer) is bent with the elbow drawn straight back at chest height, its forearm level and pointing at the enemy, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free arm is straight down at the side, its fist closed. The rod stays on the same forearm.
+      k2: 'the piston thrust: the weapon arm shoots straight out toward the enemy at chest height and locks straight, the forearm level, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the body does not twist: one stiff step onto the front foot, the free arm still straight down at the side. The rod stays on the same forearm. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'the weapon arm pulled straight back to where it began: the elbow drawn back at chest height, the forearm level and pointing at the enemy, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the body rocks back upright onto both feet, the free arm still at the side. The rod stays on the same forearm.'
+    fallback: piston
+    fallback_group: mount
+    rod_notes:
+    - 'THE WEAPON ARM is the hero''s FAR arm, the arm farther from the viewer: the arm that carries the weapon in image 2. In every figure that has a rod, the rod lies along the top of the forearm of that same arm, from near the elbow to past the knuckles, where the cyan tip is. It is never on the other arm, never in the air and never on the ground, except in DOWN.'
+    - 'The hand of the weapon arm is a closed fist under the rod: no fingers close round the rod and no hand grips it. Image 2''s character closes a fist round its weapon: my hero''s rod rides on the forearm instead, and image 2 shows no rod for it.'
+    - 'The rod is the only marker: no strap, bracket, glow, spark or line joins it to the arm.'
+    rod_hand: LEFT
+    age: 'a machine with no age and no human inside: a heavy, solemn clockwork soldier of aged bronze, the height and build of a sturdy man'
+    outfit:
+    - 'Head: a tall, narrow domed bronze helm rising to a slender spike (#D9B052, #BF8635, shade #936327, highlight #F6E894); under its brim a dark slit (#0E0904) with two small lime eye lights (#AFFB08, #83BF01), which are drawn in every figure whose head is in view; below the slit the face is hidden by a hanging veil of faded deep-green cloth (#4C4D1F, shade #131E0D) that wraps the throat.'
+    - 'Body: a barrel chest plate of engraved bronze (#D9B052, #BF8635, #936327, shade #7E501E) with a small round lime core (#AFFB08, #83BF01) at its centre; a narrow waist of dark rods (#583516, #2D1A0B); broad engraved hip plates like a short armoured skirt (#BF8635, #936327, #7E501E).'
+    - 'Arms: thin dark rod-jointed upper arms (#583516, #3B2E15) with heavy engraved bronze forearm guards and big jointed bronze hands (#D9B052, #BF8635, #936327); a round brass disc guard on each shoulder (#F6E894, #D9B052).'
+    - 'Back: a large brass wind-up key (#F6E894, #D9B052, #BF8635) between the shoulders, shown at the same angle in every figure, and the faded green cloth (#4C4D1F, shade #131E0D, #3B2E15) hanging behind as a short cape to the thigh.'
+    - 'Legs and feet: engraved bronze greaves (#BF8635, #936327, #7E501E) with a round disc guard on each knee, flaring into heavy boots whose toes curl up into points (#D9B052, #977931).'
+    - 'Never: no human face, skin or hair; none of image 1''s spear, steam puff, sparks or loose gears; no glow, ray or halo round the eye lights or the core, which are flat lime pixels; the only greens are that lime (#AFFB08, #83BF01) and the dull olive cloth: never the pure green or the cyan of the marker rod anywhere on the hero.'
+    palette:
+    - {hex: '#000000', px: 2500, hue: outline}
+    - {hex: '#583516', px: 1247, hue: brown}
+    - {hex: '#7E501E', px: 1040, hue: brown}
+    - {hex: '#BF8635', px: 1037, hue: brown}
+    - {hex: '#F6E894', px: 1035, hue: yellow}
+    - {hex: '#D9B052', px: 1014, hue: orange / skin}
+    - {hex: '#0E0904', px: 949, hue: outline}
+    - {hex: '#4C4D1F', px: 731, hue: yellow}
+    - {hex: '#131E0D', px: 721, hue: outline}
+    - {hex: '#2D1A0B', px: 694, hue: brown}
+    - {hex: '#3B2E15', px: 636, hue: brown}
+    - {hex: '#936327', px: 556, hue: brown}
+    - {hex: '#040201', px: 316, hue: outline}
+    - {hex: '#977931', px: 259, hue: brown}
+    - {hex: '#83BF01', px: 111, hue: green}
+    - {hex: '#AFFB08', px: 78, hue: green}
+    personality:
+      READY: It stands rigid and solemn, perfectly still, the helm turned toward the enemy.
+      walk: A stiff, heavy clockwork march, the body upright and not swaying, each step the same length.
+    props_painted: []
+    signature_weapon:
+      what: a tall spear with a leaf-shaped brass blade
+      keep_on: []
+    sheet_notes:
+      W:
+      - 'THE ROD in all four walk figures lies along the top of the weapon forearm (the FAR arm), as THE ROD says: that arm is bent at the elbow, its forearm level at waist height and pointing LEFT, its hand a closed fist, held still at the same height and the same angle in all four figures. Where the lines above speak of a rod that hovers ahead of the chest, of a hand that never touches it, or of two open hands held forward, THIS line wins: the rod does not hover, and the free arm (the NEAR arm) ends in a closed fist that swings opposite to the legs.'
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the dark slit under the helm''s brim with the two small lime eye lights (#AFFB08, #83BF01) drawn in it, and the green veil below. Never a slit without its eye lights.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the bronze #D9B052, #BF8635, #936327, shade #7E501E, highlight #F6E894; the dark joints #583516, #2D1A0B; the cloth #4C4D1F, shade #131E0D. Do not lighten any part.'
+    pose_overrides:
+      READY: battle stance, stiff and upright, the knees a little bent, the eyes on the enemy to the left; the weapon arm (the FAR arm, the arm farther from the viewer) is bent, its forearm held level in front of the chest and pointing left at the enemy, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free arm hangs at the side, its fist closed
+      CAST: standing, the free arm raised high, its hand OPEN with the fingers spread, calling down magic; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+      VICTORY: standing tall in triumph, the weapon arm raised straight up from its own shoulder, the forearm upright above the head, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, pointing straight up; the free fist rests on the hip
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the helm tipped toward the ground, the free hand pressed to the chest plate over the core; the weapon arm hangs limp and straight down at the side, its forearm pointing down and back beside the rear hip, its hand a closed fist just above the ground; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, low and trailing back toward the RIGHT edge of the image, no part of it below the feet. Not aiming and not guarding: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+      READY_GAUGE: stepping forward, eager, ready to act; the weapon arm is bent up, its forearm upright beside the head on its own side, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, pointing up; the free fist is held forward at waist height
+      VICTORY_B: relaxed, standing easy, the second beat of the victory pose; the weapon arm is lowered at the side, its forearm pointing down and a little forward, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free fist rests on the hip
+      DEFEND: crouched low, guarding; the weapon arm is bent across in front of the body, its forearm held level like a bar in front of the chest, below the chin, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free arm is tucked in at the side. The slit and its two eye lights stay fully drawn
+      OFFHAND: lunging to the left, the free arm thrust far forward in a strike with its EMPTY closed fist; the weapon arm is drawn back on its own side, the elbow behind the body, its forearm level at hip height and pointing forward, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles. Nothing crosses in front of the legs
+      CHANT_B: 'standing, casting: the free hand pushed out toward the left, palm OPEN, as if releasing a spell; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles'
+      ITEM: standing, a small potion bottle, RED and full, held up in the free hand; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+      EVADE: dodging back to the right, one foot lifted, the free arm raised to balance; the weapon arm is bent, its forearm held level in front of the chest and pointing left, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+  android:
+    role: promoted
+    row: 1
+    name: Android
+    model: red_wizard
+    families: [claw, hammer, tool, pistol, sword]
+    groups: [mount]
+    base_group: mount
+    regroup: {}
+    moves:
+    - id: unfold_cut
+      families: [claw, hammer, tool, pistol, sword]
+      path: dash
+      place: mount
+      groups: [mount]
+      guide_from: slash
+      no_rod: [k1]
+      k1: a smooth low glide in on the bent front leg; the weapon arm (the FAR arm, the arm farther from the viewer) is folded up in front of the chest, its forearm upright, its hand a closed fist beside the chin; the free arm is swept back behind for balance, the cape trailing
+      k2: 'the cut: the weapon arm sweeps out from its own shoulder toward the enemy in one smooth arc and is stretched forward at chest height, the forearm level, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the front knee bent, the free arm still back behind. The rod stays on the same forearm. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'the weapon arm has swept through and stays on its own side: its forearm points forward and down beside the front hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the body upright again, the cape settling, the free arm lowered to the side. The rod stays on the same forearm.'
+    fallback: unfold_cut
+    fallback_group: mount
+    rod_notes:
+    - 'THE WEAPON ARM is the hero''s FAR arm, the arm farther from the viewer: the arm that carries the weapon in image 2. In every figure that has a rod, the rod lies along the top of the forearm of that same arm, from near the elbow to past the knuckles, where the cyan tip is. It is never on the other arm, never in the air and never on the ground, except in DOWN.'
+    - 'The hand of the weapon arm is a closed fist under the rod: no fingers close round the rod and no hand grips it. Image 2''s character closes a fist round its weapon: my hero''s rod rides on the forearm instead, and image 2 shows no rod for it.'
+    - 'The rod is the only marker: no strap, bracket, glow, spark or line joins it to the arm.'
+    rod_hand: LEFT
+    age: 'a machine with no age: the same being rebuilt as a slim, smooth android with a calm synthetic face, the same height as before'
+    outfit:
+    - 'Head: a deep pointed hood of forest-green cloth (#3D6326, shade #203D19, #162C16) up over the head, its front edge trimmed with a thin lime line (#A6EA01); inside it a smooth white synthetic face (#FBFAF5, shade #CDCB8F) with two glowing lime eyes (#A6EA01, #C6F939), which are drawn in every figure whose face is in view.'
+    - 'Body: a slim, smooth body of glossy white panels (#FBFAF5, #CDCB8F, shade #7B8159) over dark graphite joints (#373330, #1A1B17) at the neck, elbows, waist and knees, with thin lime seam lines (#A6EA01, #C6F939) along the limbs and a round lime core (#A6EA01, #C6F939, light #F2F8A9) in the centre of the chest.'
+    - 'Cape: the same forest-green cloth (#3D6326, shade #203D19, #162C16) as a short capelet over the shoulders and a cape that falls behind to the knees and no lower, its hem cut clean.'
+    - 'Arms and hands: white forearm plates and white hands (#FBFAF5, #CDCB8F) with small rounded graphite guards (#5E644B, #373330) on the shoulders.'
+    - 'Legs and feet: white leg panels (#FBFAF5, #CDCB8F, shade #7B8159) with small graphite knee guards (#5E644B, #373330) and slim graphite boots (#373330, #404A32) whose toes end in a slight upward point.'
+    - 'Never: no wind-up key and nothing in its place; none of image 1''s spear, energy blade, honeycomb shield or sparks; no glow, ray or halo round the eyes, the seams or the core, which are flat lime pixels; the only greens are that lime (#A6EA01, #C6F939) and the dark forest-green cloth: never the pure green or the cyan of the marker rod anywhere on the hero.'
+    palette:
+    - {hex: '#000000', px: 2008, hue: outline}
+    - {hex: '#3D6326', px: 1936, hue: green}
+    - {hex: '#FBFAF5', px: 1761, hue: white}
+    - {hex: '#203D19', px: 900, hue: green}
+    - {hex: '#162C16', px: 793, hue: green}
+    - {hex: '#7B8159', px: 772, hue: yellow}
+    - {hex: '#A6EA01', px: 636, hue: green}
+    - {hex: '#C6F939', px: 547, hue: green}
+    - {hex: '#5E644B', px: 526, hue: green}
+    - {hex: '#CDCB8F', px: 521, hue: yellow}
+    - {hex: '#040404', px: 456, hue: outline}
+    - {hex: '#373330', px: 455, hue: dark grey}
+    - {hex: '#0A150B', px: 421, hue: outline}
+    - {hex: '#1A1B17', px: 335, hue: outline}
+    - {hex: '#F2F8A9', px: 264, hue: yellow}
+    - {hex: '#404A32', px: 206, hue: green}
+    personality:
+      READY: It stands calm, light and balanced, quite still, the hooded head turned toward the enemy.
+      walk: A smooth, even, gliding stride, the body level, the cape hanging still behind.
+    props_painted: []
+    signature_weapon:
+      what: a spear with a graphite shaft and a leaf-shaped blade of lime light
+      keep_on: []
+    sheet_notes:
+      W:
+      - 'THE ROD in all four walk figures lies along the top of the weapon forearm (the FAR arm), as THE ROD says: that arm is bent at the elbow, its forearm level at waist height and pointing LEFT, its hand a closed fist, held still at the same height and the same angle in all four figures. Where the lines above speak of a rod that hovers ahead of the chest, of a hand that never touches it, or of two open hands held forward, THIS line wins: the rod does not hover, and the free arm (the NEAR arm) ends in a closed fist that swings opposite to the legs.'
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the smooth white face (#FBFAF5, shade #CDCB8F) inside the green hood, with the two lime eyes (#A6EA01, #C6F939) drawn as they are there. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hood and cape #3D6326, shade #203D19, #162C16; the body #FBFAF5, #CDCB8F, shade #7B8159; the joints #373330, #1A1B17; the lime #A6EA01, #C6F939. Do not lighten any part.'
+    pose_overrides:
+      READY: battle stance, stiff and upright, the knees a little bent, the eyes on the enemy to the left; the weapon arm (the FAR arm, the arm farther from the viewer) is bent, its forearm held level in front of the chest and pointing left at the enemy, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free arm hangs at the side, its fist closed
+      CAST: standing, the free arm raised high, its hand OPEN with the fingers spread, calling down magic; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+      VICTORY: standing tall in triumph, the weapon arm raised straight up from its own shoulder, the forearm upright above the head, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, pointing straight up; the free fist rests on the hip
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the hooded head tipped toward the ground, the free hand pressed to the chest over the core; the weapon arm hangs limp and straight down at the side, its forearm pointing down and back beside the rear hip, its hand a closed fist just above the ground; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, low and trailing back toward the RIGHT edge of the image, no part of it below the feet. Not aiming and not guarding: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+      READY_GAUGE: stepping forward, eager, ready to act; the weapon arm is bent up, its forearm upright beside the head on its own side, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles, pointing up; the free fist is held forward at waist height
+      VICTORY_B: relaxed, standing easy, the second beat of the victory pose; the weapon arm is lowered at the side, its forearm pointing down and a little forward, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free fist rests on the hip
+      DEFEND: crouched low, guarding; the weapon arm is bent across in front of the body, its forearm held level like a bar in front of the chest, below the chin, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles; the free arm is tucked in at the side. The face and its two eyes stay fully drawn
+      OFFHAND: lunging to the left, the free arm thrust far forward in a strike with its EMPTY closed fist; the weapon arm is drawn back on its own side, the elbow behind the body, its forearm level at hip height and pointing forward, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles. Nothing crosses in front of the legs
+      CHANT_B: 'standing, casting: the free hand pushed out toward the left, palm OPEN, as if releasing a spell; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles'
+      ITEM: standing, a small potion bottle, RED and full, held up in the free hand; the weapon arm is lowered, its forearm pointing forward and down beside its own hip, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+      EVADE: dodging back to the right, one foot lifted, the free arm raised to balance; the weapon arm is bent, its forearm held level in front of the chest and pointing left, its hand a closed fist; the rod lies along the top of that forearm, from near the elbow to past the knuckles, its cyan tip beyond the knuckles
+    changes: 'a whole new body: smooth white panels over graphite joints with lime seam lines in place of the engraved bronze, a calm white face with lime eyes inside a forest-green hood in place of the helm and veil, a green cape to the knees, and no wind-up key. On sheets drawn from the automaton''s the poses do not change.'
+    own_pose: []

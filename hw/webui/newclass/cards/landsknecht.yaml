@@ -1,0 +1,185 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: landsknecht
+pair_sheet: user_art/landsknecht/battle_2026-11-26.png
+cell: [160, 144]
+cell_note: 'the pair sheet''s lance cells are 160 x 144 and the look (image 1) is cut at that size; the new sheets draw the hero at the model''s size, where 80 x 80 fits both classes, with the pole rod as the lance''s stand-in (the lance itself is the game''s overlay). The dragoon''s PLUNGE wind-up is drawn with the feet off the ground line, so `checks.py layout` reports its feet: that one line is expected'
+classes:
+  landsknecht:
+    role: base
+    row: 0
+    name: Landsknecht
+    model: warrior
+    families: [spear, polearm, great_sword]
+    groups: [pole, heavy]
+    base_group: pole
+    regroup: {}
+    moves:
+    - id: braced_thrust
+      families: [spear, polearm, great_sword]
+      path: lunge
+      place: held
+      groups: [pole, heavy]
+      guide_from: thrust
+      hands: both
+      k1: a wide braced stance side-on to the enemy, the knees bent, the weight on the back foot; the rear fist is drawn back beside the rear hip and the front fist is ahead of the belly, the rod level at waist height between them, its cyan tip toward the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands.
+      k2: 'the thrust: a long step onto the bent front knee, the back leg straight, both arms driven forward together so that the rod slides out level at chest height toward the enemy; the rear fist is now in front of the chest and the front fist ahead of it. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands. Keep the whole figure, the reaching arms and the rod inside its own third of the image'
+      k3: 'the rod pulled straight back along its own line: the rear fist beside the rear hip again, the front fist ahead of the belly, the rod level, the weight settling back onto the rear foot, the eyes on the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands.'
+    fallback: braced_thrust
+    fallback_group: heavy
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows. In a two-handed attack both fists are on the rod: the weapon hand is the fist nearer the butt end, and the free hand joins it nearer the tip; the rod still never leaves the weapon hand.'
+    age: a young adult of about twenty, sturdy and square-shouldered, clean-shaven, with a broad cheerful face
+    outfit:
+    - 'Head: a wide floppy slate-blue beret (#4B5770, light #687998) tilted to one side, with one long cream feather (#D9D2BE) curling back from it; short sandy-blond hair (#D89624, #9B621F) showing under it; a clean-shaven young face, skin #F5BD90, shade #D78E62.'
+    - 'Top: a doublet with big puffed sleeves in mustard ochre (#D89624, light #F2BF53, shade #9B621F) with dark vertical slashes (#573F24, #302830); over the chest a brown leather jerkin (#765039, #4E352B) and a small plain steel breastplate with a cream collar (#AEB8C4, #D9D2BE).'
+    - 'Waist: a leather belt (#4E352B) with a small buckle (#A47149).'
+    - 'Legs: puffed breeches to the knee in the same ochre with the same dark slashes (#D89624, #9B621F, #573F24); pale steel-blue hose on the shins (#AEB8C4, shade #687998).'
+    - 'Feet: flat wide-toed brown leather shoes (#765039, #4E352B).'
+    - 'Never: no shield, no helmet, no cape, no beard, no sword at the hip; no red, green or cyan in the outfit.'
+    palette:
+    - {hex: '#191922', px: 4163, hue: blue}
+    - {hex: '#765039', px: 2201, hue: red-brown}
+    - {hex: '#4E352B', px: 1452, hue: red-brown}
+    - {hex: '#4B5770', px: 1026, hue: blue}
+    - {hex: '#9B621F', px: 968, hue: brown}
+    - {hex: '#A47149', px: 926, hue: brown}
+    - {hex: '#573F24', px: 923, hue: brown}
+    - {hex: '#D9D2BE', px: 909, hue: white}
+    - {hex: '#302830', px: 842, hue: purple}
+    - {hex: '#F5BD90', px: 776, hue: orange / skin}
+    - {hex: '#433B40', px: 759, hue: dark grey}
+    - {hex: '#D89624', px: 710, hue: orange / skin}
+    - {hex: '#D78E62', px: 553, hue: red-brown}
+    - {hex: '#AEB8C4', px: 530, hue: grey}
+    - {hex: '#687998', px: 140, hue: blue}
+    - {hex: '#F2BF53', px: 65, hue: orange / skin}
+    personality:
+      READY: He stands with a swagger, the feet wide and the chin up.
+      walk: A proud, rolling march, the chest out, the feather bobbing.
+    props_painted: []
+    signature_weapon:
+      what: a pike about twice the hero's height with a leaf-shaped steel head
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #F5BD90, shade #D78E62) under the slate-blue beret, with both eyes drawn as they are there. Never a blank face.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the beret #4B5770, light #687998; the feather #D9D2BE; the doublet and breeches #D89624, shade #9B621F, slashes #573F24; the jerkin #765039, #4E352B; the hose #AEB8C4. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+  dragoon:
+    role: promoted
+    row: 1
+    name: Dragoon
+    model: knight
+    families: [spear, polearm, great_sword]
+    groups: [pole, heavy]
+    base_group: pole
+    regroup: {}
+    moves:
+    - id: plunge
+      families: [spear, polearm, great_sword]
+      path: leap
+      place: held
+      groups: [pole, heavy]
+      guide_from: heavy
+      hands: both
+      k1: airborne at the top of a short hop, the knees tucked up and both feet clear of the ground, the cape flying up behind; both fists are raised above the head on the enemy side, holding the rod so that it slopes steeply down toward the enemy, the cyan tip lowest and farthest left. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands.
+      k2: 'the plunge: coming down onto the bent front leg, the rear foot just touching the ground, the body driving down behind the rod; both arms are pushed down and forward together so that the rod points steeply down and left, its cyan tip near the ground line ahead of the front foot. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands. Keep the whole figure and the rod inside its own third of the image'
+      k3: landed in a deep crouch on both feet, both fists in front of the chest, the rod drawn back up along its own line and still sloping down toward the enemy, the head up, the cape settling behind. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands.
+    fallback: plunge
+    fallback_group: heavy
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows. In a two-handed attack both fists are on the rod: the weapon hand is the fist nearer the butt end, and the free hand joins it nearer the tip; the rod still never leaves the weapon hand.'
+    age: about thirty, the same sturdy square-shouldered build, with short stubble on the jaw and a fierce, steady face
+    outfit:
+    - 'Head: a helm shaped like a dragon''s head in dark teal scale (#3C5158, #3C6373, shade #252D37, highlight #56808B) with two swept-back brass-gold horns (#A77B39, #DBB564, highlight #F0D490) and a crest of teal fins at the back (#56808B, #86A6A6); the face is open under the brow ridge: skin #E9B68A, shade #BD8764, short stubble on the jaw (#88684B), sandy hair showing at the cheek (#DBB564, #A77B39).'
+    - 'Body: a scaled breastplate and overlapping scale-plate pauldrons like folded wings in the same dark teal (#3C5158, #3C6373, shade #252D37, highlights #56808B, #86A6A6) with brass-gold trim on every edge (#A77B39, #DBB564).'
+    - 'Arms: plated teal arms ending in clawed gauntlets (#3C5158, #252D37, trim #A77B39).'
+    - 'Cape: a short tattered cape in dark teal (#3C5158, shade #252D37) from the shoulders to the back of the knee, its hem torn into points.'
+    - 'Legs and feet: plated teal greaves (#3C5158, #252D37) with brass-gold knee cops and talon-shaped brass-gold toes (#A77B39, #DBB564, shade #664D2F); dark leather at the joints (#473832, #644B3B).'
+    - 'Never: no shield, no beret, no feather, no full beard; no red in the outfit, and no pure green or pure cyan: the armour''s teal is dark and greyed.'
+    palette:
+    - {hex: '#252D37', px: 4043, hue: blue}
+    - {hex: '#10191E', px: 3814, hue: outline}
+    - {hex: '#3C5158', px: 2789, hue: cyan}
+    - {hex: '#473832', px: 1953, hue: red-brown}
+    - {hex: '#A77B39', px: 1315, hue: brown}
+    - {hex: '#88684B', px: 1040, hue: brown}
+    - {hex: '#664D2F', px: 947, hue: brown}
+    - {hex: '#644B3B', px: 802, hue: red-brown}
+    - {hex: '#3C6373', px: 562, hue: cyan}
+    - {hex: '#DBB564', px: 485, hue: orange / skin}
+    - {hex: '#86A6A6', px: 478, hue: cyan}
+    - {hex: '#56808B', px: 400, hue: cyan}
+    - {hex: '#E9B68A', px: 251, hue: orange / skin}
+    - {hex: '#BD8764', px: 166, hue: red-brown}
+    - {hex: '#F0D490', px: 141, hue: orange / skin}
+    - {hex: '#D7DCD1', px: 112, hue: white}
+    personality:
+      READY: He stands lower and stiller than before promotion, coiled to spring.
+      walk: A heavy armoured stride, low and coiled, the cape hanging behind.
+    props_painted: []
+    signature_weapon:
+      what: a dragon lance about twice the hero's height with a long barbed blade and a brass socket
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): open under the dragon helm''s brow ridge, skin #E9B68A, shade #BD8764, with both eyes drawn as they are there. Never a blank face and never a closed visor.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the armour #3C5158, #3C6373, shade #252D37, highlights #56808B, #86A6A6; the trim and horns #A77B39, #DBB564; the cape #3C5158, shade #252D37. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+    changes: the dragon-head helm with its brass horns, the dark teal scale armour with brass-gold trim, the clawed gauntlets and talon toes, the short tattered cape, the stubble; nothing of the landsknecht's beret, feather or striped doublet remains. On sheets drawn from the landsknecht's the poses do not change.
+    own_pose: []

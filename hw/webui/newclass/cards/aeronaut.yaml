@@ -1,0 +1,234 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: aeronaut
+pair_sheet: user_art/aeronaut/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: '80 x 80 fits both classes: the rods are the game''s overlay and are not part of the cell; the scarf ends and the sky captain''s half-folded wings stay inside it. The first key of swoop_cut is drawn with the feet off the ground line, so `checks.py layout` reports its feet: that one line is expected'
+classes:
+  aeronaut:
+    role: base
+    row: 0
+    name: Aeronaut
+    model: thief
+    families: [sword, knife, pistol, gun]
+    groups: [sword, knife, longgun]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: swoop_cut
+      families: [sword, knife]
+      path: leap
+      place: held
+      groups: [sword, knife]
+      guide_from: slash
+      k1: airborne in a short hop, both feet off the ground with the knees tucked, the body leaning toward the enemy; the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back; the free arm is out in front for balance. The rod stays in the same fist.
+      k2: 'swooping down, the front foot reaching for the ground: the rod arm swung forward and down in a long arc to chest height, the rod level with its cyan tip toward the enemy; the free arm swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'landed in a crouch on the bent front leg: the rod arm has swung through and stays on its own side of the body, its fist low beside the front knee, the rod pointing down and forward; the free hand out behind for balance, the head up. The rod stays in the same fist.'
+    - id: fire
+      families: [pistol, gun]
+      path: place
+      place: held
+      groups: [knife, longgun]
+      guide_from: null
+      hands: one
+      k1: standing side-on to the enemy with the feet braced wide apart; the rod arm is bent with its fist beside its own shoulder, the rod pointing straight up; the free hand is closed on the rear hip. The rod stays in the same fist.
+      k2: the rod arm stretched straight out toward the enemy at shoulder height, the rod level, the head tilted to sight along the arm; the feet still braced wide, the free hand still on the rear hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.
+      k3: 'the recoil: the forearm kicked up from the elbow so that the rod points up and forward, the upper arm still out toward the enemy; the body rocked back a little onto the rear foot, the free hand on the rear hip. The rod stays in the same fist.'
+    fallback: swoop_cut
+    fallback_group: sword
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: a young adult of about twenty, lean and wind-burned, clean-shaven, with freckles
+    outfit:
+    - 'Head: a brown leather flying cap with ear flaps (#724833, #57392D, light #985C3A) and brass-rimmed goggles pushed up on it (#BB8251, #D59C60, lenses #8E9299); sandy-red hair showing under the cap at the brow (#E15B2C); the whole face shows, clean-shaven, skin #F1BD89, #D59C60.'
+    - 'Neck: a long white silk scarf (#F7EDDB, shade #C4B6A0) wound round the neck, its two ends trailing a short way behind the shoulders, never longer than the forearm.'
+    - 'Top: a brown leather flight jacket (#724833, #57392D, light #985C3A, shade #423229) with a cream fleece collar (#C4B6A0, #F7EDDB), brass buttons and a chest strap with a small round brass dial (#BB8251, #D59C60).'
+    - 'Legs: tan flying breeches, wide at the thigh (#BB8251, #A48C5E, shade #716349), with a brown belt and a small pouch (#57392D, #985C3A).'
+    - 'Feet: tall laced brown flying boots (#724833, #57392D, shade #423229).'
+    - 'Never: the goggles are never over the eyes; no spark, hook, rope or spyglass anywhere; no armour, no wings, no beard; no green or cyan in the outfit.'
+    palette:
+    - {hex: '#171821', px: 2622, hue: blue}
+    - {hex: '#57392D', px: 2201, hue: red-brown}
+    - {hex: '#724833', px: 2177, hue: red-brown}
+    - {hex: '#985C3A', px: 1336, hue: red-brown}
+    - {hex: '#BB8251', px: 990, hue: brown}
+    - {hex: '#C4B6A0', px: 657, hue: brown}
+    - {hex: '#282630', px: 656, hue: blue}
+    - {hex: '#423229', px: 641, hue: red-brown}
+    - {hex: '#716349', px: 597, hue: brown}
+    - {hex: '#F7EDDB', px: 493, hue: white}
+    - {hex: '#A48C5E', px: 383, hue: brown}
+    - {hex: '#D59C60', px: 276, hue: orange / skin}
+    - {hex: '#F1BD89', px: 260, hue: orange / skin}
+    - {hex: '#8E9299', px: 159, hue: grey}
+    - {hex: '#E15B2C', px: 70, hue: red}
+    - {hex: '#FFAB43', px: 7, hue: orange / skin}
+    personality:
+      READY: He stands on the balls of his feet, grinning, the knees springy, ready to jump.
+      walk: A jaunty, bouncing step, the scarf ends lifting a little behind.
+    props_painted: []
+    signature_weapon:
+      what: a stubby brass gun with a three-pronged hook at its muzzle
+      keep_on: []
+    copy_notes:
+      longgun: 'In KNEEL the long rod is NOT raised to the shoulder: it trails low and almost level from the same limp arm, held by that one fist, its cyan tip back toward the RIGHT edge. In ITEM the hand that holds the small potion bottle keeps it, RED and full, in the same hand at the same place, and the rod is held by the other hand alone. In the attack FIRE the long rod is raised level to the shoulder in both hands as described, the hand that was on the rear hip coming up under its middle'
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven freckled young face (skin #F1BD89, #D59C60) under the cap, the goggles up on the cap and never over the eyes, with both eyes drawn as they are there. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap, the jacket and the boots #724833, #57392D, light #985C3A, shade #423229; the scarf #F7EDDB, shade #C4B6A0; the breeches #BB8251, #A48C5E, shade #716349; the hair #E15B2C; the skin #F1BD89, #D59C60. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+  sky_captain:
+    role: promoted
+    row: 1
+    name: Sky Captain
+    model: ninja
+    families: [sword, knife, pistol, gun]
+    groups: [sword, knife, longgun]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: swoop_cut
+      families: [knife]
+      path: leap
+      place: held
+      groups: [sword, knife]
+      guide_from: slash
+      k1: airborne in a short hop, both feet off the ground with the knees tucked, the body leaning toward the enemy; the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back; the free arm is out in front for balance. The rod stays in the same fist.
+      k2: 'swooping down, the front foot reaching for the ground: the rod arm swung forward and down in a long arc to chest height, the rod level with its cyan tip toward the enemy; the free arm swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'landed in a crouch on the bent front leg: the rod arm has swung through and stays on its own side of the body, its fist low beside the front knee, the rod pointing down and forward; the free hand out behind for balance, the head up. The rod stays in the same fist.'
+    - id: point_fire
+      families: [sword, pistol]
+      path: place
+      place: dual
+      groups: [sword, knife]
+      guide_from: null
+      off_group: knife
+      k1: standing tall with the feet apart, the wings half folded behind; the green rod is raised by its own arm, its fist beside its own shoulder, pointing up and forward; the yellow rod is held low by the other arm, its fist beside its own hip, pointing forward and down; neither arm has moved out yet. Each rod stays in its own fist.
+      k2: the green-rod arm is stretched straight out toward the enemy at shoulder height, the green rod level and pointing at the enemy; the yellow-rod arm is raised from its own shoulder and stretched out toward the enemy at chest height, just below the green-rod arm, the yellow rod level with its blue tip toward the enemy; the two arms are one above the other and do not cross; the body side-on, the head up. Each rod stays in its own fist. Keep the whole figure, both arms, both rods and the wings inside its own third of the image.
+      k3: 'the recoil, made by the yellow-rod arm only: its forearm is kicked up from the elbow so that the yellow rod points up and forward; the green-rod arm has not moved: it is still stretched out toward the enemy, the green rod level; the body rocked back a little onto the rear foot. Each rod is still in the fist that held it in the first figure.'
+    - id: flourish_fire
+      families: [gun]
+      path: place
+      place: held
+      groups: [longgun]
+      guide_from: null
+      hands: both
+      k1: 'the flourish: standing tall with the feet apart, the chin up; the rod stands upright in front of the body with its cyan tip straight up, the rear fist at chest height a third of the way along it and the front hand closed on its middle. Both fists are on the rod, the same fist nearer the tip.'
+      k2: 'the rod brought down level to the shoulder and aimed: its butt end against the shoulder, the cheek beside it, the eyes sighting along it at the enemy, the front knee a little bent. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the rod and the wings inside its own third of the image.'
+      k3: 'the recoil: the body rocked back onto the rear foot, the rod kicked up so that its cyan tip points up and forward, the butt end still at the shoulder, the head lifted clear of it. Both fists are on the rod, the same fist nearer the tip.'
+    fallback: swoop_cut
+    fallback_group: sword
+    second_rod:
+      shaft: '#FFFF00'
+      tip: '#0000FF'
+      names: [yellow, blue]
+      group: knife
+      keys: [READY, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, EVADE, WALK_A, WALK_B, WALK_C, WALK_D]
+    rod_notes:
+    - The green rod stands for the sabre and the yellow rod for a pistol in the other hand. Where a figure has only the green rod, the other hand is an empty closed brass fist.
+    rod_hand: LEFT
+    hand_rule: 'The green rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. Where a figure has the yellow rod, it is always in the OTHER hand. Neither rod ever changes hands, inside a row or between rows.'
+    age: about thirty, lean and commanding, with short stubble on the jaw
+    outfit:
+    - 'Head: a peaked captain''s cap in slate blue-grey (#4B5866, #373E4B, shade #252936) with a small brass badge at the front (#D39B4B, #F4C672); short sandy-red hair under it (#D55A29, #FF9143); the whole face shows, skin #F0BB8D, #CD8D5D, short stubble on the jaw.'
+    - 'Neck: a white silk scarf (#F4EEE2, shade #9BA7AE) tucked at the collar, its ends short.'
+    - 'Coat: a long slate blue-grey officer''s coat to the knee (#4B5866, #373E4B, light #6B7B8B, shade #252936) with brass buttons and trim (#D39B4B, #A57036) and gold epaulettes on both shoulders (#D39B4B, #F4C672); a dark leather harness over it (#573B2E).'
+    - 'Arms: both forearms and hands in brass mechanical gauntlets from the elbow to the jointed fingers (#D39B4B, #A57036, shade #775237).'
+    - 'Legs: dark trousers (#252936, #373E4B). Feet: tall brown boots (#775237, #573B2E).'
+    - 'Never: no flame, smoke, puff or glow anywhere; no hook, rope or spyglass; no flying cap and no goggles over the eyes; no green, cyan, pure yellow or pure blue in the outfit.'
+    palette:
+    - {hex: '#141821', px: 2990, hue: blue}
+    - {hex: '#573B2E', px: 2537, hue: red-brown}
+    - {hex: '#775237', px: 2110, hue: brown}
+    - {hex: '#A57036', px: 1612, hue: brown}
+    - {hex: '#252936', px: 1207, hue: blue}
+    - {hex: '#D39B4B', px: 889, hue: orange / skin}
+    - {hex: '#4B5866', px: 838, hue: blue}
+    - {hex: '#373E4B', px: 659, hue: blue}
+    - {hex: '#CD8D5D', px: 334, hue: orange / skin}
+    - {hex: '#9BA7AE', px: 297, hue: grey}
+    - {hex: '#F4EEE2', px: 219, hue: white}
+    - {hex: '#F0BB8D', px: 211, hue: orange / skin}
+    - {hex: '#6B7B8B', px: 189, hue: blue}
+    - {hex: '#F4C672', px: 83, hue: orange / skin}
+    - {hex: '#FF9143', px: 49, hue: red}
+    - {hex: '#D55A29', px: 23, hue: red}
+    personality:
+      READY: He stands square and tall, the chin up, the green rod forward and the yellow rod low at the other side.
+      walk: A firm, upright stride, the coat's skirt swept back, the wings still.
+    props_painted:
+    - name: the wings
+      prop: 'The wings: a pair of brass mechanical wings of riveted metal feathers (#D39B4B, #A57036, shade #775237) fixed to the harness on the back, HALF FOLDED: they rise behind the shoulders and point back and down, each no longer than the hero''s arm, and they never spread wider than the figure''s own place. They are the same size and at the same fold in every figure'
+      keys: all
+    signature_weapon:
+      what: a short curved sabre, and a brass pistol at the hip
+      keep_on: []
+    copy_notes:
+      longgun: 'In KNEEL the long rod is NOT raised to the shoulder: it trails low and almost level from the same limp arm, held by that one fist, its cyan tip back toward the RIGHT edge. In ITEM the hand that holds the small potion bottle keeps it, RED and full, in the same hand at the same place, and the rod is held by the other hand alone'
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the whole face under the cap''s peak (skin #F0BB8D, #CD8D5D) with its short stubble, with both eyes drawn as they are there. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the coat and the cap #4B5866, #373E4B, light #6B7B8B, shade #252936; the brass of the wings, the gauntlets and the trim #D39B4B, #A57036, shade #775237; the scarf #F4EEE2; the boots #775237, #573B2E; the hair #D55A29; the skin #F0BB8D, #CD8D5D. Do not lighten any part.'
+    pose_overrides:
+      READY: battle stance, the knees bent, the weight forward, the eyes on the enemy to the left; the green rod is held forward in the weapon hand at waist height, pointing up and forward; the yellow rod is held low in the other hand, its fist beside its own hip, pointing forward and down. Each rod is in its own fist
+      VICTORY: 'standing tall in triumph: the green rod raised high in its own hand, pointing up; the yellow rod held low in the other hand beside its own hip, pointing down and forward'
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain; both arms hang limp and straight down, one at each side, each fist low beside its own hip, just above the ground; the green rod lies low and almost level behind its fist and the yellow rod low and almost level behind its own fist, both tips trailing back toward the RIGHT edge of the image, apart from each other, nothing below the feet. Not aiming, not leaning on a rod: nothing is held up in front of the body'
+      READY_GAUGE: 'stepping forward, eager, ready to act: the green rod raised in its own hand, pointing up and forward; the yellow rod in the other hand at waist height on its own side, pointing forward'
+      VICTORY_B: 'relaxed and upright, the second beat of the victory pose: both arms lowered and held a little out from the body, both fists at waist height, well clear of the face, the green rod and the yellow rod each pointing up and outward on its own side'
+      DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'
+      EVADE: dodging back to the right, one foot lifted; both arms thrown out a little to balance, the green rod in its own fist pointing up and forward, the yellow rod in the other fist pointing up and back, each on its own side
+    changes: the slate officer's coat with gold epaulettes, the peaked cap, the brass gauntlets on both forearms, the half-folded brass wings on the back and the stubble, in place of the leather jacket and the flying cap; a second rod, yellow, in the other hand where a figure says so. On sheets drawn from the aeronaut's the poses do not change.
+    own_pose: []

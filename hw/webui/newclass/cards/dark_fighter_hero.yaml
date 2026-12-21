@@ -1,0 +1,184 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: dark_fighter_hero
+pair_sheet: user_art/dark_fighter_hero/battle_2026-11-26.png
+cell: [80, 80]
+cell_note: '80 x 80 fits both classes: the rod is the game''s overlay and is not part of the cell; the death knight''s horns and cape stay inside it'
+classes:
+  dark_fighter_hero:
+    role: base
+    row: 0
+    name: Dark Fighter
+    model: warrior
+    families: [great_sword, sword, axe, scythe]
+    groups: [sword, heavy]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: drag_cut
+      families: [great_sword, sword, axe, scythe]
+      path: lunge
+      place: held
+      groups: [sword, heavy]
+      guide_from: slash
+      hands: one
+      k1: a low stalking step toward the enemy, the body leaning forward; the rod arm hangs straight down and a little behind on its own side, its fist low beside the rear hip, and the rod slopes down behind that fist with its cyan tip on the ground line behind the rear foot; the free fist is held forward at waist height. The rod stays in the same fist in all three figures.
+      k2: 'the rising cut, made by the rod arm only: the rod arm swings forward and up on its own side of the body, its fist now ahead of the chest at shoulder height, the rod pointing up and forward toward the enemy; the front knee is bent and the free fist is drawn back to the hip. The rod stays in the same fist in all three figures. Keep the whole figure and the rod inside its own third of the image'
+      k3: 'the cut finished high: the rod fist above the head on its own side, the rod pointing up and a little back, the chest open toward the enemy, the weight forward on the front foot, the free fist at the hip. The rod arm has not crossed behind the body. The rod stays in the same fist in all three figures.'
+    fallback: drag_cut
+    fallback_group: sword
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: 'a young adult of about twenty, lean and athletic, wholly covered by armour: no skin shows anywhere'
+    outfit:
+    - 'Head: a dark close helm, smooth and rounded (#292D40, #1E202E, highlights #373D55, #49516D), with a Y-shaped slit: a level eye slit joined to an upright slit down the middle of the face. The slit is dark inside (#0C0C15, #141521): no face and no eyes show.'
+    - 'Body: a long hauberk of blackened mail to the middle of the thigh (#1E202E, #292D40, a regular pattern of #373D55), with a narrow black breastplate and rounded black shoulder plates riveted over it (#292D40, #373D55, edge highlights #49516D, #5E6888, #7B85A2).'
+    - 'Arms: mail sleeves with black elbow cops (#292D40, #373D55) and dark gloves (#1E202E, #141521).'
+    - 'Waist: a black belt (#141521) and a muted violet-grey sash knotted at the hip with one short trailing end (#625271, light #837297, shade #41334E, #2B2337).'
+    - 'Legs and feet: mail leggings (#1E202E, #292D40) with black knee cops and dark boots with black plate toes (#141521, #292D40, highlight #373D55).'
+    - 'Never: no shield, no cape, no horns, no bare skin, no face; no glow anywhere; no red, brown, green or cyan in the outfit.'
+    palette:
+    - {hex: '#1E202E', px: 5412, hue: blue}
+    - {hex: '#292D40', px: 2413, hue: blue}
+    - {hex: '#0C0C15', px: 2140, hue: outline}
+    - {hex: '#373D55', px: 1240, hue: blue}
+    - {hex: '#141521', px: 718, hue: blue}
+    - {hex: '#49516D', px: 640, hue: blue}
+    - {hex: '#625271', px: 237, hue: purple}
+    - {hex: '#5E6888', px: 228, hue: blue}
+    - {hex: '#837297', px: 201, hue: purple}
+    - {hex: '#41334E', px: 177, hue: purple}
+    - {hex: '#2B2337', px: 134, hue: purple}
+    - {hex: '#7B85A2', px: 102, hue: blue}
+    - {hex: '#8743B8', px: 40, hue: purple}
+    - {hex: '#562482', px: 16, hue: purple}
+    - {hex: '#9CA4C1', px: 12, hue: blue}
+    - {hex: '#321A51', px: 3, hue: purple}
+    personality:
+      READY: He stands low and wary, the weight forward, quite still.
+      walk: A slow, even prowl, the shoulders level, the head never turning from the enemy.
+    props_painted: []
+    signature_weapon:
+      what: a dark longsword with a plain cross guard
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the closed helm with its Y-shaped slit, dark inside (#0C0C15), drawn in every figure as it is there. Never a blank helm without its slit, and never an open face.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the helm and plates #292D40, #1E202E, highlights #373D55, #49516D; the mail #1E202E, #292D40; the sash #625271, #837297, shade #41334E. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+  death_knight_hero:
+    role: promoted
+    row: 1
+    name: Death Knight
+    model: knight
+    families: [great_sword, sword, axe, scythe]
+    groups: [sword, heavy]
+    base_group: sword
+    regroup: {}
+    moves:
+    - id: level_sweep
+      families: [great_sword, sword, axe, scythe]
+      path: lunge
+      place: held
+      groups: [sword, heavy]
+      guide_from: slash
+      hands: one
+      k1: standing square and upright, the feet wide apart; the rod arm is drawn out and back on its own side, its fist beside its own shoulder, the rod pointing up and back, away from the enemy; the free fist is forward at the waist and the cape hangs behind. The rod stays in the same fist in all three figures.
+      k2: 'the sweep, made by the rod arm only: the hips turn toward the enemy and the rod arm swings round level in front of the chest, its fist ahead of the chest at shoulder height, the rod level with its cyan tip toward the enemy; the front knee is a little bent and the free fist is drawn back to the hip. The rod stays in the same fist in all three figures. Keep the whole figure, the cape and the rod inside its own third of the image'
+      k3: 'the sweep finished: the rod arm has swung through to the enemy side and stays there, its fist low ahead of the front hip, the rod pointing down and forward; the body upright again, the cape swinging behind, the free fist at the hip. The rod arm has not gone behind the torso. The rod stays in the same fist in all three figures.'
+    fallback: level_sweep
+    fallback_group: sword
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: 'about thirty, taller-standing and heavier than before promotion, wholly covered by armour: no skin shows anywhere'
+    outfit:
+    - 'Head: a black great helm (#1C1F30, #262B42, highlights #343C57, #465172) with two horns curving up and forward from the temples (#262B42, #343C57, tips #616E91) and a narrow visor slit; inside the slit, no face: only two small violet eye points (#B465E4, #ECADFF), drawn in every figure.'
+    - 'Body: full black plate (#1C1F30, #262B42, #131421, edge highlights #343C57, #465172, #616E91, #828CB0): large layered pauldrons with short spikes, a sculpted breastplate with a violet crescent sigil in its middle (#823CA9, #B465E4, shade #613280), plated arms and gauntlets with pointed knuckles.'
+    - 'Cape: a long tattered cape from the shoulders to the ankles, black outside (#131421, #1C1F30) with a deep purple lining (#251734, #342046, #482962, light #613280), its hem torn into points.'
+    - 'Legs and feet: plated tassets, greaves and pointed sabatons in the same black plate (#1C1F30, #262B42, highlight #343C57).'
+    - 'Never: no shield, no bare skin, no face; the eye points and the sigil are flat colours with no glow, halo or rays; no red, brown, grey-white, green or cyan in the outfit.'
+    palette:
+    - {hex: '#1C1F30', px: 5268, hue: blue}
+    - {hex: '#0B0B15', px: 2303, hue: outline}
+    - {hex: '#262B42', px: 1589, hue: blue}
+    - {hex: '#131421', px: 1306, hue: blue}
+    - {hex: '#251734', px: 1296, hue: purple}
+    - {hex: '#342046', px: 1254, hue: purple}
+    - {hex: '#343C57', px: 1220, hue: blue}
+    - {hex: '#482962', px: 653, hue: purple}
+    - {hex: '#465172', px: 517, hue: blue}
+    - {hex: '#616E91', px: 320, hue: blue}
+    - {hex: '#613280', px: 268, hue: purple}
+    - {hex: '#823CA9', px: 146, hue: purple}
+    - {hex: '#828CB0', px: 97, hue: blue}
+    - {hex: '#B465E4', px: 30, hue: purple}
+    - {hex: '#ECADFF', px: 18, hue: purple}
+    - {hex: '#A0A8C8', px: 7, hue: blue}
+    personality:
+      READY: He stands tall and square, unhurried, the cape hanging still.
+      walk: A slow, heavy, measured tread, upright, the cape swaying behind.
+    props_painted: []
+    signature_weapon:
+      what: a long black bastard sword with purple runes along the blade
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the horned great helm with its narrow visor slit and the two small violet eye points (#B465E4, #ECADFF) inside it, drawn in every figure as they are there. Never a blank helm without its eye points, and never an open face.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the plate #1C1F30, #262B42, #131421, highlights #343C57, #465172; the cape''s lining #251734, #342046, #482962; the sigil #823CA9, #B465E4. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the cape pooled behind, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+    changes: the horned great helm with two violet eye points, the full black plate with spiked pauldrons and the violet crescent sigil, the long tattered cape with its purple lining; the sash is gone. On sheets drawn from the dark fighter's the poses do not change.
+    own_pose: []

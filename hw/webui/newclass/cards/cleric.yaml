@@ -1,0 +1,237 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: cleric
+pair_sheet: user_art/cleric/battle_2026-11-26.png
+cell: [80, 80]
+cell_note: '80 x 80 fits both classes: the buckler, the paladin''s shield and his cape stay inside the cell'
+classes:
+  cleric:
+    role: base
+    row: 0
+    name: Cleric
+    model: white_mage
+    families: [mace, hammer, staff, flail]
+    groups: [sword, heavy, pole, nunchaku]
+    base_group: sword
+    regroup: {}
+    group_names:
+      sword: a one-handed MACE or war hammer (the length of a sword)
+      nunchaku: the HANDLE of a flail (my game draws the chain and the head)
+    moves:
+    - id: overhead
+      families: [mace, hammer, staff]
+      path: lunge
+      place: held
+      groups: [sword, heavy, pole]
+      guide_from: heavy
+      hands: both
+      k1: the rod raised overhead in both fists, the arms up and the rod pointing up and a little back; the feet apart, the weight on the back foot; the buckler stays strapped to the forearm of the free arm, beside the head, while that hand grips the rod. Both fists are on the rod, the same fist nearer the tip
+      k2: 'the blow comes straight down in front: both fists on the rod at waist height ahead of the body, the rod pointing forward and down toward the enemy; a step onto the bent front knee, the back bent; the buckler on its forearm, below the rod. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the blow carried through: both fists low in front of the front knee, the rod pointing down and forward with its tip just above the ground; the body bent over the front leg, the head up; the buckler still on its forearm. Both fists are on the rod, the same fist nearer the tip'
+    - id: lash
+      families: [flail]
+      path: lunge
+      place: held
+      groups: [nunchaku]
+      guide_from: null
+      k1: 'the handle raised behind the head: the rod fist above and behind the head on its own side, the rod pointing up and back; the other arm held in front of the chest, the weight on the back foot'
+      k2: 'the rod arm whips forward and down from its own shoulder: the rod fist out in front at shoulder height, the rod pointing at the enemy and a little down, the body leaning into it over the bent front knee; the other arm still in front of the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the swing carried through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shoulders turned, the head up. The rod stays in the same fist'
+    fallback: overhead
+    fallback_group: sword
+    rod_notes:
+    - 'No chain, ball or head of a flail is drawn anywhere: only the short handle rod.'
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: a young adult of about twenty, sturdy and broad-shouldered, clean-shaven
+    outfit:
+    - 'Head: short, neat chestnut-brown hair (#765238, #946447, shade #534033), bare-headed; a clean-shaven young face, skin #F5C59A, #DA9B70, shade #B37B52, with both eyes drawn.'
+    - 'Armour: a mail hauberk to the knee (#828189, #5A5760, light #B7B6BB) with a mail coif lying on the shoulders like a collar, steel shoulder plates and steel plates on the forearms (#B7B6BB, #D9D7D3, shade #828189).'
+    - 'Tabard: a cream-white tabard over the mail, belted at the waist (#F7EDDA, #D9D7D3), with a gold sun-cross on the chest (#F4CA56, #C18A24).'
+    - 'Waist: a broad brown leather belt with a pouch at the hip (#765238, #534033, #3A3030).'
+    - 'Feet: dark brown leather boots (#534033, #3A3030) with steel toe caps (#B7B6BB).'
+    - 'Never: no robe, no hood over the head, no helmet, no cape; no light, rays or glow above a hand; no red, blue, green or cyan in the outfit.'
+    palette:
+    - {hex: '#1B171A', px: 3055, hue: outline}
+    - {hex: '#828189', px: 1518, hue: grey}
+    - {hex: '#3A3030', px: 1261, hue: red-brown}
+    - {hex: '#534033', px: 1195, hue: red-brown}
+    - {hex: '#B7B6BB', px: 1160, hue: grey}
+    - {hex: '#765238', px: 1155, hue: brown}
+    - {hex: '#5A5760', px: 1066, hue: grey}
+    - {hex: '#F7EDDA', px: 990, hue: white}
+    - {hex: '#F5C59A', px: 737, hue: orange / skin}
+    - {hex: '#946447', px: 702, hue: red-brown}
+    - {hex: '#D9D7D3', px: 614, hue: white}
+    - {hex: '#C18A24', px: 322, hue: brown}
+    - {hex: '#DA9B70', px: 320, hue: red-brown}
+    - {hex: '#B37B52', px: 300, hue: brown}
+    - {hex: '#F4CA56', px: 219, hue: orange / skin}
+    - {hex: '#83601D', px: 151, hue: brown}
+    personality:
+      READY: He stands square and steady, the buckler forward, the rod held up at shoulder height.
+      walk: A firm, steady march, the buckler held still in front.
+    props_painted:
+    - name: the buckler
+      prop: 'The buckler: a small round steel shield (#B7B6BB, #828189, shade #5A5760), about as wide as the chest, with a gold cross on its face (#F4CA56, #C18A24). It is strapped to the forearm of the FREE arm (the arm that does not hold the rod) and carried in front of the body, its face toward the enemy. Where a figure below speaks of the free arm or the free hand, it is this arm and its hand'
+      keys: all
+      notes:
+      - keys: [ITEM, EVADE, CAST]
+        text: the buckler stays strapped to the forearm while the hand of that arm opens, reaches or holds a small bottle; the hand is drawn in full beyond its rim
+      - keys: [CHANT_B]
+        text: the buckler stays strapped to the forearm, raised in front of the chest, and the hand of that arm is drawn in full beyond its rim; the buckler never hangs in the air beside an open hand
+      - keys: [OFFHAND]
+        text: 'the strike is made with the buckler: the arm thrusts it forward, its face toward the enemy, and the hand of that arm is a closed fist hidden behind it, so no open or empty hand is drawn next to it'
+      walk: 'The arm with the buckler does not swing: the buckler is carried still in front of the chest toward the LEFT, at the same height and the same angle in all four figures, well above the hips: both hip joins, both thighs and both knees stay in view.'
+      rod_rule: 'THE BUCKLER AND THE ROD: the fist that holds the rod is drawn in full view in every figure, beside, above or below the buckler, never hidden behind it. If part of the rod''s shaft passes behind the buckler, that part is simply hidden: the parts in view stay on one straight line, and the cyan tip is always in view. The rod never lies across the face of the buckler.'
+    signature_weapon:
+      what: a one-handed steel war hammer
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #F5C59A, #DA9B70, shade #B37B52) with both eyes drawn as they are there. No figure has a blank face or a face without eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #765238, #946447; the mail #828189, #5A5760, light #B7B6BB; the tabard #F7EDDA, #D9D7D3 with its gold cross #F4CA56, #C18A24; the buckler #B7B6BB, #828189. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free arm hanging, the buckler on its forearm resting against the forward knee, the hand of that arm on the ground; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+  paladin:
+    role: promoted
+    row: 1
+    name: Paladin
+    model: white_wizard
+    families: [mace, hammer, staff, sword, flail]
+    groups: [sword, heavy, pole, nunchaku]
+    base_group: sword
+    regroup: {}
+    group_names:
+      sword: a one-handed SWORD, mace or war hammer
+      nunchaku: the HANDLE of a flail (my game draws the chain and the head)
+    moves:
+    - id: sky_cut
+      families: [mace, hammer, staff, sword]
+      path: lunge
+      place: held
+      groups: [sword, heavy, pole]
+      guide_from: heavy
+      hands: one
+      k1: 'standing tall, the rod raised straight up to the sky: the rod arm straight up from its own shoulder, its fist above the head, the rod pointing straight up; the shield held in front of the body on the other arm, the chin lifted'
+      k2: 'the cut comes down: a step onto the bent front knee, the rod arm brought down in front from its own shoulder, past the shield''s front edge, its fist at chest height, the rod pointing forward and a little down toward the enemy; the shield still covering the body. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the cut carried through: the rod fist low beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shield forward again, the eyes on the enemy over its rim, the cape settling. The rod stays in the same fist'
+    - id: lash
+      families: [flail]
+      path: lunge
+      place: held
+      groups: [nunchaku]
+      guide_from: null
+      k1: 'the handle raised behind the head: the rod fist above and behind the head on its own side, the rod pointing up and back; the other arm held in front of the chest, the weight on the back foot'
+      k2: 'the rod arm whips forward and down from its own shoulder: the rod fist out in front at shoulder height, the rod pointing at the enemy and a little down, the body leaning into it over the bent front knee; the other arm still in front of the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the swing carried through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shoulders turned, the head up. The rod stays in the same fist'
+    fallback: sky_cut
+    fallback_group: sword
+    rod_notes:
+    - 'No chain, ball or head of a flail is drawn anywhere: only the short handle rod.'
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: about thirty, sturdy and broad-shouldered, with short stubble on the jaw and a calm, resolute look
+    outfit:
+    - 'Head: chestnut-brown hair, a little longer and swept back (#79553C, #94674D, shade #564036), bare-headed, with a thin gold circlet on the brow (#F3CB5A, #C99020); skin #F2C299, #D89D72, shade #B17B56, short stubble on the jaw (#B17B56), both eyes drawn.'
+    - 'Armour: full polished silver plate from the neck to the feet, with large rounded shoulder plates (#B5B7BC, #D8D8D8, shade #85858C, #5D5A63) and gold trim on its edges (#C99020, #F3CB5A).'
+    - 'Surcoat: a white surcoat over the breastplate to the knee (#F9F0DF, #D8D8D8) with a gold cross on the chest (#F3CB5A, #C99020).'
+    - 'Cape: a long white cape from both shoulders to the calf (#F9F0DF, #D8D8D8) with a gold-yellow lining (#C99020, shade #8F6116).'
+    - 'Straps: brown leather straps and belt (#79553C, #564036, #393031). Feet: silver plate boots (#B5B7BC, #85858C).'
+    - 'Never: no helmet, no robe, no hood; no light, rays or glow above a hand; no red, blue, green or cyan in the outfit.'
+    palette:
+    - {hex: '#C99020', px: 2109, hue: brown}
+    - {hex: '#F9F0DF', px: 2001, hue: white}
+    - {hex: '#19161B', px: 1818, hue: outline}
+    - {hex: '#393031', px: 1721, hue: dark grey}
+    - {hex: '#D8D8D8', px: 990, hue: white}
+    - {hex: '#8F6116', px: 948, hue: brown}
+    - {hex: '#564036', px: 849, hue: red-brown}
+    - {hex: '#B5B7BC', px: 848, hue: grey}
+    - {hex: '#85858C', px: 845, hue: grey}
+    - {hex: '#79553C', px: 787, hue: red-brown}
+    - {hex: '#F2C299', px: 748, hue: orange / skin}
+    - {hex: '#F3CB5A', px: 660, hue: orange / skin}
+    - {hex: '#5D5A63', px: 460, hue: grey}
+    - {hex: '#D89D72', px: 354, hue: orange / skin}
+    - {hex: '#B17B56', px: 317, hue: red-brown}
+    - {hex: '#94674D', px: 273, hue: red-brown}
+    personality:
+      READY: He stands tall and resolute behind the shield, the rod upright in the other hand.
+      walk: A slow, stately march, upright, the shield held still, the cape hanging behind.
+    props_painted:
+    - name: the shield
+      prop: 'The shield: a tall triangular shield with a flat top and a point at the bottom, as tall as from the hero''s shoulder to the knee, white (#F9F0DF, #D8D8D8) with a gold rim (#C99020, #8F6116) and an upright gold cross filling its face (#F3CB5A, #C99020). It is strapped to the forearm of the FREE arm (the arm that does not hold the rod) and carried in front of the body, its face toward the enemy. Where a figure below speaks of the free arm or the free hand, it is this arm and its hand'
+      keys: all
+      notes:
+      - keys: [ITEM, EVADE, CAST]
+        text: the shield stays strapped to the forearm while the hand of that arm opens, reaches or holds a small bottle; the hand is drawn in full beyond its rim
+      - keys: [CHANT_B]
+        text: the shield stays strapped to the forearm, raised in front of the chest, and the hand of that arm is drawn in full beyond its rim; the shield never hangs in the air beside an open hand
+      - keys: [OFFHAND]
+        text: 'the strike is made with the shield: the arm thrusts it forward, its face toward the enemy, and the hand of that arm is a closed fist hidden behind it, so no open or empty hand is drawn next to it'
+      walk: 'The arm with the shield does not swing: the shield is carried still in front of the chest toward the LEFT, at the same height and the same angle in all four figures, high enough that its lower point stays above the knees and clear of the legs: both hip joins, both thighs and both knees stay in view.'
+      rod_rule: 'THE SHIELD AND THE ROD: the fist that holds the rod is drawn in full view in every figure, beside, above or below the shield, never hidden behind it. If part of the rod''s shaft passes behind the shield, that part is simply hidden: the parts in view stay on one straight line, and the cyan tip is always in view. The rod never lies across the face of the shield.'
+    signature_weapon:
+      what: a long straight sword with a gold cross hilt
+      keep_on: []
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): skin #F2C299, #D89D72, shade #B17B56 with short stubble, under the gold circlet, with both eyes drawn as they are there. No figure has a blank face or a face without eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #79553C, #94674D; the plate #B5B7BC, #D8D8D8, shade #85858C; the gold #C99020, #F3CB5A, shade #8F6116; the surcoat, cape and shield white #F9F0DF, #D8D8D8. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free arm hanging, the shield on its forearm sagging with its lower point resting on the ground beside the forward knee; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+    changes: full silver plate with gold trim in place of the mail, the white surcoat and the long white cape with its gold lining, the gold circlet, the stubble, and the tall triangular shield in place of the round buckler. On sheets drawn from the cleric's the poses do not change.
+    own_pose: []

@@ -1,0 +1,243 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
+#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them)
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+pair: warlock
+pair_sheet: user_art/warlock/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes; the warlock's high collar and the necromancer's ragged sleeves stay inside the cell; the weapons are the game's overlay and are not painted
+classes:
+  warlock:
+    role: base
+    row: 0
+    name: Warlock
+    model: black_mage
+    families: [knife, staff, tome, orb]
+    groups: [knife, pole, object]
+    base_group: knife
+    regroup: {}
+    moves:
+    - id: ritual_stab
+      families: [knife]
+      path: lunge
+      place: held
+      groups: [knife]
+      guide_from: slash
+      k1: 'the rod raised overhand on the rod arm''s own side: its fist above its own shoulder beside the head, the rod pointing down and forward with the cyan tip lowest; the free hand is held out forward at chest height, open, palm down; the weight on the back foot. The rod stays in the same fist.'
+      k2: 'a step onto the bent front knee and the rod arm driven forward and down from its own shoulder: its fist at chest height at arm''s length, the rod pointing down and toward the enemy; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: the rod fist drawn back to its own hip, the rod pointing forward and down; the body upright again, the free hand open at the chest. The rod arm has stayed on its own side. The rod stays in the same fist.
+    - id: staff_strike
+      families: [staff]
+      path: lunge
+      place: held
+      groups: [pole]
+      guide_from: null
+      k1: 'standing straight: the rod upright at the rod arm''s own side, lifted so that its butt end is a hand above the ground, its fist at chest height, the cyan tip up; the free hand is raised, open, beside the head on its own side. The rod stays in the same fist.'
+      k2: 'the rod driven straight down: its butt end on the ground beside the front foot, its fist at waist height, the rod upright; the knees a little bent, the head lowered; the free hand is thrust forward at chest height, open, the palm toward the enemy. The rod stays in the same fist.'
+      k3: 'still: the rod upright with its butt end on the ground, its fist at chest height, the body straight, the head up; the free hand closing as it lowers to the waist. The rod stays in the same fist.'
+    - id: invoke
+      families: [tome, orb]
+      path: place
+      place: held
+      groups: [object]
+      guide_from: null
+      k1: 'standing straight, the feet together, the head bowed: the rod hand is held in front of the chest on its own side, closed round the middle of the short rod, the rod level; the free hand is laid flat just above it, the palm down. The rod stays in the same fist.'
+      k2: the rod hand thrust up and forward to head height on its own side, the arm a little bent, the rod level; the free arm is flung out to its own side at shoulder height, the hand open with the fingers spread; the head thrown back. The rod stays in the same fist. Keep the whole figure and both arms inside its own third of the image.
+      k3: the rod hand lowered to the chest again, the rod level; the free hand open, lowering in front of the waist on its own side; the head level, the eyes on the enemy. The rod stays in the same fist.
+    fallback: ritual_stab
+    fallback_group: knife
+    rod_notes:
+    - 'No flame, smoke, glow, spark or sign is drawn in a hand, round a hand or in the air in any figure: only the plain rod. My game draws the book or the orb over the short rod and every effect.'
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: a young adult of about twenty, slim and upright, pale, clean-shaven
+    outfit:
+    - 'Head: slicked-back black hair with a sharp widow''s peak (#262529, highlight #36363A); a pale clean-shaven face with thin dark brows and the eyes drawn, skin #F9E3C9, #E9BCA4, shade #B8856D.'
+    - 'Coat: a long, close-fitting coat-robe to the ankles, split at the front, in worn black-brown (#262529, #36363A, panels #523C2B, light #805F42), with a high stiff pointed collar standing up behind the head.'
+    - 'Lining and trim: the collar''s inside, the coat''s lining, the cuffs and a sash at the waist in deep oxblood (#542C34, shade #372026, light #754045), the edges picked out in tarnished brass (#B18D58, #805F42).'
+    - 'Throat: a tarnished brass amulet (#B18D58) set with one small green stone (#97C62C, shade #43691D), flat, with no glow.'
+    - 'Hands: black gloves (#262529, light #535155). At the hip: a heavy dark book on a short chain from the belt (#36363A, clasp #535155).'
+    - 'Legs and feet: dark breeches and tall black boots (#262529, #36363A).'
+    - 'Never: no green flame, smoke, glow, spark, pool or sign anywhere (image 1''s are not drawn); no hat, no hood; the only green is the small amulet stone (#97C62C, #43691D), never the rod''s pure green, and there is no cyan.'
+    palette:
+    - {hex: '#262529', px: 4083, hue: dark grey}
+    - {hex: '#151416', px: 2151, hue: outline}
+    - {hex: '#523C2B', px: 1830, hue: brown}
+    - {hex: '#36363A', px: 1537, hue: dark grey}
+    - {hex: '#372026', px: 1121, hue: red-brown}
+    - {hex: '#805F42', px: 1033, hue: brown}
+    - {hex: '#542C34', px: 597, hue: red-brown}
+    - {hex: '#97C62C', px: 387, hue: green}
+    - {hex: '#E9BCA4', px: 350, hue: red-brown}
+    - {hex: '#535155', px: 296, hue: grey}
+    - {hex: '#B8856D', px: 252, hue: red-brown}
+    - {hex: '#43691D', px: 146, hue: green}
+    - {hex: '#B18D58', px: 130, hue: brown}
+    - {hex: '#754045', px: 93, hue: red-brown}
+    - {hex: '#F9E3C9', px: 79, hue: orange / skin}
+    - {hex: '#EBF892', px: 43, hue: yellow}
+    personality:
+      READY: He stands upright and still, side-on, the chin a little raised, the free hand open and half lifted.
+      walk: A smooth, unhurried, upright stride, the coat swaying.
+    props_painted: []
+    signature_weapon:
+      what: a curved black ritual dagger, and a green flame over the other hand
+      keep_on: []
+    copy_notes:
+      object: 'In KNEEL the short rod stays in the same limp, lowered fist beside the rear hip; it is not raised. In ITEM the hand that holds the small potion bottle keeps it exactly as drawn: RED and full, in the same hand, at the same place'
+      pole: The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist, with no bend or step at the fist. In KNEEL it still trails low behind the limp fist; it is not stood upright
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): pale skin (#F9E3C9, #E9BCA4, shade #B8856D) with thin dark brows and the eyes drawn. Never a blank face.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #262529; the coat #262529, #36363A, #523C2B, light #805F42; the lining and sash #542C34, shade #372026; the gloves #262529. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at its own side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+  necromancer:
+    role: promoted
+    row: 1
+    name: Necromancer
+    model: black_wizard
+    families: [knife, staff, tome, orb, scythe]
+    groups: [knife, pole, object, heavy]
+    base_group: knife
+    regroup: {}
+    moves:
+    - id: ritual_stab
+      families: [knife]
+      path: lunge
+      place: held
+      groups: [knife]
+      guide_from: slash
+      k1: 'the rod raised overhand on the rod arm''s own side: its fist above its own shoulder beside the head, the rod pointing down and forward with the cyan tip lowest; the free hand is held out forward at chest height, open, palm down; the weight on the back foot. The rod stays in the same fist.'
+      k2: 'a step onto the bent front knee and the rod arm driven forward and down from its own shoulder: its fist at chest height at arm''s length, the rod pointing down and toward the enemy; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: the rod fist drawn back to its own hip, the rod pointing forward and down; the body upright again, the free hand open at the chest. The rod arm has stayed on its own side. The rod stays in the same fist.
+    - id: staff_strike
+      families: [staff]
+      path: lunge
+      place: held
+      groups: [pole]
+      guide_from: null
+      k1: 'standing straight: the rod upright at the rod arm''s own side, lifted so that its butt end is a hand above the ground, its fist at chest height, the cyan tip up; the free hand is raised, open, beside the head on its own side. The rod stays in the same fist.'
+      k2: 'the rod driven straight down: its butt end on the ground beside the front foot, its fist at waist height, the rod upright; the knees a little bent, the head lowered; the free hand is thrust forward at chest height, open, the palm toward the enemy. The rod stays in the same fist.'
+      k3: 'still: the rod upright with its butt end on the ground, its fist at chest height, the body straight, the head up; the free hand closing as it lowers to the waist. The rod stays in the same fist.'
+    - id: invoke
+      families: [tome, orb]
+      path: place
+      place: held
+      groups: [object]
+      guide_from: null
+      k1: 'standing straight, the feet together, the head bowed: the rod hand is held in front of the chest on its own side, closed round the middle of the short rod, the rod level; the free hand is laid flat just above it, the palm down. The rod stays in the same fist.'
+      k2: the rod hand thrust up and forward to head height on its own side, the arm a little bent, the rod level; the free arm is flung out to its own side at shoulder height, the hand open with the fingers spread; the head thrown back. The rod stays in the same fist. Keep the whole figure and both arms inside its own third of the image.
+      k3: the rod hand lowered to the chest again, the rod level; the free hand open, lowering in front of the waist on its own side; the head level, the eyes on the enemy. The rod stays in the same fist.
+    - id: reap
+      families: [scythe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: null
+      hands: both
+      k1: 'a wide stance, the weight on the back foot: both fists on the rod, the same fist nearer the tip, raised on the rod side above that shoulder, the rod pointing up and forward. Both fists stay on the rod.'
+      k2: 'the reach: both arms stretched forward at chest height, both fists on the rod, the same fist nearer the tip, the rod level with its cyan tip farthest toward the enemy; the front knee bent, the body leaning in. Both fists stay on the rod. Keep the whole figure, the reaching arms and the rod inside its own third of the image.'
+      k3: 'the reap: both fists drawn in to the hip on the rod side, the same fist nearer the tip, the rod pointing forward and down with its cyan tip near the ground ahead of the front foot; the body leaning back, the weight on the rear leg. Both fists stay on the rod; neither arm has crossed behind the body.'
+    fallback: ritual_stab
+    fallback_group: knife
+    rod_notes:
+    - 'No flame, smoke, glow, spark or sign is drawn in a hand, round a hand or in the air in any figure: only the plain rod. My game draws the book or the orb over the short rod and every effect.'
+    rod_hand: LEFT
+    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    age: ageless and gaunt, the same height and frame as before promotion, the face hollow-cheeked
+    outfit:
+    - 'Head: long, lank white hair (#ECE4D3, shade #D5BD9A) falling from a widow''s peak past the shoulders; a gaunt, hollow-cheeked face in grey-green (#ADB393, #878C68, shade #5C664F); the eyes are drawn as two small flat green shapes (#9FC924) with no glow round them.'
+    - 'Robe: a tattered black hooded robe (#252729, #383B3B, light #515454), the hood lying back on the shoulders so the whole face shows, the hem and the wide sleeves torn into ragged strips.'
+    - 'Harness: over the robe a harness of yellowed bone (#D5BD9A, #A68764, shade #755A44): curved bars across the chest, a bone collar and bone shoulder pieces.'
+    - 'Waist: a faded oxblood sash hanging down the front (#69383E); a worn brown book at the hip (#4A392B, #755A44).'
+    - 'Hands: bare, thin and long-fingered, in the grey-green skin colours. Feet: dark wraps under the hem (#4A392B).'
+    - 'Never: no green fire, smoke, glow or spark anywhere, and nothing rising from the ground (image 1''s are not drawn); the horned staff of image 1 is not drawn; the only green is the two small eyes (#9FC924, #39541E), never the rod''s pure green, and there is no cyan.'
+    palette:
+    - {hex: '#252729', px: 3905, hue: dark grey}
+    - {hex: '#131416', px: 2899, hue: outline}
+    - {hex: '#4A392B', px: 1786, hue: brown}
+    - {hex: '#383B3B', px: 1406, hue: dark grey}
+    - {hex: '#755A44', px: 834, hue: brown}
+    - {hex: '#ADB393', px: 709, hue: green}
+    - {hex: '#878C68', px: 616, hue: yellow}
+    - {hex: '#5C664F', px: 583, hue: green}
+    - {hex: '#ECE4D3', px: 368, hue: white}
+    - {hex: '#A68764', px: 341, hue: brown}
+    - {hex: '#515454', px: 326, hue: grey}
+    - {hex: '#69383E', px: 317, hue: red-brown}
+    - {hex: '#D5BD9A', px: 295, hue: orange / skin}
+    - {hex: '#9FC924', px: 268, hue: green}
+    - {hex: '#39541E', px: 168, hue: green}
+    - {hex: '#EAFA96', px: 18, hue: yellow}
+    personality:
+      READY: He stands stooped and very still, the head sunk forward, the free hand half raised with the fingers curled.
+      walk: A slow, dragging, gliding step, the ragged hem trailing.
+    props_painted: []
+    signature_weapon:
+      what: a tall staff of twisted wood topped with a horned skull, and a green flame over the other hand
+      keep_on: []
+    copy_notes:
+      object: 'In KNEEL the short rod stays in the same limp, lowered fist beside the rear hip; it is not raised. In ITEM the hand that holds the small potion bottle keeps it exactly as drawn: RED and full, in the same hand, at the same place'
+      pole: The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist, with no bend or step at the fist. In KNEEL it still trails low behind the limp fist; it is not stood upright
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): grey-green (#ADB393, #878C68, shade #5C664F), gaunt, framed by the white hair, with both eyes drawn as small flat green shapes (#9FC924). Never a blank face and never an empty hood.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the bone #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
+      E:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): grey-green (#ADB393, #878C68, shade #5C664F), gaunt, framed by the white hair, with both eyes drawn as small flat green shapes (#9FC924). Never a blank face and never an empty hood.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the bone #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
+    pose_overrides:
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at its own side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
+    changes: the long white hair and the gaunt grey-green face, the tattered black hooded robe with a bone harness in place of the coat, bare hands in place of the gloves. None of image 1's green fire. On sheets drawn from the warlock's the poses do not change.
+    own_pose: []
