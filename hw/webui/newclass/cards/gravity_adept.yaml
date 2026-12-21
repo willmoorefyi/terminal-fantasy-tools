@@ -106,6 +106,9 @@ classes:
     signature_weapon:
       what: a short ring-mouthed projector held in one hand, with rings of light in front of it
       keep_on: []
+    sheet_notes:
+      D:
+      - 'THE HOVERING ROD on OFFHAND, CHANT B and ITEM is in front of the hero at chest height, on the enemy side (to the LEFT of the body), the whole rod in view. An earlier drawing put it low behind the hero''s back: it is never behind the back, never to the RIGHT of the body and never below the waist.'
     pose_overrides:
       READY: battle stance, knees bent, weight forward, eyes on the enemy to the left; both open hands are held forward at chest height and the rod hovers upright just ahead of them
       CAST: standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand is open at the waist, palm up, and the rod hovers upright just above that palm
@@ -114,9 +117,9 @@ classes:
       READY_GAUGE: stepping forward, eager, ready to act, both open hands pushed forward at chest height, the rod hovering upright ahead of them
       VICTORY_B: relaxed, standing easy, one open hand at the hip and the other held out palm up, the rod hovering upright above the open palm
       DEFEND: crouched low, guarding, both open palms pushed forward, the rod hovering level across in front of them like a bar. The face stays fully drawn
-      OFFHAND: lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open, drawn back at the hip, and the rod hovers upright beside it. Nothing crosses in front of the legs
-      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist and the rod hovers upright beside it'
-      ITEM: standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist and the rod hovers upright beside it
+      OFFHAND: 'lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open with the fingers spread, drawn back at the hip; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view, above the striking arm. Nothing crosses in front of the legs'
+      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist, palm up, the fingers spread; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view, just beyond the pushed-out palm'
+      ITEM: 'standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist, palm up, the fingers spread; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view'
       EVADE: dodging back to the right, one foot lifted, both open hands thrown up to balance, the rod hovering upright between the hero and the enemy
   void_walker:
     role: promoted
@@ -149,9 +152,8 @@ classes:
     - 'Head: swept-up white hair (#FBFBFF, #D8DDF1), no visor; pale skin #DFB2A1, shade #B48480, #845C64.'
     - 'Body: a close-fitting dark navy suit (#20233D, #171828, light #293257) with a violet ring emblem in the middle of the chest (#B6A3FF, #7957EE, #4D31A9).'
     - 'Ring: one thin hoop of pale light (#9DA9C9, #6E7DA8, #B6A3FF) tilted round the waist, drawn in every figure.'
-    - 'Shards: two or three small dark crystal shards (#302366, #43517B) hanging in the air close to the shoulders and the hip, drawn in every figure, small and close to the body.'
     - 'Hands: white gloves (#FBFBFF, #D8DDF1). Feet: dark boots (#171828, #845C64).'
-    - 'Never: no robe, no hat, no cape, no pack; no green or cyan in the outfit; the dark orb of image 1 is not drawn.'
+    - 'Never: no robe, no hat, no cape, no pack; no green or cyan in the outfit; the dark orb of image 1 is not drawn; no crystal shard or other loose piece floats in the air.'
     palette:
     - {hex: '#171828', px: 2321, hue: blue}
     - {hex: '#090916', px: 1950, hue: outline}
@@ -176,6 +178,15 @@ classes:
     signature_weapon:
       what: a dark orb hovering over one hand
       keep_on: []
+    corrections:
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described'
+      MV_RIFT_STRIKE_K2: 'the whole figure, both flung arms and their hands included, is no wider than the standing hero is tall: the elbows are bent, the hands no farther out than a forearm''s length from the shoulders, and the figure stays inside its own place with clear magenta on both sides. An earlier drawing was too wide to fit the game''s cell'
+      MV_RIFT_STRIKE_K3: 'this figure is NOT a copy of the row''s first figure. There the hands close in on the rod from either side and the body leans forward; here the body is upright with the feet together, settling, and the two open hands are drawn back to the chest with the palms forward, the rod standing a hand''s width farther ahead of them than in the first figure. An earlier drawing repeated the first figure'
+    sheet_notes:
+      all:
+      - 'NO SHARDS: no crystal shard, splinter or other loose piece floats near the hero in any figure. Earlier drawings had dark crystal shards beside the shoulders and the hip of some figures; none is drawn. The only things in the air are the hoop of light round the waist and the hovering rod.'
+      D:
+      - 'THE HOVERING ROD on OFFHAND, CHANT B and ITEM is in front of the hero at chest height, on the enemy side (to the LEFT of the body), the whole rod in view. An earlier drawing put it low behind the hero''s back: it is never behind the back, never to the RIGHT of the body and never below the waist.'
     pose_overrides:
       READY: battle stance, knees bent, weight forward, eyes on the enemy to the left; both open hands are held forward at chest height and the rod hovers upright just ahead of them
       CAST: standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand is open at the waist, palm up, and the rod hovers upright just above that palm
@@ -184,9 +195,9 @@ classes:
       READY_GAUGE: stepping forward, eager, ready to act, both open hands pushed forward at chest height, the rod hovering upright ahead of them
       VICTORY_B: relaxed, standing easy, one open hand at the hip and the other held out palm up, the rod hovering upright above the open palm
       DEFEND: crouched low, guarding, both open palms pushed forward, the rod hovering level across in front of them like a bar. The face stays fully drawn
-      OFFHAND: lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open, drawn back at the hip, and the rod hovers upright beside it. Nothing crosses in front of the legs
-      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist and the rod hovers upright beside it'
-      ITEM: standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist and the rod hovers upright beside it
+      OFFHAND: 'lunging to the left, one arm thrust far forward in a strike with its open EMPTY hand; the other hand is open with the fingers spread, drawn back at the hip; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view, above the striking arm. Nothing crosses in front of the legs'
+      CHANT_B: 'standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand is open at the waist, palm up, the fingers spread; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view, just beyond the pushed-out palm'
+      ITEM: 'standing, a small potion bottle, RED and full, held up in one hand; the other hand is open at the waist, palm up, the fingers spread; the rod hovers upright in the air in FRONT of the hero at chest height, on the enemy side of the body (toward the LEFT edge of the image), a few pixels clear of every hand, the whole rod in view'
       EVADE: dodging back to the right, one foot lifted, both open hands thrown up to balance, the rod hovering upright between the hero and the enemy
-    changes: the dark navy suit in place of the grey one, no visor and no pack, the hoop of light round the waist and the floating shards. On sheets drawn from the gravity adept's the poses do not change.
+    changes: the dark navy suit in place of the grey one, no visor and no pack, the hoop of light round the waist. On sheets drawn from the gravity adept's the poses do not change.
     own_pose: []

@@ -71,9 +71,9 @@ classes:
       keys:
       - 'a low wide stance, the chest forward, both arms drawn back and out to the sides, the green rod in one fist and the yellow rod in the other, each pointing up and back on its own side; neither arm has swung yet'
       - 'the first swing, made by the green-rod arm only: a step onto the bent front knee while the green rod is swung across in front of the body at chest height, level, its tip forward toward the enemy; the yellow-rod arm has not moved: it is still drawn back, its rod pointing up and back. Each rod stays in its own fist'
-      - 'the green-rod arm has swung through: its fist is low beside the hip, the green rod pointing down and back; the yellow-rod arm is now raised, its fist above its shoulder, the yellow rod pointing up and back, ready for the second swing. Each rod stays in its own fist'
-      - 'the second swing, made by the yellow-rod arm only: the yellow rod is swung across in front of the body at chest height, level, its tip forward toward the enemy, the weight still on the bent front knee; the green-rod arm has not moved: its fist stays low beside the hip, its rod pointing down and back. Each rod stays in its own fist'
-      - 'the yellow-rod arm has swung through: its fist is low in front of the body, the yellow rod pointing down and back; the green-rod fist is still low beside the hip; the body is turned with the swing and bent over the front knee, the head up. Each rod stays in its own fist'
+      - 'the green-rod arm has swung through and hangs on its own side: its fist is low in front of the front knee, the green rod pointing down and forward; the yellow-rod arm is now raised on its own side, its fist above its own shoulder, the yellow rod pointing up and back, ready for the second swing. Each rod stays in its own fist. Each shoulder carries exactly one arm: the green-rod arm joins the shoulder nearer the enemy and the yellow-rod arm joins the other shoulder, in every figure; no arm crosses behind the torso to the other side.'
+      - 'the second swing, made by the yellow-rod arm only: the chest turned toward the enemy, the yellow-rod arm reaches forward from its own shoulder across the front of the chest, the yellow rod level at chest height, its tip forward toward the enemy, the weight still on the bent front knee; the green-rod arm has not moved: it hangs from its own shoulder on the enemy side, its fist low in front of the front knee, its rod pointing down and forward, drawn in front of the yellow-rod arm where they overlap. Each rod stays in its own fist. Each shoulder carries exactly one arm: the green-rod arm joins the shoulder nearer the enemy and the yellow-rod arm joins the other shoulder, in every figure; no arm crosses behind the torso to the other side.'
+      - 'the yellow-rod arm has swung through: its fist is low in front of the body between the knees, the yellow rod pointing down and forward; the green-rod fist is still low in front of the front knee, its rod pointing down and forward; the body is bent over the front knee, the head up. Each rod stays in its own fist. Each shoulder carries exactly one arm: the green-rod arm joins the shoulder nearer the enemy and the yellow-rod arm joins the other shoulder, in every figure; no arm crosses behind the torso to the other side.'
       - 'recovering: the body rising back toward the stance, both fists low, each beside its own hip, both rods pointing down and forward, the head up, the eyes on the enemy. Each rod is still in the fist that held it in the first figure'
     fallback: cross
     fallback_group: sword
@@ -116,7 +116,14 @@ classes:
     signature_weapon:
       what: two short-hafted axes, one in each hand
       keep_on: []
+    corrections:
+      VICTORY_B: 'both fists are held clear of the face and the neck: no fist under the chin, and no rod lies across the collar or the throat; the whole face is in view. An earlier drawing had the green rod''s fist under the chin'
+      DEFEND: 'each rod is in the same fist and on the same side of the body as in READY (row 1, figure 1 of image 3): the green rod has not moved to the other hand and neither has the yellow rod. An earlier drawing swapped the two rods'' sides against READY'
+    live:
+      C: C7
     pose_overrides:
+      VICTORY_B: 'relaxed and upright, the second beat of the victory pose: both arms lowered and held a little out from the body, both fists at waist height, well clear of the face and the neck, the green rod and the yellow rod each pointing up and outward on its own side'
+      DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'
       CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
       DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
   berserker:
@@ -185,7 +192,13 @@ classes:
     signature_weapon:
       what: two short-hafted axes, one in each hand
       keep_on: []
+    corrections:
+      DEFEND: 'each rod is in the same fist and on the same side of the body as in READY (row 1, figure 1 of image 3): the green rod has not moved to the other hand and neither has the yellow rod. An earlier drawing swapped the two rods'' sides against READY'
+      OFFHAND: 'the strike is made by the hand that holds NO rod in the CHANT B and ITEM figures of image 3: here it is an empty closed fist thrust forward. The green rod stays in the fist that holds it in those figures, drawn back behind the body; it is not in the striking hand and not in a raised hand. An earlier drawing struck with the rod''s own hand'
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. Each rod stays in its own fist'
     pose_overrides:
+      DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'
+      OFFHAND: 'lunging to the left, the arm that carries the yellow rod in other poses thrust far forward in a strike; it holds nothing here and ends in an EMPTY closed fist. The green rod is drawn back behind the body in its own fist, the same fist as in the sheet''s other figures, pointing up and back. Nothing crosses in front of the legs'
       CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
       DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
     changes: the full auburn beard and the long brown fur cloak in place of the grey fur mantle. On sheets drawn from the barbarian's the poses do not change.

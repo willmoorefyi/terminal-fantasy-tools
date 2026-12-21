@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import poses as P   # noqa: E402
+from send import sender  # noqa: E402
 from words import grip_words, names, place, second_names  # noqa: E402
 
 
@@ -63,6 +64,7 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
                f"{hold or grip_words(g, frac)} The cyan tip stays on the side where it already is.")
         one = "the length of the rod" if keep else "the length of every rod"
     second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
+    note = (c.get("copy_notes") or {}).get(g); note = f"\n\n{note.rstrip('.')}." if note else ""
     return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
 
 {how} The rod stays perfectly straight, flat pure green (#00FF00), about 3 pixels thick, with no outline, shading or highlight; ONLY the last 3 pixels at its TIP end are pure cyan (#00FFFF). {every}
@@ -71,7 +73,25 @@ Where the new rod is shorter, fill in what the old rod covered (the body, the cl
 
 A rod lying on the ground (not held) changes to the same new length about its middle, along the same line, with NO hand or fist drawn on it. A figure that holds no rod stays without one.
 
-The rod stays in exactly the same hand or hands in each figure. The fingers stay drawn OVER the rod, so the rod passes through the fist and shows on both sides of it. Do not move it to the other hand, do not bend it.
+The rod stays in exactly the same hand or hands in each figure. The fingers stay drawn OVER the rod, so the rod passes through the fist and shows on both sides of it. Do not move it to the other hand, do not bend it.{note}
 
 Change nothing else, pixel for pixel: the same figures in the same places and at the same size, the same poses, the same colours, the same flat pure magenta (#FF00FF) background, no text or lines. Output the image at the same size as the drawing.
 """
+
+
+def one_copy(pk, cls: str, c: dict, lay: dict, name: str, std: float, only: str, redo: str | None, extras=None, hold=None) -> bool:
+    """One copy of an accepted drawing made again, in a new chat with out/<name>.png pasted (--attach --only bare |
+    rod_<group> [--redo <suffix>]): only that prompt and sender are written, under the suffix when one is given, so
+    the accepted copy's own prompt, sender and render stay."""
+    sfx = f"-{redo}" if redo else ""
+    pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))]
+    if only == "bare":
+        text = bare(lay, "the attached image", extras)
+    elif only.startswith("rod_") and only[4:] in copy_groups(lay):
+        text = group_copy(c, lay, only[4:], "the attached image", std, hold)
+    else:
+        raise SystemExit(f"--only {only}: bare" + "".join(f", rod_{g}" for g in copy_groups(lay)))
+    (pk / f"PROMPT_{name}_{only}{sfx}.md").write_text(text)
+    ok = sender(pk / "js" / f"{name}_{only}{sfx}.js", f"{cls} {name} {only}{sfx}", text, pick, True)
+    print(f"  1 request, its own chat: js/{name}_{only}{sfx}.js; the render is filed as out/{name}-{only}{sfx}.png")
+    return ok

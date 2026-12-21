@@ -131,6 +131,21 @@ def prop_notes(p: dict, keys: list[str] | None) -> str:
     return "".join(out)
 
 
+def corr(c: dict, key: str) -> str:
+    """The card's correction for a key (`corrections: {KEY: text}`): what an earlier render got wrong there."""
+    t = (c.get("corrections") or {}).get(key)
+    return f" CORRECTION, the most important point of this figure: {t.rstrip('.')}." if t else ""
+
+
+def sheet_notes(c: dict, sheet: str) -> str:
+    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E: [lines]}`), or nothing."""
+    n = c.get("sheet_notes") or {}
+    lines = list(n.get("all") or []) + list(n.get(sheet) or [])
+    if not lines:
+        return ""
+    return "CORRECTIONS (earlier drawings got these wrong; they come before everything else)\n\n" + "\n".join("- " + x for x in lines) + "\n\n"
+
+
 def character(card: dict, cls: str, keys: list[str] | None = None) -> str:
     """THE CHARACTER; `keys`: the keys this image draws (a prop's per-key notes are given for those only)."""
     c = card["classes"][cls]

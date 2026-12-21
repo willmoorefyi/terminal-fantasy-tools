@@ -43,6 +43,23 @@ The group copies keep that line and that fist: a knife or a long gun trails from
 
 The fix layout carries the whole sheet's fields for its keys plus `model_heights` (with `scale`, what the importer needs to size the figure to the sheet's class height) and `fix: {sheet, keys}`. A prop's `notes` (`props_painted[].notes: [{keys, text}]`) join the prop's line only where one of their keys is drawn: the legionnaire's shield is "strapped to the forearm while the hand opens, reaches or holds a small bottle" on ITEM, EVADE and CAST, and "the hand grips the shield; it is never open beside it" on CHANT_B and OFFHAND.
 
+## Corrections on a card (the second fix round, 2026-12-20)
+
+A redo states what the earlier render got wrong. Four optional card fields carry it, so the words stay with the class:
+
+- `corrections: {KEY: sentence}` ends that key's paragraph, marked CORRECTION, in a sheet's prompt and in a fix's.
+- `sheet_notes: {all | A | W | C | D | E: [lines]}` is a CORRECTIONS section before the anatomy check of that sheet's prompt and of a fix of that sheet (the void walker's "no shards", the hovering rod's place on sheet D, sheet C's face and colours "as sheet A, do not lighten", with the hex colours).
+- `copy_notes: {group: sentence}` joins that group's copy prompt (the legionnaire's pole copy: one straight line through the fist; the hunter's long-gun copy: ITEM keeps its bottle).
+- `live: {C: C7}` names the accepted version of a sheet in the pack; `fix.py` and a promoted class's guide read the sheet under it.
+
+Where the fault came from the model's guide, a correction is not enough: the guide gives the barbarian line's DEFEND and OFFHAND the rod in the other screen-side hand than READY, and VICTORY_B a fist at the chest. Those keys have `pose_overrides` now, so the fix shows no guide rod and names no screen side.
+
+More of `fix.py`:
+
+- `--tag <t>`: a second fix of the same keys (`D-fix_chant_b-offhand-v2`); the first fix's files stay.
+- `--drawing`: image 3 is the sheet's accepted rod drawing in place of its bare copy, for a correction that speaks of another figure's rods. Always so on sheet W, where a contact key (WALK_A, WALK_C) is described as the opposite step of the sheet's other contact as image 3 shows it: the leg forward there is back here, told by the overlap of the thighs at the hips, never by near and far (the accepted contacts cannot be trusted to follow the guide) and never by colour.
+- `--attach --only bare | rod_<group> [--redo <s>]` (also `prompt.py`): one copy of an accepted drawing made again in its own chat. Only `PROMPT_<name>_<copy>-<s>.md` and `js/<name>_<copy>-<s>.js` are written and the render is filed as `out/<name>-<copy>-<s>.png`; the accepted copy's prompt, sender and render stay.
+
 ## Accepted renders keep their files
 
 A run of `prompt.py` once rewrote the guide of a sheet whose render was already accepted. Now: when `out/<name>.png` exists, `prompt.py <class> <sheet>` stops before writing anything. `--attach` writes only the copy prompts and senders (from the layout the drawing was made from); `--as <name>` writes another version of the sheet under that name (the barbarian's six-key sheet C is `prompt.py barbarian C --as C6`: `guide_C6.png`, `layout_C6.json`, `PROMPT_C6.md`, `js/C6_draw.js`, renders `out/C6.png` and `out/C6-bare.png`; the three-key `C` files stay); `--force` rewrites. `guide.py` alone stops when the layout of an accepted render would change.

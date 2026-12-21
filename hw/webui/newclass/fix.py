@@ -1,4 +1,4 @@
-"""fix.py <class> <sheet> <KEY> [<KEY>] [--attach] [--force]   a fix pack: one figure, or two side by side, of an accepted sheet.
+"""fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach [--only <copy> [--redo <s>]]] [--force]   a fix pack: one figure, or two side by side, of an accepted sheet.
 
 A sheet is not rendered again for one or two wrong figures (ff-game docs/REMIX_ATTACK_PLAN.md, the first feedback
 round, 3.3). This writes a small sheet that holds only the named keys, in the class's own pack, under names of its
@@ -18,6 +18,13 @@ With <tag> = <sheet>-fix_<key>[-<key>] (keys in lower case, in the order given =
                          the senders, in the form and run order of prompt.py's
 The renders are filed as out/<tag>.png, out/<tag>-bare.png, out/<tag>-rod_<group>.png and checked with checks.py
 (layout, rods, bare) against layout_<tag>.json.
+--tag <t>: <tag> ends in -<t> (D-fix_chant_b-offhand-v2): a second fix of the same keys; the first one's files stay.
+--drawing: image 3 is the sheet's accepted ROD DRAWING (out/<sheet>.png) in place of its bare copy, for a correction
+that speaks of another figure's rods ("the rods on the same sides as READY"). A fix on the walk sheet always does
+this, and a contact key (WALK_A, WALK_C) is described as the opposite step of the sheet's other contact.
+A sheet whose accepted files carry another name (the card's `live: {C: C7}`) is read under that name.
+--attach --only bare | rod_<group> [--redo <s>]: one copy of the accepted fix drawing made again in its own chat;
+only that prompt and sender are written (PROMPT_<tag>_<copy>-<s>.md, js/<tag>_<copy>-<s>.js, out/<tag>-<copy>-<s>.png).
 --attach: the copy senders open a new chat with out/<tag>.png pasted. An accepted fix drawing (out/<tag>.png) is not
 written over without --force.
 """
@@ -33,31 +40,31 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import fixtext as T  # noqa: E402
 import guide as G   # noqa: E402
-from copies import bare, copy_groups, group_copy  # noqa: E402
+from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
 from send import sender  # noqa: E402
 from words import MISSING  # noqa: E402
 
 CANVAS = [3 * C.SLOT, 2 * C.SLOT]             # 3:2, a slot a third of the width as on sheets A and C
 
 
-def tag(sheet: str, keys: list[str]) -> str:
-    return f"{sheet}-fix_{'-'.join(k.lower() for k in keys)}"
+def tag(sheet: str, keys: list[str], sfx: str | None = None) -> str:
+    return f"{sheet}-fix_{'-'.join(k.lower() for k in keys)}" + (f"-{sfx}" if sfx else "")
 
 
-def compose(cls: str, sheet: str, keys: list[str]) -> tuple[Image.Image, dict, list[str]]:
+def compose(cls: str, sheet: str, keys: list[str], sfx: str | None = None, drawn: bool = False) -> tuple[Image.Image, dict, list[str]]:
     """The guide image, the layout and the notes of a fix; nothing is written."""
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls)
     plan = C.sheet_plan(c)
     if sheet not in plan or any(k not in [x[0] for x in plan[sheet]["cells"]] for k in keys) or len(set(keys)) != len(keys):
         raise SystemExit(f"{cls} sheet {sheet} draws {', '.join(x[0] for x in plan.get(sheet, {'cells': []})['cells']) or 'nothing'}: name one or two of those keys")
-    wholep = pk / f"layout_{sheet}.json"
+    wholep = pk / f"layout_{C.live(c, sheet)}.json"
     if not wholep.exists():
         raise SystemExit(f"{wholep} is missing: a fix is made for a sheet that has been drawn (prompt.py {cls} {sheet})")
     whole = json.loads(wholep.read_text()); over = c.get("pose_overrides") or {}
     dims = C.rod_dims(); sr = C.second(c); note: list[str] = []
     im = Image.new("RGBA", tuple(CANVAS), C.MAG + (255,))
     xs = [C.SLOT] if len(keys) == 1 else [C.SLOT // 2, C.SLOT // 2 + C.SLOT]; y = C.SLOT // 2
-    lay = {"class": cls, "sheet": sheet, "name": tag(sheet, keys), "fix": {"sheet": sheet, "keys": list(keys)},
+    lay = {"class": cls, "sheet": sheet, "name": tag(sheet, keys, sfx), "fix": {"sheet": sheet, "keys": list(keys), "of": C.live(c, sheet), "shows": "drawing" if drawn else "bare"},
            "canvas": list(CANVAS), "keys": [], "boxes": {}, "grips": {}, "scale": float(C.S), "heights": {}, "model_heights": {},
            "k_groups": [list(keys)], "cell": card["cell"],
            "newclass": {"base_group": c["base_group"], "feet": {}, "slots": {}, "figures": {},
@@ -65,7 +72,7 @@ def compose(cls: str, sheet: str, keys: list[str]) -> tuple[Image.Image, dict, l
     if sr:
         lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
     for key, x in zip(keys, xs):
-        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); own = key in over
+        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); own = key in over or key in ("WALK_A", "WALK_C")
         slot, info = G.from_cell(c["model"], src, key, None if own else group, dims, note, seeded and not own)
         wf = whole["newclass"]["figures"].get(key, {})
         if own and group:                 # the card's own pose: no rod in the guide, the prompt places it in words
@@ -87,18 +94,20 @@ def compose(cls: str, sheet: str, keys: list[str]) -> tuple[Image.Image, dict, l
     return im, lay, note
 
 
-def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bool = False) -> bool:
-    card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); name = tag(sheet, keys)
+def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bool = False, sfx: str | None = None,
+          drawn: bool = False, only: str | None = None, redo: str | None = None) -> bool:
+    card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); name = tag(sheet, keys, sfx)
+    drawn = drawn or sheet == "W"
     if not C.classes()[cls].get("copyOf"):
         raise SystemExit(f"{cls} is a classic class: its pack is not written by this tool")
     done = (pk / "out" / f"{name}.png").exists() and not force
     if done and not attach:
         raise SystemExit(f"{pk / 'out' / (name + '.png')} is an accepted fix drawing: nothing is written. Its copy senders for a new chat: --attach; to rewrite it: --force.")
-    sheet_bare = pk / "out" / f"{sheet}-bare.png"
+    sheet_bare = pk / "out" / (f"{C.live(c, sheet)}.png" if drawn else f"{C.live(c, sheet)}-bare.png")
     if done:
         lay = json.loads((pk / f"layout_{name}.json").read_text())
     else:
-        im, lay, note = compose(cls, sheet, keys)
+        im, lay, note = compose(cls, sheet, keys, sfx, drawn)
         im.convert("RGB").save(pk / f"guide_{name}.png")
         (pk / f"layout_{name}.json").write_text(json.dumps(lay, indent=1) + "\n")
         print(f"{cls} {name}: {pk / f'guide_{name}.png'} {CANVAS[0]} x {CANVAS[1]}, {len(keys)} figure{'s' if len(keys) > 1 else ''}; {pk / f'layout_{name}.json'}")
@@ -106,8 +115,13 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
             print("  NOTE", n)
     (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]; figs = lay["newclass"]["figures"]
-    files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}_bare.png", str(sheet_bare))]
+    files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}.png" if drawn else f"sheet{sheet}_bare.png", str(sheet_bare))]
     ok = True
+    hold_of = lambda g: T.HOLD_COPY.get(g) if all(figs[k].get("own_pose") for k in lay["keys"] if g in (figs[k].get("copies") or [])) else None   # noqa: E731
+    if only:
+        if not (done and attach):
+            raise SystemExit("--only <copy>: one copy of an accepted fix drawing, made again in its own chat: give --attach, and out/<tag>.png must be there")
+        return one_copy(pk, cls, c, lay, name, std, only, redo, T.bare_extras(c, lay), hold_of(only[4:]) if only.startswith("rod_") else None)
     if not done:
         text = T.drawing(card, cls, sheet, lay)
         (pk / f"PROMPT_{name}.md").write_text(text)
@@ -120,12 +134,10 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the one with the green rod)"
     groups = copy_groups(lay)
     for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
-        if old.stem.split("_rod_")[1] not in groups:
+        if old.stem.split("_rod_")[1].split("-")[0] not in groups:
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
-        change = [k for k in lay["keys"] if g in (figs[k].get("copies") or [])]
-        hold = T.HOLD_COPY.get(g) if all(figs[k].get("own_pose") for k in change) else None
-        r = group_copy(c, lay, g, src, std, hold); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
+        r = group_copy(c, lay, g, src, std, hold_of(g)); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
         ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
     for m in dict.fromkeys(MISSING):
         print(f"  TODO in the card -> placeholder {{{m}}}")
@@ -135,7 +147,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     if not ok:
         need = [p for _, p in files + pick if not os.path.exists(p)]
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
-              + (f" A fix attaches the sheet's accepted bare copy: file it as {sheet_bare}, then run this command again." if str(sheet_bare) in need else ""))
+              + (f" A fix attaches the sheet's accepted {'drawing' if drawn else 'bare copy'}: file it as {sheet_bare}, then run this command again." if str(sheet_bare) in need else ""))
         return False
     run = [f"js/{name}_draw.js", f"js/{name}_bare.js"] + [f"js/{name}_rod_{g}.js" for g in groups]
     print(f"  {len(run)} requests, in this order, one chat: {', '.join(run)}")
@@ -144,7 +156,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
 
 
 if __name__ == "__main__":
-    pos, _, flags = G.args(sys.argv[1:])
+    pos, opt, flags = G.args(sys.argv[1:])
     if not 3 <= len(pos) <= 4:
         raise SystemExit(__doc__)
-    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags) else 1)
+    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo")) else 1)

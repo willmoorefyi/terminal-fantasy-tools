@@ -20,6 +20,9 @@ renders are filed as out/<name>.png, out/<name>-bare.png), for a second version 
 accepted: the first version's guide, layout, prompts and renders stay as they are.
 An accepted drawing keeps its files: when out/<name>.png exists the script stops before writing anything, unless
 --attach (the copy senders only; the drawing's prompt and sender are left as they are) or --force.
+--attach --only bare | rod_<group> [--redo <suffix>]: one copy of an accepted drawing made again in its own chat; only
+that prompt and sender are written, as PROMPT_<name>_<copy>-<suffix>.md and js/<name>_<copy>-<suffix>.js, and the
+render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files stay.
 One figure or two of an accepted sheet are redrawn with fix.py, not with this script.
 """
 from __future__ import annotations
@@ -32,9 +35,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import guide as G   # noqa: E402
 import poses as P   # noqa: E402
-from copies import bare, copy_groups, group_copy  # noqa: E402
+from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
 from send import sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, character, hand_rule, names, place, rod_words, second_names, val  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -78,7 +81,7 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."
         if key == "READY" and c.get("personality", {}).get("READY"):
             t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
-        return t
+        return t + corr(c, key)
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
     if m:
         body = val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words").rstrip(". ")
@@ -114,7 +117,7 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     keep = c["signature_weapon"].get("keep_on") or []
     if key in keep:
         t += f" In this figure the hero also carries the painted {val(c['signature_weapon']['what'], 'signature_weapon.what')} of image 1 as a prop, away from the rod hand."
-    return t
+    return t + corr(c, key)
 
 
 def move_row(c: dict, lay: dict, row: list[str], redraw: bool) -> str:
@@ -245,7 +248,7 @@ THE ROD
 
 {figtext}
 
-ANATOMY CHECK (do this for every figure before you finish)
+{sheet_notes(c, sheet)}ANATOMY CHECK (do this for every figure before you finish)
 
 - Exactly two arms, each coming out of its own shoulder; exactly two hands; exactly two legs and two feet, both visible.
 - The rod is where this prompt says for that figure (in the hand or hands it names, or hovering where it says), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.{"" if not sr2 else chr(10) + f"- Where a figure holds two rods, count them: one green rod with a cyan tip and one {second_names(lay)[0]} rod with a {second_names(lay)[1]} tip, one in each hand."}
@@ -259,7 +262,7 @@ BACKGROUND AND OUTPUT
     return t, files
 
 
-def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False) -> bool:
+def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None) -> bool:
     name = name or sheet
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls, mkdir=True)
     if not C.classes()[cls].get("copyOf"):
@@ -274,6 +277,10 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         lay = G.build(cls, sheet, name, force)    # from the card as it is now (and a promoted class's from its base's newest drawing)
     (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]
+    if only:
+        if not (done and attach):
+            raise SystemExit("--only <copy>: one copy of an accepted drawing, made again in its own chat: give --attach, and out/<name>.png must be there")
+        return one_copy(pk, cls, c, lay, name, std, only, redo)
     text, files = drawing(card, cls, sheet, lay, name)
     if done:
         print(f"{cls} {name}: out/{name}.png is accepted: PROMPT_{name}.md and js/{name}_draw.js are kept as they are"); ok = True
@@ -288,7 +295,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
     groups = copy_groups(lay)
     for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
-        if old.stem.split("_rod_")[1] not in groups:
+        if old.stem.split("_rod_")[1].split("-")[0] not in groups:      # (a redo's suffix follows a hyphen)
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
@@ -313,7 +320,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
 
 
 if __name__ == "__main__":
-    pos, name, flags = G.args(sys.argv[1:])
+    pos, opt, flags = G.args(sys.argv[1:])
     if len(pos) != 2:
         raise SystemExit(__doc__)
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, name, "--force" in flags) else 1)
+    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo")) else 1)

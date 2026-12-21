@@ -161,6 +161,11 @@ def load_card(name: str) -> tuple[dict, str]:
     raise SystemExit(f"no card holds {name}: python3 -I card.py new <base class>")
 
 
+def live(c: dict, sheet: str) -> str:
+    """The name a sheet's accepted files carry in the class's pack: the card's `live: {C: C7}`, else the letter."""
+    return (c.get("live") or {}).get(sheet, sheet)
+
+
 def moves(c: dict) -> list[dict]:
     """The class's moves that have an id (a draft's TODO move is not planned)."""
     return [m for m in c.get("moves") or [] if isinstance(m, dict) and re.fullmatch(r"[a-z][a-z0-9_]*", str(m.get("id", "")))]

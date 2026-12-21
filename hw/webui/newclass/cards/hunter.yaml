@@ -116,6 +116,8 @@ classes:
     signature_weapon:
       what: a wooden bow with its string, and an arrow on it in some poses
       keep_on: []
+    copy_notes:
+      longgun: 'In ITEM the hand that holds the small potion bottle keeps holding it exactly as in the drawing: the bottle stays RED and full, in the same hand, at the same place. In that one figure the rod is held by the other hand alone; an earlier copy lost the bottle'
     pose_overrides:
       READY: standing upright and side-on to the enemy, the weight on the back foot, the eyes on the enemy to the left; the bow hand is held a little forward at waist height with the rod upright, and the string hand rests at the chest
       DEFEND: crouched low, guarding, the bow hand held out in front with the rod upright between the hero and the enemy, the string hand drawn in at the chest. The face stays fully drawn
@@ -195,6 +197,10 @@ classes:
     signature_weapon:
       what: a wooden bow with its string, and an arrow on it in some poses
       keep_on: []
+    copy_notes:
+      longgun: 'In ITEM the hand that holds the small potion bottle keeps holding it exactly as in the drawing: the bottle stays RED and full, in the same hand, at the same place. In that one figure the rod is held by the other hand alone; an earlier copy lost the bottle'
+    live:
+      C: C2
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand (the string hand) pressed to the ribs; the rod arm (the bow arm) hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the dark green hooded cloak with its gold clasp, the studded jerkin, the stubble. On sheets drawn from the hunter's the poses do not change.

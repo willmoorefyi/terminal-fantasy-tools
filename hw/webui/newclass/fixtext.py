@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import poses as P   # noqa: E402
-from words import BACKGROUND, STYLE, character, rod_words, second_names, val  # noqa: E402
+from words import BACKGROUND, STYLE, character, corr, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 # how a group's rod is held on a key of the card's own pose, where the group's usual hold (upright in front, at the
 # shoulder) is exactly what the pose must not show; the description says where the rod lies
@@ -31,14 +31,41 @@ def spot(plan: dict, key: str) -> str:
     return f"figure {col + 1}" if rows == 1 else f"row {row + 1}, figure {col + 1}"
 
 
-def figure(c: dict, lay: dict, key: str, head: str) -> str:
+def contact(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
+    """A walk contact as the opposite step of the sheet's other contact, which image 3 shows (the legs are named by
+    that figure, not by near and far: a render that repeated the first contact is corrected against it)."""
+    f = lay["newclass"]["figures"][key]; other = "WALK_A" if key == "WALK_C" else "WALK_C"
+    that = f"the {spot(plan, other)} figure of image 3"; prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
+    t = (f"- {head}{P.WALK_NAMES[key]} of the walk cycle: the same wide stride as {P.WALK_NAMES[other]}, which is {that}, taken on the OTHER foot. Find the leg that is stepped forward in that figure. "
+         "In the new figure THAT leg is the one stretched BACK, only its toe on the ground, and the OTHER leg is the one stepped FORWARD (to the left), straight, its heel just touching the ground. "
+         "The legs are told apart at the hips, not by colour: the thigh that is drawn in FRONT of the other at the hips in that figure is drawn BEHIND the other in the new figure, and the thigh that is partly hidden there is the one in front here; "
+         "the knees and the boots follow their thighs. The two figures look alike at a glance, so check the overlap of the thighs: the new figure is NOT a copy of that figure. Both legs keep the hero's normal colours.")
+    if f.get("rod") in C.NO_FIST:
+        t += " Both open hands are held forward as in that figure, and the rod hovers where it hovers there, at the same angle."
+    elif f.get("rod2"):
+        t += f" Neither arm swings: each fist holds the same rod as in that figure (the green rod and the {second_names(lay)[0]} rod stay in their own fists), at the same height and the same angle."
+    elif prop:
+        t += f" The rod is in the same fist as in that figure, at the same height and the same angle. {prop['walk']}"
+    else:
+        t += (" The rod is in the same fist as in that figure, at the same height and the same angle. The free arm is at the other end of its swing: if its empty fist is in front of the body in that figure it is behind the hip here, "
+              "and if it is behind the hip there it is in front of the stomach here. Exactly two arms.")
+    return t + corr(c, key) + f"\n- The hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n- {P.WALK_HEM}"
+
+
+def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     f = lay["newclass"]["figures"][key]; over = (c.get("pose_overrides") or {}).get(key); m = C.move_of(c, key)
+    if key in ("WALK_A", "WALK_C") and not over:
+        return contact(c, lay, key, head, plan)
+    if key in P.WALK and not over:
+        return f"- {head}{P.WALK_NAMES[key]} of the walk cycle: {P.WALK[key][0]}. The rod and the arms are as image 2 shows." + corr(c, key)
     body = (val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words") if m else over or P.BODY[key]).rstrip(". ")
     t = f"- {head}{key.replace('_', ' ')}: {body}."
     if not f.get("rod"):
-        return t + ("" if "NO rod" in body else " NO rod in this figure.")
+        return t + ("" if "NO rod" in body else " NO rod in this figure.") + corr(c, key)
     if f["grip"] == "drop" or f["rod"] in C.NO_FIST:
         pass                                    # no hand is on the rod
+    elif m and f.get("guide_rod", True):
+        t += " Image 2's figure gives the stance, the size and the rod's hand to start from; where this description differs from it, the description wins."
     elif f.get("own_pose") or m:
         t += " Place the rod as this description says; image 2 shows none."
         if not c.get("hand_rule"):
@@ -49,13 +76,13 @@ def figure(c: dict, lay: dict, key: str, head: str) -> str:
         t += (f" The rod fist is {f['fist']}" if c.get("hand_rule") else f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}") + f"; the rod points {f['points']}, as image 2."
     if f.get("rod2") and f["grip"] != "drop":
         t += f" The other hand holds the {second_names(lay)[0]} rod."
-    return t
+    return t + corr(c, key)
 
 
 def drawing(card: dict, cls: str, sheet: str, lay: dict) -> str:
     c = card["classes"][cls]; noun = c["name"].upper(); keys = lay["keys"]; figs = lay["newclass"]["figures"]; n = len(keys)
     plan = C.sheet_plan(c)[sheet]; std = C.atlas(c["model"])[0]["native_heights"]["ready"]
-    own = [k for k in keys if figs[k].get("own_pose") or C.is_move_key(k)]; kn = lambda ks: " and ".join(k.replace("_", " ") for k in ks)   # noqa: E731
+    own = [k for k in keys if figs[k].get("own_pose")]; drawn = lay["fix"].get("shows") == "drawing"; kn = lambda ks: " and ".join(k.replace("_", " ") for k in ks)   # noqa: E731
     one = n == 1; fig = "figure" if one else "figures"; it = "it" if one else "each of them"
     what = "ONE figure" if one else "TWO figures side by side"
     shield = next((p for p in c.get("props_painted") or [] if p.get("model_shield")), None)
@@ -70,11 +97,11 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict) -> str:
                  + (f" For {kn(own)} copy only the place and the size: the pose is the description's, and image 2 shows no rod there." if own else ""))
     imgs = [f"1. `look.png`, THE CHARACTER: my {noun} in seven poses, enlarged. It is the only authority for how the hero looks: identity, outfit and colours. Ignore the weapon painted in it.",
             f"2. `guide_{lay['name']}.png`, THE PLACE AND THE SIZE: {'one figure' if one else 'two figures'} of a DIFFERENT character ({P.WHO[c['model']]}) on the canvas to draw. {guide}{carried}",
-            f"3. `sheet{sheet}_bare.png`, MY {noun} ALREADY DRAWN IN THIS STYLE: the finished sheet the new {fig} will join, drawn without rods. Draw the new {fig} in exactly its style, pixel size, proportions, outfit and colours, "
+            f"3. `sheet{sheet}{'' if drawn else '_bare'}.png`, MY {noun} ALREADY DRAWN IN THIS STYLE: the finished sheet the new {fig} will join, drawn {'with its rods' if drawn else 'without rods'}. Draw the new {fig} in exactly its style, pixel size, proportions, outfit and colours, "
             f"so that {'it' if one else 'they'} could stand among its figures. Its {fig} of {' and '.join(f"{k.replace('_', ' ')} ({spot(plan, k)})" for k in keys)} {'is' if one else 'are'} the {'one' if one else 'ones'} being replaced: "
-            f"the pose there is wrong, so do NOT copy the pose of {'that figure' if one else 'those two figures'}."]
+            f"{'that figure has' if one else 'those two figures have'} a fault that the description below corrects, so do NOT copy {'it' if one else 'them'}: draw what is described."]
     heads = [""] if one else ["LEFT figure, ", "RIGHT figure, "]
-    lines = [figure(c, lay, k, h) for k, h in zip(keys, heads)]
+    lines = [figure(c, lay, k, h, plan) for k, h in zip(keys, heads)]
     rule = c.get("hand_rule", "").replace("the same arm that holds the green rod in image 2", "the same arm that holds the rod in the hero's other poses") \
         .replace("the same arm that carries the shield in image 2", "the same arm that carries the shield in image 3")
     holds = {g: HOLD[g] for g in HOLD if all(figs[k].get("own_pose") for k in keys if figs[k].get("rod") == g)}
@@ -105,7 +132,7 @@ THE {'FIGURE' if one else 'TWO FIGURES, left to right'}
 
 {rule + chr(10) + chr(10) if rule else ''}{chr(10).join(lines)}
 
-ANATOMY CHECK (do this for {'the figure' if one else 'each figure'} before you finish)
+{sheet_notes(c, sheet)}ANATOMY CHECK (do this for {'the figure' if one else 'each figure'} before you finish)
 
 - Exactly two arms, each coming out of its own shoulder; exactly two legs and two feet; two hands, each at the end of its own arm, except a hand the description says is hidden.
 - The rod is where this prompt says (in the hand it names, or where the description places it), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.{"" if not sr2 else chr(10) + f"- Where a figure holds two rods, count them: one green rod with a cyan tip and one {second_names(lay)[0]} rod with a {second_names(lay)[1]} tip, one in each hand."}

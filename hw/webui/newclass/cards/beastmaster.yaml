@@ -127,6 +127,13 @@ classes:
     signature_weapon:
       what: a long leather whip, coiled at the hip or cracked
       keep_on: []
+    corrections:
+      MV_RAKE_K2: 'the whole figure, the outstretched arm and its fist included, is no wider than the standing hero is tall: the reaching arm is a little bent, not at full stretch, and the figure stays inside its own place with clear magenta on both sides. An earlier drawing was too wide to fit the game''s cell'
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The rod stays in the same fist'
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): in the hood''s shadow, brown skin (#9E623E, shade #75462E), with the eyes drawn as they are there. An earlier drawing of this sheet left a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the pelt #DFAA70, #C38F5C, shade #A77B54 with spots #75462E; the skin #C38F5C, #9E623E, shade #75462E; the trousers #4C3730, shade #332729 (dark leather brown, never olive or green). Do not lighten any part.'
     pose_overrides: {}
   summoner:
     role: promoted
@@ -209,6 +216,13 @@ classes:
     signature_weapon:
       what: a tall staff topped with a beast's skull
       keep_on: []
+    corrections:
+      MV_RAKE_K2: 'the whole figure, the outstretched arm and its fist included, is no wider than the standing hero is tall: the reaching arm is a little bent, not at full stretch, and the figure stays inside its own place with clear magenta on both sides. An earlier drawing was too wide to fit the game''s cell'
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The rod stays in the same fist. The robe is parted at the front so that both thighs show from the hip join down'
+    sheet_notes:
+      C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): in shadow under the skull hood (#825A3C, #624834), with the eyes drawn as they are there. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the mane #624834, shade #4B382E; the skull hood #F5E4C6, #D4A571; the skin #D4A571, #BC8E59, shade #9D6F46; the robe #825A3C, #624834, shade #4B382E. An earlier drawing of this sheet made the mane and the shading lighter than sheet A: do not lighten any part.'
     pose_overrides: {}
     changes: the bone skull hood with its long mane, the ragged pelt robe to the shins, the tooth necklace; none of image 1's glow. On sheets drawn from the beastmaster's the poses do not change.
     own_pose: []

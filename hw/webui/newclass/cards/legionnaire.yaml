@@ -116,10 +116,17 @@ classes:
     signature_weapon:
       what: a short broad sword in most poses and a spear in one
       keep_on: []
+    corrections:
+      READY: 'the hand on the rod is a full closed fist wrapped round the rod, the same size as the hero''s other hand, with the rod passing through it and showing on both sides of it. An earlier drawing made it a small nub at the shield''s edge'
+      CHANT_B: 'an earlier drawing left the near hand at the hip. It is on the shield''s rear edge, the knuckles overlapping the rim'
+      OFFHAND: 'the neck is clean: plain skin between the cheek guard and the cuirass, with no grey smear or dark patch under the cheek guard and no beard or stubble'
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The shield and the rod are held exactly as in CONTACT 1'
+    copy_notes:
+      pole: 'The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist: the part behind the fist and the part beyond it lie on the same line, with no bend, kink or step at the fist. Where the shield hides part of the shaft, the parts in view on either side of the shield still lie on that one line. An earlier copy bent the rod at the fist and behind the shield'
     pose_overrides:
       READY: 'battle stance, low and compact behind the shield: knees bent, the shield held forward so it covers the body from the shoulder to the knee, the eyes on the enemy over its rim; the rod fist is drawn back at the hip, just behind the shield''s rear edge, and the rod is level, pointing left at the enemy, its cyan tip in view beyond the shield''s front edge'
       DEFEND: crouched low behind the shield, which is planted forward and covers the body from the chin to the shin; the helmet and the eyes show above its rim; the rod fist is low, just behind the shield's rear edge, the rod level and pointing left, its cyan tip in view beyond the shield's front edge. The face stays fully drawn
-      CHANT_B: 'standing upright, the shield raised in front of the chest, its face toward the enemy; the near hand grips the shield''s handle behind it, so only the knuckles show at the shield''s rear edge; the head is bowed over the shield''s top rim, the mouth open, chanting; the rod is held low in the far hand, its fist beside the thigh in full view, the rod pointing forward and down. The near hand is closed on the handle: it is never open, never raised and never beside the shield'
+      CHANT_B: 'standing upright, the shield raised in front of the chest, its face toward the enemy; the near arm is bent up and its hand is ON the shield''s rear edge at chest height, the fingers closed over the rim so that the knuckles overlap the rim, gripping it; the head is bowed over the shield''s top rim, the mouth open, chanting; the rod is held low in the far hand, its fist beside the thigh in full view, the rod pointing forward and down. The near hand is on the shield''s edge: it is never at the hip, never open, never raised and never beside the shield'
       OFFHAND: 'a shield bash: a step forward onto the bent front knee while the near arm thrusts the shield straight out toward the enemy at arm''s length, the face of the shield toward the enemy; the near hand is hidden behind the shield, gripping its handle, so no hand shows on that arm; the rod is drawn back in the far hand, its fist at the rear hip in full view, the rod pointing up and forward. The only hand in view in this figure is the fist on the rod: there is no open hand and no empty hand anywhere. Nothing crosses in front of the legs'
   centurion:
     role: promoted
@@ -197,6 +204,11 @@ classes:
     signature_weapon:
       what: a short broad sword in most poses and a spear in one
       keep_on: []
+    corrections:
+      MV_OVERHAND_K2: 'the rod passes OVER the shield''s TOP rim: the rod arm is above the shield and the shaft crosses the top rim from above, in front of it, pointing down toward the enemy. An earlier drawing passed the rod beside the shield''s side edge'
+      WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The shield and the rod are held exactly as in CONTACT 1'
+    copy_notes:
+      pole: 'The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist: the part behind the fist and the part beyond it lie on the same line, with no bend, kink or step at the fist. Where the shield hides part of the shaft, the parts in view on either side of the shield still lie on that one line. An earlier copy bent the rod at the fist and behind the shield'
     pose_overrides:
       CHANT_B: 'standing upright, the shield raised in front of the chest, its face toward the enemy; the near hand grips the shield''s handle behind it, so only the knuckles show at the shield''s rear edge; the head is bowed over the shield''s top rim, the mouth open, chanting; the rod is held low in the far hand, its fist beside the thigh in full view, the rod pointing forward and down. The near hand is closed on the handle: it is never open, never raised and never beside the shield'
       OFFHAND: 'a shield bash: a step forward onto the bent front knee while the near arm thrusts the shield straight out toward the enemy at arm''s length, the face of the shield toward the enemy; the near hand is hidden behind the shield, gripping its handle, so no hand shows on that arm; the rod is drawn back in the far hand, its fist at the rear hip in full view, the rod pointing up and forward. The only hand in view in this figure is the fist on the rod: there is no open hand and no empty hand anywhere. Nothing crosses in front of the legs'

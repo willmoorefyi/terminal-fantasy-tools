@@ -214,6 +214,18 @@ def check(base: str, strict: bool = False) -> int:
                     e(f"props_painted notes {nt}: {{keys: [drawn keys], text: \"...\"}}")
         if bg in ("bow", "longgun") and "KNEEL" not in (c.get("pose_overrides") or {}):
             e(f"pose_overrides: KNEEL is missing. A {bg} class needs its own wounded KNEEL (README, 'The KNEEL rule'): the stock words lean on an upright rod in front, which reads as taking aim")
+        for k in c.get("corrections") or {}:
+            if k not in keys:
+                e(f"corrections {k}: not a drawn key")
+        for k, v in (c.get("sheet_notes") or {}).items():
+            if k not in ["all"] + list(plan) or not isinstance(v, list):
+                e(f"sheet_notes {k}: all or a sheet of the class ({', '.join(plan)}), with a list of lines")
+        for g in c.get("copy_notes") or {}:
+            if g not in groups:
+                e(f"copy_notes {g}: not a group of the class")
+        for k in c.get("live") or {}:
+            if k not in plan:
+                e(f"live {k}: not a sheet of the class")
         for g in c.get("group_names") or {}:
             if g not in groups:
                 e(f"group_names {g}: not a group of the class")

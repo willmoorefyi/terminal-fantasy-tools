@@ -102,7 +102,8 @@ def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, not
 
 def from_drawing(base: str, bsheet: str, key: str) -> tuple[Image.Image, dict] | None:
     """One slot cut from the base class's accepted rod drawing (None when it is not there yet)."""
-    pk = C.pack(base); png, lay = pk / "out" / f"{bsheet}.png", pk / f"layout_{bsheet}.json"
+    pk = C.pack(base); name = C.live(C.load_card(base)[0]["classes"][base], bsheet)      # the base's live version of the sheet
+    png, lay = pk / "out" / f"{name}.png", pk / f"layout_{name}.json"
     if not (png.exists() and lay.exists()):
         return None
     lay = json.loads(lay.read_text()); im = Image.open(png).convert("RGB")
@@ -218,16 +219,20 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     return lay
 
 
-def args(argv: list[str]) -> tuple[list[str], str | None, set[str]]:
-    """(the positional arguments, the --as name, the flags) of a command line."""
-    a = list(argv); name = None
-    if "--as" in a:
-        i = a.index("--as"); name = a[i + 1]; del a[i:i + 2]
-    return [x for x in a if not x.startswith("--")], name, {x for x in a if x.startswith("--")}
+VALUED = ("--as", "--tag", "--only", "--redo")
+
+
+def args(argv: list[str]) -> tuple[list[str], dict[str, str], set[str]]:
+    """(the positional arguments, the options that take a value, the flags) of a command line."""
+    a = list(argv); opt = {}
+    for o in VALUED:
+        if o in a:
+            i = a.index(o); opt[o] = a[i + 1]; del a[i:i + 2]
+    return [x for x in a if not x.startswith("--")], opt, {x for x in a if x.startswith("--")}
 
 
 if __name__ == "__main__":
-    pos, name, flags = args(sys.argv[1:])
+    pos, opt, flags = args(sys.argv[1:])
     if len(pos) != 2:
         raise SystemExit(__doc__)
-    build(pos[0], pos[1], name, "--force" in flags)
+    build(pos[0], pos[1], opt.get("--as"), "--force" in flags)
