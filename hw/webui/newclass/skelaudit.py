@@ -193,14 +193,14 @@ def selftest() -> bool:
     sks = {k: K.pose(card, cls, k) for k in lay["keys"]}; tmp = Path(tempfile.mkdtemp())
     (tmp / "layout_T.json").write_text(json.dumps(lay)); (tmp / "sticks_T.json").write_text(json.dumps({"skeletons": sks}))
     good = True
-    for fault, want in ((None, None), ("swap", "arm:"), ("reverse", "direction:"), ("beside", "fist:")):
+    for fault, want in ((None, None), ("swap", "sequence cut"), ("reverse", "direction:"), ("beside", "fist:")):
         a, b = synth(card, cls, lay, sks, fault, key)
         Image.fromarray(a).save(tmp / "a.png"); Image.fromarray(b).save(tmp / "b.png")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             ok = V.render(str(tmp / "a.png"), str(tmp / "layout_T.json"), str(tmp / "b.png"))
         fails = [ln for ln in buf.getvalue().splitlines() if ln.startswith("FAIL")]
-        right = ok and not fails if fault is None else (not ok and any(want in ln and key in ln for ln in fails) and (fault != "swap" or any("sequence cut" in ln for ln in fails)))
+        right = ok and not fails if fault is None else (not ok and any(want in ln and (key in ln or fault == "swap") for ln in fails))
         good &= right
         print(f"{'PASS' if right else 'FAIL'} selftest {fault or 'clean'}: the checks {'pass' if ok else 'fail'}" + ("" if not fails else " (" + "; ".join(ln[5:90] for ln in fails[:4]) + ")"))
     # the card refusal: a main-weapon arm that changes inside a sequence
@@ -208,4 +208,10 @@ def selftest() -> bool:
     bad = copy.deepcopy(card); bad["classes"][cls]["moves"][1]["skeleton"][1]["arm"] = "near"
     err, _ = K.validate(bad, cls); right = any("changes inside the sequence cut" in e for e in err); good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest card: an arm change inside a move is {'refused' if right else 'NOT refused'}")
+    import fix as F                                       # ACCEPTANCE.md N1: a fix of separate poses for READY's hand only is refused
+    for keys, why, want in ((["CAST"], "the rod is in the other hand than in READY", True), (["CHANT_B", "ITEM"], "the weapon changed hands when the hero cast", True),
+                            (["CAST"], "the rod leans on the hip with no fist on it", False), (["ITEM"], "a third hand", False), (["MV_CUT_K1"], "the rod is in the other arm than on K2", False),
+                            (["CAST"], "", False)):
+        got = F.swap_only(keys, [why]); right = got == want; good &= right
+        print(f"{'PASS' if right else 'FAIL'} selftest fix rule: {' '.join(keys)} \"{why}\" is {'refused' if got else 'allowed'}")
     return good

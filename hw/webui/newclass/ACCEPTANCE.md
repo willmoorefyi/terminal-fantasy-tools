@@ -1,0 +1,30 @@
+# Acceptance rules for hero sprite renders
+
+This file is the one authority for accepting or rejecting a render of a hero sheet, a copy or a fix. `checks.py`, `fix.py`, `prompt.py` and `send.py` point here. The rules are the user's rulings; each carries its date. Read it before rejecting a render, before spending another request on a sheet and before preparing a fix pack.
+
+## NOT a defect: never spend a render or a fix pack on it
+
+- N1. The weapon is in a different hand in a separate pose or sequence than in READY (idle): CAST, CHANT, CHANT_B, ITEM, an attack move, the victory poses. Each sequence may have its own weapon hand. (First ruling 2026-12-16, restated 2026-12-21.)
+- N2. A figure faces the other way: the importer mirrors it. (2026-12-16)
+- N3. A figure's size or a rod's length is off: both are normalised in the cutter. Judge the design only. (2026-12-16)
+- N4. A pole or a long rod dips below the ground line. (2026-12-20)
+- N5. Walk contact frames whose legs read as alternating by the hips (the hip joins and which thigh overlaps), even when the two legs' colours are close. (2026-12-17)
+
+## IS a defect
+
+- D1. The weapon changes hands INSIDE one sequence: between the keys K1..Kn of one move, or between walk frames. (2026-12-16, restated 2026-12-21)
+- D2. A rod held by no fist: in the air, leaning on the body or lying beside the figure, where the figure is meant to hold it. (2026-12-21)
+- D3. A third arm or hand, or two arms from one shoulder. (2026-12-17)
+- D4. A walk that does not alternate feet. (2026-12-17)
+
+## How to judge
+
+- J1. Judge the render whole. A fix re-renders everything it touches, so fix only defects that show in play. (2026-12-17)
+- J2. A defect that every attempt shares is a wording problem: fix the wording (the card, `poses.py`, `words.py`), do not re-roll. (2026-12-17, restated 2026-12-21)
+- J3. Style nits go to the user; keep every version, the user picks from the compare page. (2026-12-17)
+
+## How the tools follow these rules
+
+- `checks.py skeleton` does not fail a figure for N1: where the rod's fist sits at the pose model's other hand, the `place` and `arm` lines are read against that hand and say so, and the one-arm `sequence` line is asked only of the walk, the victory pair and each move's own keys. Its `fist` line is the coarse reading of D2. Lengths and sizes (N3) are reported by `checks.py rods` and `layout` as numbers; they are not reject reasons.
+- `fix.py` refuses a fix of separate poses only (CAST, CHANT, CHANT_B, ITEM, VICTORY, VICTORY_B) whose stated reason (`--reason "..."` and the card's `corrections` for those keys) is only a hand that differs from READY's. `--force` overrides and prints why it should not be needed.
+- The prompts ask for one weapon arm inside each attack and inside the walk (D1), for a closed fist on the rod and for exactly two arms (D2, D3). They do not ask a separate pose to use READY's hand.

@@ -103,7 +103,7 @@ classes:
       place: held
       groups: [knife]
       guide_from: slash
-      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist as in READY: the raised arm is the weapon arm, and the arm out in front never takes the rod'
+      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist in every figure of this attack: the raised arm is the weapon arm, and the arm out in front never takes the rod'
       k2: 'a short flat cut at chest height, made by the rod arm only: the rod arm swung forward toward the enemy, the rod level, the front knee bent; the free hand drawn back to its own hip. The rod stays in the same fist'
       k3: 'the rod arm has swung through and stays on its own side of the body: its fist low by the front hip, the rod pointing down and forward; the body already turning to spring back. The rod stays in the same fist'
     fallback: cut
@@ -190,12 +190,12 @@ classes:
       place: held
       groups: [knife, sword]
       guide_from: slash
-      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist as in READY: the raised arm is the weapon arm, and the arm out in front never takes the rod'
+      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist in every figure of this attack: the raised arm is the weapon arm, and the arm out in front never takes the rod'
       k2: 'a short flat cut at chest height, made by the rod arm only: the rod arm swung forward toward the enemy, the rod level, the front knee bent; the free hand drawn back to its own hip. The rod stays in the same fist'
       k3: 'the rod arm has swung through and stays on its own side of the body: its fist low by the front hip, the rod pointing down and forward; the body already turning to spring back. The rod stays in the same fist'
     - id: throw
       skeleton:
-      - {pose: atk_wind, main: [36, 16], other: [16, 30], rod: 0}
+      - {pose: atk_wind, main: [28, 16], other: [48, 38], rod: 0}
       - {pose: atk_hit, main: [3, 27], other: [50, 40], rod: 0}
       - {pose: atk_follow, main: [34, 52], other: [50, 40], rod: none}
       families: [spear]
@@ -204,7 +204,7 @@ classes:
       groups: [pole]
       guide_from: null
       no_rod: [k3]
-      k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY: its fist is beside the ear above its own shoulder, the rod level, its cyan tip toward the enemy; the free arm, empty, is stretched out forward to aim. The arm that aims never holds the rod'
+      k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY, in FRONT of the head: its fist at brow height ahead of its own shoulder, on the enemy side, the elbow bent and high, the rod level over that shoulder with its cyan tip toward the enemy; the free arm does NOT aim and is not stretched forward: it is tucked back on its own side, its empty closed fist at the chest'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist, the free arm swept back'
       k3: 'the follow-through: the throwing arm swung down across the body, its hand open and empty, the body bent forward over the front knee, the eyes following the throw'
     fallback: cut
@@ -253,7 +253,6 @@ classes:
       C: C2
     corrections:
       MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
-      CAST: 'the rod stays in the LEFT-side hand, the bow hand, low in front as in READY; the RIGHT-side arm is the one raised with the open hand. An earlier drawing held the rod in the other hand here, so the weapon changed hands when the hero cast'
       MV_THROW_K1: 'an earlier drawing held the rod in the raised REAR hand here and in the forward hand on the next key, so the spear changed hands. The raised fist that holds the rod belongs to the weapon arm, the same arm as in READY and in the throw; the arm stretched forward to aim is the other arm and is empty'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand (the string hand) pressed to the ribs; the rod arm (the bow arm) hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'

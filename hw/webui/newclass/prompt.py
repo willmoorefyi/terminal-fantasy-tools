@@ -25,10 +25,12 @@ that prompt and sender are written, as PROMPT_<name>_<copy>-<suffix>.md and js/<
 render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files stay.
 --via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
 js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside the ChatGPT ones, which are not touched;
-they save ~/Downloads/gmimg_<k>.png and return {stop: true, msg} on a quota or limit message (send.py). The prompts
+they save ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message (send.py). The prompts
 are the same files.
 Every drawing prompt attaches sticks_<name>.png, the stick-figure diagram of the sheet (guide.py, skeleton.py).
 One figure or two of an accepted sheet are redrawn with fix.py, not with this script.
+ACCEPTANCE.md (beside this script) says what is and is not a defect in the render: read it before rejecting one or
+sending a sheet again (the weapon in another hand than READY's on a separate pose is NOT a defect).
 """
 from __future__ import annotations
 
@@ -44,7 +46,7 @@ import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -99,14 +101,17 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     else:
         body = over or P.BODY[key]
     t = head + body + "."
-    if c.get("hand_rule") or key in P.WALK or f.get("rod") in C.NO_FIST or f["grip"] == "drop":
+    one_hand = bool(m) and bool(f.get("rod")) and m.get("place") not in ("float", "mount") and f.get("rod") not in C.NO_FIST and not both_hands(m)
+    if one_hand and not (f.get("rod2") and len(C.move_keys(m)) > 3):
+        t += arm_words(c, lay, key)             # every key of an attack names the arm that holds the rod, and the empty one
+    elif c.get("hand_rule") or key in P.WALK or f.get("rod") in C.NO_FIST or f["grip"] == "drop":
         pass                                    # the hand is named once for the sheet, or no hand is on the rod
     elif m and f.get("rod") and m.get("place") in ("float", "mount"):
         pass                                    # no hand on the rod: THE ROD says where it is
     elif m and f.get("rod") and f.get("rod2") and len(C.move_keys(m)) > 3:
         pass                                    # two swings, one per hand: the header names each rod's fist once
     elif m and f.get("rod"):
-        t += " Both fists are on the rod." if both_hands(m) else f" The rod is in the {f.get('hand') if f.get('hand') in ('LEFT', 'RIGHT') else c['rod_hand']}-side hand."
+        t += " Both fists are on the rod."
     elif over and f.get("rod"):
         t += f" The rod is in the {c['rod_hand']}-side hand."
     elif f.get("rod") and f["grip"] == "two_hand":
@@ -115,9 +120,9 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t += f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}; the rod points {f['points']}, as image 2."
     if c.get("hand_rule") and f.get("rod") and f.get("guide_rod", True) and not m and not over and f["grip"] not in ("drop", "two_hand") and key not in P.WALK:
         t += f" The rod fist is {f['fist']}; the rod points {f['points']}, as image 2."
-    if over and not m:
+    if over and not m and not f.get("stand_in"):
         t += " This figure differs from image 2's figure in the same place: keep that figure's place and size, and follow this description for the pose."
-    if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m) and not (m and len(C.move_keys(m)) > 3):
+    if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m) and not m:
         t += f" The other hand holds the {second_names(lay)[0]} rod."
     if key == "READY" and not over:
         t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
@@ -155,10 +160,11 @@ def move_row(c: dict, lay: dict, row: list[str], redraw: bool) -> str:
         return t + f" NO rod in {these}: both hands are empty in all {cnt} figures."
     if m.get("place") in ("float", "mount"):
         return t
-    if c.get("hand_rule"):
-        return t + " " + (c["hand_rule"] if row[0] == lay["keys"][0] else "The rod is in the same hand as in row 1.")
     if both_hands(m):
         return t + f" Both fists stay on the rod in all {cnt} figures, the same fist nearer the tip throughout."
+    if c.get("hand_rule"):
+        return t + " " + (c["hand_rule"] if row[0] == next((r[0] for r in lay["k_groups"] if C.is_move_key(r[0]) and C.key_no(r[0]) == 1 and not both_hands(C.move_of(c, r[0]))), None)
+                          else "The rod is in the same hand as in the one-hand attack above.") + ("" if figs[row[0]].get("rod2") and n > 3 else lead_words(c, lay, row))
     n1 = second_names(lay)[0]
     two = f" The other hand holds the {n1} rod in all {cnt} figures." if figs[row[0]].get("rod2") else ""
     if two and n > 3:
@@ -166,7 +172,7 @@ def move_row(c: dict, lay: dict, row: list[str], redraw: bool) -> str:
         return t + (f" In the first figure the green rod is in the {h}-side fist and the {n1} rod is in the other fist. Neither rod changes hands at any moment: each stays in that same fist in all {cnt} figures, "
                     "while one arm swings and the other waits, and also when a swinging arm carries its fist across to the other side of the body. "
                     f"Follow each arm from its rod back to its shoulder: the green rod's arm comes from the same shoulder in all {cnt} figures, and so does the {n1} rod's arm.")
-    return t + " " + (hand_rule(c, lay, row) or f"The rod is in the {c['rod_hand']}-side hand in all {cnt} figures.") + two + f" Follow the arm that holds the rod back to its shoulder: it is the same shoulder in all {cnt} figures, even where the arms cross in front of the body."
+    return t + " " + (hand_rule(c, lay, row) or f"The rod is in the {c['rod_hand']}-side hand in all {cnt} figures.") + two + lead_words(c, lay, row)
 
 
 def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None) -> tuple[str, list[tuple[str, str]]]:

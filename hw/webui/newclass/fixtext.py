@@ -52,6 +52,15 @@ def contact(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     return t + corr(c, key) + f"\n- The hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n- {P.WALK_HEM}"
 
 
+def _arm(c: dict, lay: dict, key: str, m: dict) -> str:
+    """A one-hand attack key's arm sentence (words.arm_words), or nothing."""
+    from words import arm_words
+    g = [x for x in C.lst(m.get("groups"), C.GROUPS) if x != "fist"]
+    both = m.get("hands") == "both" or (m.get("hands") is None and bool(g) and all(x in C.TWO_HANDS for x in g))
+    f = lay["newclass"]["figures"][key]
+    return "" if both or m.get("place") in ("float", "mount") or (f.get("rod2") and len(C.move_keys(m)) > 3) else arm_words(c, lay, key)
+
+
 def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     f = lay["newclass"]["figures"][key]; over = (c.get("pose_overrides") or {}).get(key) or P.keep_hand(c, f, key); m = C.move_of(c, key)
     if key in ("WALK_A", "WALK_C") and not over:
@@ -65,10 +74,12 @@ def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     if f["grip"] == "drop" or f["rod"] in C.NO_FIST:
         pass                                    # no hand is on the rod
     elif m and f.get("guide_rod", True):
-        t += " Image 2's figure gives the stance, the size and the rod's hand to start from; where this description differs from it, the description wins."
+        t += " Image 2's figure gives the stance, the size and the rod's hand to start from; where this description differs from it, the description wins." + _arm(c, lay, key, m)
     elif f.get("own_pose") or m:
         t += " Place the rod as this description says; image 2 shows none."
-        if not c.get("hand_rule"):
+        if m and _arm(c, lay, key, m):
+            t += _arm(c, lay, key, m)
+        elif not c.get("hand_rule"):
             t += " The rod is in the same hand that holds it in the hero's other poses: it does not change hands."
     elif f["grip"] == "two_hand":
         t += f" Both fists on the rod, the lower fist {f['fist']}; the rod points {f['points']}, as image 2."

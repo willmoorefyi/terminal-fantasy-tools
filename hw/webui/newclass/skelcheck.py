@@ -9,8 +9,12 @@ key's skeleton (skel.py). Per figure, each PASS / FAIL with its numbers, in nati
   fist       (a bare copy, or an atlas cell) hand-coloured px within FIST_R of the fist point: the weapon is IN a hand,
              not beside one; not asked of a hovering rod. The hand colours are the card's gloves, else its skin hexes
              (`hand_hexes: [...]` on the class overrides them)
+             On a rod drawing with no bare copy given the drawing's own px are asked, within FIST_R_DRAW of the fist
+             point and 2 px either way along the rod (coarse: a FAIL asks for a look at the hand): a rod left in the air or leaning on the body with no fist on it fails here
   body       (a render) the torso's middle and the feet within BODY of the skeleton's at the guide's place, the head within HEAD
-  sequence   within one sequence (skel.sequences) the fist is on the same arm's side in every figure
+  sequence   within the walk, the victory pair and each move's own keys the fist is on the same arm's side in every
+             figure (ACCEPTANCE.md D1). A separate pose may hold the weapon in the other hand than READY (N1): a render's
+             place and arm lines are then read against the pose model's other hand and say so; nothing fails on it
 
 What it cannot tell: an arm crossed over the body from the other arm at the same place (the hands are points, not
 limbs): `card.py check` notes the keys whose two hands are at one place. skelaudit.py runs the same checks on the
@@ -30,6 +34,8 @@ import common as C  # noqa: E402
 import skel as K  # noqa: E402
 
 PLACE_HOVER = 32.0     # a hovering rod is only asked to be in its area: no hand places it
+POSE_KEYS = ("CAST", "CHANT", "CHANT_B", "ITEM", "VICTORY", "VICTORY_B")      # separate poses: the weapon hand may differ from READY's (ACCEPTANCE.md N1)
+FIST_R_DRAW = 6.0      # the fist's reach on a rod drawing (no bare copy given)
 PLACE, TURN, FIST_R, BODY, HEAD, HANDS_APART, REACH_K, HAND_TOL = 16.0, 60.0, 4.0, 14.0, 28.0, 8.0, 1.75, 48.0
 
 
@@ -88,7 +94,7 @@ class Frame:
         return [(p[0] - self.mid) * self.k * self.ks + self.cx, (p[1] - K.bottom(self.sk)) * self.k * self.ks + self.bot]
 
 
-def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, hands: np.ndarray | None = None, dropped: bool = False) -> list[tuple[str, bool, str]]:
+def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, hands: np.ndarray | None = None, dropped: bool = False, fist_r: float = FIST_R, along: list | None = None, either: bool = False, pose_key: bool = False) -> list[tuple[str, bool, str]]:
     """The checks of one rod: `fist` in image px (the fist point; a hovering rod's middle), `ang` its grip angle.
     -> [(check, ok, text)]; the last entry is ("side", near | far | None, "") for the sequence check."""
     out = []; f = fr.native(fist); g = sk.get("group2") if second else sk.get("group")
@@ -98,21 +104,29 @@ def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, ha
     alt = K.main_hand(sk) if second else K.off_hand(sk)
     if dropped:                                           # a rod on the ground: no hand, no arm
         return [("side", None, "")]
+    flip = ""
+    if either and not hover and not second and not sk.get("group2") and math.dist(want, alt) >= HANDS_APART and math.dist(f, alt) < math.dist(f, want):
+        want, alt, arm = alt, want, K.other(arm)          # the rod is in the other hand than the pose model's: not a defect by itself
+        flip = " (the other hand than the pose model's: not a defect between separate poses, ACCEPTANCE.md N1; one arm inside a sequence is asked by the sequence line)"
     d = math.dist(f, want); lim_p = PLACE_HOVER if hover else PLACE
-    out.append(("place", d <= lim_p, f"{'the rod is' if hover else 'the fist is'} {d:.0f} px from the pose model's {'hover point' if hover else arm + ' hand'} at {want[0]:.0f},{want[1]:.0f} (found {f[0]:.0f},{f[1]:.0f}; limit {lim_p:.0f})"))
+    if either and pose_key and not hover and not second and not flip and d > lim_p and (f[0] - K.middle(sk)) * (want[0] - K.middle(sk)) < 0:
+        lim_p = float("inf")                              # a separate pose with the rod on the body's other side: the other hand holds it
+        flip = " (the rod is on the other side of the body than the pose model's: the other hand holds it in this separate pose, which is not a defect, ACCEPTANCE.md N1)"
+    out.append(("place", d <= lim_p, f"{'the rod is' if hover else 'the fist is'} {d:.0f} px from the pose model's {'hover point' if hover else arm + ' hand'} at {want[0]:.0f},{want[1]:.0f} (found {f[0]:.0f},{f[1]:.0f}; limit {PLACE_HOVER if hover else PLACE:.0f})" + flip))
     side = None
     if not hover:
         d2 = math.dist(f, alt); apart = math.dist(want, alt); sh = math.dist(f, K.shoulder(sk, arm)); lim = max(REACH_K * K.REACH, math.dist(want, K.shoulder(sk, arm)) + 8)   # (a model hand may be farther)
         if apart >= HANDS_APART:
             side = arm if d <= d2 else K.other(arm)
-            out.append(("arm", d <= d2 and sh <= lim, f"the fist is {d:.0f} px from the {arm} hand and {d2:.0f} from the {K.other(arm)} hand; {sh:.0f} px from the {arm} shoulder (limit {lim:.0f})"
+            out.append(("arm", (d <= d2 and sh <= lim) or lim_p == float("inf"), f"the fist is {d:.0f} px from the {arm} hand and {d2:.0f} from the {K.other(arm)} hand; {sh:.0f} px from the {arm} shoulder (limit {lim:.0f})"
                         + ("" if d <= d2 else f": it sits where the pose model has the {K.other(arm).upper()} hand")))
         else:
             out.append(("arm", sh <= lim, f"the two hands are {apart:.0f} px apart in the pose model (the arm cannot be told); {sh:.0f} px from the {arm} shoulder (limit {lim:.0f})"))
         if hands is not None:
-            r = max(1, int(round(FIST_R * fr.ks))); x, y = int(round(fist[0])), int(round(fist[1]))
-            n = int(hands[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1].sum())
-            out.append(("fist", n > 0, f"{n} hand-coloured px within {FIST_R:.0f} px of the fist point" + ("" if n else ": the rod is not in a hand there")))
+            r = max(1, int(round(fist_r * fr.ks)))
+            n = max(int(hands[max(0, int(round(y)) - r):int(round(y)) + r + 1, max(0, int(round(x)) - r):int(round(x)) + r + 1].sum()) for x, y in (along or [fist]))
+            where = "of the fist's place on the rod" if along else "of the fist point"
+            out.append(("fist", n > 0, f"{n} hand-coloured px within {fist_r:.0f} px {where}" + ("" if n else ": the rod is not in a hand there")))
     want_a = sk["rod2"] if second else sk["rod"]
     if ang is not None and want_a is not None and (not second or sk.get("rod2_stated", True)):
         t = turn(ang, want_a)
@@ -124,7 +138,10 @@ def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, ha
 def sequence_check(c: dict, sides: dict[str, str | None]) -> list[tuple[str, bool, str]]:
     """(sequence, ok, text) for every sequence with two or more told figures: one arm's side throughout."""
     out = []
+    stock = K.DATA["sequences"]; asked = K.DATA.get("one_arm") or []
     for s, ks in K.sequences(c).items():
+        if s in stock and s not in asked:                 # separate poses: the hand may differ (ACCEPTANCE.md N1)
+            continue
         got = {k: sides[k] for k in ks if sides.get(k)}
         if len(got) >= 2:
             ok = len(set(got.values())) == 1
@@ -172,6 +189,9 @@ def render(path: str, layp: str, bare: str | None) -> bool:
             b = np.asarray(Image.fromarray(b).resize((s.rgb.shape[1], s.rgb.shape[0]), Image.NEAREST))
         hands = hand_mask(b, hand_colours(c))
         print(f"hand colours {['#%02X%02X%02X' % h for h in hand_colours(c)]}: {int(hands.sum())} px in the bare copy")
+    fist_r = FIST_R
+    if hands is None and hand_colours(c):                 # no bare copy: the drawing's own fists (drawn over the rod)
+        hands = hand_mask(s.rgb, hand_colours(c)) & s.figmask; fist_r = FIST_R_DRAW
     lines = X.rod_lines(s); lines2 = X.rod_lines(s, True) if s.pair2 else {}
     good = True; sides = {}; kx, ky = s.rgb.shape[1] / lay["canvas"][0], s.rgb.shape[0] / lay["canvas"][1]
     for k in lay["keys"]:
@@ -192,7 +212,9 @@ def render(path: str, layp: str, bare: str | None) -> bool:
                     good &= X.say(False, k, "no rod found (the pose model gives this figure one)")
                 continue
             fist, ang, mid = rod_of(s, r, g, dims)
-            res = judge(sk, fr, mid if g in C.NO_FIST and not second else fist, ang, second, hands, dropped=bool(sk.get("drop_rod")) and sk["rod"] is None and not second)
+            d = r["d"]; w = 2.0 * s.ks                           # a drawing's own fist: the fist point is not exact: a little way along the rod too
+            along = [[fist[0] + v * d[0], fist[1] + v * d[1]] for v in (-w, -w / 2, 0.0, w / 2, w)] if fist_r != FIST_R else None
+            res = judge(sk, fr, mid if g in C.NO_FIST and not second else fist, ang, second, hands, dropped=bool(sk.get("drop_rod")) and sk["rod"] is None and not second, fist_r=fist_r, along=along, either=True, pose_key=k in POSE_KEYS)
             for name2, ok, text in res[:-1]:
                 good &= X.say(ok, k, f"{name}{name2}: {text}")
             if not second:

@@ -158,16 +158,19 @@ def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
     import skel as K
 
     def cellfig(cc, key, group, src, seeded):
-        """A model's figure; one whose weapon the model moves to the other hand (skel.swapped) is shown without a rod."""
+        """A model's figure; one whose weapon the model moves to the other hand (skel.swapped) is shown as the
+        model's READY figure, a stand-in with the rod in READY's fist (Gemini left a word-placed rod unheld)."""
         if not K.swapped(c, cc["model"], key):
             return from_cell(cc["model"], src, key, group, dims, note, seeded)
-        slot, info = from_cell(cc["model"], src, key, None, dims, note, False)
-        info.update({"rod": group, "guide_rod": False, "rod_px": round(dims[group][0] * S, 1), "grip": "front", "hand": c.get("rod_hand", "LEFT"), "keep_hand": True})
-        note.append(f"{key}: {cc['model']} moves its weapon to the other hand here; the guide shows no rod and the prompt keeps it in READY's hand")
+        slot, info = from_cell(cc["model"], "READY", key, group, dims, note, True)      # READY's figure stands in, its rod in READY's fist
+        info.update({"keep_hand": True, "stand_in": "READY"}); info.setdefault("hand", c.get("rod_hand", "LEFT"))
+        note.append(f"{key}: {cc['model']} moves its weapon to the other hand here; the guide shows the READY figure as a stand-in, its rod in READY's fist, and the prompt changes only the other arm")
         return slot, info
     for key, col, row in sp["cells"]:
         group = C.key_rod(c, key); got = None; src, seeded = seed_of(c, key)
-        if key in bkeys and key not in (c.get("own_pose") or []):
+        if key in bkeys and key not in (c.get("own_pose") or []) and K.swapped(c, bc["model"], key):
+            got = cellfig(bc, key, group, *seed_of(bc, key))      # a word-placed figure is never redrawn from the base's drawing: the stand-in
+        elif key in bkeys and key not in (c.get("own_pose") or []):
             got = from_drawing(base, bkeys[key], key)
             if got is None:
                 bsrc, bseeded = seed_of(bc, key)
@@ -236,7 +239,7 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     return lay
 
 
-VALUED = ("--as", "--tag", "--only", "--redo", "--via")
+VALUED = ("--as", "--tag", "--only", "--redo", "--via", "--reason")
 
 
 def args(argv: list[str]) -> tuple[list[str], dict[str, str], set[str]]:

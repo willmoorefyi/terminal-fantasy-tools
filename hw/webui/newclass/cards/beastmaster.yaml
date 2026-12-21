@@ -93,12 +93,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: flail
-      k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist as in READY: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
+      k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist in every figure of this attack: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
     - id: cut
       skeleton:
-      - {pose: atk_follow, lean: -3, main: [34, 48], other: [16, 36], rod: 150}
+      - {pose: atk_follow, lean: -3, main: [26, 52], other: [50, 40], rod: 150}
       - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
       - {pose: ready, lean: -4, main: [28, 12], other: [48, 46], rod: 135}
       families: [knife, axe]
@@ -106,7 +106,7 @@ classes:
       place: held
       groups: [knife, sword]
       guide_from: slash
-      k1: 'springing in low: the rod arm is pulled back on its own side, its elbow behind the body and its fist low beside the front hip, the rod pointing back and up; the free arm, empty, is stretched out in front toward the enemy. The rod stays in the same fist as in READY: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
+      k1: 'springing in low: the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing back and up past the hip (the cyan tip toward the upper RIGHT); the free arm is NOT stretched forward: it is drawn back on its own side, its empty closed fist beside the ribs. The rod stays in the same fist in every figure of this attack'
       k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
       k3: 'the cut finished high, by the same arm: the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back (the cyan tip toward the upper RIGHT); the free fist low beside its own hip; the weight forward. The rod stays in the same fist'
     - id: rake
@@ -161,7 +161,6 @@ classes:
       what: a long leather whip, coiled at the hip or cracked
       keep_on: []
     corrections:
-      CAST: 'the rod stays in the LEFT-side hand, low in front of the hip, as in READY; the RIGHT-side arm is the one raised with the open hand. An earlier drawing raised the weapon arm empty and showed the rod at the hip in the other hand, so the weapon changed hands when the hero cast'
       MV_LASH_K1: 'an earlier drawing drew the handle back in the OTHER arm''s fist, so the weapon changed hands inside the lash. The fist beside the ear belongs to the weapon arm, the same arm as in READY; the arm stretched forward is empty'
       MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
       MV_CUT_K3: 'an earlier drawing pointed the rod up and FORWARD here; it points up and BACK, over the shoulder, in the same fist as in the row''s other figures'
@@ -197,12 +196,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: flail
-      k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist as in READY: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
+      k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist in every figure of this attack: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
     - id: cut
       skeleton:
-      - {pose: atk_follow, lean: -3, main: [34, 48], other: [16, 36], rod: 150}
+      - {pose: atk_follow, lean: -3, main: [26, 52], other: [50, 40], rod: 150}
       - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
       - {pose: ready, lean: -4, main: [28, 12], other: [48, 46], rod: 135}
       families: [knife, axe]
@@ -210,7 +209,7 @@ classes:
       place: held
       groups: [knife, sword]
       guide_from: slash
-      k1: 'springing in low: the rod arm is pulled back on its own side, its elbow behind the body and its fist low beside the front hip, the rod pointing back and up; the free arm, empty, is stretched out in front toward the enemy. The rod stays in the same fist as in READY: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
+      k1: 'springing in low: the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing back and up past the hip (the cyan tip toward the upper RIGHT); the free arm is NOT stretched forward: it is drawn back on its own side, its empty closed fist beside the ribs. The rod stays in the same fist in every figure of this attack'
       k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
       k3: 'the cut finished high, by the same arm: the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back (the cyan tip toward the upper RIGHT); the free fist low beside its own hip; the weight forward. The rod stays in the same fist'
     - id: rake
@@ -273,7 +272,6 @@ classes:
       what: a tall staff topped with a beast's skull
       keep_on: []
     corrections:
-      CAST: 'the rod stays in the LEFT-side hand, low in front of the hip, as in READY; the RIGHT-side arm is the one raised with the open hand. An earlier drawing raised the weapon arm empty and showed the rod at the hip in the other hand, so the weapon changed hands when the hero cast'
       MV_LASH_K1: 'an earlier drawing drew the handle back in the OTHER arm''s fist, so the weapon changed hands inside the lash. The fist beside the ear belongs to the weapon arm, the same arm as in READY; the arm stretched forward is empty'
       MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
       MV_CUT_K3: 'an earlier drawing pointed the rod up and FORWARD here; it points up and BACK, over the shoulder, in the same fist as in the row''s other figures'

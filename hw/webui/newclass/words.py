@@ -122,6 +122,42 @@ def hand_rule(c: dict, lay: dict, keys: list[str]) -> str:
             + "." + ("" if any(figs[k].get("rod2") for k in keys) else f" The {other}-side hand holds no rod there."))
 
 
+ARM = {"far": ("LEFT", "BLUE", "the shoulder turned toward the enemy, farther from the viewer"), "near": ("RIGHT", "ORANGE", "the shoulder nearer the viewer")}
+
+
+def other_arm_holds(c: dict, lay: dict, f: dict) -> str:
+    """What the arm that is not the weapon arm does with its hand on a key."""
+    if f.get("rod2"):
+        return f"holds the {second_names(lay)[0]} rod and never the green one"
+    p = next((p for p in c.get("props_painted") or [] if p.get("model_shield") or p.get("walk")), None)
+    if p:
+        return f"carries {p.get('name', 'the prop')} and never holds the rod"
+    return "holds NO rod: its hand is empty"
+
+
+def arm_words(c: dict, lay: dict, key: str) -> str:
+    """Which arm holds the rod on a one-hand key of an attack, named by its shoulder and its stick-figure colour, and
+    that the other arm does not (the ledger of 2026-12-21: a wind-up was drawn in the rear arm on both providers)."""
+    import skel as K
+    f = lay["newclass"]["figures"][key]; arm = K.key_arm(c, key); s, col, wh = ARM[arm]; s2, col2, _ = ARM[K.other(arm)]
+    t = (f" WHICH ARM: the rod is in the fist of the arm that grows from the {s}-side shoulder ({wh}; the {col} arm of the stick figure): the same arm in every figure of this attack. "
+         f"The arm of the {s2}-side shoulder (the {col2} arm) {other_arm_holds(c, lay, f)}.")
+    e = K.entry(c, key)[0]; sh = 35 + float(K.spec_of(c, key).get("lean") or 0)
+    if arm == "far" and C.key_no(key) == 1 and "main" in e and float(e["main"][0]) >= sh - 6:      # a fist at or behind its own shoulder
+        t += (f" The rod fist is raised or drawn back in this figure, and it has NOT changed arms: follow it down its forearm and upper arm to the {s}-side shoulder. "
+              f"Do NOT draw the rod in the {s2}-side shoulder's arm, the rear arm, even though a rear arm is the usual one to wind up.")
+    return t
+
+
+def lead_words(c: dict, lay: dict, row: list[str]) -> str:
+    """The header sentence of a one-hand attack: the weapon arm by its shoulder, the same in every figure."""
+    import skel as K
+    arm = K.key_arm(c, row[0]); s, col, wh = ARM[arm]; s2, col2, _ = ARM[K.other(arm)]
+    return (f" THE WEAPON ARM of this attack is the arm of the {s}-side shoulder ({wh}; {col} in the stick figures), in all {COUNT[len(row)]} figures: the wind-up is made by that arm, lifting or folding back from its own shoulder, "
+            f"and the same arm strikes and follows through. The arm of the {s2}-side shoulder ({col2}) {other_arm_holds(c, lay, lay['newclass']['figures'][row[0]])} at every moment; the two arms never exchange the rod, "
+            "also where a fist is drawn back behind the head or beside the hip.")
+
+
 def second_names(lay: dict) -> tuple[str, str]:
     n = (lay["newclass"].get("second_rod") or {}).get("names") or ["orange", "blue"]
     return n[0], n[1]

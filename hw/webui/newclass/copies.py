@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import poses as P   # noqa: E402
 from send import sender  # noqa: E402
-from words import grip_words, names, place, second_names  # noqa: E402
+from words import firing, grip_words, names, place, second_names  # noqa: E402
 
 
 def bare(lay: dict, src: str, extras: list[str] | None = None) -> str:
@@ -40,6 +40,7 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
     only in the rows whose move serves the group. `hold`: how the rod is held in this copy, in place of the group's
     usual words; the rod then keeps its line, its angle and its fist whatever the group (a fix of a pose of the
     card's own: a long gun trailing from a limp arm is not raised to the shoulder)."""
+    import skel as K
     dims = C.rod_dims(); L, frac = dims[g]; figs = lay["newclass"]["figures"]
     holders = [k for k in lay["keys"] if figs[k].get("rod")]
     change = [k for k in holders if g in (figs[k].get("copies") or [])]; keep = [k for k in holders if k not in change]
@@ -55,19 +56,34 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
         which, every = f"In each of those figures", f"Every changed rod is the same length."
     else:
         scope, kept, which, every = "every green rod", "", "In every figure that holds a rod", "Every green rod in the image is the same length."
+    if g == "longgun" and not hold and not any(C.is_move_key(k) and "longgun" in C.lst(C.move_of(c, k).get("groups"), C.GROUPS) for k in change):
+        # no firing figure on this sheet (A, W, D, a stock key's fix): the long gun is carried, never shouldered
+        hold = grip_words(g, frac, carried=True) + (" The pose does not change: an arm that is raised stays raised, an open hand stays open and empty, and a hand that holds a bottle keeps it; "
+                                                    "NO second hand is put on the rod, and the rod is not lifted to the shoulder or levelled at the enemy.")
+    px = round(L * C.S); short = len(was) == 1 and L / dims[was[0]][0] < 0.6
+    much = (f" That is MUCH SHORTER than the drawn rod: in an image the size of the drawing the new rod is only about {px} pixels long from end to end, about {round(100 * L / std)} % of the standing hero's height: "
+            "measure it against the figure. Most of the old rod is erased; only a short piece on each side of the fist stays." if short else "")
     if g in ("longgun", "bow", "float", "mount", "object") and not hold:
         how = (f"{which}, the green rod is redrawn to stand for {C.group_name(c, g)}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
                "Move only the rod and, where the new hold needs it, the forearms and hands that hold it; the head, the body, the legs, the feet and the outfit do not change.")
         one = "the rod and how it is held"
     else:
         how = (f"{which}, redraw the rod along the same line, at the same angle, through the same fist, which does not move. Its new length is {ratio}about {round(100 * L / std)} % of the standing hero's height. "
-               f"{hold or grip_words(g, frac)} The cyan tip stays on the side where it already is.")
+               f"{hold or grip_words(g, frac)}{much} The cyan tip stays on the side where it already is.")
         one = "the length of the rod" if keep else "the length of every rod"
-    if g not in C.TWO_HANDS and any(figs[k]["rod"] in C.TWO_HANDS for k in change) and not hold:
-        two = [k for k in change if figs[k]["rod"] in C.TWO_HANDS]
-        how += (f" In {names(two) if len(two) < len(change) else 'these figures'} the drawing has TWO hands on the long rod. The new rod is held by ONE hand only: the REAR fist, the one nearer the rod's butt end. "
-                "That is the hero's weapon hand, the same hand that holds the rod in READY and in every other figure; it stays closed round the rod exactly where it is. "
-                "The FRONT hand, the support hand nearer the tip, lets go and stays where it is as an empty closed fist. The rod is NEVER moved into the front hand, and the two hands do not swap.")
+    same = "The rod stays in exactly the same hand or hands in each figure."
+    held2 = lambda k: figs[k]["rod"] in C.TWO_HANDS and (figs[k]["rod"] != "longgun" or firing(c, k))      # noqa: E731  (a carried long gun is in one hand)
+    if g not in C.TWO_HANDS and any(held2(k) for k in change) and not hold:
+        # the weapon hand of a two-hand row is the hand of READY's arm: the lead (far) arm's is the FRONT fist, the support
+        # hand nearer the tip; a near-arm class's is the REAR fist (the ledger's limb trace, 2026-12-21)
+        two = [k for k in change if held2(k)]; far = K.main_arm(c) == "far"
+        keepf, gof = ("FRONT", "REAR") if far else ("REAR", "FRONT")
+        ends = {"FRONT": "the one nearer the cyan tip", "REAR": "the one nearer the rod's butt end"}
+        how += (f" In {names(two) if len(two) < len(change) else 'these figures'} the drawing has TWO hands on the long rod. The new rod is held by ONE hand only: the {keepf} fist, {ends[keepf]}. "
+                f"That is the hand of the hero's weapon arm, the {'LEFT' if far else 'RIGHT'}-side shoulder's arm, the arm that holds the rod in this attack's one-hand form; it stays closed round the rod exactly where it is, "
+                f"and the short rod runs through it. The {gof} hand, {ends[gof]}, lets go and stays where it is as an empty closed fist. The rod is NEVER moved into the {gof.lower()} hand, and the two hands do not swap. "
+                f"This sentence settles which fist keeps the rod: do not ask.")
+        same = ("In every other figure the rod stays in exactly the same hand." if len(two) < len(change) or keep else "")
     second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
     note = (c.get("copy_notes") or {}).get(g); note = f"\n\n{note.rstrip('.')}." if note else ""
     return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
@@ -78,7 +94,7 @@ Where the new rod is shorter, fill in what the old rod covered (the body, the cl
 
 A rod lying on the ground (not held) changes to the same new length about its middle, along the same line, with NO hand or fist drawn on it. A figure that holds no rod stays without one.
 
-The rod stays in exactly the same hand or hands in each figure. The fingers stay drawn OVER the rod, so the rod passes through the fist and shows on both sides of it. Do not move it to the other hand, do not bend it.{note}
+{same} The fingers stay drawn OVER the rod, so the rod passes through the fist and shows on both sides of it. Do not move it to the other hand, do not bend it.{note}
 
 Change nothing else, pixel for pixel: the same figures in the same places and at the same size, the same poses, the same colours, the same flat pure magenta (#FF00FF) background, no text or lines. Output the image at the same size as the drawing.
 """

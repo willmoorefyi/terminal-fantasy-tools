@@ -27,12 +27,18 @@ BODY = {
  "ITEM": "standing, a small potion bottle, RED and full, held up in the free hand; the rod held down in the other hand",
  "EVADE": "dodging back to the right, one foot lifted, the free arm raised to balance",
 }
-# CAST, CHANT_B and ITEM where the classic model moves its weapon to the other hand (skel.swapped): the new class keeps
-# it in READY's hand and the other arm makes the gesture
+# CAST, CHANT_B and ITEM where the classic model moves its weapon to the other hand (skel.swapped): the guide shows a
+# stand-in with the rod in a fist, and the words ask only for that fist on the rod, the other arm's gesture and two arms
+# (ACCEPTANCE.md N1: which hand it is against READY's is not a defect; D2, D3: an unheld rod and a third hand are)
+_KEEP = ("Image 2 shows a stand-in figure in this place, with the rod in a fist. Keep that fist and its rod as image 2 shows them: the {side}-side fist CLOSED round the rod, "
+         "at that place and that angle; the rod is held, never loose, never leaning on the body and never on the ground. The OTHER arm, the arm of the {other}-side shoulder, makes the gesture: ")
+_KEEP_WORDS = ("The {side}-side fist is CLOSED round the rod, held low in front of the hip; "
+               "the rod is held, never loose, never leaning on the body and never on the ground. The OTHER arm, the arm of the {other}-side shoulder, makes the gesture: ")
+_TWO = " Exactly two arms: the {side}-side arm ends in the fist on the rod, the {other}-side arm in {hand}; there is no third hand"
 KEEP_HAND = {
- "CAST": "standing, casting: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low in front of the hip as it is carried in READY; the OTHER arm, the {other}-side arm, is the one raised high, its hand OPEN with the fingers spread, calling down magic. The raised hand is empty: the rod is never in it, and never at the rear hip",
- "CHANT_B": "standing, casting: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low beside the front hip; the OTHER hand, the {other}-side hand, is pushed out toward the left at chest height above the rod hand, palm OPEN, as if releasing a spell. The open hand is empty",
- "ITEM": "standing: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low in front of the hip; the OTHER hand, the {other}-side hand, holds a small potion bottle, RED and full, up at head height",
+ "CAST": "standing, casting. " + _KEEP + "it is raised high above the head, its hand OPEN with the fingers spread, calling down magic, and EMPTY. The body stands a little taller than in READY, the head lifted." + _TWO.replace("{hand}", "the open raised hand"),
+ "CHANT_B": "standing, casting. " + _KEEP + "it is pushed out toward the left at chest height, above the rod fist, its palm OPEN, as if releasing a spell, and EMPTY. The body stands upright." + _TWO.replace("{hand}", "the open hand"),
+ "ITEM": "standing. " + _KEEP + "it is lifted to head height and holds a small potion bottle, RED and full. The body stands upright, the eyes on the bottle." + _TWO.replace("{hand}", "the hand that holds the bottle"),
 }
 
 
@@ -41,7 +47,9 @@ def keep_hand(c: dict, f: dict, key: str):
     if not f.get("keep_hand") or key not in KEEP_HAND:
         return None
     side = c.get("rod_hand") if c.get("rod_hand") in ("LEFT", "RIGHT") else "LEFT"
-    return KEEP_HAND[key].format(side=side, other="RIGHT" if side == "LEFT" else "LEFT")
+    side = f.get("hand") if f.get("hand") in ("LEFT", "RIGHT") else side
+    text = KEEP_HAND[key] if f.get("stand_in") else KEEP_HAND[key].replace(_KEEP, _KEEP_WORDS)      # (no stand-in in the guide: in words)
+    return text.format(side=side, other="RIGHT" if side == "LEFT" else "LEFT")
 
 
 WALK_NAMES = {"WALK_A": "CONTACT 1", "WALK_B": "PASS 1", "WALK_C": "CONTACT 2", "WALK_D": "PASS 2"}

@@ -286,4 +286,7 @@ if __name__ == "__main__":
     else:
         raise SystemExit(__doc__)
     print("RESULT", "PASS" if ok else "FAIL")
+    print("Before rejecting a render on these lines, read " + os.path.join(os.path.dirname(os.path.abspath(__file__)), "ACCEPTANCE.md")
+          + ": the weapon in another hand than READY's on a separate pose (CAST, CHANT_B, ITEM, an attack, victory), a mirrored figure, sizes and rod lengths are NOT defects; "
+          "a hand change inside one move or the walk, a rod in no fist and a third hand ARE.")
     sys.exit(0 if ok else 1)

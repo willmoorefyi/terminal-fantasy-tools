@@ -74,6 +74,9 @@ key_pose:          # the stock pose of each non-attack key
   ITEM: item
   EVADE: evade
 # the sequences in which the main-weapon arm may not change (each move adds READY and its keys)
+# the sequences whose figures must keep the rod on one arm in a render (ACCEPTANCE.md D1), with each move's own keys;
+# the other sequences below only group the previews and the card's arm fields (N1: a separate pose may use the other hand)
+one_arm: [walk, victory]
 sequences:
   stand: [READY, READY_GAUGE, DEFEND, KNEEL]
   walk: [WALK_A, WALK_B, WALK_C, WALK_D]

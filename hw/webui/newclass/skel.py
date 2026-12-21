@@ -165,13 +165,13 @@ def spec_of(c: dict, key: str) -> dict:
     return spec
 
 
-KEEP_KEYS = ("CAST", "CHANT_B", "ITEM")      # the weapon stays in READY's hand; the other arm makes the gesture
+KEEP_KEYS = ("CAST", "CHANT_B", "ITEM")      # the guide shows a stand-in with the rod in a fist; the other arm makes the gesture
 
 
 def swapped(c: dict, model: str, key: str) -> bool:
     """The classic model moves its weapon to the other hand on this key (CAST, CHANT_B, ITEM) than on READY: the new
-    class does not (the hand audit, 2026-12-21). The guide then shows the figure without a rod, the prompt keeps the
-    rod in READY's hand in words, and the skeleton is the stock pose, not the model's grip."""
+    class does not (the hand audit, 2026-12-21). The guide then shows the model's READY figure as a stand-in (the rod in
+    READY's fist), the prompt changes only the other arm, and the skeleton is the stock pose fitted to READY's grip."""
     if key not in KEEP_KEYS or key in (c.get("pose_overrides") or {}) or c.get("base_group") in C.NO_FIST:
         return False
     try:
@@ -197,7 +197,7 @@ def model_of(card: dict, cls: str, key: str) -> tuple[str, str] | None:
     bc = card["classes"][card["pair"]]
     own = c["role"] != "promoted" or key in (c.get("own_pose") or [])
     model = (c if own else bc)["model"]
-    return None if swapped(c, model, key) else (model, key)
+    return (model, "READY" if swapped(c, model, key) else key)      # a swapped key: READY's figure and grip stand in (guide.cellfig)
 
 
 def fitted(sk: dict, model: str, src: str, group: str | None) -> dict:

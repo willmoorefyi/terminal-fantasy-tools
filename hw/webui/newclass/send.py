@@ -1,7 +1,8 @@
 """The playwright senders (browser_run_code_unsafe): paste the images, send the text, wait for the image, save every
 variant as ~/Downloads/cgimg_<N>.png (cg_classes.SEND + mkjob.py's wait and save). With `--via gemini` (prompt.py,
 fix.py) the same senders are written for the Gemini web UI as js/<name>.gem.js beside the ChatGPT ones; they save
-~/Downloads/gmimg_<k>.png and return {stop: true, msg} on a quota or limit message."""
+~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message.
+What to accept or reject in the image a sender brings back: ACCEPTANCE.md, beside this script."""
 from __future__ import annotations
 
 import base64

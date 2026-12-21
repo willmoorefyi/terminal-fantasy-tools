@@ -25,6 +25,10 @@ this, and a contact key (WALK_A, WALK_C) is described as the opposite step of th
 A sheet whose accepted files carry another name (the card's `live: {C: C7}`) is read under that name.
 --attach --only bare | rod_<group> [--redo <s>]: one copy of the accepted fix drawing made again in its own chat;
 only that prompt and sender are written (PROMPT_<tag>_<copy>-<s>.md, js/<tag>_<copy>-<s>.js, out/<tag>-<copy>-<s>.png).
+--reason "<words>": why the figure is wrong, in a sentence. ACCEPTANCE.md (beside this script) is the authority for
+what is a defect. A fix of separate poses only (CAST, CHANT, CHANT_B, ITEM, VICTORY, VICTORY_B) whose stated reason
+(--reason and the card's `corrections` for those keys) is only that the weapon is in another hand than in READY is
+REFUSED: that is not a defect (rule N1; first ruling 2026-12-16, restated 2026-12-21). --force overrides.
 --via gemini: the senders are written for the Gemini web UI as js/<tag>_draw.gem.js etc. (prompt.py, send.py).
 The drawing also attaches sticks_<tag>.png, the stick-figure diagram of its figures (skeleton.py), as image 4.
 --attach: the copy senders open a new chat with out/<tag>.png pasted. An accepted fix drawing (out/<tag>.png) is not
@@ -34,6 +38,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 
 from PIL import Image
@@ -76,14 +81,14 @@ def compose(cls: str, sheet: str, keys: list[str], sfx: str | None = None, drawn
     if sr:
         lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
     for key, x in zip(keys, xs):
-        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); keep = K.swapped(c, c["model"], key); own = key in over or key in ("WALK_A", "WALK_C") or keep
-        slot, info = G.from_cell(c["model"], src, key, None if own else group, dims, note, seeded and not own)
+        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); keep = K.swapped(c, c["model"], key); own = key in over or key in ("WALK_A", "WALK_C")
+        slot, info = G.from_cell(c["model"], "READY" if keep else src, key, None if own else group, dims, note, keep or (seeded and not own))
+        if keep and not own:                          # READY's figure stands in, its rod in READY's fist (guide.cellfig)
+            info.update({"keep_hand": True, "stand_in": "READY"}); info.setdefault("hand", c.get("rod_hand", "LEFT"))
         wf = whole["newclass"]["figures"].get(key, {})
         if own and group:                 # the card's own pose: no rod in the guide, the prompt places it in words
             info.update({"rod": group, "guide_rod": False, "rod_px": round(dims[group][0] * C.S, 1), "grip": whole["grips"].get(key, "front")})
-            if keep:                                      # the rod stays in READY's hand, whatever the sheet's layout asked
-                info["hand"] = c.get("rod_hand", "LEFT"); info["keep_hand"] = True
-            elif wf.get("hand"):
+            if wf.get("hand"):
                 info["hand"] = wf["hand"]
         im.alpha_composite(slot, (x, y))
         lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + C.SLOT - 6, y + C.SLOT - 6]
@@ -100,9 +105,28 @@ def compose(cls: str, sheet: str, keys: list[str], sfx: str | None = None, drawn
     return im, lay, note
 
 
+POSE_KEYS = ("CAST", "CHANT", "CHANT_B", "ITEM", "VICTORY", "VICTORY_B")
+_SWAP = re.compile(r"other (hand|arm|fist)|chang\w* (hands|arms)|swap|(hand|arm|fist|side) as (in )?READY|as in READY|READY's (hand|arm|fist)|than in READY", re.I)
+_REAL = re.compile(r"no fist|no hand|in no|unheld|not held|floats|loose|lean|third|three (hands|arms)|two arms from|extra|missing|both rods|second rod|only one rod|bent|face|feet|foot|shoulder(ed|ing)", re.I)
+RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ACCEPTANCE.md")
+
+
+def swap_only(keys: list[str], reasons: list[str]) -> bool:
+    """A fix of separate poses whose only stated reason is a hand that differs from READY's (ACCEPTANCE.md N1)."""
+    text = " ".join(r for r in reasons if r)
+    return all(k in POSE_KEYS for k in keys) and bool(_SWAP.search(text)) and not _REAL.search(text)
+
+
 def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bool = False, sfx: str | None = None,
-          drawn: bool = False, only: str | None = None, redo: str | None = None) -> bool:
+          drawn: bool = False, only: str | None = None, redo: str | None = None, reason: str | None = None) -> bool:
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); name = tag(sheet, keys, sfx)
+    if not only and swap_only(keys, [reason or ""] + [(c.get("corrections") or {}).get(k, "") for k in keys]):
+        why = (f"{cls} {name}: the only stated reason for this fix is that the weapon is in another hand than in READY. That is NOT a defect between READY and a separate pose "
+               f"(CAST, CHANT, CHANT_B, ITEM, victory): rule N1 of {RULES} (first ruling 2026-12-16, restated 2026-12-21). Do not spend a render on it.")
+        if not force:
+            raise SystemExit("REFUSED " + why + " If the figure has a real defect (a rod in no fist, a third hand), say so with --reason; --force overrides.")
+        print("WARNING (--force) " + why)
+    print(f"  what is and is not a defect: {RULES}")
     drawn = drawn or sheet == "W"
     if not C.classes()[cls].get("copyOf"):
         raise SystemExit(f"{cls} is a classic class: its pack is not written by this tool")
@@ -168,4 +192,4 @@ if __name__ == "__main__":
     if not 3 <= len(pos) <= 4 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo"), opt.get("--reason")) else 1)

@@ -180,18 +180,18 @@ classes:
       k3: 'the release: the bow arm still straight out with the rod upright; the string hand is open behind the ear, the fingers spread, its elbow still high; the chest open, the body quite still. The rod stays in the same fist. Keep the whole figure, both arms and the rod inside its own third of the image.'
     - id: thrust
       skeleton:
-      - {pose: defend, main: [44, 50], other: [26, 38], rod: 0}
+      - {pose: defend, main: [28, 50], other: [50, 50], rod: 0}
       - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
-      - {pose: defend, lean: 2, main: [46, 50], other: [26, 38], rod: 0}
+      - {pose: defend, lean: 2, main: [30, 50], other: [52, 50], rod: 0}
       families: [spear]
       path: lunge
       place: held
       groups: [pole]
       guide_from: thrust
       hands: one
-      k1: a low wide stance, the rod drawn back level at hip height, its fist beside the rear hip, the cyan tip pointing at the enemy; the free hand open in front of the chest for balance. The rod stays in the same fist.
+      k1: 'a low wide stance: the rod is held level at hip height by the rod arm, its fist in FRONT of the front hip, on the enemy side of the body, the butt end of the rod reaching back past the body and the cyan tip pointing at the enemy; the free hand is NOT in front: it is a closed empty fist at the rear hip, on its own side. The rod stays in the same fist in every figure of this attack'
       k2: 'a long step onto the bent front knee and a straight thrust at chest height, made by the rod arm: the rod arm stretched forward, the rod level, its cyan tip farthest left; the free hand drawn back to its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
-      k3: the rod pulled straight back along the same line to the hip, still level, the weight back on the rear leg, the free hand open in front of the chest again. The rod stays in the same fist.
+      k3: 'the rod pulled straight back along the same line, still level, its fist in FRONT of the front hip again, on the enemy side of the body; the weight back on the rear leg, the free hand a closed empty fist at the rear hip. The rod stays in the same fist'
     fallback: draw_cut
     fallback_group: sword
     rod_hand: LEFT
