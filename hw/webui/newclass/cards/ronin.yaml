@@ -65,9 +65,18 @@ classes:
     families: [katana, great_sword]
     groups: [sword, heavy]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [34, 50], other: [41, 52], rod: 200}
+      READY_GAUGE: {main: [32, 50], other: [39, 52], rod: 200}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: draw_cut
+      skeleton:
+      - {pose: defend, main: [32, 54], other: [39, 56], rod: 200}
+      - {pose: atk_hit, main: [9, 32], other: [40, 52], rod: 0}
+      - {pose: atk_follow, drop: 6, main: [22, 58], other: [42, 54], rod: 315}
       families: [katana, great_sword]
       path: dash
       place: held
@@ -135,9 +144,18 @@ classes:
     families: [katana, great_sword, bow, spear]
     groups: [sword, heavy, bow, pole]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [34, 50], other: [41, 52], rod: 200}
+      READY_GAUGE: {main: [32, 50], other: [39, 52], rod: 200}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: draw_cut
+      skeleton:
+      - {pose: defend, main: [32, 54], other: [39, 56], rod: 200}
+      - {pose: atk_hit, main: [9, 32], other: [40, 52], rod: 0}
+      - {pose: atk_follow, drop: 6, main: [22, 58], other: [42, 54], rod: 315}
       families: [katana, great_sword]
       path: dash
       place: held
@@ -148,6 +166,10 @@ classes:
       k2: 'the draw and the cut in one movement, made by the rod arm only: the rod arm is swept out from the hip, forward and up, to its full reach at shoulder height, the rod level with its cyan tip toward the enemy; the free hand stays on the scabbard at the hip; the front knee is bent deep, the rear leg stretched back. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the cut held still: the rod arm has swung through and stays on its own side of the body, its fist low beside the front knee, the rod pointing down and forward; the body low over the front knee, the head up, the free hand still on the scabbard at the hip. The rod stays in the same fist.'
     - id: overhead_draw
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [30, 8], other: [36, 10], rod: 90}
+      - {pose: ready, lean: 0, drop: 0, main: [13, 30], other: [46, 24], rod: 90}
+      - {pose: ready, lean: 0, drop: 0, main: [13, 30], other: [50, 22], rod: 90}
       families: [bow]
       path: place
       place: held
@@ -157,6 +179,10 @@ classes:
       k2: 'the arms lowered into the full draw: the bow arm straight out toward the enemy at shoulder height with the rod upright, the string hand drawn back past the cheek to the ear, its elbow high and level behind it; the back straight, the feet still wide apart. The rod stays in the same fist.'
       k3: 'the release: the bow arm still straight out with the rod upright; the string hand is open behind the ear, the fingers spread, its elbow still high; the chest open, the body quite still. The rod stays in the same fist. Keep the whole figure, both arms and the rod inside its own third of the image.'
     - id: thrust
+      skeleton:
+      - {pose: defend, main: [44, 50], other: [26, 38], rod: 0}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
+      - {pose: defend, lean: 2, main: [46, 50], other: [26, 38], rod: 0}
       families: [spear]
       path: lunge
       place: held
