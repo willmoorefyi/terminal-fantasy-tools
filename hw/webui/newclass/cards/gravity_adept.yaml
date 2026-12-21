@@ -109,6 +109,8 @@ classes:
     sheet_notes:
       D:
       - 'THE HOVERING ROD on OFFHAND, CHANT B and ITEM is in front of the hero at chest height, on the enemy side (to the LEFT of the body), the whole rod in view. An earlier drawing put it low behind the hero''s back: it is never behind the back, never to the RIGHT of the body and never below the waist.'
+    live:
+      D: D2
     pose_overrides:
       READY: battle stance, knees bent, weight forward, eyes on the enemy to the left; both open hands are held forward at chest height and the rod hovers upright just ahead of them
       CAST: standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand is open at the waist, palm up, and the rod hovers upright just above that palm

@@ -134,6 +134,8 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): in the hood''s shadow, brown skin (#9E623E, shade #75462E), with the eyes drawn as they are there. An earlier drawing of this sheet left a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the pelt #DFAA70, #C38F5C, shade #A77B54 with spots #75462E; the skin #C38F5C, #9E623E, shade #75462E; the trousers #4C3730, shade #332729 (dark leather brown, never olive or green). Do not lighten any part.'
+    live:
+      C: C2
     pose_overrides: {}
   summoner:
     role: promoted
