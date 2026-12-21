@@ -65,11 +65,18 @@ classes:
     families: [rapier, knife, whip]
     groups: [fencing, knife, nunchaku]
     base_group: fencing
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: lunge
+      skeleton:
+      - {pose: ready, main: [20, 34], other: [54, 10], rod: 0}
+      - {pose: atk_hit, drop: 6, main: [8, 34], other: [60, 52], rod: 0}
+      - {pose: ready, main: [24, 34], other: [54, 10], rod: 0}
       families: [rapier, knife]
       path: lunge
       place: held
@@ -79,6 +86,10 @@ classes:
       k2: 'the full lunge, made by the rod arm: a long step onto the deeply bent front knee, the rear leg straight, the rod arm straight out at shoulder height, the rod level with its cyan tip farthest left; the free arm thrown straight back and down behind, in line with the rear leg, its hand open. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the recovery: the front foot pulled back, the knees bent again, the rod fist drawn back to the chest, the rod level and pointing at the enemy; the free arm bent up behind again, its open hand above the head. The rod stays in the same fist.'
     - id: lash
+      skeleton:
+      - {pose: atk_wind, main: [34, 18], other: [14, 32], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [50, 50], rod: 0}
+      - {pose: atk_follow, main: [22, 58], other: [54, 46], rod: 315}
       families: [whip]
       path: lunge
       place: held
@@ -138,11 +149,18 @@ classes:
     families: [rapier, knife, whip, pistol]
     groups: [fencing, knife, nunchaku]
     base_group: fencing
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: feint_lunge
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [18, 18], other: [54, 14], rod: 20}
+      - {pose: atk_hit, drop: 6, main: [8, 44], other: [60, 54], rod: 0}
+      - {pose: victory_b, main: [26, 48], other: [48, 50], rod: 45}
       families: [rapier, knife]
       path: lunge
       place: held
@@ -152,6 +170,10 @@ classes:
       k2: 'the true lunge, low: the rod driven straight forward at belly height by the rod arm, the arm straight and the rod level, a long step onto the deeply bent front knee, the rear leg straight; the free arm thrown back and down behind, its hand open; the cape lifted behind, close to the body. The rod stays in the same fist. Keep the whole figure, the reaching arm, the rod and the cape inside its own third of the image.'
       k3: 'the recovery: standing tall, the front foot drawn back, the rod fist at the front hip with the rod pointing forward and up, the free hand closed on the rear hip, the chin raised, the cape settling behind. The rod stays in the same fist.'
     - id: lash
+      skeleton:
+      - {pose: atk_wind, main: [34, 18], other: [14, 32], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [50, 50], rod: 0}
+      - {pose: atk_follow, main: [22, 58], other: [54, 46], rod: 315}
       families: [whip]
       path: lunge
       place: held
@@ -161,6 +183,10 @@ classes:
       k2: the rod arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the front knee bent; the free hand swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.
       k3: 'the rod arm has followed through and stays on its own side of the body: its fist low beside the front knee, the rod pointing down and forward; the shoulders turned toward the enemy, the free hand out behind for balance. The rod stays in the same fist.'
     - id: side_shot
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [29, 26], other: [46, 50], rod: 90}
+      - {pose: ready, lean: 0, drop: 0, main: [13, 30], other: [46, 50], rod: 0}
+      - {pose: ready, lean: 2, drop: 0, main: [18, 22], other: [46, 50], rod: 45}
       families: [pistol]
       path: place
       place: held
