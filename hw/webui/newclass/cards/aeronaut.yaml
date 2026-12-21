@@ -65,9 +65,16 @@ classes:
     families: [sword, knife, pistol, gun]
     groups: [sword, knife, longgun]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: swoop_cut
+      skeleton:
+      - {pose: atk_wind, lean: -3, air: 8, main: [32, 10], other: [16, 30], foot_f: [30, 62], foot_n: [46, 64], rod: 135}
+      - {pose: atk_hit, air: 3, main: [10, 34], other: [50, 48], foot_f: [22, 76], foot_n: [50, 68], rod: 0}
+      - {pose: atk_follow, drop: 8, main: [20, 58], other: [56, 46], rod: 315}
       families: [sword, knife]
       path: leap
       place: held
@@ -77,6 +84,10 @@ classes:
       k2: 'swooping down, the front foot reaching for the ground: the rod arm swung forward and down in a long arc to chest height, the rod level with its cyan tip toward the enemy; the free arm swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'landed in a crouch on the bent front leg: the rod arm has swung through and stays on its own side of the body, its fist low beside the front knee, the rod pointing down and forward; the free hand out behind for balance, the head up. The rod stays in the same fist.'
     - id: fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [29, 26], other: [46, 50], foot_f: [26, 76], foot_n: [52, 76], rod: 90}
+      - {pose: ready, lean: 0, drop: 0, main: [13, 30], other: [46, 50], foot_f: [26, 76], foot_n: [52, 76], rod: 0}
+      - {pose: ready, lean: 2, drop: 0, main: [18, 22], other: [46, 50], foot_f: [26, 76], foot_n: [52, 76], rod: 45}
       families: [pistol, gun]
       path: place
       place: held
@@ -138,9 +149,22 @@ classes:
     families: [sword, knife, pistol, gun]
     groups: [sword, knife, longgun]
     base_group: sword
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [22, 42], other: [48, 50], rod: 45, rod2: 330}
+      VICTORY: {main: [22, 12], other: [48, 50], rod: 90, rod2: 315}
+      KNEEL: {main: [32, 64], other: [50, 64], rod: 185, rod2: 185}
+      READY_GAUGE: {main: [20, 28], other: [48, 42], rod: 60, rod2: 0}
+      VICTORY_B: {main: [22, 44], other: [54, 44], rod: 70, rod2: 110}
+      DEFEND: {main: [22, 40], other: [48, 40], rod: 100, rod2: 80}
+      EVADE: {main: [24, 40], other: [56, 34], rod: 45, rod2: 135}
     regroup: {}
     moves:
     - id: swoop_cut
+      skeleton:
+      - {pose: atk_wind, lean: -3, air: 8, main: [32, 10], other: [16, 30], foot_f: [30, 62], foot_n: [46, 64], rod: 135}
+      - {pose: atk_hit, air: 3, main: [10, 34], other: [50, 48], foot_f: [22, 76], foot_n: [50, 68], rod: 0}
+      - {pose: atk_follow, drop: 8, main: [20, 58], other: [56, 46], rod: 315}
       families: [knife]
       path: leap
       place: held
@@ -150,6 +174,10 @@ classes:
       k2: 'swooping down, the front foot reaching for the ground: the rod arm swung forward and down in a long arc to chest height, the rod level with its cyan tip toward the enemy; the free arm swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'landed in a crouch on the bent front leg: the rod arm has swung through and stays on its own side of the body, its fist low beside the front knee, the rod pointing down and forward; the free hand out behind for balance, the head up. The rod stays in the same fist.'
     - id: point_fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [28, 26], other: [46, 50], rod: 60, rod2: 330}
+      - {pose: ready, lean: 0, drop: 0, main: [13, 29], other: [22, 37], rod: 0, rod2: 0}
+      - {pose: ready, lean: 3, drop: 0, main: [16, 29], other: [28, 30], rod: 0, rod2: 45}
       families: [sword, pistol]
       path: place
       place: dual
@@ -160,6 +188,10 @@ classes:
       k2: the green-rod arm is stretched straight out toward the enemy at shoulder height, the green rod level and pointing at the enemy; the yellow-rod arm is raised from its own shoulder and stretched out toward the enemy at chest height, just below the green-rod arm, the yellow rod level with its blue tip toward the enemy; the two arms are one above the other and do not cross; the body side-on, the head up. Each rod stays in its own fist. Keep the whole figure, both arms, both rods and the wings inside its own third of the image.
       k3: 'the recoil, made by the yellow-rod arm only: its forearm is kicked up from the elbow so that the yellow rod points up and forward; the green-rod arm has not moved: it is still stretched out toward the enemy, the green rod level; the body rocked back a little onto the rear foot. Each rod is still in the fist that held it in the first figure.'
     - id: flourish_fire
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [24, 38], other: [24, 27], rod: 90}
+      - {pose: ready, lean: -3, drop: 1, main: [27, 31], other: [16, 32], rod: 0}
+      - {pose: ready, lean: 4, drop: 0, main: [33, 29], other: [23, 24], rod: 30}
       families: [gun]
       path: place
       place: held
