@@ -65,12 +65,19 @@ classes:
     families: [fan, knife, whip, chakram]
     groups: [knife, nunchaku]
     base_group: knife
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       knife: a short weapon held in one hand (a folded FAN, a KNIFE or a throwing ring)
       nunchaku: the short HANDLE of a ribbon whip (my game draws the ribbon)
     moves:
     - id: pirouette
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [42, 28], other: [20, 34], foot_n: [50, 66], foot_f: [32, 76], rod: 135}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [44, 6], rod: 0}
+      - {pose: ready, lean: 0, drop: 1, main: [30, 50], other: [14, 34], rod: 215}
       families: [fan, knife]
       path: dash
       place: held
@@ -80,6 +87,10 @@ classes:
       k2: 'the turn opens toward the enemy: the rod arm sweeps out level at shoulder height, nearly straight, the rod level with its cyan tip toward the enemy; the free arm is curved overhead; the weight on the front foot, the rear leg stretched behind with its toe on the ground. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the turn finished: both feet down, the knees soft; the rod fist is low beside the front hip on its own side, the rod pointing down and back, trailing; the rod arm does not cross the body; the free arm is held out toward the enemy with its hand open, the head turned to the enemy. The rod stays in the same fist'
     - id: ribbon_lash
+      skeleton:
+      - {pose: atk_wind, main: [36, 8], other: [18, 34], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [54, 46], foot_n: [56, 68], rod: 0}
+      - {pose: atk_follow, drop: 6, main: [22, 60], other: [56, 44], rod: 315}
       families: [whip]
       path: lunge
       place: held
@@ -89,6 +100,10 @@ classes:
       k2: 'a step onto the front foot and the rod arm snaps forward from its own shoulder: the rod fist out in front at shoulder height, the rod level and pointing at the enemy; the free arm swept back on its own side, the rear foot lifted behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the arm follows through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the body bowed over the front leg, the free arm out behind. The rod stays in the same fist'
     - id: throw
+      skeleton:
+      - {pose: atk_wind, main: [34, 34], other: [14, 30], rod: 180}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [46, 6], foot_n: [54, 68], rod: none}
       families: [chakram]
       path: place
       place: held
@@ -150,12 +165,23 @@ classes:
     families: [fan, knife, sword, whip, chakram]
     groups: [knife, nunchaku, sword]
     base_group: knife
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
+      VICTORY_B: {main: [22, 44], other: [54, 44], rod: 70, rod2: 110}
+      DEFEND: {main: [22, 40], other: [48, 40], rod: 100, rod2: 80}
     regroup: {}
     group_names:
       knife: a short weapon held in one hand (a folded FAN, a KNIFE or a throwing ring)
       nunchaku: the short HANDLE of a ribbon whip (my game draws the ribbon)
     moves:
     - id: double_spin
+      skeleton:
+      - {pose: ready, lean: 2, drop: 4, main: [26, 36], other: [56, 36], rod: 135, rod2: 135}
+      - {pose: atk_hit, main: [10, 36], other: [56, 36], rod: 0, rod2: 135}
+      - {pose: ready, lean: 0, drop: 0, main: [28, 52], other: [50, 20], foot_n: [50, 66], rod: 300, rod2: 135}
+      - {pose: atk_hit, main: [26, 54], other: [16, 38], rod: 300, rod2: 0}
+      - {pose: ready, main: [28, 52], other: [50, 52], rod: 300, rod2: 240}
       families: [fan, knife, sword]
       path: dash
       place: dual
@@ -168,6 +194,10 @@ classes:
       - 'the second cut, made by the red-rod arm only: both feet down, the chest toward the enemy, the red rod swept forward at chest height, level, its tip toward the enemy; the green-rod arm has not moved: it is low on its own side, its rod pointing down and outward. Each rod stays in its own fist. Each shoulder carries exactly one arm, and no arm crosses behind the torso to the other side. Keep the whole figure and both rods inside its own third of the image'
       - 'the finish: a poised stance with the knees soft, both arms lowered, each fist beside its own hip, both rods pointing down and outward, the head up and the eyes on the enemy, the cape settling. Each rod is still in the fist that held it in the first figure'
     - id: ribbon_lash
+      skeleton:
+      - {pose: atk_wind, main: [36, 8], other: [18, 34], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [54, 46], foot_n: [56, 68], rod: 0}
+      - {pose: atk_follow, drop: 6, main: [22, 60], other: [56, 44], rod: 315}
       families: [whip]
       path: lunge
       place: held
@@ -177,6 +207,10 @@ classes:
       k2: 'a step onto the front foot and the rod arm snaps forward from its own shoulder: the rod fist out in front at shoulder height, the rod level and pointing at the enemy; the free arm swept back on its own side, the rear foot lifted behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the arm follows through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the body bowed over the front leg, the free arm out behind. The rod stays in the same fist'
     - id: throw
+      skeleton:
+      - {pose: atk_wind, main: [34, 34], other: [14, 30], rod: 180}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [46, 6], foot_n: [54, 68], rod: none}
       families: [chakram]
       path: place
       place: held
