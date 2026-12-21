@@ -4,7 +4,7 @@ The guide is the 1536 x 1024 magenta canvas of the w1..w4 sheets: one row per we
 (cropped from its tracked sheet render, cyan grip dot included) in each row's box, the label right of the box. The
 label may name its own reference shape and a scale (SILVER AXE=axe*1.5: the axe drawn 1.5x, for a shape cut at
 scale 1). A reference `disc:<n>` is a plain ring n art px across with the grip dot on its right rim, for a family
-with no drawn shape yet. The layout is the format `weapon_cut.py record` reads (weapon_shapes.yaml `sheets.<id>.layout`).
+with no drawn shape yet; `box:<w>x<h>:<gx>,<gy>` a plain block with the dot at (gx, gy). The layout is the format `weapon_cut.py record` reads (weapon_shapes.yaml `sheets.<id>.layout`).
 """
 import json, os, sys
 from pathlib import Path
@@ -32,6 +32,14 @@ def main(sheet, ref, labels, out):
             dd.ellipse([4 * g, 4 * g, (n - 4) * g - 1, (n - 4) * g - 1], fill=(255, 0, 255))
             dd.rectangle([(n - 3) * g, (n // 2 - 1) * g, (n - 1) * g - 1, (n // 2 + 1) * g - 1], fill=(0, 255, 255))
             return crop, n, g
+        if name.startswith("box:"):                  # box:<w>x<h>:<gx>,<gy>: a plain block w x h art px, the grip dot's
+            size, at = name[4:].split(":")           # top-left art px at (gx, gy) (the bow, the crossbow, the guns)
+            (w, h), (gx, gy), g = (int(v) for v in size.split("x")), (int(v) for v in at.split(",")), 8
+            crop = Image.new("RGB", (w * g, h * g), (0, 0, 0))
+            dd = ImageDraw.Draw(crop)
+            dd.rectangle([g, g, (w - 1) * g - 1, (h - 1) * g - 1], fill=(150, 150, 160))
+            dd.rectangle([gx * g, gy * g, (gx + 2) * g - 1, (gy + 2) * g - 1], fill=(0, 255, 255))
+            return crop, w, g
         r = d["shapes"][name]
         lay = d["sheets"][r["sheet"]]["layout"]
         crop = Image.open(GEN / d["sheets"][r["sheet"]]["file"]).convert("RGB").crop(lay["boxes"][r["box"]])
@@ -61,4 +69,4 @@ def main(sheet, ref, labels, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3].split(","), sys.argv[4])
+    main(sys.argv[1], sys.argv[2], sys.argv[3].split(";" if ";" in sys.argv[3] else ","), sys.argv[4])
