@@ -93,7 +93,7 @@ classes:
     rod_notes:
     - 'No rune, sign, line of light, glow or spark is drawn in the air or on the rod in any figure: the rod''s tip only moves. My game draws every effect.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The shield is always on the other arm, the free arm: where a figure speaks of the free arm or the free hand, it is the shield arm and its hand. The rod never changes hands, inside a row or between rows. The rod and the shield never swap arms.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The shield is on the other arm, the free arm: where a figure speaks of the free arm or the free hand, it is the shield arm and its hand. The rod never changes hands inside a row (one attack, one sequence), and the rod and the shield never swap arms inside a row.'
     age: a young adult of about twenty, sturdy and athletic, clean-shaven
     outfit:
     - 'Head: short, tousled ash-blond hair (#E4BD8D, #C59D75, shade #A68060), bare-headed; a clean-shaven young face with blue eyes (#238AD3), skin #F5D9AE, #E4BD8D, shade #C59D75.'
@@ -184,7 +184,7 @@ classes:
     rod_notes:
     - 'No rune, sign, line of light, glow or spark is drawn in the air or on the rod in any figure: the rod''s tip only moves. My game draws every effect.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The shield is always on the other arm, the free arm: where a figure speaks of the free arm or the free hand, it is the shield arm and its hand. The rod never changes hands, inside a row or between rows. The rod and the shield never swap arms.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The shield is on the other arm, the free arm: where a figure speaks of the free arm or the free hand, it is the shield arm and its hand. The rod never changes hands inside a row (one attack, one sequence), and the rod and the shield never swap arms inside a row.'
     age: about thirty, sturdy and commanding, with short stubble on the jaw
     outfit:
     - 'Head: an open-faced helm of dark blued steel (#4C5874, #7685A2, highlight #A3B1C9) with a swept-back fin crest and one small flat azure mark on the brow (#218CDB, #84D9FF); ash-blond hair showing at the back of the neck (#DEB48B, #C09A76, shade #A38062); the face fully in view with the eyes drawn, skin #F6D5A9, #DEB48B, shade #C09A76, short stubble on the jaw (#A38062).'

@@ -103,7 +103,7 @@ classes:
     rod_notes:
     - 'The shoulder hold described above is for the firing row only (the attack FIRE). In every other figure the long rod is CARRIED in one hand, the hand and the angle that figure says: it is never raised to the shoulder and never aimed at the enemy there.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, trim and upright, clean-shaven
     outfit:
     - 'Head: a polished steel helmet (#9D9CA4, #696C77, highlight #D0CCD1, shade #484A50) with a tall curved comb on top and a brim that sweeps up to a point at the front and the back, and one short saffron feather at the side (#D59129, #F6C74F); short dark brown curls under it (#4C3026, #745035); a clean-shaven young face, skin #EFBC91, #CF946A, shade #A06F48.'
@@ -191,7 +191,7 @@ classes:
     rod_notes:
     - 'The shoulder hold described above is for the firing row only (the attack KNEEL FIRE). In every other figure the long rod is CARRIED in one hand, the hand and the angle that figure says: it is never raised to the shoulder and never aimed at the enemy there.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, the same trim build in heavy armour, cool and steady, with short dark stubble on the jaw
     outfit:
     - 'Head: a rounded gunmetal helmet (#686B77, #45474F, light #989AA4) with a riveted brass brim and ear guards (#C08538, #916329), and brass goggles with amber lenses (#C08538, #F7BF56) pushed up on its brow; the whole face shows under it: dark brown curls (#4D3227), skin #EFBD92, #CF9267, shade #A6754C, short stubble on the jaw.'

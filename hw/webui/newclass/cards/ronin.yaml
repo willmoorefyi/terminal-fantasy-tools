@@ -89,7 +89,7 @@ classes:
     fallback: draw_cut
     fallback_group: sword
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, lean and wiry, clean-shaven
     outfit:
     - 'Head: a wide conical woven-straw hat (#C59960, #DDB675, highlight #F1D394, shade #9B7350) worn in every figure, its brim above the eyes so the whole face shows; long black hair (#30272A) tied back, with loose strands beside the face; a clean-shaven young face, skin #E6AD84, shade #AB805C.'
@@ -195,7 +195,7 @@ classes:
     fallback: draw_cut
     fallback_group: sword
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, the same lean build made broad by the armour, the lower face behind a war mask
     outfit:
     - 'Head: a lacquered helmet (#302633, #343747, light #515368) with a flared, layered neck guard laced in vermilion (#963523, #C04726) and a tall gold crescent crest on the brow (#E1B54F, #F6D57F, shade #B88639). The eyes and the brows show between the helmet''s brim and the mask, skin #766451 in the helmet''s shadow.'

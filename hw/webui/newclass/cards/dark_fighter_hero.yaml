@@ -72,7 +72,7 @@ classes:
     moves:
     - id: drag_cut
       skeleton:
-      - {pose: ready, lean: -4, main: [46, 52], other: [20, 44], rod: 200}
+      - {pose: ready, lean: -4, main: [26, 54], other: [50, 48], rod: 200}
       - {pose: atk_hit, drop: 0, main: [12, 30], other: [46, 48], rod: 45}
       - {pose: ready, lean: 0, drop: 0, main: [30, 6], other: [46, 48], rod: 100}
       families: [great_sword, sword, axe, scythe]
@@ -81,13 +81,13 @@ classes:
       groups: [sword, heavy]
       guide_from: slash
       hands: one
-      k1: a low stalking step toward the enemy, the body leaning forward; the rod arm hangs straight down and a little behind on its own side, its fist low beside the rear hip, and the rod slopes down behind that fist with its cyan tip on the ground line behind the rear foot; the free fist is held forward at waist height. The rod stays in the same fist in all three figures.
+      k1: a low stalking step toward the enemy, the body leaning forward; the rod arm hangs straight down on the enemy side of the body, its fist low in FRONT of the front thigh, and the rod slopes down and back from that fist, past the legs, with its cyan tip on the ground line behind the rear foot; the free fist is NOT held forward; it is drawn back, closed and empty, at the rear hip. The rod stays in the same fist in all three figures.
       k2: 'the rising cut, made by the rod arm only: the rod arm swings forward and up on its own side of the body, its fist now ahead of the chest at shoulder height, the rod pointing up and forward toward the enemy; the front knee is bent and the free fist is drawn back to the hip. The rod stays in the same fist in all three figures. Keep the whole figure and the rod inside its own third of the image'
       k3: 'the cut finished high: the rod fist above the head on its own side, the rod pointing up and a little back, the chest open toward the enemy, the weight forward on the front foot, the free fist at the hip. The rod arm has not crossed behind the body. The rod stays in the same fist in all three figures.'
     fallback: drag_cut
     fallback_group: sword
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: 'a young adult of about twenty, lean and athletic, wholly covered by armour: no skin shows anywhere'
     outfit:
     - 'Head: a dark close helm, smooth and rounded (#292D40, #1E202E, highlights #373D55, #49516D), with a Y-shaped slit: a level eye slit joined to an upright slit down the middle of the face. The slit is dark inside (#0C0C15, #141521): no face and no eyes show.'
@@ -141,7 +141,7 @@ classes:
     moves:
     - id: level_sweep
       skeleton:
-      - {pose: atk_wind, main: [42, 26], other: [22, 44], rod: 135}
+      - {pose: atk_wind, main: [29, 22], other: [52, 48], rod: 135}
       - {pose: atk_hit, main: [10, 30], other: [46, 48], rod: 0}
       - {pose: ready, main: [18, 50], other: [46, 48], rod: 315}
       families: [great_sword, sword, axe, scythe]
@@ -150,13 +150,13 @@ classes:
       groups: [sword, heavy]
       guide_from: slash
       hands: one
-      k1: standing square and upright, the feet wide apart; the rod arm is drawn out and back on its own side, its fist beside its own shoulder, the rod pointing up and back, away from the enemy; the free fist is forward at the waist and the cape hangs behind. The rod stays in the same fist in all three figures.
+      k1: standing square and upright, the feet wide apart; the rod arm is bent up in FRONT of its own shoulder, on the enemy side, its fist at ear height, the rod pointing up and back over that shoulder, away from the enemy; the free fist is NOT forward; it is drawn back, closed and empty, at the rear hip, and the cape hangs behind. The rod stays in the same fist in all three figures.
       k2: 'the sweep, made by the rod arm only: the hips turn toward the enemy and the rod arm swings round level in front of the chest, its fist ahead of the chest at shoulder height, the rod level with its cyan tip toward the enemy; the front knee is a little bent and the free fist is drawn back to the hip. The rod stays in the same fist in all three figures. Keep the whole figure, the cape and the rod inside its own third of the image'
       k3: 'the sweep finished: the rod arm has swung through to the enemy side and stays there, its fist low ahead of the front hip, the rod pointing down and forward; the body upright again, the cape swinging behind, the free fist at the hip. The rod arm has not gone behind the torso. The rod stays in the same fist in all three figures.'
     fallback: level_sweep
     fallback_group: sword
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: 'about thirty, taller-standing and heavier than before promotion, wholly covered by armour: no skin shows anywhere'
     outfit:
     - 'Head: a black great helm (#1C1F30, #262B42, highlights #343C57, #465172) with two horns curving up and forward from the temples (#262B42, #343C57, tips #616E91) and a narrow visor slit; inside the slit, no face: only two small violet eye points (#B465E4, #ECADFF), drawn in every figure.'

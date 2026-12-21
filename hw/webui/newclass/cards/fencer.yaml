@@ -103,7 +103,7 @@ classes:
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, slim and light on his feet, clean-shaven
     outfit:
     - 'Head: dark brown hair (#50382E, #34292A, light #6C4735) tied back in a short tail, bare-headed; a clean-shaven young face, skin #F0C49B, #D4A07D, shade #C18458.'
@@ -200,7 +200,7 @@ classes:
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, slim and poised, with a thin moustache and a small pointed chin beard
     outfit:
     - 'Head: dark brown hair falling in waves to the shoulders (#644538, #443031), bare-headed; a thin moustache and a small pointed chin beard (#443031); skin #F0C49B, #D89E74, shade #B3805C.'

@@ -74,20 +74,20 @@ classes:
     moves:
     - id: tick_thrust
       skeleton:
-      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 32], other: [46, 38], rod: 0}
-      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       families: [rapier]
       path: lunge
       place: held
       groups: [fencing]
       guide_from: null
-      k1: standing very upright and side-on to the enemy, the heels together; the rod fist is drawn back beside its own hip with the elbow tucked in, the rod level and pointing straight at the enemy; the free hand is held up at chest height on its own side, closed, the eyes glancing down at it as if reading a watch. The rod stays in the same fist.
+      k1: standing very upright and side-on to the enemy, the heels together; the rod fist is in FRONT of the front hip, on the enemy side of the body, with the elbow tucked in, the rod level and pointing straight at the enemy; the free hand is held up at chest height on its own side, closed, the eyes glancing down at it as if reading a watch. The rod stays in the same fist.
       k2: 'one exact step forward onto the bent front knee, the back straight: the rod arm shot straight out from its own shoulder at chest height, the rod level and pointing at the enemy; the free arm stays on its own side, its closed fist drawn back to the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
-      k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back beside its own hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
+      k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back in FRONT of the front hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
     - id: pendulum
       skeleton:
-      - {pose: atk_wind, main: [32, 16], other: [18, 46], rod: 135}
+      - {pose: atk_wind, main: [28, 16], other: [50, 46], rod: 135}
       - {pose: atk_hit, main: [16, 56], other: [48, 46], rod: 315}
       - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [48, 46], rod: 45}
       families: [flail]
@@ -95,12 +95,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: null
-      k1: 'a step in, the weight on the back foot: the rod arm is raised on its own side, its fist beside the head, the short rod pointing up and back; the free hand is held out forward at waist height, open, palm down, for balance. The rod stays in the same fist.'
+      k1: 'a step in, the weight on the back foot: the rod arm is raised in FRONT, its fist in front of the brow on the enemy side of the head, the short rod pointing up and back over the head; the free hand is NOT held forward; it is back at the waist on its own side, open, palm down, for balance, and empty. The rod stays in the same fist.'
       k2: 'the rod arm swings down and forward from its own shoulder in one even arc, like a pendulum: its fist is now low in front of the front knee, the rod pointing down and forward toward the enemy; the weight has rocked onto the bent front leg; the free hand is drawn back to the waist on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the swing has carried on upward: the rod fist is out in front at shoulder height on its own side, the arm a little bent, the rod pointing up and forward; the body upright again, the weight rocking back; the free hand at the waist. The rod arm has not crossed the body. The rod stays in the same fist.'
     - id: gear_throw
       skeleton:
-      - {pose: atk_wind, main: [40, 22], other: [14, 32], rod: 0}
+      - {pose: atk_wind, main: [28, 20], other: [50, 46], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [48, 48], rod: 0}
       - {pose: atk_follow, main: [18, 46], other: [48, 48], rod: none}
       families: [chakram]
@@ -109,7 +109,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: 'side-on to the enemy, the weight on the back foot: the rod fist is drawn back beside its own shoulder at ear height, the short rod level with its cyan tip toward the enemy; the free arm points forward at the enemy on its own side, the hand open. The rod stays in the same fist.'
+      k1: 'side-on to the enemy, the weight on the back foot: the rod fist is raised in FRONT of its own shoulder at ear height, on the enemy side, the elbow bent, the short rod level with its cyan tip toward the enemy; the free arm does NOT point forward; its closed empty fist is tucked back at its own hip. The rod stays in the same fist.'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward from its own shoulder to its full reach at shoulder height, the rod level and still in the fist; the free arm drawn back to its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the follow-through: the throwing arm lowered in front of the body on its own side, at waist height, its hand open and empty with the fingers spread; the body leaning a little forward over the front knee, the eyes following the throw; the free hand at the hip'
     fallback: tick_thrust
@@ -117,7 +117,7 @@ classes:
     rod_notes:
     - 'No chain, weight, watch or gear is drawn in a hand or in the air in any figure: only the plain rod. My game draws the flail''s chain and head and the thrown gear.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, slim and neat, clean-shaven
     outfit:
     - 'Head: short, neatly combed dark hair (#302A2D, highlight #49352B); a brass headband (#B48443, #8B6239) that carries a small brass loupe over the eye nearer the viewer, its lens pale (#B9B5CC); the other eye is drawn open. A clean-shaven young face, skin #F1C5A1, #D49B74, shade #A9795C.'
@@ -172,20 +172,20 @@ classes:
     moves:
     - id: tick_thrust
       skeleton:
-      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 32], other: [46, 38], rod: 0}
-      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [30, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       families: [rapier, staff]
       path: lunge
       place: held
       groups: [fencing, pole]
       guide_from: null
-      k1: standing very upright and side-on to the enemy, the heels together; the rod fist is drawn back beside its own hip with the elbow tucked in, the rod level and pointing straight at the enemy; the free hand is held up at chest height on its own side, closed, the eyes glancing down at it as if reading a watch. The rod stays in the same fist.
+      k1: standing very upright and side-on to the enemy, the heels together; the rod fist is in FRONT of the front hip, on the enemy side of the body, with the elbow tucked in, the rod level and pointing straight at the enemy; the free hand is held up at chest height on its own side, closed, the eyes glancing down at it as if reading a watch. The rod stays in the same fist.
       k2: 'one exact step forward onto the bent front knee, the back straight: the rod arm shot straight out from its own shoulder at chest height, the rod level and pointing at the enemy; the free arm stays on its own side, its closed fist drawn back to the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
-      k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back beside its own hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
+      k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back in FRONT of the front hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
     - id: pendulum
       skeleton:
-      - {pose: atk_wind, main: [32, 16], other: [18, 46], rod: 135}
+      - {pose: atk_wind, main: [28, 16], other: [50, 46], rod: 135}
       - {pose: atk_hit, main: [16, 56], other: [48, 46], rod: 315}
       - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [48, 46], rod: 45}
       families: [flail]
@@ -193,12 +193,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: null
-      k1: 'a step in, the weight on the back foot: the rod arm is raised on its own side, its fist beside the head, the short rod pointing up and back; the free hand is held out forward at waist height, open, palm down, for balance. The rod stays in the same fist.'
+      k1: 'a step in, the weight on the back foot: the rod arm is raised in FRONT, its fist in front of the brow on the enemy side of the head, the short rod pointing up and back over the head; the free hand is NOT held forward; it is back at the waist on its own side, open, palm down, for balance, and empty. The rod stays in the same fist.'
       k2: 'the rod arm swings down and forward from its own shoulder in one even arc, like a pendulum: its fist is now low in front of the front knee, the rod pointing down and forward toward the enemy; the weight has rocked onto the bent front leg; the free hand is drawn back to the waist on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the swing has carried on upward: the rod fist is out in front at shoulder height on its own side, the arm a little bent, the rod pointing up and forward; the body upright again, the weight rocking back; the free hand at the waist. The rod arm has not crossed the body. The rod stays in the same fist.'
     - id: gear_throw
       skeleton:
-      - {pose: atk_wind, main: [40, 22], other: [14, 32], rod: 0}
+      - {pose: atk_wind, main: [28, 20], other: [50, 46], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [48, 48], rod: 0}
       - {pose: atk_follow, main: [18, 46], other: [48, 48], rod: none}
       families: [chakram]
@@ -207,7 +207,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: 'side-on to the enemy, the weight on the back foot: the rod fist is drawn back beside its own shoulder at ear height, the short rod level with its cyan tip toward the enemy; the free arm points forward at the enemy on its own side, the hand open. The rod stays in the same fist.'
+      k1: 'side-on to the enemy, the weight on the back foot: the rod fist is raised in FRONT of its own shoulder at ear height, on the enemy side, the elbow bent, the short rod level with its cyan tip toward the enemy; the free arm does NOT point forward; its closed empty fist is tucked back at its own hip. The rod stays in the same fist.'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward from its own shoulder to its full reach at shoulder height, the rod level and still in the fist; the free arm drawn back to its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the follow-through: the throwing arm lowered in front of the body on its own side, at waist height, its hand open and empty with the fingers spread; the body leaning a little forward over the front knee, the eyes following the throw; the free hand at the hip'
     fallback: tick_thrust
@@ -215,7 +215,7 @@ classes:
     rod_notes:
     - 'No chain, weight, watch or gear is drawn in a hand or in the air in any figure: only the plain rod. My game draws the flail''s chain and head and the thrown gear.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, slim and serene, with a short dark beard along the jaw
     outfit:
     - 'Head: longer dark hair swept back (#292832, #17181F); a brass headband (#A37442, #C2944E) with an ornate loupe over the eye nearer the viewer, its lens pale (#BCB7D0, #F0EEF7); the other eye is drawn open; a short dark beard along the jaw (#533926); skin #F1C19A, #D3A17A, shade #9C6E52.'

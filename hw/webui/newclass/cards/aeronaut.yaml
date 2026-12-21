@@ -100,7 +100,7 @@ classes:
     fallback: swoop_cut
     fallback_group: sword
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, lean and wind-burned, clean-shaven, with freckles
     outfit:
     - 'Head: a brown leather flying cap with ear flaps (#724833, #57392D, light #985C3A) and brass-rimmed goggles pushed up on it (#BB8251, #D59C60, lenses #8E9299); sandy-red hair showing under the cap at the brow (#E15B2C); the whole face shows, clean-shaven, skin #F1BD89, #D59C60.'
@@ -216,7 +216,7 @@ classes:
     rod_notes:
     - The green rod stands for the sabre and the yellow rod for a pistol in the other hand. Where a figure has only the green rod, the other hand is an empty closed brass fist.
     rod_hand: LEFT
-    hand_rule: 'The green rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. Where a figure has the yellow rod, it is always in the OTHER hand. Neither rod ever changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the green rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. Where a figure has the yellow rod, it is in the OTHER hand. Neither rod changes hands inside a row (one attack, one sequence).'
     age: about thirty, lean and commanding, with short stubble on the jaw
     outfit:
     - 'Head: a peaked captain''s cap in slate blue-grey (#4B5866, #373E4B, shade #252936) with a small brass badge at the front (#D39B4B, #F4C672); short sandy-red hair under it (#D55A29, #FF9143); the whole face shows, skin #F0BB8D, #CD8D5D, short stubble on the jaw.'

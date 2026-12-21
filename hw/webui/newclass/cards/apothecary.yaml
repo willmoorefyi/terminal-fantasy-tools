@@ -74,7 +74,7 @@ classes:
     moves:
     - id: lob
       skeleton:
-      - {pose: atk_wind, main: [50, 52], other: [14, 32], rod: 225}
+      - {pose: atk_wind, main: [28, 54], other: [54, 46], rod: 225}
       - {pose: atk_hit, main: [10, 36], other: [56, 44], rod: 0}
       - {pose: ready, lean: 0, drop: 0, main: [16, 14], other: [56, 46], rod: none}
       families: [flask]
@@ -83,7 +83,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: standing side-on to the enemy, the weight on the back foot; the rod arm is swung back low on its own side, its fist behind its own hip, the rod pointing down and back; the free arm is stretched out in front toward the enemy, its hand open, taking aim. The rod stays in the same fist.
+      k1: standing side-on to the enemy, the weight on the back foot; the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing down and back past the knee; the free arm is NOT stretched forward; it is held back on its own side, its hand open and empty at the hip. The rod stays in the same fist.
       k2: 'the underarm swing: the rod arm swings forward and up on its own side to chest height, stretched toward the enemy, the rod level and pointing at the enemy, still in the fist; the weight comes onto the bent front knee, and the free arm is swept back behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the follow-through: the throwing arm has carried on up on its own side to head height, its hand OPEN and empty with the fingers spread; the body rises onto the toes, the eyes following the throw; the free arm is still back behind'
     - id: flick
@@ -104,7 +104,7 @@ classes:
     rod_notes:
     - 'No saw, knife, flask or thrown bottle is drawn in the rod hand or in the air: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, of medium build, kind and practical, clean-shaven
     outfit:
     - 'Head: short, tousled dark brown hair (#694B33, #4D3425), bare-headed; a clean-shaven, open young face, skin #E9B286, shade #CE9A6E.'
@@ -161,7 +161,7 @@ classes:
     moves:
     - id: lob
       skeleton:
-      - {pose: atk_wind, main: [50, 52], other: [14, 32], rod: 225}
+      - {pose: atk_wind, main: [28, 54], other: [54, 46], rod: 225}
       - {pose: atk_hit, main: [10, 36], other: [56, 44], rod: 0}
       - {pose: ready, lean: 0, drop: 0, main: [16, 14], other: [56, 46], rod: none}
       families: [flask]
@@ -170,7 +170,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: standing side-on to the enemy, the weight on the back foot; the rod arm is swung back low on its own side, its fist behind its own hip, the rod pointing down and back; the free arm is stretched out in front toward the enemy, its hand open, taking aim. The rod stays in the same fist.
+      k1: standing side-on to the enemy, the weight on the back foot; the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing down and back past the knee; the free arm is NOT stretched forward; it is held back on its own side, its hand open and empty at the hip. The rod stays in the same fist.
       k2: 'the underarm swing: the rod arm swings forward and up on its own side to chest height, stretched toward the enemy, the rod level and pointing at the enemy, still in the fist; the weight comes onto the bent front knee, and the free arm is swept back behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the follow-through: the throwing arm has carried on up on its own side to head height, its hand OPEN and empty with the fingers spread; the body rises onto the toes, the eyes following the throw; the free arm is still back behind'
     - id: flick
@@ -201,7 +201,7 @@ classes:
       k3: 'the rod arm has swung through and stays on its own side: its fist low beside its own hip, the rod pointing forward and down with the cyan tip near the ground ahead; the body upright again, the free hand still behind the back. The rod stays in the same fist.'
     - id: censer_swing
       skeleton:
-      - {pose: atk_wind, main: [54, 46], other: [42, 10], rod: 225}
+      - {pose: atk_wind, main: [28, 52], other: [42, 10], rod: 225}
       - {pose: atk_hit, main: [9, 44], other: [40, 12], rod: 0}
       - {pose: ready, lean: 0, drop: 0, main: [22, 30], other: [50, 48], rod: 45}
       families: [flail]
@@ -209,7 +209,7 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: null
-      k1: the body turned a little away from the enemy, the weight on the back foot; the rod arm is held out behind on its own side at waist height, the rod pointing down and back; the free hand is on the hat brim. The rod stays in the same fist.
+      k1: the body turned a little away from the enemy, the weight on the back foot; the rod arm hangs low on the enemy side of the body, its fist in FRONT of the front thigh, the rod pointing down and back past the knee; the free hand is on the hat brim and holds no rod. The rod stays in the same fist.
       k2: 'the swing: the rod arm swings forward in a low arc on its own side to its full reach at waist height, the rod level and pointing at the enemy; the front knee bent, the coat swinging, the free hand still on the hat brim. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the rod arm has carried on up on its own side: its fist in front of its own shoulder at shoulder height, the rod pointing up and forward; the body upright, the free hand lowered to the side. The rod stays in the same fist.'
     fallback: flick
@@ -217,7 +217,7 @@ classes:
     rod_notes:
     - 'No cane, censer, chain, saw, knife, flask or thrown bottle is drawn in the rod hand or in the air, and no smoke or fog: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, of medium build, grim and still; the whole face is covered by the beak mask in every figure, so no skin shows
     outfit:
     - 'Head: a wide-brimmed black leather hat with a tall flat crown (#272426, light #373239, #504B4D) and a brown band (#49362A); under it a leather hood (#49362A) and the beak mask.'

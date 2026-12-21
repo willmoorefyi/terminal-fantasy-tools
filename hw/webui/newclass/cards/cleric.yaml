@@ -89,7 +89,7 @@ classes:
       k3: 'the blow carried through: both fists low in front of the front knee, the rod pointing down and forward with its tip just above the ground; the body bent over the front leg, the head up; the buckler still on its forearm. Both fists are on the rod, the same fist nearer the tip'
     - id: lash
       skeleton:
-      - {pose: atk_wind, main: [40, 10], other: [28, 38], rod: 135}
+      - {pose: atk_wind, main: [28, 10], other: [30, 40], rod: 135}
       - {pose: atk_hit, main: [9, 30], other: [28, 40], rod: 350}
       - {pose: atk_follow, main: [22, 58], other: [46, 44], rod: 315}
       families: [flail]
@@ -97,7 +97,7 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: null
-      k1: 'the handle raised behind the head: the rod fist above and behind the head on its own side, the rod pointing up and back; the other arm held in front of the chest, the weight on the back foot'
+      k1: 'the handle raised in FRONT: the rod arm is bent up from its own shoulder, its fist above the forehead on the enemy side of the head, the rod pointing up and back over the head; the other arm is held close in front of the chest and holds no rod; the weight on the back foot'
       k2: 'the rod arm whips forward and down from its own shoulder: the rod fist out in front at shoulder height, the rod pointing at the enemy and a little down, the body leaning into it over the bent front knee; the other arm still in front of the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the swing carried through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shoulders turned, the head up. The rod stays in the same fist'
     fallback: overhead
@@ -105,7 +105,7 @@ classes:
     rod_notes:
     - 'No chain, ball or head of a flail is drawn anywhere: only the short handle rod.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, sturdy and broad-shouldered, clean-shaven
     outfit:
     - 'Head: short, neat chestnut-brown hair (#765238, #946447, shade #534033), bare-headed; a clean-shaven young face, skin #F5C59A, #DA9B70, shade #B37B52, with both eyes drawn.'
@@ -188,7 +188,7 @@ classes:
       k3: 'the cut carried through: the rod fist low beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shield forward again, the eyes on the enemy over its rim, the cape settling. The rod stays in the same fist'
     - id: lash
       skeleton:
-      - {pose: atk_wind, main: [40, 10], other: [28, 38], rod: 135}
+      - {pose: atk_wind, main: [28, 10], other: [30, 40], rod: 135}
       - {pose: atk_hit, main: [9, 30], other: [28, 40], rod: 350}
       - {pose: atk_follow, main: [22, 58], other: [46, 44], rod: 315}
       families: [flail]
@@ -196,7 +196,7 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: null
-      k1: 'the handle raised behind the head: the rod fist above and behind the head on its own side, the rod pointing up and back; the other arm held in front of the chest, the weight on the back foot'
+      k1: 'the handle raised in FRONT: the rod arm is bent up from its own shoulder, its fist above the forehead on the enemy side of the head, the rod pointing up and back over the head; the other arm is held close in front of the chest and holds no rod; the weight on the back foot'
       k2: 'the rod arm whips forward and down from its own shoulder: the rod fist out in front at shoulder height, the rod pointing at the enemy and a little down, the body leaning into it over the bent front knee; the other arm still in front of the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the swing carried through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the shoulders turned, the head up. The rod stays in the same fist'
     fallback: sky_cut
@@ -204,7 +204,7 @@ classes:
     rod_notes:
     - 'No chain, ball or head of a flail is drawn anywhere: only the short handle rod.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, sturdy and broad-shouldered, with short stubble on the jaw and a calm, resolute look
     outfit:
     - 'Head: chestnut-brown hair, a little longer and swept back (#79553C, #94674D, shade #564036), bare-headed, with a thin gold circlet on the brow (#F3CB5A, #C99020); skin #F2C299, #D89D72, shade #B17B56, short stubble on the jaw (#B17B56), both eyes drawn.'

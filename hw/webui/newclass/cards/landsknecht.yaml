@@ -87,7 +87,7 @@ classes:
     fallback: braced_thrust
     fallback_group: heavy
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows. In a two-handed attack both fists are on the rod: the weapon hand is the fist nearer the butt end, and the free hand joins it nearer the tip; the rod still never leaves the weapon hand.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure. In a two-handed attack both fists are on the rod, the same fist nearer the tip in every figure of the row.'
     age: a young adult of about twenty, sturdy and square-shouldered, clean-shaven, with a broad cheerful face
     outfit:
     - 'Head: a wide floppy slate-blue beret (#4B5770, light #687998) tilted to one side, with one long cream feather (#D9D2BE) curling back from it; short sandy-blond hair (#D89624, #9B621F) showing under it; a clean-shaven young face, skin #F5BD90, shade #D78E62.'
@@ -156,7 +156,7 @@ classes:
     fallback: plunge
     fallback_group: heavy
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows. In a two-handed attack both fists are on the rod: the weapon hand is the fist nearer the butt end, and the free hand joins it nearer the tip; the rod still never leaves the weapon hand.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure. In a two-handed attack both fists are on the rod, the same fist nearer the tip in every figure of the row.'
     age: about thirty, the same sturdy square-shouldered build, with short stubble on the jaw and a fierce, steady face
     outfit:
     - 'Head: a helm shaped like a dragon''s head in dark teal scale (#3C5158, #3C6373, shade #252D37, highlight #56808B) with two swept-back brass-gold horns (#A77B39, #DBB564, highlight #F0D490) and a crest of teal fins at the back (#56808B, #86A6A6); the face is open under the brow ridge: skin #E9B68A, shade #BD8764, short stubble on the jaw (#88684B), sandy hair showing at the cheek (#DBB564, #A77B39).'

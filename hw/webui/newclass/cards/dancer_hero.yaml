@@ -75,7 +75,7 @@ classes:
     moves:
     - id: pirouette
       skeleton:
-      - {pose: ready, lean: 2, drop: 0, main: [42, 28], other: [20, 34], foot_n: [50, 66], foot_f: [32, 76], rod: 135}
+      - {pose: ready, lean: 2, drop: 0, main: [33, 26], other: [20, 34], foot_n: [50, 66], foot_f: [32, 76], rod: 135}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [44, 6], rod: 0}
       - {pose: ready, lean: 0, drop: 1, main: [30, 50], other: [14, 34], rod: 215}
       families: [fan, knife]
@@ -88,7 +88,7 @@ classes:
       k3: 'the turn finished: both feet down, the knees soft; the rod fist is low beside the front hip on its own side, the rod pointing down and back, trailing; the rod arm does not cross the body; the free arm is held out toward the enemy with its hand open, the head turned to the enemy. The rod stays in the same fist'
     - id: ribbon_lash
       skeleton:
-      - {pose: atk_wind, main: [36, 8], other: [18, 34], rod: 135}
+      - {pose: atk_wind, main: [28, 8], other: [56, 42], rod: 135}
       - {pose: atk_hit, main: [9, 30], other: [54, 46], foot_n: [56, 68], rod: 0}
       - {pose: atk_follow, drop: 6, main: [22, 60], other: [56, 44], rod: 315}
       families: [whip]
@@ -96,12 +96,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: flail
-      k1: 'the handle lifted high: the rod fist above the head on its own side, the rod pointing up and back; the free arm curved out in front at chest height, the weight on the back foot, the front foot pointed'
+      k1: 'the handle lifted high in FRONT: the rod fist above and ahead of the forehead, on the enemy side of the head, the rod pointing up and back over the head; the free arm is NOT out in front; it is curved back behind on its own side at waist height, its hand empty, the weight on the back foot, the front foot pointed'
       k2: 'a step onto the front foot and the rod arm snaps forward from its own shoulder: the rod fist out in front at shoulder height, the rod level and pointing at the enemy; the free arm swept back on its own side, the rear foot lifted behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the arm follows through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the body bowed over the front leg, the free arm out behind. The rod stays in the same fist'
     - id: throw
       skeleton:
-      - {pose: atk_wind, main: [34, 34], other: [14, 30], rod: 180}
+      - {pose: atk_wind, main: [30, 32], other: [56, 40], rod: 180}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [46, 6], foot_n: [54, 68], rod: none}
       families: [chakram]
@@ -110,7 +110,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: side-on to the enemy, the weight on the back foot; the rod arm is folded in, its fist at the chest, the rod level and pointing back, away from the enemy; the free arm is stretched forward toward the enemy to aim
+      k1: side-on to the enemy, the weight on the back foot; the rod arm is folded in FRONT of the chest, on the enemy side, its fist in front of its own shoulder, the rod level and pointing back across the chest, away from the enemy; the free arm is NOT stretched forward; it is curved back behind on its own side, its hand empty
       k2: 'the throw: the weight goes onto the front foot and the rod arm unfolds straight toward the enemy at shoulder height, the rod level, its cyan tip toward the enemy, still in the fist; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the release held: the throwing arm still stretched toward the enemy at shoulder height, its hand open and empty with the fingers together; up on the ball of the front foot, the rear foot pointed behind, the free arm curved overhead'
     fallback: pirouette
@@ -118,7 +118,7 @@ classes:
     rod_notes:
     - 'No ribbon, lash, veil or cord is drawn on the rod, in a hand or in the air: only the plain rod.'
     rod_hand: LEFT
-    hand_rule: 'The rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. The other hand is the free hand. The rod never changes hands, inside a row or between rows.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young woman of about twenty, slender and athletic, light on her feet
     outfit:
     - 'Head: long dark wavy hair (#282731, #423034) in a high ponytail tied with a turquoise ribbon (#228B90, #52B1A5); a warm, lively face, brown skin #D49665, #B97749, shade #915936, with both eyes drawn.'
@@ -195,7 +195,7 @@ classes:
       - 'the finish: a poised stance with the knees soft, both arms lowered, each fist beside its own hip, both rods pointing down and outward, the head up and the eyes on the enemy, the cape settling. Each rod is still in the fist that held it in the first figure'
     - id: ribbon_lash
       skeleton:
-      - {pose: atk_wind, main: [36, 8], other: [18, 34], rod: 135}
+      - {pose: atk_wind, main: [28, 8], other: [56, 42], rod: 135}
       - {pose: atk_hit, main: [9, 30], other: [54, 46], foot_n: [56, 68], rod: 0}
       - {pose: atk_follow, drop: 6, main: [22, 60], other: [56, 44], rod: 315}
       families: [whip]
@@ -203,12 +203,12 @@ classes:
       place: held
       groups: [nunchaku]
       guide_from: flail
-      k1: 'the handle lifted high: the rod fist above the head on its own side, the rod pointing up and back; the free arm curved out in front at chest height, the weight on the back foot, the front foot pointed'
+      k1: 'the handle lifted high in FRONT: the rod fist above and ahead of the forehead, on the enemy side of the head, the rod pointing up and back over the head; the free arm is NOT out in front; it is curved back behind on its own side at waist height, its hand empty, the weight on the back foot, the front foot pointed'
       k2: 'a step onto the front foot and the rod arm snaps forward from its own shoulder: the rod fist out in front at shoulder height, the rod level and pointing at the enemy; the free arm swept back on its own side, the rear foot lifted behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the arm follows through low: the rod fist beside the front knee on its own side, the rod pointing down and forward; the rod arm does not cross the body; the body bowed over the front leg, the free arm out behind. The rod stays in the same fist'
     - id: throw
       skeleton:
-      - {pose: atk_wind, main: [34, 34], other: [14, 30], rod: 180}
+      - {pose: atk_wind, main: [30, 32], other: [56, 40], rod: 180}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [46, 6], foot_n: [54, 68], rod: none}
       families: [chakram]
@@ -217,7 +217,7 @@ classes:
       groups: [knife]
       guide_from: null
       no_rod: [k3]
-      k1: side-on to the enemy, the weight on the back foot; the rod arm is folded in, its fist at the chest, the rod level and pointing back, away from the enemy; the free arm is stretched forward toward the enemy to aim
+      k1: side-on to the enemy, the weight on the back foot; the rod arm is folded in FRONT of the chest, on the enemy side, its fist in front of its own shoulder, the rod level and pointing back across the chest, away from the enemy; the free arm is NOT stretched forward; it is curved back behind on its own side, its hand empty
       k2: 'the throw: the weight goes onto the front foot and the rod arm unfolds straight toward the enemy at shoulder height, the rod level, its cyan tip toward the enemy, still in the fist; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the release held: the throwing arm still stretched toward the enemy at shoulder height, its hand open and empty with the fingers together; up on the ball of the front foot, the rear foot pointed behind, the free arm curved overhead'
     fallback: double_spin
@@ -230,7 +230,7 @@ classes:
     rod_notes:
     - 'No ribbon, lash, veil or cord is drawn on the rod, in a hand or in the air: only the plain rod.'
     rod_hand: LEFT
-    hand_rule: 'The green rod is always in the SAME hand, the hero''s weapon hand: the hand that holds the green rod in image 2 and, where image 2 shows no rod, the hand that holds it in READY. Where a figure has the red rod, it is in the OTHER hand. Neither rod ever changes hands, inside a row or between rows: follow each arm from its rod back to its shoulder, and it is the same shoulder in every figure.'
+    hand_rule: 'Each figure holds the green rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. Where a figure has the red rod, it is in the OTHER hand. Neither rod changes hands inside a row (one attack, one sequence): follow each arm from its rod back to its shoulder, and it is the same shoulder in every figure of the row.'
     age: a woman of about thirty, slender and athletic, poised and calm
     outfit:
     - 'Head: long dark hair (#292833, #413136) in one long braid down the back, wound with a thin gold chain (#F7C34C); brown skin #F0B781, #CB9162, shade #A96C49, with both eyes drawn.'
