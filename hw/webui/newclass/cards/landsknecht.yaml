@@ -65,9 +65,16 @@ classes:
     families: [spear, polearm, great_sword]
     groups: [pole, heavy]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: braced_thrust
+      skeleton:
+      - {pose: defend, main: [44, 50], other: [24, 46], rod: 0}
+      - {pose: atk_hit, main: [24, 36], other: [12, 36], rod: 0}
+      - {pose: defend, main: [44, 50], other: [24, 46], rod: 0}
       families: [spear, polearm, great_sword]
       path: lunge
       place: held
@@ -127,9 +134,16 @@ classes:
     families: [spear, polearm, great_sword]
     groups: [pole, heavy]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
     - id: plunge
+      skeleton:
+      - {pose: atk_wind, air: 8, main: [30, 6], other: [24, 10], foot_f: [30, 62], foot_n: [46, 64], rod: 300}
+      - {pose: atk_hit, drop: 4, main: [26, 44], other: [18, 50], foot_n: [52, 74], rod: 300}
+      - {pose: defend, main: [34, 42], other: [26, 46], rod: 320}
       families: [spear, polearm, great_sword]
       path: leap
       place: held
