@@ -109,10 +109,12 @@ classes:
       tip: '#0000FF'
       names: [yellow, blue]
       group: sword
-      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
+      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE, OFFHAND, CHANT_B]
     rod_hand: LEFT
     main_arm: far
     skeleton_keys:
+      OFFHAND: {main: [50, 40], other: [12, 34], rod: 135, rod2: 0}
+      CHANT_B: {main: [28, 50], other: [18, 32], rod: 330, rod2: 45}
       VICTORY_B: {main: [22, 44], other: [54, 44], rod: 70, rod2: 110}
       DEFEND: {main: [22, 40], other: [58, 46], rod: 100, rod2: 80}
       WALK_A: {other: [50, 50], rod2: 330}
@@ -153,6 +155,8 @@ classes:
       what: two short-hafted axes, one in each hand
       keep_on: []
     corrections:
+      OFFHAND: 'both rods are in this figure: the yellow rod in the fist that strikes, the green rod drawn back in its own fist. An earlier drawing left the striking hand empty, so the off-hand weapon vanished for this pose'
+      CHANT_B: 'both rods are in this figure, each in its own fist. An earlier drawing drew one rod and an open hand, so the off-hand weapon vanished for this pose'
       VICTORY_B: 'both fists are held clear of the face and the neck: no fist under the chin, and no rod lies across the collar or the throat; the whole face is in view. An earlier drawing had the green rod''s fist under the chin'
       DEFEND: 'each rod is in the same fist and on the same side of the body as in READY (row 1, figure 1 of image 3): the green rod has not moved to the other hand and neither has the yellow rod. An earlier drawing swapped the two rods'' sides against READY'
     live:
@@ -160,6 +164,8 @@ classes:
     pose_overrides:
       VICTORY_B: 'relaxed and upright, the second beat of the victory pose: both arms lowered and held a little out from the body, both fists at waist height, well clear of the face and the neck, the green rod and the yellow rod each pointing up and outward on its own side'
       DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'
+      OFFHAND: 'lunging to the left, a strike with the off hand''s weapon: the yellow-rod arm is thrust far forward at chest height, the yellow rod in its fist, level, its blue tip toward the enemy; the green rod is drawn back behind the body in its own fist, pointing up and back. Each rod is in the same fist as in READY and EVADE. Nothing crosses in front of the legs'
+      CHANT_B: 'standing, roaring a chant: the yellow-rod arm is pushed out toward the left at chest height, the yellow rod in its fist pointing up and forward; the green rod is held low in its own fist beside its own hip, pointing forward and down. Both rods are in the figure, each in the same fist as in READY and EVADE; no hand is open or empty'
       CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
       DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
   berserker:
@@ -201,7 +207,7 @@ classes:
       tip: '#0000FF'
       names: [yellow, blue]
       group: sword
-      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE]
+      keys: [READY, CAST, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, EVADE, OFFHAND, CHANT_B]
     rod_hand: LEFT
     main_arm: far
     skeleton_keys:
@@ -211,7 +217,8 @@ classes:
       WALK_C: {other: [50, 50], rod2: 330}
       WALK_D: {other: [50, 50], rod2: 330}
       CAST: {main: [20, 10], other: [56, 10], rod: 90, rod2: 90}
-      OFFHAND: {main: [50, 40], other: [12, 34], rod: 135}
+      OFFHAND: {main: [50, 40], other: [12, 34], rod: 135, rod2: 0}
+      CHANT_B: {main: [28, 50], other: [18, 32], rod: 330, rod2: 45}
     age: about thirty, tall and massive, with a full auburn beard
     outfit:
     - 'Head: a rounded steel helmet (#A4A7B6, #767684, shade #4D4C5A) with two short curved cream horns (#F7E8CA, #D6DCE4); long auburn hair and a full auburn beard (#A84F23, #DA852F, shade #9E6944); skin #F6BD91, #DF9466, shade #AD6752.'
@@ -246,11 +253,13 @@ classes:
       keep_on: []
     corrections:
       DEFEND: 'each rod is in the same fist and on the same side of the body as in READY (row 1, figure 1 of image 3): the green rod has not moved to the other hand and neither has the yellow rod. An earlier drawing swapped the two rods'' sides against READY'
-      OFFHAND: 'the strike is made by the hand that holds NO rod in the CHANT B and ITEM figures of image 3: here it is an empty closed fist thrust forward. The green rod stays in the fist that holds it in those figures, drawn back behind the body; it is not in the striking hand and not in a raised hand. An earlier drawing struck with the rod''s own hand'
+      OFFHAND: 'both rods are in this figure: the yellow rod in the fist that strikes, the green rod drawn back in its own fist. An earlier drawing left the striking hand empty, so the off-hand weapon vanished for this pose'
+      CHANT_B: 'both rods are in this figure, each in its own fist. An earlier drawing drew one rod and an open hand, so the off-hand weapon vanished for this pose'
       WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. Each rod stays in its own fist'
     pose_overrides:
       DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'
-      OFFHAND: 'lunging to the left, the arm that carries the yellow rod in other poses thrust far forward in a strike; it holds nothing here and ends in an EMPTY closed fist. The green rod is drawn back behind the body in its own fist, the same fist as in the sheet''s other figures, pointing up and back. Nothing crosses in front of the legs'
+      OFFHAND: 'lunging to the left, a strike with the off hand''s weapon: the yellow-rod arm is thrust far forward at chest height, the yellow rod in its fist, level, its blue tip toward the enemy; the green rod is drawn back behind the body in its own fist, pointing up and back. Each rod is in the same fist as in READY and EVADE. Nothing crosses in front of the legs'
+      CHANT_B: 'standing, roaring a chant: the yellow-rod arm is pushed out toward the left at chest height, the yellow rod in its fist pointing up and forward; the green rod is held low in its own fist beside its own hip, pointing forward and down. Both rods are in the figure, each in the same fist as in READY and EVADE; no hand is open or empty'
       CAST: standing with the feet wide, both arms raised high and apart, the green rod in the LEFT-side fist and the yellow rod in the RIGHT-side fist, both pointing up, the head thrown back in a war cry
       DOWN: 'lying flat on the front, limp, face down. Both rods lie on the ground beside the body, the green one and the yellow one, apart from each other: plain rods with NO hand or fist on either'
     changes: the full auburn beard and the long brown fur cloak in place of the grey fur mantle. On sheets drawn from the barbarian's the poses do not change.

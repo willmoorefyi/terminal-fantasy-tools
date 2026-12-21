@@ -82,7 +82,7 @@ def both_hands(m: dict) -> bool:
 def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     f = lay["newclass"]["figures"][key]; m = C.move_of(c, key)
     name = P.WALK_NAMES.get(key) or (f"{m['id'].replace('_', ' ').upper()}, {step(m, key)}" if m else key.replace("_", " "))
-    over = (c.get("pose_overrides") or {}).get(key)
+    over = (c.get("pose_overrides") or {}).get(key) or P.keep_hand(c, f, key)
     head = f"- {place(lay, key)}, {name}: "
     if redraw and f["source"].startswith("drawing:") and not over:
         t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."

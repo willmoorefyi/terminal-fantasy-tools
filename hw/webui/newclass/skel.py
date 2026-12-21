@@ -165,6 +165,30 @@ def spec_of(c: dict, key: str) -> dict:
     return spec
 
 
+KEEP_KEYS = ("CAST", "CHANT_B", "ITEM")      # the weapon stays in READY's hand; the other arm makes the gesture
+
+
+def swapped(c: dict, model: str, key: str) -> bool:
+    """The classic model moves its weapon to the other hand on this key (CAST, CHANT_B, ITEM) than on READY: the new
+    class does not (the hand audit, 2026-12-21). The guide then shows the figure without a rod, the prompt keeps the
+    rod in READY's hand in words, and the skeleton is the stock pose, not the model's grip."""
+    if key not in KEEP_KEYS or key in (c.get("pose_overrides") or {}) or c.get("base_group") in C.NO_FIST:
+        return False
+    try:
+        m, _ = C.atlas(model)
+    except OSError:
+        return False
+
+    def left(k):
+        g = m["grips"].get(k.lower(), {})
+        if not g.get("rod") or g.get("two_hand"):
+            return None
+        xs = np.nonzero(np.asarray(C.cell(model, k))[..., 3] > 128)[1]
+        return bool(g["at"][0] < xs.mean()) if xs.size else None
+    a, b = left("READY"), left(key)
+    return a is not None and b is not None and a != b
+
+
 def model_of(card: dict, cls: str, key: str) -> tuple[str, str] | None:
     """(model, its cell) whose recorded grip and figure a non-attack key is fitted to; None for a pose of the card's own."""
     c = card["classes"][cls]
@@ -172,7 +196,8 @@ def model_of(card: dict, cls: str, key: str) -> tuple[str, str] | None:
         return None
     bc = card["classes"][card["pair"]]
     own = c["role"] != "promoted" or key in (c.get("own_pose") or [])
-    return ((c if own else bc)["model"], key)
+    model = (c if own else bc)["model"]
+    return None if swapped(c, model, key) else (model, key)
 
 
 def fitted(sk: dict, model: str, src: str, group: str | None) -> dict:
@@ -206,6 +231,8 @@ def pose(card: dict, cls: str, key: str, fit: bool = True) -> dict:
         except (OSError, KeyError, ValueError) as e:      # no approved model sheet in this checkout: the stock pose stands
             print(f"  NOTE {key}: not fitted to {mo[0]}'s cell ({type(e).__name__}: {e})")
     sk["group"], sk["group2"] = group, C.key_rod2(c, key)
+    if group == "bow" and sk["src"] == "stock" and sk["rod"] is not None:
+        sk["rod"] = 90.0                                  # a bow stave stands upright in the bow hand
     if not group:
         sk["rod"] = None
     elif group == "mount":                                # it lies along the weapon forearm, from near the elbow to past the knuckles

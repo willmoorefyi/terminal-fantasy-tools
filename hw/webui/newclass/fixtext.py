@@ -53,7 +53,7 @@ def contact(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
 
 
 def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
-    f = lay["newclass"]["figures"][key]; over = (c.get("pose_overrides") or {}).get(key); m = C.move_of(c, key)
+    f = lay["newclass"]["figures"][key]; over = (c.get("pose_overrides") or {}).get(key) or P.keep_hand(c, f, key); m = C.move_of(c, key)
     if key in ("WALK_A", "WALK_C") and not over:
         return contact(c, lay, key, head, plan)
     if key in P.WALK and not over:

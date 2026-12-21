@@ -95,17 +95,17 @@ classes:
       k3: 'the release: the bow arm still straight out with the rod upright, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     - id: cut
       skeleton:
-      - {pose: atk_wind, main: [46, 24], other: [20, 36], rod: 135}
-      - {pose: atk_hit, main: [12, 34], other: [48, 42], rod: 0}
-      - {pose: atk_follow, main: [28, 52], other: [48, 44], rod: 315}
+      - {pose: atk_wind, main: [30, 24], other: [18, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
+      - {pose: atk_follow, main: [24, 54], other: [48, 44], rod: 315}
       families: [knife]
       path: dash
       place: held
       groups: [knife]
       guide_from: slash
-      k1: a quick step in, the rod hand drawn back across the body to the far shoulder, the rod pointing up and back, the free hand out in front for balance
-      k2: a short flat cut across at chest height, the rod arm swung out toward the enemy, the rod level, the front knee bent
-      k3: 'the cut finished low: the rod fist by the front hip, the rod pointing down and forward, the body already turning to spring back'
+      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist as in READY: the raised arm is the weapon arm, and the arm out in front never takes the rod'
+      k2: 'a short flat cut at chest height, made by the rod arm only: the rod arm swung forward toward the enemy, the rod level, the front knee bent; the free hand drawn back to its own hip. The rod stays in the same fist'
+      k3: 'the rod arm has swung through and stays on its own side of the body: its fist low by the front hip, the rod pointing down and forward; the body already turning to spring back. The rod stays in the same fist'
     fallback: cut
     fallback_group: knife
     rod_hand: LEFT
@@ -151,6 +151,8 @@ classes:
       keep_on: []
     copy_notes:
       longgun: 'In ITEM the hand that holds the small potion bottle keeps holding it exactly as in the drawing: the bottle stays RED and full, in the same hand, at the same place. In that one figure the rod is held by the other hand alone; an earlier copy lost the bottle'
+    corrections:
+      MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
     pose_overrides:
       READY: standing upright and side-on to the enemy, the weight on the back foot, the eyes on the enemy to the left; the bow hand is held a little forward at waist height with the rod upright, and the string hand rests at the chest
       DEFEND: crouched low, guarding, the bow hand held out in front with the rod upright between the hero and the enemy, the string hand drawn in at the chest. The face stays fully drawn
@@ -180,21 +182,21 @@ classes:
       k3: 'still kneeling, the release: the string hand open beside the cheek with the fingers spread, the bow arm steady, the rod upright, the cloak settling behind'
     - id: cut
       skeleton:
-      - {pose: atk_wind, main: [46, 24], other: [20, 36], rod: 135}
-      - {pose: atk_hit, main: [12, 34], other: [48, 42], rod: 0}
-      - {pose: atk_follow, main: [28, 52], other: [48, 44], rod: 315}
+      - {pose: atk_wind, main: [30, 24], other: [18, 36], rod: 135}
+      - {pose: atk_hit, main: [10, 34], other: [46, 48], rod: 0}
+      - {pose: atk_follow, main: [24, 54], other: [48, 44], rod: 315}
       families: [knife, sword]
       path: dash
       place: held
       groups: [knife, sword]
       guide_from: slash
-      k1: a quick step in, the rod hand drawn back across the body to the far shoulder, the rod pointing up and back, the free hand out in front for balance
-      k2: a short flat cut across at chest height, the rod arm swung out toward the enemy, the rod level, the front knee bent
-      k3: 'the cut finished low: the rod fist by the front hip, the rod pointing down and forward, the body already turning to spring back'
+      k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist as in READY: the raised arm is the weapon arm, and the arm out in front never takes the rod'
+      k2: 'a short flat cut at chest height, made by the rod arm only: the rod arm swung forward toward the enemy, the rod level, the front knee bent; the free hand drawn back to its own hip. The rod stays in the same fist'
+      k3: 'the rod arm has swung through and stays on its own side of the body: its fist low by the front hip, the rod pointing down and forward; the body already turning to spring back. The rod stays in the same fist'
     - id: throw
       skeleton:
-      - {pose: atk_wind, main: [46, 16], other: [16, 30], rod: 0}
-      - {pose: atk_hit, main: [0, 26], other: [50, 40], rod: 0}
+      - {pose: atk_wind, main: [36, 16], other: [16, 30], rod: 0}
+      - {pose: atk_hit, main: [3, 27], other: [50, 40], rod: 0}
       - {pose: atk_follow, main: [34, 52], other: [50, 40], rod: none}
       families: [spear]
       path: place
@@ -202,7 +204,7 @@ classes:
       groups: [pole]
       guide_from: null
       no_rod: [k3]
-      k1: side-on to the enemy, the weight on the back foot; the rod is held overarm above the shoulder, level, its cyan tip toward the enemy, and the free arm is stretched out forward to aim
+      k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY: its fist is beside the ear above its own shoulder, the rod level, its cyan tip toward the enemy; the free arm, empty, is stretched out forward to aim. The arm that aims never holds the rod'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist, the free arm swept back'
       k3: 'the follow-through: the throwing arm swung down across the body, its hand open and empty, the body bent forward over the front knee, the eyes following the throw'
     fallback: cut
@@ -249,6 +251,10 @@ classes:
       longgun: 'In ITEM the hand that holds the small potion bottle keeps holding it exactly as in the drawing: the bottle stays RED and full, in the same hand, at the same place. In that one figure the rod is held by the other hand alone; an earlier copy lost the bottle'
     live:
       C: C2
+    corrections:
+      MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
+      CAST: 'the rod stays in the LEFT-side hand, the bow hand, low in front as in READY; the RIGHT-side arm is the one raised with the open hand. An earlier drawing held the rod in the other hand here, so the weapon changed hands when the hero cast'
+      MV_THROW_K1: 'an earlier drawing held the rod in the raised REAR hand here and in the forward hand on the next key, so the spear changed hands. The raised fist that holds the rod belongs to the weapon arm, the same arm as in READY and in the throw; the arm stretched forward to aim is the other arm and is empty'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand (the string hand) pressed to the ribs; the rod arm (the bow arm) hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the dark green hooded cloak with its gold clasp, the studded jerkin, the stubble. On sheets drawn from the hunter's the poses do not change.

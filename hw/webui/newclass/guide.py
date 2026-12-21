@@ -155,16 +155,26 @@ def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
     if sr:
         lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
     note: list[str] = []
+    import skel as K
+
+    def cellfig(cc, key, group, src, seeded):
+        """A model's figure; one whose weapon the model moves to the other hand (skel.swapped) is shown without a rod."""
+        if not K.swapped(c, cc["model"], key):
+            return from_cell(cc["model"], src, key, group, dims, note, seeded)
+        slot, info = from_cell(cc["model"], src, key, None, dims, note, False)
+        info.update({"rod": group, "guide_rod": False, "rod_px": round(dims[group][0] * S, 1), "grip": "front", "hand": c.get("rod_hand", "LEFT"), "keep_hand": True})
+        note.append(f"{key}: {cc['model']} moves its weapon to the other hand here; the guide shows no rod and the prompt keeps it in READY's hand")
+        return slot, info
     for key, col, row in sp["cells"]:
         group = C.key_rod(c, key); got = None; src, seeded = seed_of(c, key)
         if key in bkeys and key not in (c.get("own_pose") or []):
             got = from_drawing(base, bkeys[key], key)
             if got is None:
                 bsrc, bseeded = seed_of(bc, key)
-                got = from_cell(bc["model"], bsrc, key, group, dims, note, bseeded)
+                got = cellfig(bc, key, group, bsrc, bseeded)
                 note.append(f"{key}: {base}'s accepted drawing out/{bkeys[key]}.png is not there yet; pose from {bc['model']}'s cell")
         if got is None:
-            got = from_cell(c["model"], src, key, group, dims, note, seeded)
+            got = cellfig(c, key, group, src, seeded)
         slot, info = got
         x, y = col * SLOT, y0 + row * SLOT
         im.alpha_composite(slot, (x, y))

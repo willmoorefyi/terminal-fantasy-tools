@@ -40,6 +40,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
+import skel as K  # noqa: E402
 import fixtext as T  # noqa: E402
 import guide as G   # noqa: E402
 from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
@@ -75,12 +76,14 @@ def compose(cls: str, sheet: str, keys: list[str], sfx: str | None = None, drawn
     if sr:
         lay["newclass"]["second_rod"] = {"shaft": "#%02X%02X%02X" % sr["shaft"], "tip": "#%02X%02X%02X" % sr["tip"], "names": sr["names"]}
     for key, x in zip(keys, xs):
-        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); own = key in over or key in ("WALK_A", "WALK_C")
+        group = C.key_rod(c, key); src, seeded = G.seed_of(c, key); keep = K.swapped(c, c["model"], key); own = key in over or key in ("WALK_A", "WALK_C") or keep
         slot, info = G.from_cell(c["model"], src, key, None if own else group, dims, note, seeded and not own)
         wf = whole["newclass"]["figures"].get(key, {})
         if own and group:                 # the card's own pose: no rod in the guide, the prompt places it in words
             info.update({"rod": group, "guide_rod": False, "rod_px": round(dims[group][0] * C.S, 1), "grip": whole["grips"].get(key, "front")})
-            if wf.get("hand"):
+            if keep:                                      # the rod stays in READY's hand, whatever the sheet's layout asked
+                info["hand"] = c.get("rod_hand", "LEFT"); info["keep_hand"] = True
+            elif wf.get("hand"):
                 info["hand"] = wf["hand"]
         im.alpha_composite(slot, (x, y))
         lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + C.SLOT - 6, y + C.SLOT - 6]

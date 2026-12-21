@@ -27,6 +27,23 @@ BODY = {
  "ITEM": "standing, a small potion bottle, RED and full, held up in the free hand; the rod held down in the other hand",
  "EVADE": "dodging back to the right, one foot lifted, the free arm raised to balance",
 }
+# CAST, CHANT_B and ITEM where the classic model moves its weapon to the other hand (skel.swapped): the new class keeps
+# it in READY's hand and the other arm makes the gesture
+KEEP_HAND = {
+ "CAST": "standing, casting: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low in front of the hip as it is carried in READY; the OTHER arm, the {other}-side arm, is the one raised high, its hand OPEN with the fingers spread, calling down magic. The raised hand is empty: the rod is never in it, and never at the rear hip",
+ "CHANT_B": "standing, casting: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low beside the front hip; the OTHER hand, the {other}-side hand, is pushed out toward the left at chest height above the rod hand, palm OPEN, as if releasing a spell. The open hand is empty",
+ "ITEM": "standing: the rod stays in the {side}-side hand, the weapon hand, the same hand that holds it in READY, held low in front of the hip; the OTHER hand, the {other}-side hand, holds a small potion bottle, RED and full, up at head height",
+}
+
+
+def keep_hand(c: dict, f: dict, key: str):
+    """The words of a key whose rod stays in READY's hand against the model (the layout's `keep_hand`), or None."""
+    if not f.get("keep_hand") or key not in KEEP_HAND:
+        return None
+    side = c.get("rod_hand") if c.get("rod_hand") in ("LEFT", "RIGHT") else "LEFT"
+    return KEEP_HAND[key].format(side=side, other="RIGHT" if side == "LEFT" else "LEFT")
+
+
 WALK_NAMES = {"WALK_A": "CONTACT 1", "WALK_B": "PASS 1", "WALK_C": "CONTACT 2", "WALK_D": "PASS 2"}
 # per walk key: (the legs, the free arm); the free arm's part is left out for a hero whose other arm carries a prop
 WALK = {
