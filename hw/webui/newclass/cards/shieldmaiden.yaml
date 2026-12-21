@@ -65,10 +65,22 @@ classes:
     families: [spear, sword, mace, axe]
     groups: [pole, sword]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [30, 48], other: [22, 40], rod: 30}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
+      DEFEND: {main: [30, 56], other: [20, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [28, 36], rod: 320}
+      OFFHAND: {main: [48, 48], other: [12, 36], rod: 45}
     regroup:
       axe: sword
     moves:
     - id: shield_strike
+      skeleton:
+      - {pose: defend, main: [40, 50], other: [24, 44], rod: 0}
+      - {pose: atk_hit, main: [42, 50], other: [10, 36], rod: 0}
+      - {pose: atk_hit, main: [20, 26], other: [26, 40], rod: 330}
+      - {pose: ready, main: [38, 50], other: [24, 42], rod: 0}
       families: [spear, sword, mace, axe]
       path: lunge
       place: held
@@ -148,10 +160,23 @@ classes:
     families: [spear, sword, mace, axe]
     groups: [pole, sword]
     base_group: pole
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [30, 48], other: [22, 40], rod: 30}
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
+      DEFEND: {main: [30, 56], other: [20, 48], rod: 0}
+      CHANT_B: {main: [32, 54], other: [28, 36], rod: 320}
+      OFFHAND: {main: [48, 48], other: [12, 36], rod: 45}
     regroup:
       axe: sword
     moves:
     - id: turn_strike
+      skeleton:
+      - {pose: defend, main: [40, 50], other: [24, 44], rod: 0}
+      - {pose: atk_hit, main: [42, 50], other: [10, 36], rod: 0}
+      - {pose: ready, lean: 2, drop: 0, main: [28, 50], other: [46, 40], rod: 0}
+      - {pose: atk_hit, main: [20, 26], other: [26, 40], rod: 330}
+      - {pose: ready, main: [38, 50], other: [24, 42], rod: 0}
       families: [spear, sword, mace, axe]
       path: lunge
       place: held
