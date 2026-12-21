@@ -65,11 +65,18 @@ classes:
     families: [rapier, flail, chakram]
     groups: [fencing, nunchaku, knife]
     base_group: fencing
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a flail (my game draws the chain and the head)
     moves:
     - id: tick_thrust
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 32], other: [46, 38], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       families: [rapier]
       path: lunge
       place: held
@@ -79,6 +86,10 @@ classes:
       k2: 'one exact step forward onto the bent front knee, the back straight: the rod arm shot straight out from its own shoulder at chest height, the rod level and pointing at the enemy; the free arm stays on its own side, its closed fist drawn back to the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back beside its own hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
     - id: pendulum
+      skeleton:
+      - {pose: atk_wind, main: [32, 16], other: [18, 46], rod: 135}
+      - {pose: atk_hit, main: [16, 56], other: [48, 46], rod: 315}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [48, 46], rod: 45}
       families: [flail]
       path: lunge
       place: held
@@ -88,6 +99,10 @@ classes:
       k2: 'the rod arm swings down and forward from its own shoulder in one even arc, like a pendulum: its fist is now low in front of the front knee, the rod pointing down and forward toward the enemy; the weight has rocked onto the bent front leg; the free hand is drawn back to the waist on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the swing has carried on upward: the rod fist is out in front at shoulder height on its own side, the arm a little bent, the rod pointing up and forward; the body upright again, the weight rocking back; the free hand at the waist. The rod arm has not crossed the body. The rod stays in the same fist.'
     - id: gear_throw
+      skeleton:
+      - {pose: atk_wind, main: [40, 22], other: [14, 32], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [48, 48], rod: 0}
+      - {pose: atk_follow, main: [18, 46], other: [48, 48], rod: none}
       families: [chakram]
       path: place
       place: held
@@ -148,11 +163,18 @@ classes:
     families: [rapier, staff, flail, chakram]
     groups: [fencing, nunchaku, knife, pole]
     base_group: fencing
+    main_arm: far
+    skeleton_keys:
+      KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a flail (my game draws the chain and the head)
     moves:
     - id: tick_thrust
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 36], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 32], other: [46, 38], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [42, 48], other: [50, 46], foot_f: [38, 76], foot_n: [43, 76], rod: 0}
       families: [rapier, staff]
       path: lunge
       place: held
@@ -162,6 +184,10 @@ classes:
       k2: 'one exact step forward onto the bent front knee, the back straight: the rod arm shot straight out from its own shoulder at chest height, the rod level and pointing at the enemy; the free arm stays on its own side, its closed fist drawn back to the chest. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the front foot drawn back beside the rear foot, upright again: the rod arm bent, its fist back beside its own hip, the rod level and still pointing at the enemy; the free fist lowered to the waist on its own side. The rod stays in the same fist.'
     - id: pendulum
+      skeleton:
+      - {pose: atk_wind, main: [32, 16], other: [18, 46], rod: 135}
+      - {pose: atk_hit, main: [16, 56], other: [48, 46], rod: 315}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [48, 46], rod: 45}
       families: [flail]
       path: lunge
       place: held
@@ -171,6 +197,10 @@ classes:
       k2: 'the rod arm swings down and forward from its own shoulder in one even arc, like a pendulum: its fist is now low in front of the front knee, the rod pointing down and forward toward the enemy; the weight has rocked onto the bent front leg; the free hand is drawn back to the waist on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the swing has carried on upward: the rod fist is out in front at shoulder height on its own side, the arm a little bent, the rod pointing up and forward; the body upright again, the weight rocking back; the free hand at the waist. The rod arm has not crossed the body. The rod stays in the same fist.'
     - id: gear_throw
+      skeleton:
+      - {pose: atk_wind, main: [40, 22], other: [14, 32], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [48, 48], rod: 0}
+      - {pose: atk_follow, main: [18, 46], other: [48, 48], rod: none}
       families: [chakram]
       path: place
       place: held
