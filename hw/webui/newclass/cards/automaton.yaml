@@ -65,9 +65,26 @@ classes:
     families: [claw, hammer, tool, pistol, sword]
     groups: [mount]
     base_group: mount
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [28, 41], joints: {el_f: [39, 41]}}
+      CAST: {main: [30, 50], joints: {el_f: [38, 42]}}
+      VICTORY: {main: [35, 8], joints: {el_f: [35, 19]}}
+      KNEEL: {main: [46, 61], other: [36, 46], joints: {el_f: [38, 53]}}
+      READY_GAUGE: {main: [22, 13], joints: {el_f: [22, 24]}}
+      VICTORY_B: {main: [33, 51], joints: {el_f: [37, 41]}}
+      DEFEND: {main: [29, 45], joints: {el_f: [40, 45]}}
+      OFFHAND: {main: [26, 41], other: [8, 34], joints: {el_f: [37, 40]}}
+      CHANT_B: {main: [30, 50], joints: {el_f: [38, 42]}}
+      ITEM: {main: [30, 50], joints: {el_f: [38, 42]}}
+      EVADE: {main: [35, 40], joints: {el_f: [46, 40]}}
     regroup: {}
     moves:
     - id: piston
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [33, 36], other: [48, 48], joints: {el_f: [44, 36]}}
+      - {pose: atk_hit, drop: 0, main: [8, 32], other: [46, 48]}
+      - {pose: ready, lean: 0, drop: 0, main: [33, 36], other: [48, 48], joints: {el_f: [44, 36]}}
       families: [claw, hammer, tool, pistol, sword]
       path: lunge
       place: mount
@@ -141,9 +158,26 @@ classes:
     families: [claw, hammer, tool, pistol, sword]
     groups: [mount]
     base_group: mount
+    main_arm: far
+    skeleton_keys:
+      READY: {main: [28, 41], joints: {el_f: [39, 41]}}
+      CAST: {main: [30, 50], joints: {el_f: [38, 42]}}
+      VICTORY: {main: [35, 8], joints: {el_f: [35, 19]}}
+      KNEEL: {main: [46, 61], other: [36, 46], joints: {el_f: [38, 53]}}
+      READY_GAUGE: {main: [22, 13], joints: {el_f: [22, 24]}}
+      VICTORY_B: {main: [33, 51], joints: {el_f: [37, 41]}}
+      DEFEND: {main: [29, 45], joints: {el_f: [40, 45]}}
+      OFFHAND: {main: [26, 41], other: [8, 34], joints: {el_f: [37, 40]}}
+      CHANT_B: {main: [30, 50], joints: {el_f: [38, 42]}}
+      ITEM: {main: [30, 50], joints: {el_f: [38, 42]}}
+      EVADE: {main: [35, 40], joints: {el_f: [46, 40]}}
     regroup: {}
     moves:
     - id: unfold_cut
+      skeleton:
+      - {pose: atk_hit, drop: 4, main: [26, 35], other: [56, 44], joints: {el_f: [26, 46]}, rod: none}
+      - {pose: atk_hit, main: [8, 34], other: [54, 46]}
+      - {pose: ready, main: [27, 48], other: [46, 50], joints: {el_f: [36, 41]}}
       families: [claw, hammer, tool, pistol, sword]
       path: dash
       place: mount
