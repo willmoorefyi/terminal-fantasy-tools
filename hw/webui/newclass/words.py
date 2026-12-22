@@ -183,6 +183,19 @@ def prop_notes(p: dict, keys: list[str] | None) -> str:
     return "".join(out)
 
 
+def carried(c: dict, key: str, text: str) -> str:
+    """A carried prop (a shield: `walk` or `model_shield`) named in every figure's own paragraph that does not name it
+    yet (the ledger of 2026-12-22: stated once for the sheet, the cleric's buckler was left off four figures)."""
+    out = ""
+    for p in c.get("props_painted") or []:
+        name = p.get("name") or "the prop"
+        if not (p.get("walk") or p.get("model_shield")) or not (p["keys"] == "all" or key in p["keys"]):
+            continue
+        if name.split()[-1].lower() not in text.lower():
+            out += f" {name[0].upper() + name[1:]} is drawn in this figure too, on the same arm as in every other figure: it is never left out, even where image 2's figure shows none."
+    return out
+
+
 def corr(c: dict, key: str) -> str:
     """The card's correction for a key (`corrections: {KEY: text}`): what an earlier render got wrong there."""
     t = (c.get("corrections") or {}).get(key)

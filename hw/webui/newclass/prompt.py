@@ -50,7 +50,7 @@ import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -85,6 +85,9 @@ def both_hands(m: dict) -> bool:
     return m.get("hands") == "both" or (m.get("hands") is None and bool(g) and all(x in C.TWO_HANDS for x in g))
 
 
+TIP = " The cyan tip is the rod's end away from that fist, in full view; only that one fist holds the rod, and the other hand does not touch it."      # (a tip at the other fist was drawn held there, reversed)
+
+
 def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     f = lay["newclass"]["figures"][key]; m = C.move_of(c, key)
     name = P.WALK_NAMES.get(key) or (f"{m['id'].replace('_', ' ').upper()}, {step(m, key)}" if m else key.replace("_", " "))
@@ -94,7 +97,7 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."
         if key == "READY" and c.get("personality", {}).get("READY"):
             t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
-        return t + corr(c, key)
+        return t + carried(c, key, t) + corr(c, key)
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
     if m:
         body = val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words").rstrip(". ")
@@ -121,9 +124,9 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     elif f.get("rod") and f["grip"] == "two_hand":
         t += f" Both fists on the rod, the lower fist {f['fist']}; the rod points {f['points']}, as image 2."
     elif f.get("rod") and f["grip"] != "drop":
-        t += f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}; the rod points {f['points']}, as image 2."
+        t += f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}; the rod points {f['points']}, as image 2." + TIP
     if c.get("hand_rule") and f.get("rod") and f.get("guide_rod", True) and not m and not over and f["grip"] not in ("drop", "two_hand") and key not in P.WALK:
-        t += f" The rod fist is {f['fist']}; the rod points {f['points']}, as image 2."
+        t += f" The rod fist is {f['fist']}; the rod points {f['points']}, as image 2." + TIP
     if over and not m and not f.get("stand_in"):
         t += " This figure differs from image 2's figure in the same place: keep that figure's place and size, and follow this description for the pose."
         if f.get("rod") and f.get("guide_rod", True) and not f.get("rod2") and f["grip"] != "drop" and f.get("rod") not in C.NO_FIST:
@@ -135,7 +138,7 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     keep = c["signature_weapon"].get("keep_on") or []
     if key in keep:
         t += f" In this figure the hero also carries the painted {val(c['signature_weapon']['what'], 'signature_weapon.what')} of image 1 as a prop, away from the rod hand."
-    return t + corr(c, key)
+    return t + carried(c, key, t) + corr(c, key)
 
 
 def move_row(c: dict, lay: dict, row: list[str], redraw: bool) -> str:
@@ -332,7 +335,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     print(f"  group copies of this sheet: {', '.join(groups) or 'none'}" + ("" if copies or groups == copy_groups(lay) else f" (not written, placed by rule in the game: {', '.join(g for g in copy_groups(lay) if g not in groups)}; --copies writes them)") + f"")
     figs = lay["newclass"]["figures"]
     bkeys = C.key_sheet(C.sheet_plan(card["classes"][base]))
-    if c["role"] == "promoted" and any(k in bkeys and figs[k]["source"].startswith("model:") and k not in (c.get("own_pose") or []) for k in lay["keys"]):
+    if c["role"] == "promoted" and any(k in bkeys and figs[k]["source"].startswith("model:") and not figs[k].get("stand_in") and k not in (c.get("own_pose") or []) for k in lay["keys"]):
         print(f"  WARNING decision N2: {base}'s accepted drawing is not in its pack yet, so this prompt copies the poses of a classic model. Accept {base}'s sheet, then run prompt.py again for the 'same figures, redrawn' form.")
     for m in dict.fromkeys(MISSING):
         print(f"  TODO in the card -> placeholder {{{m}}}")
