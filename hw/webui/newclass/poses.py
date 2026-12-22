@@ -70,6 +70,11 @@ WALK_LEGS = ("The two legs are told apart by WHERE THEY JOIN THE BODY, not by co
              "Never draw one leg much darker than the other, and never show a leg swap only by changing colours: move the legs. The skeleton image shows each figure's joints: copy its hip, knee and ankle positions.")
 WALK_HEM = ("THE HEM: in all four figures the hem of the tunic, coat, pelt, cloak or robe stops ABOVE the hip join, so the line where each thigh leaves the body is drawn and can be followed. "
             "A long garment is swept back or parted at the front; it never covers the hips or the thighs.")
+# a class with `long_garment` on its card (2026-12-22: stride frames redrew a robe as a hip-length coat over trousers, which WALK_HEM asked for)
+WALK_LONG = ("THE LENGTH OF {NAME}: in all four figures {name} is exactly as long as on `sheetA_bare.png` (my hero in this view): it reaches {reaches}. A step does not shorten it: it is never drawn "
+             "hip-length, never as a short coat or jacket over trousers, and never lifted or cut away to show the thighs. {legs}. The stride is read from the feet and from the part of the legs that is in view; "
+             "the hem may sway a little with the step, the same length in every figure. Where a line above speaks of a hip join, a thigh or a knee that {name} covers, {name} is drawn over it: its length comes first.")
+WALK_LONG_FIG = " {Name} reaches {reaches} in this frame too, as on `sheetA_bare.png`; {legs_lc}."
 WALK_ARMS = ("ARMS: the hero has exactly TWO arms in every figure, no more: the ROD ARM (its hand holding the rod) and the FREE ARM (ending in the empty fist). "
              "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, fist. The rod arm does not swing with the legs: its fist stays at the same height in all four figures. "
              "The free arm swings from its shoulder like a pendulum: when its fist is FORWARD there is NO arm or fist at the back or at the hip; when its fist is BACK there is NO fist in front of the body. Never draw a second free fist.")

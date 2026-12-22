@@ -141,6 +141,7 @@ classes:
     - {hex: '#754045', px: 93, hue: red-brown}
     - {hex: '#F9E3C9', px: 79, hue: orange / skin}
     - {hex: '#EBF892', px: 43, hue: yellow}
+    long_garment: {name: the coat-robe, reaches: "to the ankles", legs: "the breeches and boots show only through its front split, from the knee down, and below its hem"}
     personality:
       READY: He stands upright and still, side-on, the chin a little raised, the free hand open and half lifted.
       walk: A smooth, unhurried, upright stride, the coat swaying.
@@ -254,6 +255,7 @@ classes:
     - {hex: '#9FC924', px: 268, hue: green}
     - {hex: '#39541E', px: 168, hue: green}
     - {hex: '#EAFA96', px: 18, hue: yellow}
+    long_garment: {name: the black robe, reaches: "to the ground, its ragged hem trailing", legs: "the legs are hidden inside it and only the dark foot wraps show under the hem"}
     personality:
       READY: He stands stooped and very still, the head sunk forward, the free hand half raised with the fingers curled.
       walk: A slow, dragging, gliding step, the ragged hem trailing.

@@ -48,6 +48,10 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
 #   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
 #                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   long_garment      (optional) {name, reaches, legs}: an outfit piece that reaches below the hip (robe, long coat,
+#                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
+#                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the
+#                     ankles", legs "the legs show only below its hem" (what of the legs is in view)
 #   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
 #                     POINTS TO GET RIGHT while the sheet has no accepted render; and
 #                     of a fix of that sheet)

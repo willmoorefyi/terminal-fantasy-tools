@@ -138,6 +138,9 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     keep = c["signature_weapon"].get("keep_on") or []
     if key in keep:
         t += f" In this figure the hero also carries the painted {val(c['signature_weapon']['what'], 'signature_weapon.what')} of image 1 as a prop, away from the rod hand."
+    lg = c.get("long_garment")
+    if lg and key in P.WALK:        # the garment's length in every walk figure's own paragraph
+        t += P.WALK_LONG_FIG.format(Name=lg["name"][0].upper() + lg["name"][1:], reaches=lg["reaches"], legs_lc=lg["legs"].rstrip("."))
     return t + carried(c, key, t) + corr(c, key)
 
 
@@ -234,6 +237,8 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
                  else prop["walk"] if prop else "The other hand holds nothing: a closed fist that swings opposite to the legs.")
         arms = P.WALK_ARMS_MOUNT if mount else P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
         check = P.WALK_CHECK_MOUNT if mount else P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
+        lg = c.get("long_garment")
+        hem = P.WALK_LONG.format(NAME=lg["name"].upper(), name=lg["name"], reaches=lg["reaches"], legs=lg["legs"][0].upper() + lg["legs"][1:].rstrip(".")) if lg else P.WALK_HEM
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
                    + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
@@ -241,7 +246,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
                       "its hand a closed fist under the rod, and it is held still at the same height and the same angle in all four figures. The rod is never in a hand, never in the air and never on the other arm. "
                       "The other hand holds nothing: a closed fist that swings opposite to the legs.\n" if mount else
                       f"- {hand} The rod fist is {f0.get('fist', 'at waist height')}, the rod pointing {f0.get('points', 'to the lower left')}, and it stays in that hand, at the same angle, in all four figures. Follow the rod arm from the hand back to its shoulder: it is the same shoulder in every figure. {other}\n") +
-                   f"- {P.WALK_LEGS}\n" + "\n".join(figure(c, lay, k, False) for k in keys) + f"\n- {arms}\n- {P.WALK_HEM}\n\n{check}")
+                   f"- {P.WALK_LEGS}\n" + "\n".join(figure(c, lay, k, False) for k in keys) + f"\n- {arms}\n- {hem}\n\n{check}")
     else:
         parts = [f"THE {len(keys)} FIGURES, in reading order. " + ("Each figure is the one in the same place of image 2." if redraw and not models else "Each figure stands in the same place as image 2's figure." if sheet in C.ATTACK_SHEETS else "Copy each figure's body, legs, feet, lean and arms from the same place in image 2.")]
         for row in lay["k_groups"]:

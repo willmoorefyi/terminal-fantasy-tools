@@ -219,6 +219,7 @@ classes:
     - {hex: '#1A1B17', px: 335, hue: outline}
     - {hex: '#F2F8A9', px: 264, hue: yellow}
     - {hex: '#404A32', px: 206, hue: green}
+    long_garment: {name: the cape, reaches: "to the knees behind the body and no lower", legs: "both legs are in full view in front of it"}
     personality:
       READY: It stands calm, light and balanced, quite still, the hooded head turned toward the enemy.
       walk: A smooth, even, gliding stride, the body level, the cape hanging still behind.

@@ -188,7 +188,7 @@ classes:
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, lean and calm, with short dark stubble on the jaw
     outfit:
-    - 'Head: long dark hair down the back (#303324, #19191B); a close cap of bark (#594431) carrying a broad pair of branching stag antlers (#785A3C, #594431, tips #BD935F); the face fully in view under it with the eyes drawn, skin #DDB986, #D89B6D, light #F4DFB1; short dark stubble on the jaw (#594431).'
+    - 'Head: long dark hair down the back (#303324, #19191B); THE HEADDRESS, the same in every figure of every sheet: a close cap of bark (#594431) carrying a broad pair of branching STAG ANTLERS (#785A3C, #594431, tips #BD935F), one on each side of the head, each antler a main beam that forks into three or four short tines; they are antlers, never two smooth curved horns and never the horned headband of the shaman; the face fully in view under it with the eyes drawn, skin #DDB986, #D89B6D, light #F4DFB1; short dark stubble on the jaw (#594431).'
     - 'Body: a breastplate of bark and hardened leather plates (#9C744D, #785A3C, shade #594431) with a carved spiral on the chest (#BD935F), and leaf-shaped shoulder plates of layered leaves (#87933E, #697431, shade #56592D).'
     - 'Tunic: a moss-green tunic under the armour (#697431, #56592D), its sleeves to the wrist and its skirt cut into hanging leaf shapes over the hips (#87933E, #697431, light #ACAE55).'
     - 'Cloak: a long hoodless cloak of moss and lichen green (#56592D, #3E472A, shade #303324) from the shoulders to the ankles, its lower edge torn into leaf shapes.'
@@ -220,9 +220,10 @@ classes:
       keep_on: []
     sheet_notes:
       C:
+      - 'THE HEADDRESS: image 3 (sheet A) drew two smooth curved horns by mistake. Do NOT copy them: in every figure the bark cap carries the branching stag antlers described under THE CHARACTER, each a main beam with three or four tines, as image 1 shows them.'
       - 'THE FACE in every figure is the face of image 3 (sheet A): skin #DDB986, #D89B6D, light #F4DFB1, fully in view under the antlered cap, with the eyes drawn and the short stubble. Never a blank face.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the antlers #785A3C, #594431; the bark armour #9C744D, #785A3C, shade #594431; the leaves #87933E, #697431, shade #56592D; the cloak #56592D, #3E472A, shade #303324; the leggings #BD935F, #9C744D. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at its own side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
-    changes: the antlered bark cap in place of the horned headband, the bark breastplate and leaf shoulder plates over a moss-green tunic in place of the bare chest and fur mantle, the long moss-green cloak, the stubble. None of image 1's drifting leaves or glow. On sheets drawn from the shaman's the poses do not change.
+    changes: the bark cap with branching stag antlers in place of the horned headband (no curved horns anywhere), the bark breastplate and leaf shoulder plates over a moss-green tunic in place of the bare chest and fur mantle, the long moss-green cloak, the stubble. None of image 1's drifting leaves or glow. On sheets drawn from the shaman's the poses do not change.
     own_pose: []

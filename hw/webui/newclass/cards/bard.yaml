@@ -218,6 +218,7 @@ classes:
     - {hex: '#ECB488', px: 416, hue: orange / skin}
     - {hex: '#F8E3C4', px: 201, hue: orange / skin}
     - {hex: '#F7CD6C', px: 129, hue: orange / skin}
+    long_garment: {name: the frock coat, reaches: "to the knee", legs: "the legs show below its hem, from the knee down, and between its front edges"}
     personality:
       READY: He stands taller and stiller than before promotion, the chin lifted, quite at ease.
       walk: A measured, graceful stride, upright, the coat tails and the sash swaying.

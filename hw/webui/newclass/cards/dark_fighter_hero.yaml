@@ -181,6 +181,7 @@ classes:
     - {hex: '#B465E4', px: 30, hue: purple}
     - {hex: '#ECADFF', px: 18, hue: purple}
     - {hex: '#A0A8C8', px: 7, hue: blue}
+    long_garment: {name: the cape, reaches: "from the shoulders to the ankles, behind the body", legs: "both legs are in full view in front of it"}
     personality:
       READY: He stands tall and square, unhurried, the cape hanging still.
       walk: A slow, heavy, measured tread, upright, the cape swaying behind.

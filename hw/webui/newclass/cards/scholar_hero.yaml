@@ -129,6 +129,7 @@ classes:
     - {hex: '#F58235', px: 67, hue: red}
     - {hex: '#E96899', px: 40, hue: red-brown}
     - {hex: '#B6CC50', px: 22, hue: green}
+    long_garment: {name: the coat, reaches: "to the knee", legs: "the legs show below its hem, from the knee down, and between its open front edges"}
     personality:
       READY: He stands a little hunched and bookish, the knees together, peering at the enemy over his spectacles.
       walk: A quick, short-stepped scholar's walk, the head forward, the coat tails swinging behind.
@@ -214,6 +215,7 @@ classes:
     - {hex: '#F47D2D', px: 87, hue: red}
     - {hex: '#E16A8F', px: 30, hue: red-brown}
     - {hex: '#B5D457', px: 25, hue: green}
+    long_garment: {name: the under-robe, reaches: "to the ankles", legs: "the legs are hidden inside it and only the shoes show under the hem"}
     personality:
       READY: He stands with a slight stoop, calm and still, the head a little forward, looking at the enemy over his spectacles.
       walk: A slow, even old man's walk with a slight stoop, the beard and the robe swaying.
