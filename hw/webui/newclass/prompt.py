@@ -126,6 +126,8 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t += f" The rod fist is {f['fist']}; the rod points {f['points']}, as image 2."
     if over and not m and not f.get("stand_in"):
         t += " This figure differs from image 2's figure in the same place: keep that figure's place and size, and follow this description for the pose."
+        if f.get("rod") and f.get("guide_rod", True) and not f.get("rod2") and f["grip"] != "drop" and f.get("rod") not in C.NO_FIST:
+            t += " Exactly ONE green rod in this figure, held in a closed fist: where image 2's rod and this description differ, draw the described rod only, never both, and no loose piece of rod anywhere."
     if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m) and not m:
         t += f" The other hand holds the {second_names(lay)[0]} rod."
     if key == "READY" and not over:

@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 
 S, SLOT, OX, OY = C.S, C.SLOT, C.OX, C.OY
+TURN = 20.0      # degrees between a card's own rod line and the model's from which the guide redraws the rod
 DIRS = ["to the left", "to the upper left", "straight up", "to the upper right", "to the right", "to the lower right", "straight down", "to the lower left"]
 
 
@@ -56,7 +57,7 @@ def facts(cellim: Image.Image, at, angle) -> dict:
     return {"hand": "LEFT" if at[0] < cx else "RIGHT", "fist": height, "points": DIRS[int(((angle % 360) + 22.5) // 45) % 8]}
 
 
-def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, note: list, seeded: bool = True) -> tuple[Image.Image, dict]:
+def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, note: list, seeded: bool = True, turn: float | None = None) -> tuple[Image.Image, dict]:
     """One slot (SLOT x SLOT, RGBA on clear) from a model's approved cell `src`, the rod of `group` drawn from its
     recorded grip. `seeded` False: the cell only stands for the figure's place and size (no rod drawn)."""
     m, _ = C.atlas(model); cellim = C.cell(model, src); g = m["grips"].get(src.lower(), {}) if seeded else {}
@@ -74,6 +75,9 @@ def from_cell(model: str, src: str, key: str, group: str | None, dims: dict, not
             at, ang = g["drop"]["at"], g["drop"]["angle"]; frac = 0.5; info["grip"] = "drop"
         else:
             at, ang = g["at"], (90.0 if group == "bow" else g["angle"])      # a bow stave stands upright in the bow hand
+            if turn is not None and group != "bow" and abs((turn - ang + 180) % 360 - 180) > TURN:
+                note.append(f"{key}: the card's own pose lays the rod at {turn:g} degrees, {model}'s {src} at {ang:g}; the guide draws it through that fist on the card's line (two lines gave two rods)")
+                ang = float(turn); info["turned"] = True
             frac = 0.5 if group == "bow" else frac
             info["grip"] = "two_hand" if g.get("two_hand") else "front" if g.get("z") != "back" else "back"
             info.update(facts(cellim, at, ang))
@@ -157,11 +161,18 @@ def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
     note: list[str] = []
     import skel as K
 
+    def own_line(key):
+        """The rod's angle a card states for a non-attack key it poses itself (`pose_overrides` + `skeleton_keys`), or
+        None. The guide's rod follows it: a rod on the model's line beside a described one came back as two rods."""
+        e = (c.get("skeleton_keys") or {}).get(key) or {}
+        ok = key in (c.get("pose_overrides") or {}) and not C.is_move_key(key) and isinstance(e.get("rod"), (int, float))
+        return float(e["rod"]) if ok else None
+
     def cellfig(cc, key, group, src, seeded):
         """A model's figure; one whose weapon the model moves to the other hand (skel.swapped) is shown as the
         model's READY figure, a stand-in with the rod in READY's fist (Gemini left a word-placed rod unheld)."""
         if not K.swapped(c, cc["model"], key):
-            return from_cell(cc["model"], src, key, group, dims, note, seeded)
+            return from_cell(cc["model"], src, key, group, dims, note, seeded, own_line(key))
         slot, info = from_cell(cc["model"], "READY", key, group, dims, note, True)      # READY's figure stands in, its rod in READY's fist
         info.update({"keep_hand": True, "stand_in": "READY"}); info.setdefault("hand", c.get("rod_hand", "LEFT"))
         note.append(f"{key}: {cc['model']} moves its weapon to the other hand here; the guide shows the READY figure as a stand-in, its rod in READY's fist, and the prompt changes only the other arm")
