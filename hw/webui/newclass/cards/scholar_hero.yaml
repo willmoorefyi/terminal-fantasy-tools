@@ -190,7 +190,7 @@ classes:
     - 'No book, page, orb, scroll or staff is drawn in any hand: only the rod. Where a figure holds the short rod level in front of the chest, the fist is closed round its middle and nothing rests on it.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
-    age: 'an old man, the same person decades later: wizened, a little stooped, with a long white beard to the belt and bushy white eyebrows'
+    age: an elderly scholar, a little stooped, with a long white beard to the belt and bushy white eyebrows
     outfit:
     - 'Head: a tall, soft, rounded sage''s cap in deep teal (#203C40, #345A61) with a gold band (#E9B74F, #9C6D37); long thin white hair under it and a long flowing white beard reaching the belt (#FAEDCF, shade #B7AEA6); bushy white eyebrows; round gold-rimmed spectacles (#E9B74F) low on the nose, the eyes drawn behind them; a lined face, skin #EDBB97, shade #C08A65.'
     - 'Over-robe: a sandy-tan over-robe (#E9B74F, #B8945E, shade #9C6D37) with wide sleeves and a cream inner lining (#FAEDCF, #D4B385) showing at the cuffs and the front edges.'
@@ -218,7 +218,7 @@ classes:
     long_garment: {name: the under-robe, reaches: "to the ankles", legs: "the legs are hidden inside it and only the shoes show under the hem"}
     personality:
       READY: He stands with a slight stoop, calm and still, the head a little forward, looking at the enemy over his spectacles.
-      walk: A slow, even old man's walk with a slight stoop, the beard and the robe swaying.
+      walk: A slow, even walk with a slight stoop, the beard and the robe swaying.
     props_painted: []
     signature_weapon:
       what: a tall staff topped with a brass sphere of rings, and a thick leather book in the other hand
@@ -229,5 +229,5 @@ classes:
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap #203C40, #345A61; the hair and beard #FAEDCF, shade #B7AEA6; the over-robe #E9B74F, #B8945E, shade #9C6D37; the under-robe #203C40, #345A61; the lining #FAEDCF, #D4B385. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the chest over the beard; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
-    changes: 'decades older: the long white beard and hair, the tall rounded teal cap with a gold band in place of the flat cap, the gold-rimmed spectacles, the long layered robes in place of the coat and trousers, the bandolier of vials. On sheets drawn from the scholar''s the poses do not change.'
+    changes: 'an elder''s look: the long white beard and hair, the tall rounded teal cap with a gold band in place of the flat cap, the gold-rimmed spectacles, the long layered robes in place of the coat and trousers, the bandolier of vials. On sheets drawn from the scholar''s the poses do not change.'
     own_pose: []

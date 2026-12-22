@@ -70,7 +70,7 @@ classes:
       KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
-    - id: ritual_stab
+    - id: dagger_stab
       skeleton:
       - {pose: atk_wind, main: [28, 12], other: [46, 38], rod: 320}
       - {pose: atk_hit, main: [9, 34], other: [54, 44], rod: 320}
@@ -109,17 +109,17 @@ classes:
       k1: 'standing straight, the feet together, the head bowed: the rod hand is held in front of the chest on its own side, closed round the middle of the short rod, the rod level; the free hand is laid flat just above it, the palm down. The rod stays in the same fist.'
       k2: the rod hand thrust up and forward to head height on its own side, the arm a little bent, the rod level; the free arm is flung out to its own side at shoulder height, the hand open with the fingers spread; the head thrown back. The rod stays in the same fist. Keep the whole figure and both arms inside its own third of the image.
       k3: the rod hand lowered to the chest again, the rod level; the free hand open, lowering in front of the waist on its own side; the head level, the eyes on the enemy. The rod stays in the same fist.
-    fallback: ritual_stab
+    fallback: dagger_stab
     fallback_group: knife
     rod_notes:
     - 'No flame, smoke, glow, spark or sign is drawn in a hand, round a hand or in the air in any figure: only the plain rod. My game draws the book or the orb over the short rod and every effect.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
-    age: a young adult of about twenty, slim and upright, pale, clean-shaven
+    age: a young adult of about twenty, slim and upright, fair-skinned, clean-shaven
     outfit:
-    - 'Head: slicked-back black hair with a sharp widow''s peak (#262529, highlight #36363A); a pale clean-shaven face with thin dark brows and the eyes drawn, skin #F9E3C9, #E9BCA4, shade #B8856D.'
-    - 'Coat: a long, close-fitting coat-robe to the ankles, split at the front, in worn black-brown (#262529, #36363A, panels #523C2B, light #805F42), with a high stiff pointed collar standing up behind the head.'
-    - 'Lining and trim: the collar''s inside, the coat''s lining, the cuffs and a sash at the waist in deep oxblood (#542C34, shade #372026, light #754045), the edges picked out in tarnished brass (#B18D58, #805F42).'
+    - 'Head: black hair combed straight back from a pointed hairline (#262529, highlight #36363A); a fair clean-shaven face with thin dark brows and the eyes drawn, skin #F9E3C9, #E9BCA4, shade #B8856D.'
+    - 'Coat: a long, close-fitting coat-robe to the ankles, split at the front, in worn black-brown (#262529, #36363A, panels #523C2B, light #805F42), with a tall stiff collar turned up behind the neck.'
+    - 'Lining and trim: the collar''s inside, the coat''s lining, the cuffs and a sash at the waist in deep wine red (#542C34, shade #372026, light #754045), the edges picked out in tarnished brass (#B18D58, #805F42).'
     - 'Throat: a tarnished brass amulet (#B18D58) set with one small green stone (#97C62C, shade #43691D), flat, with no glow.'
     - 'Hands: black gloves (#262529, light #535155). At the hip: a heavy dark book on a short chain from the belt (#36363A, clasp #535155).'
     - 'Legs and feet: dark breeches and tall black boots (#262529, #36363A).'
@@ -147,14 +147,14 @@ classes:
       walk: A smooth, unhurried, upright stride, the coat swaying.
     props_painted: []
     signature_weapon:
-      what: a curved black ritual dagger, and a green flame over the other hand
+      what: a curved black dagger, and a green flame over the other hand
       keep_on: []
     copy_notes:
       object: 'In KNEEL the short rod stays in the same limp, lowered fist beside the rear hip; it is not raised. In ITEM the hand that holds the small potion bottle keeps it exactly as drawn: RED and full, in the same hand, at the same place'
       pole: The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist, with no bend or step at the fist. In KNEEL it still trails low behind the limp fist; it is not stood upright
     sheet_notes:
       C:
-      - 'THE FACE in every figure is the face of image 3 (sheet A): pale skin (#F9E3C9, #E9BCA4, shade #B8856D) with thin dark brows and the eyes drawn. Never a blank face.'
+      - 'THE FACE in every figure is the face of image 3 (sheet A): fair skin (#F9E3C9, #E9BCA4, shade #B8856D) with thin dark brows and the eyes drawn. Never a blank face.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #262529; the coat #262529, #36363A, #523C2B, light #805F42; the lining and sash #542C34, shade #372026; the gloves #262529. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at its own side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
@@ -171,7 +171,7 @@ classes:
       KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
     moves:
-    - id: ritual_stab
+    - id: dagger_stab
       skeleton:
       - {pose: atk_wind, main: [28, 12], other: [46, 38], rod: 320}
       - {pose: atk_hit, main: [9, 34], other: [54, 44], rod: 320}
@@ -224,7 +224,7 @@ classes:
       k1: 'a wide stance, the weight on the back foot: both fists on the rod, the same fist nearer the tip, raised on the rod side above that shoulder, the rod pointing up and forward. Both fists stay on the rod.'
       k2: 'the reach: both arms stretched forward at chest height, both fists on the rod, the same fist nearer the tip, the rod level with its cyan tip farthest toward the enemy; the front knee bent, the body leaning in. Both fists stay on the rod. Keep the whole figure, the reaching arms and the rod inside its own third of the image.'
       k3: 'the reap: both fists drawn in to the hip on the rod side, the same fist nearer the tip, the rod pointing forward and down with its cyan tip near the ground ahead of the front foot; the body leaning back, the weight on the rear leg. Both fists stay on the rod; neither arm has crossed behind the body.'
-    fallback: ritual_stab
+    fallback: dagger_stab
     fallback_group: knife
     rod_notes:
     - 'No flame, smoke, glow, spark or sign is drawn in a hand, round a hand or in the air in any figure: only the plain rod. My game draws the book or the orb over the short rod and every effect.'
@@ -232,10 +232,10 @@ classes:
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: ageless and gaunt, the same height and frame as before promotion, the face hollow-cheeked
     outfit:
-    - 'Head: long, lank white hair (#ECE4D3, shade #D5BD9A) falling from a widow''s peak past the shoulders; a gaunt, hollow-cheeked face in grey-green (#ADB393, #878C68, shade #5C664F); the eyes are drawn as two small flat green shapes (#9FC924) with no glow round them.'
+    - 'Head: long, lank white hair (#ECE4D3, shade #D5BD9A) falling from a pointed hairline past the shoulders; a gaunt, hollow-cheeked face in grey-green (#ADB393, #878C68, shade #5C664F); the eyes are drawn as two small flat green shapes (#9FC924) with no glow round them.'
     - 'Robe: a tattered black hooded robe (#252729, #383B3B, light #515454), the hood lying back on the shoulders so the whole face shows, the hem and the wide sleeves torn into ragged strips.'
-    - 'Harness: over the robe a harness of yellowed bone (#D5BD9A, #A68764, shade #755A44): curved bars across the chest, a bone collar and bone shoulder pieces.'
-    - 'Waist: a faded oxblood sash hanging down the front (#69383E); a worn brown book at the hip (#4A392B, #755A44).'
+    - 'Harness: over the robe a harness of carved bone-coloured bars (#D5BD9A, #A68764, shade #755A44): curved bars across the chest, a collar and shoulder pieces of the same.'
+    - 'Waist: a faded wine-red sash hanging down the front (#69383E); a worn brown book at the hip (#4A392B, #755A44).'
     - 'Hands: bare, thin and long-fingered, in the grey-green skin colours. Feet: dark wraps under the hem (#4A392B).'
     - 'Never: no green fire, smoke, glow or spark anywhere, and nothing rising from the ground (image 1''s are not drawn); the horned staff of image 1 is not drawn; the only green is the two small eyes (#9FC924, #39541E), never the rod''s pure green, and there is no cyan.'
     palette:
@@ -261,7 +261,7 @@ classes:
       walk: A slow, dragging, gliding step, the ragged hem trailing.
     props_painted: []
     signature_weapon:
-      what: a tall staff of twisted wood topped with a horned skull, and a green flame over the other hand
+      what: a tall staff of twisted wood topped with a horned carving, and a green flame over the other hand
       keep_on: []
     copy_notes:
       object: 'In KNEEL the short rod stays in the same limp, lowered fist beside the rear hip; it is not raised. In ITEM the hand that holds the small potion bottle keeps it exactly as drawn: RED and full, in the same hand, at the same place'
@@ -269,11 +269,11 @@ classes:
     sheet_notes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): grey-green (#ADB393, #878C68, shade #5C664F), gaunt, framed by the white hair, with both eyes drawn as small flat green shapes (#9FC924). Never a blank face and never an empty hood.'
-      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the bone #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the harness #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
       E:
       - 'THE FACE in every figure is the face of image 3 (sheet A): grey-green (#ADB393, #878C68, shade #5C664F), gaunt, framed by the white hair, with both eyes drawn as small flat green shapes (#9FC924). Never a blank face and never an empty hood.'
-      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the bone #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the harness #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at its own side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
-    changes: the long white hair and the gaunt grey-green face, the tattered black hooded robe with a bone harness in place of the coat, bare hands in place of the gloves. None of image 1's green fire. On sheets drawn from the warlock's the poses do not change.
+    changes: the long white hair and the gaunt grey-green face, the tattered black hooded robe with a harness of bone-coloured bars in place of the coat, bare hands in place of the gloves. None of image 1's green fire. On sheets drawn from the warlock's the poses do not change.
     own_pose: []
