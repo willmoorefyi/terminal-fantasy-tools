@@ -2,6 +2,8 @@
 variant as ~/Downloads/cgimg_<N>.png (cg_classes.SEND + mkjob.py's wait and save). With `--via gemini` (prompt.py,
 fix.py) the same senders are written for the Gemini web UI as js/<name>.gem.js beside the ChatGPT ones; they save
 ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message.
+A sheet is two requests, its drawing and its bare copy, plus a staff's pole copy and a long-gun copy on sheets A, W and D
+where copies.kept_groups keeps them (the ruling of 2026-12-21; prompt.py --copies writes every group's).
 What to accept or reject in the image a sender brings back: ACCEPTANCE.md, beside this script."""
 from __future__ import annotations
 

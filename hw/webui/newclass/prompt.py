@@ -1,14 +1,18 @@
-"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini]   the prompts and playwright senders of one sheet
+"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini] [--copies]   the prompts and playwright senders of one sheet
 (A | W | C | D | E) of a new class.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
   PROMPT_<sheet>.md               the rod drawing (render 1): a new chat opened from the "game" project
   PROMPT_<sheet>_bare.md          the bare copy (render 2), same chat: every rod removed, fists closed
+  A sheet costs TWO images, the drawing and its bare copy (the user's ruling of 2026-12-21: the game places a weapon
+  from the one base rod by a per-family rule; on sheets C and E each move's row keeps its own rod and no copy is made),
+  plus, on sheets A, W and D only, a copy for `pole` when the class's families include staff and its base group is not
+  pole, and for `longgun` when its base group is not longgun (copies.kept_groups). --copies writes every group's copy:
   PROMPT_<sheet>_rod_<group>.md   a copy of the rod drawing per further hold group of the card, same chat: only the rod
                                   changes (length, grip place; for longgun and bow how it is held). Sheets A, W and D:
                                   every group but the base group. Sheets C and E: a group gets a copy only when a row's
                                   move serves it and that row was drawn with another group; the other rows keep their rod
-  js/<sheet>_draw.js, js/<sheet>_bare.js, js/<sheet>_rod_<group>.js
+  js/<sheet>_draw.js, js/<sheet>_bare.js, js/<sheet>_rod_<group>.js (the kept copies)
                                   one playwright call each (browser_run_code_unsafe): paste the images, send the text,
                                   wait for the image, save every variant as ~/Downloads/cgimg_<N>.png
 A sender is written only when every image it attaches exists; sheets W, C, D and E attach sheet A's accepted bare copy
@@ -43,7 +47,7 @@ import common as C  # noqa: E402
 import guide as G   # noqa: E402
 import poses as P   # noqa: E402
 import skel as K    # noqa: E402
-from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
+from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
 from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
@@ -285,7 +289,7 @@ BACKGROUND AND OUTPUT
     return t, files
 
 
-def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None) -> bool:
+def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False) -> bool:
     name = name or sheet
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls, mkdir=True)
     if not C.classes()[cls].get("copyOf"):
@@ -316,14 +320,14 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     b = bare(lay, src); (pk / f"PROMPT_{name}_bare.md").write_text(b)
     ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
-    groups = copy_groups(lay)
-    for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
+    groups = kept_groups(c, lay, sheet, copies)          # the user's ruling of 2026-12-21: no weapon-group copies by default
+    for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):      # (an accepted sheet's files stay)
         if old.stem.split("_rod_")[1].split("-")[0].split(".")[0] not in groups:      # (a redo's suffix follows a hyphen)
-            old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
+            old.unlink(); print(f"  removed {old.name} (not a copy this run writes)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
         ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
-    print(f"  group copies of this sheet: {', '.join(groups) or 'none'}")
+    print(f"  group copies of this sheet: {', '.join(groups) or 'none'}" + ("" if copies or groups == copy_groups(lay) else f" (not written, placed by rule in the game: {', '.join(g for g in copy_groups(lay) if g not in groups)}; --copies writes them)") + f"")
     figs = lay["newclass"]["figures"]
     bkeys = C.key_sheet(C.sheet_plan(card["classes"][base]))
     if c["role"] == "promoted" and any(k in bkeys and figs[k]["source"].startswith("model:") and k not in (c.get("own_pose") or []) for k in lay["keys"]):
@@ -346,4 +350,4 @@ if __name__ == "__main__":
     if len(pos) != 2 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags) else 1)

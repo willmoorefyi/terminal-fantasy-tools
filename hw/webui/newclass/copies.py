@@ -35,6 +35,21 @@ def copy_groups(lay: dict) -> list[str]:
     return [g for g in C.GROUPS if any(g in (f.get("copies") or []) for f in figs.values())]
 
 
+def kept_groups(c: dict, lay: dict, sheet: str, every: bool = False) -> list[str]:
+    """The group copies a sheet is given by default (the user's ruling of 2026-12-21, ACCEPTANCE.md J4): none on an
+    attack sheet; on A, W and D only the `pole` copy of a class whose families include `staff` and whose base group is
+    not pole (a staff is held unlike the base rod), and the `longgun` copy of a class whose base group is not longgun.
+    Every other group (knife, sword, fencing, nunchaku, heavy, object, a pole of spears only) is placed from the base
+    rod by rule in the game. `every` (--copies): all of copy_groups."""
+    groups = copy_groups(lay)
+    if every:
+        return groups
+    if sheet in C.ATTACK_SHEETS:
+        return []
+    fam = c.get("families") or []; base = c.get("base_group")
+    return [g for g in groups if (g == "pole" and "staff" in fam and base != "pole") or (g == "longgun" and base != "longgun")]
+
+
 def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | None = None) -> str:
     """A further hold group (spec 0.3, plan 5.3): the same hand and angle, only the rod changes; on an attack sheet
     only in the rows whose move serves the group. `hold`: how the rod is held in this copy, in place of the group's

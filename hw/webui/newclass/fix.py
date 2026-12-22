@@ -25,6 +25,10 @@ this, and a contact key (WALK_A, WALK_C) is described as the opposite step of th
 A sheet whose accepted files carry another name (the card's `live: {C: C7}`) is read under that name.
 --attach --only bare | rod_<group> [--redo <s>]: one copy of the accepted fix drawing made again in its own chat;
 only that prompt and sender are written (PROMPT_<tag>_<copy>-<s>.md, js/<tag>_<copy>-<s>.js, out/<tag>-<copy>-<s>.png).
+A fix pack is an exception (ACCEPTANCE.md J4, the user's ruling of 2026-12-21): no single-figure fix render unless
+the defect breaks play, and then batched; nothing prepares fix packs by default. It writes the drawing, its bare
+copy and the copies a whole sheet keeps (copies.kept_groups: a staff's pole, a long gun, on A, W and D); --copies adds
+every weapon-group copy (PROMPT_<tag>_rod_<group>.md, js/<tag>_rod_<group>.js).
 --reason "<words>": why the figure is wrong, in a sentence. ACCEPTANCE.md (beside this script) is the authority for
 what is a defect. A fix of separate poses only (CAST, CHANT, CHANT_B, ITEM, VICTORY, VICTORY_B) whose stated reason
 (--reason and the card's `corrections` for those keys) is only that the weapon is in another hand than in READY is
@@ -48,7 +52,7 @@ import common as C  # noqa: E402
 import skel as K  # noqa: E402
 import fixtext as T  # noqa: E402
 import guide as G   # noqa: E402
-from copies import bare, copy_groups, group_copy, one_copy  # noqa: E402
+from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
 from words import MISSING  # noqa: E402
@@ -118,7 +122,7 @@ def swap_only(keys: list[str], reasons: list[str]) -> bool:
 
 
 def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bool = False, sfx: str | None = None,
-          drawn: bool = False, only: str | None = None, redo: str | None = None, reason: str | None = None) -> bool:
+          drawn: bool = False, only: str | None = None, redo: str | None = None, reason: str | None = None, copies: bool = False) -> bool:
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); name = tag(sheet, keys, sfx)
     if not only and swap_only(keys, [reason or ""] + [(c.get("corrections") or {}).get(k, "") for k in keys]):
         why = (f"{cls} {name}: the only stated reason for this fix is that the weapon is in another hand than in READY. That is NOT a defect between READY and a separate pose "
@@ -165,8 +169,8 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     b = bare(lay, src, T.bare_extras(c, lay)); (pk / f"PROMPT_{name}_bare.md").write_text(b)
     ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the one with the green rod)"
-    groups = copy_groups(lay)
-    for old in list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js")):
+    groups = kept_groups(c, lay, sheet, copies)          # no weapon-group copies by default (ACCEPTANCE.md J4)
+    for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):
         if old.stem.split("_rod_")[1].split("-")[0].split(".")[0] not in groups:
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
@@ -192,4 +196,4 @@ if __name__ == "__main__":
     if not 3 <= len(pos) <= 4 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo"), opt.get("--reason")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo"), opt.get("--reason"), "--copies" in flags) else 1)
