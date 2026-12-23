@@ -152,11 +152,17 @@ def pack(cls: str, mkdir: bool = False) -> Path:
 
 
 # ---------------------------------------------------------------- the card
+MODEL: dict[str, str] = {}      # class -> classic model used in place of the card's (ladder.py, a refused request)
+
+
 def load_card(name: str) -> tuple[dict, str]:
     """The card that holds class `name` (its base's card), and the base id."""
     for p in sorted(CARDS.glob("*.yaml")):
         c = yaml.safe_load(p.read_text())
         if name in c["classes"]:
+            for k, v in MODEL.items():            # ladder.py: another pose model for one run
+                if k in c["classes"]:
+                    c["classes"][k]["model"] = v
             for x in c["classes"].values():       # `prompt_name`: the class's name in the prompts, where its own name reads as a known character's
                 x["name"] = x.get("prompt_name") or x["name"]
             return c, p.stem
