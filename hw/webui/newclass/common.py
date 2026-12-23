@@ -152,6 +152,7 @@ def pack(cls: str, mkdir: bool = False) -> Path:
 
 
 # ---------------------------------------------------------------- the card
+OWN: dict[str, list] = {}       # class -> the keys it poses itself in place of its base's drawing (ladder_view.py)
 MODEL: dict[str, str] = {}      # class -> classic model used in place of the card's (ladder.py, a refused request)
 
 
@@ -163,6 +164,9 @@ def load_card(name: str) -> tuple[dict, str]:
             for k, v in MODEL.items():            # ladder.py: another pose model for one run
                 if k in c["classes"]:
                     c["classes"][k]["model"] = v
+            for k, v in OWN.items():              # ladder_view.py: a promoted class posed from the classic model for one run
+                if k in c["classes"]:
+                    c["classes"][k]["own_pose"] = v
             for x in c["classes"].values():       # `prompt_name`: the class's name in the prompts, where its own name reads as a known character's
                 x["name"] = x.get("prompt_name") or x["name"]
             return c, p.stem
