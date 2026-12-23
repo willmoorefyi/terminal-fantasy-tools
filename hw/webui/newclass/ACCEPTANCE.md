@@ -9,6 +9,7 @@ This file is the one authority for accepting or rejecting a render of a hero she
 - N3. A figure's size or a rod's length is off: both are normalised in the cutter. Judge the design only. (2026-12-16)
 - N4. A pole or a long rod dips below the ground line. (2026-12-20)
 - N5. Walk contact frames whose legs read as alternating by the hips (the hip joins and which thigh overlaps), even when the two legs' colours are close. (2026-12-17)
+- N6. A weapon, fan, whip, blade or rod drawn across the hero's face or head: never a reason to reject, re-render or flag a figure (the user: "I don't care about weapons covering faces"). (2026-12-23)
 
 ## IS a defect
 
