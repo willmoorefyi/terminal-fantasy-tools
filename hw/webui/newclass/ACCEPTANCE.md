@@ -44,5 +44,5 @@ Rule J4 (no fix renders by default) is lifted for exactly this list, each a draw
 - ranger throw K1: two arms, one from each shoulder; the spear arm is K2's.
 - apothecary WALK_C: the legs opposite to WALK_A.
 - necromancer, all sheets (`A2`, `W2`, `C2`, `D2`, `E2`), nearer the concept; the other sheets attach `A2`'s bare copy (`--view A2`) once it is accepted.
-- abyssal knight, a new row `drill_punch` (sheet E): HELD until the drill's look is confirmed.
-- beastmaster and summoner `cut`: HELD, nothing prepared.
+- abyssal knight, a new row `drill_punch` (sheet E): released 2026-12-23; the gauntlet becomes the concept's conical drill in the contact figure only, a gauntlet before and after; no marker rod on the sheet.
+- beastmaster and summoner `cut`: cancelled 2026-12-23; the user drops the knife and the axe from both classes (beastmaster: whip, claw; summoner: whip, staff, claw) and the cards no longer hold the move.

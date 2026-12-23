@@ -263,6 +263,8 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
             parts.append("\n".join(figure(c, lay, k, redraw) for k in row))
         figtext = "\n\n".join(p for p in parts if p)
     n = len(files); words = {2: "Two", 3: "Three", 4: "Four", 5: "Five"}[n]
+    bare_hands = not any(figs[k].get("rod") for k in keys)      # a sheet of bare-hand moves only: no rod is spoken of
+    rodsec = "There is NO rod in this image: no figure holds a marker rod, and pure green and pure cyan appear nowhere in it." if bare_hands else rod_words(c, lay, std)
     t = f"""I am making sprites for a 16-bit pixel-art RPG. Draw ONE image: {wh} of my {noun}. In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later. {words} images are attached, numbered 1 to {n} in the order of their file names below; read every rule before drawing.
 
 ATTACHED IMAGES
@@ -283,7 +285,7 @@ THE LAYOUT
 
 THE ROD
 
-{rod_words(c, lay, std)}
+{rodsec}
 
 {stick_sec}
 
@@ -300,6 +302,13 @@ BACKGROUND AND OUTPUT
 
 {BACKGROUND}
 """
+    if bare_hands:
+        for x, y in (("In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later.", "No figure of this image holds a weapon or a marker rod: the attack is made with the hero's own arm."),
+                     ("NOT drawn in any figure: my game draws the equipped weapon over the rod.", "NOT drawn, except where a point of this sheet says so."),
+                     (", plus the rod's marker colours", ""), (", and where the rod goes", ""), (" and the rod are", " are"),
+                     ("- The rod is where this prompt says for that figure (in the hand or hands it names, or hovering where it says), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.", "- No figure holds a rod: there is no pure green and no pure cyan in the image."),
+                     ("only the figures and their rods on plain magenta", "only the figures on plain magenta")):
+            t = t.replace(x, y)
     return t, files
 
 

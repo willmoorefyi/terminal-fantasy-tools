@@ -75,11 +75,10 @@ classes:
     row: 0
     name: Beastmaster
     model: monk
-    families: [whip, claw, knife, axe]
-    groups: [nunchaku, knife, sword, fist]
+    families: [whip, claw]      # the user's ruling of 2026-12-23: no knife, no axe
+    groups: [nunchaku, fist]
     base_group: nunchaku
-    regroup:
-      axe: sword
+    regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
@@ -96,19 +95,6 @@ classes:
       k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist in every figure of this attack: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
-    - id: cut
-      skeleton:
-      - {pose: atk_follow, lean: -3, main: [26, 52], other: [50, 40], rod: 150}
-      - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
-      - {pose: ready, lean: -4, main: [28, 12], other: [48, 46], rod: 135}
-      families: [knife, axe]
-      path: dash
-      place: held
-      groups: [knife, sword]
-      guide_from: slash
-      k1: 'springing in low: the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing back and up past the hip (the cyan tip toward the upper RIGHT); the free arm is NOT stretched forward: it is drawn back on its own side, its empty closed fist beside the ribs. The rod stays in the same fist in every figure of this attack'
-      k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
-      k3: 'the cut finished high, by the same arm: the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back (the cyan tip toward the upper RIGHT); the free fist low beside its own hip; the weight forward. The rod stays in the same fist'
     - id: rake
       skeleton:
       - {pose: defend, main: [26, 26], other: [46, 40], rod: none}
@@ -122,8 +108,8 @@ classes:
       k1: 'crouched low, both hands closed fists: one drawn back beside the ribs, the other up in front of the face'
       k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
       k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
-    fallback: cut
-    fallback_group: knife
+    fallback: rake
+    fallback_group: fist
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
@@ -162,8 +148,6 @@ classes:
       keep_on: []
     corrections:
       MV_LASH_K1: 'an earlier drawing drew the handle back in the OTHER arm''s fist, so the weapon changed hands inside the lash. The fist beside the ear belongs to the weapon arm, the same arm as in READY; the arm stretched forward is empty'
-      MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
-      MV_CUT_K3: 'an earlier drawing pointed the rod up and FORWARD here; it points up and BACK, over the shoulder, in the same fist as in the row''s other figures'
       MV_RAKE_K2: 'the whole figure, the outstretched arm and its fist included, is no wider than the standing hero is tall: the reaching arm is a little bent, not at full stretch, and the figure stays inside its own place with clear magenta on both sides. An earlier drawing was too wide to fit the game''s cell'
       WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The rod stays in the same fist'
     sheet_notes:
@@ -178,11 +162,10 @@ classes:
     row: 1
     name: Summoner
     model: master
-    families: [whip, claw, knife, axe, staff]
-    groups: [nunchaku, knife, sword, pole, fist]
+    families: [whip, claw, staff]      # the user's ruling of 2026-12-23: no knife, no axe
+    groups: [nunchaku, pole, fist]
     base_group: nunchaku
-    regroup:
-      axe: sword
+    regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
@@ -199,19 +182,6 @@ classes:
       k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free hand, empty, is stretched forward toward the enemy, the weight on the back foot. The rod stays in the same fist in every figure of this attack: the arm drawn back is the weapon arm, and the arm stretched forward is the free arm, which is empty'
       k2: the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent
       k3: the arm follows through low across the body, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned
-    - id: cut
-      skeleton:
-      - {pose: atk_follow, lean: -3, main: [26, 52], other: [50, 40], rod: 150}
-      - {pose: atk_hit, main: [14, 28], other: [48, 42], rod: 45}
-      - {pose: ready, lean: -4, main: [28, 12], other: [48, 46], rod: 135}
-      families: [knife, axe]
-      path: dash
-      place: held
-      groups: [knife, sword]
-      guide_from: slash
-      k1: 'springing in low: the rod arm hangs low on the enemy side of the body, its fist low in FRONT of the front thigh, the rod pointing back and up past the hip (the cyan tip toward the upper RIGHT); the free arm is NOT stretched forward: it is drawn back on its own side, its empty closed fist beside the ribs. The rod stays in the same fist in every figure of this attack'
-      k2: 'a rising backhand cut: the rod arm swung up and forward across the body to shoulder height, the rod pointing up and forward, the front knee bent'
-      k3: 'the cut finished high, by the same arm: the rod arm is raised on its own side, its fist above its own shoulder, the rod pointing up and back (the cyan tip toward the upper RIGHT); the free fist low beside its own hip; the weight forward. The rod stays in the same fist'
     - id: rake
       skeleton:
       - {pose: defend, main: [26, 26], other: [46, 40], rod: none}
@@ -238,8 +208,8 @@ classes:
       k1: standing tall, the rod planted upright with its butt on the ground beside the front foot, its fist at chest height, the free hand open at the side
       k2: the rod lifted and levelled, pointing straight at the enemy at shoulder height at the end of the outstretched arm, the free hand raised open behind, the head thrown back in a call
       k3: the rod lowered again, upright with its butt back on the ground, the fist at chest height, the free hand dropping, the head bowed
-    fallback: cut
-    fallback_group: knife
+    fallback: rake
+    fallback_group: fist
     rod_notes:
     - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
     rod_hand: LEFT
@@ -273,8 +243,6 @@ classes:
       keep_on: []
     corrections:
       MV_LASH_K1: 'an earlier drawing drew the handle back in the OTHER arm''s fist, so the weapon changed hands inside the lash. The fist beside the ear belongs to the weapon arm, the same arm as in READY; the arm stretched forward is empty'
-      MV_CUT_K1: 'an earlier drawing put the rod in the OTHER arm''s fist on this key, so the weapon changed hands inside the cut. Follow the rod arm from its fist back to its shoulder: it is the same shoulder as in the row''s other figures and in READY'
-      MV_CUT_K3: 'an earlier drawing pointed the rod up and FORWARD here; it points up and BACK, over the shoulder, in the same fist as in the row''s other figures'
       MV_RAKE_K2: 'the whole figure, the outstretched arm and its fist included, is no wider than the standing hero is tall: the reaching arm is a little bent, not at full stretch, and the figure stays inside its own place with clear magenta on both sides. An earlier drawing was too wide to fit the game''s cell'
       WALK_C: 'an earlier drawing repeated CONTACT 1: both contacts led with the same leg, so the walk did not change feet. This figure leads with the OTHER leg, as described. The rod stays in the same fist. The robe is parted at the front so that both thighs show from the hip join down'
     sheet_notes:
