@@ -258,6 +258,8 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): the whole face under the cap''s peak (skin #F0BB8D, #CD8D5D) with its short stubble, with both eyes drawn as they are there. Never a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the coat and the cap #4B5866, #373E4B, light #6B7B8B, shade #252936; the brass of the wings, the gauntlets and the trim #D39B4B, #A57036, shade #775237; the scarf #F4EEE2; the boots #775237, #573B2E; the hair #D55A29; the skin #F0BB8D, #CD8D5D. Do not lighten any part.'
+    corrections:
+      MV_SWOOP_CUT_K1: 'an earlier drawing raised the green rod in the REAR arm here while the next two figures hold it in the forward arm, so the weapon changed arms inside the attack. The raised fist that holds the green rod belongs to the same arm that swings it down in the next figure: follow that arm from its fist to its shoulder'
     pose_overrides:
       READY: battle stance, the knees bent, the weight forward, the eyes on the enemy to the left; the green rod is held forward in the weapon hand at waist height, pointing up and forward; the yellow rod is held low in the other hand, its fist beside its own hip, pointing forward and down. Each rod is in its own fist
       VICTORY: 'standing tall in triumph: the green rod raised high in its own hand, pointing up; the yellow rod held low in the other hand beside its own hip, pointing down and forward'

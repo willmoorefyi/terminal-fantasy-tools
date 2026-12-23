@@ -141,6 +141,8 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #E9B286, shade #CE9A6E) with both eyes drawn as they are there. Never a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #694B33, #4D3425; the shirt #F4DEC0; the waistcoat and breeches #3D5036, shade #203627; the apron #875F3F, #694B33, shade #4D3425; the boots #694B33, #4D3425. Do not lighten any part.'
+    corrections:
+      WALK_C: 'an earlier drawing repeated CONTACT 1''s legs here, so the two contacts were the same. In this figure the legs are in the OPPOSITE places: the leg that is forward in CONTACT 1 is the one stretched back here, and the leg that is back there is the one stepped forward here'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
   plague_doctor:

@@ -241,6 +241,7 @@ classes:
     - {hex: '#646078', px: 183, hue: blue}
     - {hex: '#F0EEF7', px: 167, hue: white}
     - {hex: '#E4BD69', px: 44, hue: orange / skin}
+    long_garment: {name: the robe, reaches: "to the ankles, as on sheet A", legs: "the legs are hidden inside it and only the brown shoes show under the hem"}
     personality:
       READY: He stands taller and stiller than before promotion, composed, the free hand closed at the chest.
       walk: A slow, even, gliding step, the robe swaying, the back straight.

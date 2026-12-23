@@ -230,14 +230,15 @@ classes:
     - 'No flame, smoke, glow, spark or sign is drawn in a hand, round a hand or in the air in any figure: only the plain rod. My game draws the book or the orb over the short rod and every effect.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
-    age: ageless and gaunt, the same height and frame as before promotion, the face hollow-cheeked
+    age: ageless, gaunt and stooped, the same height and frame as before promotion, the head sunk forward between the shoulders, the face hollow-cheeked
     outfit:
-    - 'Head: long, lank white hair (#ECE4D3, shade #D5BD9A) falling from a pointed hairline past the shoulders; a gaunt, hollow-cheeked face in grey-green (#ADB393, #878C68, shade #5C664F); the eyes are drawn as two small flat green shapes (#9FC924) with no glow round them.'
-    - 'Robe: a tattered black hooded robe (#252729, #383B3B, light #515454), the hood lying back on the shoulders so the whole face shows, the hem and the wide sleeves torn into ragged strips.'
-    - 'Harness: over the robe a harness of carved bone-coloured bars (#D5BD9A, #A68764, shade #755A44): curved bars across the chest, a collar and shoulder pieces of the same.'
-    - 'Waist: a faded wine-red sash hanging down the front (#69383E); a worn brown book at the hip (#4A392B, #755A44).'
-    - 'Hands: bare, thin and long-fingered, in the grey-green skin colours. Feet: dark wraps under the hem (#4A392B).'
-    - 'Never: no green fire, smoke, glow or spark anywhere, and nothing rising from the ground (image 1''s are not drawn); the horned staff of image 1 is not drawn; the only green is the two small eyes (#9FC924, #39541E), never the rod''s pure green, and there is no cyan.'
+    - 'Head: long, lank cream-white hair (#ECE4D3, mid #D5BD9A, shade #A68764), parted in the middle from a pointed hairline and falling in uneven strands over the shoulders to the chest and down the back. A long, gaunt face in grey-green (#ADB393, #878C68, shade #5C664F) with hollow cheeks, deep eye sockets, a thin straight nose and a thin closed mouth: a living face with skin, a nose and lips in every figure, never a bony mask. The eyes are two small flat green shapes (#9FC924, shade #39541E) with no glow round them.'
+    - 'Robe: a heavy layered robe that reaches the ground, black-grey outside (#252729, #383B3B, light #515454), old and worn: streaks and patches of dull brown (#4A392B, #755A44) show where the cloth is threadbare, so the robe is never one flat grey shape. Its hood lies back on the shoulders as a thick ragged collar, so the whole face shows. The wide sleeves end in long torn strips that hang below the wrists, and the hem is torn into many long ragged points of uneven length.'
+    - 'Under-robe: the outer robe hangs open down the front, and a brown under-robe (#4A392B, #755A44, light #A68764) shows there from the chest to the hem.'
+    - 'Harness: a piece of costume worn OVER the robe on the chest, made of carved bone-coloured bars (#D5BD9A, #A68764, shade #755A44): four or five short curved bars across the chest, fastened to one upright strip down the middle, with a collar piece and a small plate on each shoulder of the same. The dark cloth of the robe shows between the bars: the chest is clothed, the bars lie on the cloth like armour, and the body under them is never bare.'
+    - 'Waist: a leather belt (#4A392B); a long narrow faded wine-red sash (#69383E) hanging from it down the middle of the front to below the knee, its end frayed; a worn brown book at the hip (#4A392B, #755A44, light #A68764).'
+    - 'Hands: bare, thin and long-fingered, in the grey-green skin colours. Feet: wrapped in strips of dark cloth (#4A392B, #252729): wraps, not boots, with no heel, sole or cuff; only the wrapped toes show under the hem.'
+    - 'Never: no green fire, smoke, glow or spark anywhere, and nothing rising from the ground (image 1''s are not drawn); the horned staff of image 1 is not drawn; the only green is the two small eyes (#9FC924, #39541E), never the rod''s pure green, and there is no cyan. No boots, no bare chest, no trousers showing, no plain flat-grey robe.'
     palette:
     - {hex: '#252729', px: 3905, hue: dark grey}
     - {hex: '#131416', px: 2899, hue: outline}
@@ -267,6 +268,8 @@ classes:
       object: 'In KNEEL the short rod stays in the same limp, lowered fist beside the rear hip; it is not raised. In ITEM the hand that holds the small potion bottle keeps it exactly as drawn: RED and full, in the same hand, at the same place'
       pole: The rod is ONE perfectly straight line from its butt end to its cyan tip and it is continuous through the fist, with no bend or step at the fist. In KNEEL it still trails low behind the limp fist; it is not stood upright
     sheet_notes:
+      all:
+      - 'DETAIL AND COLOUR, as rich as image 1: every figure uses the whole list of the hero''s colours, not three or four of them. The robe shows its three greys and its two browns in worn patches, the brown under-robe down the open front, the wine-red sash, the bone-coloured bars on the chest, the cream-white hair with its two shades and the grey-green skin with its shade. Earlier drawings were plainer and greyer than image 1: a flat dark robe, brown boots and bare-looking chest bars. Draw the layered, ragged, many-coloured figure of image 1 at this sheet''s size.'
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): grey-green (#ADB393, #878C68, shade #5C664F), gaunt, framed by the white hair, with both eyes drawn as small flat green shapes (#9FC924). Never a blank face and never an empty hood.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #ECE4D3, shade #D5BD9A; the skin #ADB393, #878C68, shade #5C664F; the robe #252729, #383B3B; the harness #D5BD9A, #A68764, shade #755A44; the sash #69383E. Do not lighten any part.'

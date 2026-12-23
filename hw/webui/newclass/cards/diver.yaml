@@ -147,8 +147,8 @@ classes:
     row: 1
     name: Abyssal Knight
     model: knight
-    families: [spear, knife, hammer, harpoon]
-    groups: [pole, knife, heavy]
+    families: [spear, knife, hammer, harpoon, claw]      # claw: the drill punch (the game's class data does not list it yet)
+    groups: [pole, knife, heavy, fist]
     base_group: pole
     main_arm: far
     skeleton_keys:
@@ -197,6 +197,19 @@ classes:
       k1: the feet planted wide, the back arched; both fists are raised straight above the head holding the rod, which points up and a little back. Both fists are on the rod, the same fist nearer the tip in all three figures.
       k2: 'the drop: both arms are brought straight down in front of the body, the rod now level at knee height with its cyan tip toward the enemy, the body bent forward over the bent front knee. Both fists are on the rod, the same fist nearer the tip in all three figures. Keep the whole figure and the rod inside its own third of the image'
       k3: 'the blow has landed: a deep crouch, both fists low in front of the knees, the rod sloping down with its cyan tip on the ground line ahead of the front foot, the head coming up to look at the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+    - id: drill_punch      # ordered by the user 2026-12-22; HELD until the drill's look is confirmed
+      skeleton:
+      - {pose: defend, main: [30, 44], other: [50, 46], rod: none}
+      - {pose: atk_hit, main: [8, 40], other: [50, 50], rod: none}
+      - {pose: defend, lean: -3, main: [28, 46], other: [50, 46], rod: none}
+      families: [claw]
+      path: lunge
+      place: held
+      groups: [fist]
+      guide_from: punch
+      k1: 'a heavy planted stance, the knees bent under the weight of the armour, the weight on the back foot; the DRILL ARM is cocked: its elbow drawn back beside the ribs on the enemy side of the body, the drill level at chest height with its point toward the enemy, the point just ahead of the chest; the other arm, a plain gauntlet, is held low beside its own hip, its fist closed and empty. The drill is on the same arm in all three figures'
+      k2: 'the punch: one long heavy step onto the bent front knee, the whole body leaning in behind the drill arm, which is driven straight forward at chest height to its full reach, the drill level, its point the part of the figure farthest to the left; the gauntlet fist is swung back beside its own hip. The drill is on the same arm in all three figures. Keep the whole figure and the drill inside its own third of the image'
+      k3: 'the drill drawn straight back along its own line, still level, its elbow beside the ribs again; the body still low and leaning forward, the rear foot dragging up behind, the gauntlet fist closed and empty at the rear hip. The drill is on the same arm in all three figures'
     fallback: lunge
     fallback_group: knife
     rod_hand: LEFT
@@ -208,7 +221,7 @@ classes:
     - 'Hands: both hands are plain heavy bronze gauntlets (#9A764F, #755438) with five fingers each.'
     - 'Cape: a tattered cape of dark kelp (#3D4A34, #2C3027, light #526449) hanging in ragged strips from the shoulders to the knee.'
     - 'Waist: a wide belt (#4F3B31) with a square bronze buckle (#C49A62, #9A764F). Legs and feet: heavy plated legs and giant boots in the same patinated bronze (#755438, #4F3B31, #526449).'
-    - 'Never: the drill arm and the anchor on its chain of image 1 are not drawn: both arms end in plain gauntlets; the lantern is two flat colours with no glow, halo or rays; no water drops, bubbles, sparkles or rows of lights; no red, pure green or pure cyan in the outfit: the patina is a dull dark green and the lamp a pale aqua.'
+    - 'Never: the drill arm and the anchor on its chain of image 1 are not drawn, except the drill on the DRILL PUNCH row, which says so: everywhere else both arms end in plain gauntlets; the lantern is two flat colours with no glow, halo or rays; no water drops, bubbles, sparkles or rows of lights; no red, pure green or pure cyan in the outfit: the patina is a dull dark green and the lamp a pale aqua.'
     palette:
     - {hex: '#161E1D', px: 4028, hue: outline}
     - {hex: '#2C3027', px: 2282, hue: green}
@@ -235,6 +248,10 @@ classes:
       keep_on: []
     sheet_notes:
       C:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): dim behind the helm''s round front glass (#E5BB8D behind #4D9691), with both eyes drawn as they are there, the porthole toward the enemy. Never an empty or blank porthole.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the bronze #9A764F, #755438, shade #4F3B31; the patina #526449, #3D4A34, light #708063; the kelp cape #3D4A34, #2C3027; the lamp #71D2CA, #CDFFF0. Do not lighten any part.'
+      E:
+      - 'THE DRILL, on this sheet only: in all three figures the forearm of the arm on the enemy side of the body (the arm that holds the rod on the other sheets) is not an arm with a gauntlet: from the elbow down it is the conical steel drill of image 1, a long straight cone ringed with spiral grooves, widest at the elbow and ending in a sharp point, about as long as the upper body, in worn steel and bronze (#C49A62, #9A764F, #755438, shade #4F3B31). It has no hand. The other arm is a normal arm with a plain bronze gauntlet. This note comes before the two lines under THE CHARACTER that say the drill is not drawn: on this sheet the drill IS drawn, and no figure of this sheet holds a rod. No sparks, spray, rings or motion lines round the drill, and no anchor or chain.'
       - 'THE FACE in every figure is the face of image 3 (sheet A): dim behind the helm''s round front glass (#E5BB8D behind #4D9691), with both eyes drawn as they are there, the porthole toward the enemy. Never an empty or blank porthole.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the bronze #9A764F, #755438, shade #4F3B31; the patina #526449, #3D4A34, light #708063; the kelp cape #3D4A34, #2C3027; the lamp #71D2CA, #CDFFF0. Do not lighten any part.'
     copy_notes:

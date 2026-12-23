@@ -27,6 +27,9 @@ An accepted drawing keeps its files: when out/<name>.png exists the script stops
 --attach --only bare | rod_<group> [--redo <suffix>]: one copy of an accepted drawing made again in its own chat; only
 that prompt and sender are written, as PROMPT_<name>_<copy>-<suffix>.md and js/<name>_<copy>-<suffix>.js, and the
 render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files stay.
+--view <name>: sheets W, C, D and E attach out/<name>-bare.png as "my hero in this view" in place of sheet A's (a
+redrawn sheet A, e.g. --view A2; else the card's `live` name of sheet A).
+--look none | <file>: a second drawing sender without look.png, or with another file of the pack in its place (altlook.py).
 --via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
 js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside the ChatGPT ones, which are not touched;
 they save ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message (send.py). The prompts
@@ -85,6 +88,7 @@ def both_hands(m: dict) -> bool:
     return m.get("hands") == "both" or (m.get("hands") is None and bool(g) and all(x in C.TWO_HANDS for x in g))
 
 
+VIEW = None      # --view <name>: the version of sheet A whose bare copy the other sheets attach (a redrawn sheet A, e.g. A2)
 TIP = " The cyan tip is the rod's end away from that fist, in full view; only that one fist holds the rod, and the other hand does not touch it."      # (a tip at the other fist was drawn held there, reversed)
 
 
@@ -221,7 +225,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
         files.append(("skeleton.png", str(C.SKEL / "walk_near.png")))
         imgs.append(f"{len(files)}. `skeleton.png`, THE SKELETON: a grey stick mannequin in the same four moments. Copy from it ONLY the joints of each figure: where each hip, knee, ankle, shoulder, elbow and fist is. Its light and dark limbs only label its two sides; do NOT colour the hero's legs or arms that way. Ignore the staff it holds and its labels.")
     if sheet != "A":
-        files.append(("sheetA_bare.png", str(pk / "out" / "A-bare.png")))
+        files.append(("sheetA_bare.png", str(pk / "out" / f"{VIEW or C.live(c, 'A')}-bare.png")))
         imgs.append(f"{len(files)}. `sheetA_bare.png`, MY {noun} IN THIS VIEW: the hero already drawn in this style, without a rod. Use it for the angle, the size and how the outfit looks from this side.")
     files.append((f"sticks_{name}.png", str(pk / f"sticks_{name}.png")))
     stick_img, stick_sec = sticks(c, lay, len(files), name); imgs.append(stick_img)
@@ -356,7 +360,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     if not ok:
         need = [p for _, p in files + pick if not os.path.exists(p)]
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
-              + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("A-bare.png") for p in need) else ""))
+              + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("-bare.png") and "/out/A" in p for p in need) else ""))
     else:
         print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
     return ok
@@ -367,4 +371,5 @@ if __name__ == "__main__":
     if len(pos) != 2 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
+    VIEW = opt.get("--view")
     sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)

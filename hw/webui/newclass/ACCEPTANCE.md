@@ -30,3 +30,19 @@ This file is the one authority for accepting or rejecting a render of a hero she
 - `fix.py` refuses a fix of separate poses only (CAST, CHANT, CHANT_B, ITEM, VICTORY, VICTORY_B) whose stated reason (`--reason "..."` and the card's `corrections` for those keys) is only a hand that differs from READY's. `--force` overrides and prints why it should not be needed.
 - The prompts ask for one weapon arm inside each attack and inside the walk (D1), for a closed fist on the rod and for exactly two arms (D2, D3). They do not ask a separate pose to use READY's hand.
 - `prompt.py` and `fix.py` write the drawing, its bare copy and only the copies J4 keeps, chosen from the card's `families` and `base_group` (`copies.kept_groups`). `--copies` is the opt-in for every group's copy, for a later exception. On an attack sheet each move's row keeps its own rod, at its family's length.
+
+## Redraws the user ordered (2026-12-22)
+
+Rule J4 (no fix renders by default) is lifted for exactly this list, each a drawing and its bare copy, plus the kept pole copy where the plan keeps one. Whole sheets are second versions (`prompt.py <class> <sheet> --as <name>`), single figures are fix packs (`fix.py ... --tag u1 --reason`); nothing accepted is overwritten.
+
+- chronomancer sheet W (`W2`): the robe floor-length as on sheet A.
+- druid sheet A (`A2`): branching stag antlers, as on W, D and C.
+- valkyrie turn strike K2: the shield and the weapon on the same arms as K1, K3, K4, K5.
+- sky captain swoop cut K1: the weapon in the arm of K2 and K3.
+- blade dancer sheet D (`D2`): the low braid only, the cape to the knee.
+- paladin CHANT_B: the shield on the arm.
+- ranger throw K1: two arms, one from each shoulder; the spear arm is K2's.
+- apothecary WALK_C: the legs opposite to WALK_A.
+- necromancer, all sheets (`A2`, `W2`, `C2`, `D2`, `E2`), nearer the concept; the other sheets attach `A2`'s bare copy (`--view A2`) once it is accepted.
+- abyssal knight, a new row `drill_punch` (sheet E): HELD until the drill's look is confirmed.
+- beastmaster and summoner `cut`: HELD, nothing prepared.
