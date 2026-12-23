@@ -93,4 +93,6 @@ Neither s1 nor s2 was reliable alone on the dark fighter's sheets (W and D drew 
 | s2 | `js/W_draw-s2.gem.js` | `js/D_draw-s2.gem.js` | `js/C_draw-s2.gem.js` |
 | s3 | `js/W_draw-s3.gem.js` | `js/D_draw-s3.gem.js` | `js/C_draw-s3.gem.js` |
 | s4 | `js/W_draw-s4.gem.js` | `js/D_draw-s4.gem.js` | `js/C_draw-s4.gem.js` |
-| Result | | | |
+| Result (2026-12-23) | **s1 DREW**, accepted; bare in the same chat | **s1 DREW**, accepted; bare in the same chat | **s1 DREW**, accepted (figures about 2x the planned size, N3); bare in the same chat after the 2:52 PM quota reset |
+
+s2, s3 and s4 were not sent. All in the sheet A chat that also holds dark_fighter_hero A and C; no content refusal on any death knight sheet.
