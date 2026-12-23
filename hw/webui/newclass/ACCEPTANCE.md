@@ -37,7 +37,7 @@ Rule J4 (no fix renders by default) is lifted for exactly this list, each a draw
 
 - chronomancer sheet W (`W2`): the robe floor-length as on sheet A.
 - druid sheet A (`A2`): branching stag antlers, as on W, D and C.
-- valkyrie turn strike K2: the shield and the weapon on the same arms as K1, K3, K4, K5.
+- valkyrie turn strike K2: the shield and the weapon on the same arms as K1, K3, K4, K5. Reworked 2026-12-23 (`-u2`): the shield punch came back with the arms swapped in every attempt, so K2 is now a jab by the weapon arm with the shield held against the body.
 - sky captain swoop cut K1: the weapon in the arm of K2 and K3.
 - blade dancer sheet D (`D2`): the low braid only, the cape to the knee.
 - paladin CHANT_B: the shield on the arm.
