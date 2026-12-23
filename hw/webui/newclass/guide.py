@@ -250,7 +250,7 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     return lay
 
 
-VALUED = ("--as", "--tag", "--only", "--redo", "--via", "--reason")
+VALUED = ("--as", "--tag", "--only", "--redo", "--via", "--reason", "--look")
 
 
 def args(argv: list[str]) -> tuple[list[str], dict[str, str], set[str]]:

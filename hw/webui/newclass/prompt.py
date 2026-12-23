@@ -299,7 +299,7 @@ BACKGROUND AND OUTPUT
     return t, files
 
 
-def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False) -> bool:
+def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None) -> bool:
     name = name or sheet
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls, mkdir=True)
     if not C.classes()[cls].get("copyOf"):
@@ -319,6 +319,13 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
             raise SystemExit("--only <copy>: one copy of an accepted drawing, made again in its own chat: give --attach, and out/<name>.png must be there")
         return one_copy(pk, cls, c, lay, name, std, only, redo)
     text, files = drawing(card, cls, sheet, lay, name)
+    if look:                                             # a second form of the drawing for a refused attachment (altlook.py)
+        import altlook
+        tag = "nolook" if look == "none" else os.path.splitext(look)[0]
+        text, files = altlook.without(text, files) if look == "none" else altlook.swapped(text, files, pk, look)
+        (pk / f"PROMPT_{name}-{tag}.md").write_text(text)
+        print(f"{cls} {name}: {pk / f'PROMPT_{name}-{tag}.md'} ({len(text.split())} words, {len(files)} images); the render is filed as out/{name}.png")
+        return sender(pk / "js" / f"{name}_draw-{tag}.js", f"{cls} {name} {tag}", text, files, True)
     if done:
         print(f"{cls} {name}: out/{name}.png is accepted: PROMPT_{name}.md and js/{name}_draw.js are kept as they are"); ok = True
     else:
@@ -360,4 +367,4 @@ if __name__ == "__main__":
     if len(pos) != 2 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags) else 1)
+    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)

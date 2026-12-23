@@ -61,6 +61,7 @@ classes:
     role: base
     row: 0
     name: Dark Fighter
+    prompt_name: Night Fighter
     model: warrior
     families: [great_sword, sword, axe, scythe]
     groups: [sword, heavy]
@@ -90,7 +91,7 @@ classes:
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: 'a young adult of about twenty, lean and athletic, wholly covered by armour: no skin shows anywhere'
     outfit:
-    - 'Head: a dark close helm, smooth and rounded (#292D40, #1E202E, highlights #373D55, #49516D), with a Y-shaped slit: a level eye slit joined to an upright slit down the middle of the face. The slit is dark inside (#0C0C15, #141521): no face and no eyes show.'
+    - 'Head: a dark close helm, smooth and rounded (#292D40, #1E202E, highlights #373D55, #49516D), of the ancient Greek kind: its face opening is a level gap for the eyes with a narrow gap running down from it between the two cheek plates. The opening is dark inside (#0C0C15, #141521): no face and no eyes show.'
     - 'Body: a long hauberk of blackened mail to the middle of the thigh (#1E202E, #292D40, a regular pattern of #373D55), with a narrow black breastplate and rounded black shoulder plates riveted over it (#292D40, #373D55, edge highlights #49516D, #5E6888, #7B85A2).'
     - 'Arms: mail sleeves with black elbow cops (#292D40, #373D55) and dark gloves (#1E202E, #141521).'
     - 'Waist: a black belt (#141521) and a muted violet-grey sash knotted at the hip with one short trailing end (#625271, light #837297, shade #41334E, #2B2337).'
@@ -122,7 +123,7 @@ classes:
       keep_on: []
     sheet_notes:
       C:
-      - 'THE FACE in every figure is the face of image 3 (sheet A): the closed helm with its Y-shaped slit, dark inside (#0C0C15), drawn in every figure as it is there. Never a blank helm without its slit, and never an open face.'
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the closed helm with its eye gap and the narrow gap between the cheek plates, dark inside (#0C0C15), drawn in every figure as it is there. Never a blank helm without its opening, and never an open face.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the helm and plates #292D40, #1E202E, highlights #373D55, #49516D; the mail #1E202E, #292D40; the sash #625271, #837297, shade #41334E. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
@@ -130,6 +131,7 @@ classes:
     role: promoted
     row: 1
     name: Death Knight
+    prompt_name: Black Plate Knight
     model: knight
     families: [great_sword, sword, axe, scythe]
     groups: [sword, heavy]
@@ -159,11 +161,11 @@ classes:
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: 'about thirty, taller-standing and heavier than before promotion, wholly covered by armour: no skin shows anywhere'
     outfit:
-    - 'Head: a black great helm (#1C1F30, #262B42, highlights #343C57, #465172) with two horns curving up and forward from the temples (#262B42, #343C57, tips #616E91) and a narrow visor slit; inside the slit, no face: only two small violet eye points (#B465E4, #ECADFF), drawn in every figure.'
-    - 'Body: full black plate (#1C1F30, #262B42, #131421, edge highlights #343C57, #465172, #616E91, #828CB0): large layered pauldrons with short spikes, a sculpted breastplate with a violet crescent sigil in its middle (#823CA9, #B465E4, shade #613280), plated arms and gauntlets with pointed knuckles.'
-    - 'Cape: a long tattered cape from the shoulders to the ankles, black outside (#131421, #1C1F30) with a deep purple lining (#251734, #342046, #482962, light #613280), its hem torn into points.'
+    - 'Head: a black great helm (#1C1F30, #262B42, highlights #343C57, #465172) with a pair of short curved crests rising from the temples, like a bull''s horns, (#262B42, #343C57, tips #616E91) and a narrow visor slit; inside the slit, no face: only two small violet dots where the eyes are (#B465E4, #ECADFF), drawn in every figure.'
+    - 'Body: full black plate (#1C1F30, #262B42, #131421, edge highlights #343C57, #465172, #616E91, #828CB0): large layered shoulder plates with short studs, a sculpted breastplate with a violet crescent mark in its middle (#823CA9, #B465E4, shade #613280), plated arms and gauntlets with pointed knuckles.'
+    - 'Cape: a long ragged-edged cape from the shoulders to the ankles, black outside (#131421, #1C1F30) with a deep purple lining (#251734, #342046, #482962, light #613280), its hem torn into points.'
     - 'Legs and feet: plated tassets, greaves and pointed sabatons in the same black plate (#1C1F30, #262B42, highlight #343C57).'
-    - 'Never: no shield, no bare skin, no face; the eye points and the sigil are flat colours with no glow, halo or rays; no red, brown, grey-white, green or cyan in the outfit.'
+    - 'Never: no shield, no bare skin, no face; the eye dots and the crescent mark are flat colours with no glow, halo or rays; no red, brown, grey-white, green or cyan in the outfit.'
     palette:
     - {hex: '#1C1F30', px: 5268, hue: blue}
     - {hex: '#0B0B15', px: 2303, hue: outline}
@@ -187,13 +189,13 @@ classes:
       walk: A slow, heavy, measured tread, upright, the cape swaying behind.
     props_painted: []
     signature_weapon:
-      what: a long black bastard sword with purple runes along the blade
+      what: a long black two-handed sword with purple marks along the blade
       keep_on: []
     sheet_notes:
       C:
-      - 'THE FACE in every figure is the face of image 3 (sheet A): the horned great helm with its narrow visor slit and the two small violet eye points (#B465E4, #ECADFF) inside it, drawn in every figure as they are there. Never a blank helm without its eye points, and never an open face.'
-      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the plate #1C1F30, #262B42, #131421, highlights #343C57, #465172; the cape''s lining #251734, #342046, #482962; the sigil #823CA9, #B465E4. Do not lighten any part.'
+      - 'THE FACE in every figure is the face of image 3 (sheet A): the crested great helm with its narrow visor slit and the two small violet eye dots (#B465E4, #ECADFF) inside it, drawn in every figure as they are there. Never a blank helm without its eye dots, and never an open face.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the plate #1C1F30, #262B42, #131421, highlights #343C57, #465172; the cape''s lining #251734, #342046, #482962; the crescent mark #823CA9, #B465E4. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the cape pooled behind, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
-    changes: the horned great helm with two violet eye points, the full black plate with spiked pauldrons and the violet crescent sigil, the long tattered cape with its purple lining; the sash is gone. On sheets drawn from the dark fighter's the poses do not change.
+    changes: the crested great helm with two violet eye dots, the full black plate with studded shoulder plates and the violet crescent mark, the long ragged-edged cape with its purple lining; the sash is gone. On sheets drawn from the dark fighter's the poses do not change.
     own_pose: []

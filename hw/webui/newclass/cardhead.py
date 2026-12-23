@@ -48,6 +48,8 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
 #   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
 #                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   prompt_name       (optional) the name the prompts call the class by, in place of `name` (a provider refused a
+#                     sheet whose name and look together read as a known character)
 #   long_garment      (optional) {name, reaches, legs}: an outfit piece that reaches below the hip (robe, long coat,
 #                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
 #                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the

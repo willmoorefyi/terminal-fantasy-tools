@@ -157,6 +157,8 @@ def load_card(name: str) -> tuple[dict, str]:
     for p in sorted(CARDS.glob("*.yaml")):
         c = yaml.safe_load(p.read_text())
         if name in c["classes"]:
+            for x in c["classes"].values():       # `prompt_name`: the class's name in the prompts, where its own name reads as a known character's
+                x["name"] = x.get("prompt_name") or x["name"]
             return c, p.stem
     raise SystemExit(f"no card holds {name}: python3 -I card.py new <base class>")
 
