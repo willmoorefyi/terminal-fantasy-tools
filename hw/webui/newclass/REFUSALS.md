@@ -78,4 +78,19 @@ Gemini drew dark_fighter_hero A without `look.png` (g1) but refuses every new ch
 | s2 | one figure (READY) cut from sheet A's bare copy | `js/W_draw-s2.gem.js` | `js/D_draw-s2.gem.js` | `js/C_draw-s2.gem.js` | `js/A-s_draw-s2.gem.js` |
 | s3 | that figure as a flat one-colour silhouette; the outfit list in plain shapes and colours | `js/W_draw-s3.gem.js` | `js/D_draw-s3.gem.js` | `js/C_draw-s3.gem.js` | `js/A-s_draw-s3.gem.js` |
 | s4 | no figure: an image of the outfit's colour swatches; the plain outfit list | `js/W_draw-s4.gem.js` | `js/D_draw-s4.gem.js` | `js/C_draw-s4.gem.js` | `js/A-s_draw-s4.gem.js` |
-| Result | | | | | |
+| Result (2026-12-23) | | s1 REFUSED (third-party message); **s2 DREW**, accepted; bare in s2's chat | **s2 DREW**, accepted (s1 not sent); bare in s2's chat | s2 REFUSED (third-party message); **s1 DREW** (in sheet A's chat), accepted; bare in that chat; s3, s4 not sent | **s1 DREW** (in dark_fighter_hero's sheet A chat), accepted as `out/A.png`, no card change needed; the first send got "I cannot generate ... in this turn because I have no remaining image generation calls available. Please send your request again in the next turn" (not a content refusal, usage page 75 %), sent again once and it drew; bare in that chat; s2 to s4 not sent |
+
+
+Note (2026-12-23): neither s1 nor s2 is reliable on its own: s1 was refused for W and drew for C and for death_knight_hero A; s2 drew for W and D and was refused for C. Sheet A's chat (dark_fighter_hero) now holds A, A bare, the refused W-s1, C, C bare, death_knight_hero A and its bare.
+
+### death_knight_hero W, D, C (the same four rungs, 2026-12-23)
+
+Neither s1 nor s2 was reliable alone on the dark fighter's sheets (W and D drew on s2, C on s1), so send s1, then s2, then s3, then s4 until one draws. s1 goes in the death knight's own sheet A chat (the Gemini tab on that chat; the sender posts a follow-up and attaches nothing of the hero); s2 attaches one READY figure cut from its `out/A-bare.png` (`view_A_ready.png`), s3 that figure as a flat silhouette with the plain outfit list, s4 colour swatches only (`swatches.png`). Sheets W and D are posed from the classic model (the card's `own_pose`), because the base class's drawn sheets cannot be attached; sheet C is the class's own move. Sheet W carries the cape's length (`long_garment`). Each sheet's bare copy is the standard same-chat `js/<sheet>_bare.gem.js`, right after its drawing in the chat that drew it. Renders are filed as `out/<sheet>.png`.
+
+| Rung | W | D | C |
+|---|---|---|---|
+| s1 | `js/W_draw-s1.gem.js` | `js/D_draw-s1.gem.js` | `js/C_draw-s1.gem.js` |
+| s2 | `js/W_draw-s2.gem.js` | `js/D_draw-s2.gem.js` | `js/C_draw-s2.gem.js` |
+| s3 | `js/W_draw-s3.gem.js` | `js/D_draw-s3.gem.js` | `js/C_draw-s3.gem.js` |
+| s4 | `js/W_draw-s4.gem.js` | `js/D_draw-s4.gem.js` | `js/C_draw-s4.gem.js` |
+| Result | | | |

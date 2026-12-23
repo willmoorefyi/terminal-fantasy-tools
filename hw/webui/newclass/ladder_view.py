@@ -8,8 +8,9 @@ without look.png, each a different way to show the hero (unlike ladder.py's, the
   s2  a new chat with ONE figure cut from sheet A's bare copy (READY)
   s3  that figure as a flat one-colour silhouette, and the outfit list in plain shapes and colours
   s4  no figure at all: an image of the outfit's colour swatches, and the plain outfit list
-dark_fighter_hero W, D, C: PROMPT_<sheet>-s<n>.md, js/<sheet>_draw-s<n>.gem.js, filed as out/<sheet>.png; the bare copy
-follows in the same chat with the standard js/<sheet>_bare.gem.js.
+Sheets W, D, C of both classes: PROMPT_<sheet>-s<n>.md, js/<sheet>_draw-s<n>.gem.js, filed as out/<sheet>.png; the bare
+copy follows in the same chat with the standard js/<sheet>_bare.gem.js. The promoted class poses W and D from the
+classic model (its card's `own_pose`): the base class's drawn sheets cannot be attached either.
 death_knight_hero A: s1 is PROMPT_A-s1.md / js/A_draw-s1.gem.js (the base's sheet above is redrawn; filed as out/A.png);
 s2 to s4 pose the sheet from the classic model, with their own guide and layout under the name A-s
 (PROMPT_A-s-s<n>.md, js/A-s_draw-s<n>.gem.js, filed as out/A-s.png; the card then needs `live: {A: A-s}`).
@@ -113,19 +114,24 @@ NOTES = {"s1": "a follow-up in sheet A's chat: nothing of the hero attached", "s
          "s3": "that figure as a flat silhouette, the outfit list in plain shapes and colours", "s4": "no figure: colour swatches and the plain outfit list"}
 
 
-def base_sheets() -> None:
-    card, _ = C.load_card(BASE); c = card["classes"][BASE]; pk = C.pack(BASE); crop = crop_view(pk, "A", "READY")
+def sheets(cls: str, outfit: str) -> None:
+    """Sheets W, D and C of a class whose sheet A is accepted: four rungs each; an accepted sheet is left alone."""
+    card, _ = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls); crop = crop_view(pk, C.live(c, "A"), "READY")
     for sheet in "WDC":
-        lay = G.build(BASE, sheet, sheet, False); text, files = altlook.without(*P.drawing(card, BASE, sheet, lay, sheet))
-        print(f"{BASE} {sheet}")
+        if (pk / "out" / f"{C.live(c, sheet)}.png").exists():
+            print(f"{cls} {sheet}: accepted, nothing written"); continue
+        lay = G.build(cls, sheet, sheet, False); text, files = altlook.without(*P.drawing(card, cls, sheet, lay, sheet))
+        print(f"{cls} {sheet}")
         t1, f1 = drop(text, files, "sheetA_bare.png", "the sheet you drew above in this chat")
-        print(write(pk, BASE, f"{sheet}-s1", f"{sheet}_draw-s1", ABOVE + t1, f1, False, NOTES["s1"]))
-        for tag, (t, f) in view_rungs(text, files, pk, c, PLAIN_DARK, crop, "the hero", "sheetA_bare.png").items():
-            print(write(pk, BASE, f"{sheet}-{tag}", f"{sheet}_draw-{tag}", t, f, True, NOTES[tag]))
+        print(write(pk, cls, f"{sheet}-s1", f"{sheet}_draw-s1", ABOVE + t1, f1, False, NOTES["s1"]))
+        for tag, (t, f) in view_rungs(text, files, pk, c, outfit, crop, "the hero", "sheetA_bare.png").items():
+            print(write(pk, cls, f"{sheet}-{tag}", f"{sheet}_draw-{tag}", t, f, True, NOTES[tag]))
 
 
 def promoted_a() -> None:
     card, _ = C.load_card(PROMOTED); c = card["classes"][PROMOTED]; pk = C.pack(PROMOTED); bpk = C.pack(BASE)
+    if (pk / "out" / f"{C.live(c, 'A')}.png").exists():
+        print(f"{PROMOTED} A: accepted, nothing written"); return
     print(f"{PROMOTED} A")
     lay = G.build(PROMOTED, "A", "A", False); text, files = altlook.without(*P.drawing(card, PROMOTED, "A", lay, "A"))      # the redraw of the base's sheet
     if "THE SHEET TO REDRAW" in text:
@@ -146,4 +152,4 @@ def promoted_a() -> None:
 
 if __name__ == "__main__":
     send.VIA = "gemini"
-    base_sheets(); promoted_a()
+    sheets(BASE, PLAIN_DARK); promoted_a(); sheets(PROMOTED, PLAIN_DEATH)

@@ -198,4 +198,4 @@ classes:
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the cape pooled behind, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the crested great helm with two violet eye dots, the full black plate with studded shoulder plates and the violet crescent mark, the long ragged-edged cape with its purple lining; the sash is gone. On sheets drawn from the base class's the poses do not change.
-    own_pose: []
+    own_pose: [WALK_A, WALK_B, WALK_C, WALK_D, OFFHAND, CHANT_B, ITEM, EVADE]      # posed from the classic model: Gemini refuses the base class's drawn sheets as attachments (REFUSALS.md)
