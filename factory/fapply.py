@@ -19,6 +19,9 @@ def _fail_text(res):
         return "the worker reported done but the play gate did not pass: " + s.get("summary", "")
     if s.get("status") == "done" and not res.get("ahead") and not res.get("tools_ahead"):
         return "the worker reported done but its branch has no commit ahead of mainline (in either repo)"
+    if s.get("status") == "already-done" and (res.get("ahead") or res.get("tools_ahead") or res.get("dirty")):
+        return ("the worker reported already-done but left commits or uncommitted files: already-done means "
+                "mainline satisfies the task with no change at all (report `done` for a change)")
     if not s:
         return f"the run ended (exit {res.get('exit')}) without a structured result"
     return ""
@@ -94,8 +97,10 @@ def worker(q, cfg, bead, res, child):
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"
-    q.set_phase(bid, "review", "worker done")
-    return f"{bid}: done -> review"
+    # already-done: nothing to merge; the reviewer checks the claim against mainline and its approval closes the bead
+    q.meta(bid, {"already": s["status"] == "already-done"})
+    q.set_phase(bid, "review", "worker " + s["status"])
+    return f"{bid}: {s['status']} -> review"
 
 
 def context(q, bead):
@@ -138,6 +143,9 @@ def reviewer(q, cfg, bead, res, child):
         q.set_phase(bid, "waiting-user", "reviewer failed")
         return f"{bid}: reviewer failed {tries} times -> waiting-user"
     q.meta(bid, {"review_fails": 0, "review": s.get("summary", "")[:2000]})
+    if s["verdict"] == "approve" and meta.get("already"):
+        q.close(bid, "already on mainline, nothing to merge (the reviewer confirmed): " + (meta.get("summary") or "")[:400])
+        return f"{bid}: already on mainline (reviewer confirmed) -> closed"
     if s["verdict"] == "approve":
         q.meta(bid, {"approved_at": time.time(), "findings": ""})
         q.set_phase(bid, "approved", "reviewer approved")
@@ -158,6 +166,20 @@ def reviewer(q, cfg, bead, res, child):
     q.reopen(bid)
     q.set_phase(bid, "rework", "review findings")
     return f"{bid}: findings -> rework"
+
+
+def rejected(q, bead):
+    """A waiting-user bead whose question the user answered with 'reject...': closed, not run again (the worker
+    would only be told the user said no). Returns a log line or ''."""
+    full = q.show(bead["id"])
+    closed = fqueue.gates(full, "closed")
+    if fqueue.gates(full, "open") or not closed:
+        return ""
+    answer = (closed[-1].get("close_reason") or "").strip()
+    if not answer.lower().startswith("reject"):
+        return ""
+    q.bd("close", full["id"], "--reason", "rejected by the user: " + answer[:400], "--force")
+    return f"{full['id']}: rejected by the user, closed (branch {(full.get('metadata') or {}).get('branch') or 'none'} kept)"
 
 
 # A sign-off is approved by "approve...", "yes", "ok", "accept...", or by option A of every decision ("1A", "1A 2A"):

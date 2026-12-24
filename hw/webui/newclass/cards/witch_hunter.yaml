@@ -212,7 +212,7 @@ classes:
     - No bolt, string, bow arms or flash is drawn on or near the rod in any figure.
     - 'No chain, ball or head of a flail is drawn anywhere: only the short handle rod.'
     rod_hand: LEFT
-    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
+    hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure. On the WALK the weapon hand is the FAR hand, the hand of the arm farther from the viewer (the BLUE arm of the stick figures, growing from the shoulder nearer the LEFT edge of the image), in all four figures; the NEAR arm (ORANGE) is the free arm in all four.'
     age: about thirty, lean and severe, with a dark shadow of stubble on the jaw
     outfit:
     - 'Head: the same wide-brimmed, tall-crowned black hat (#242129, #363137) with a silver buckle on its band (#9A979D, #CCBDBA); short black hair (#242129); skin #F0BF9D, #E1A782, shade #A77658, a dark shadow of stubble on the jaw (#694B3E). The brim never hides the face: both eyes are drawn under it in every figure.'
@@ -240,15 +240,20 @@ classes:
     - {hex: '#F5ECE4', px: 58, hue: white}
     personality:
       READY: He stands upright and unhurried, heavier in the black plate than before promotion, the eyes steady under the brim.
-      walk: A slow, measured tread, upright, the short cape hanging still.
+      walk: A slow, measured tread, upright, the short cape hanging still. The rod is carried low in the FAR hand on every step and never passes to the near hand.
     props_painted: []
     signature_weapon:
       what: a heavy repeating crossbow, and a burning brand in the other hand
       keep_on: []
     sheet_notes:
+      W:
+      - 'An earlier drawing of this sheet was refused because the rod changed hands inside the walk: in CONTACT 1 it drew THREE fists (one raised in front of the chest, one on the rod, one more at the belt) and the rod did not pass through any fist. In this drawing every figure has exactly TWO fists: the FAR fist, closed round the green rod, and the NEAR fist, empty. There is no fist at the belt buckle and no hand resting on the hip.'
+      - 'ONE ROD HAND IN ALL FOUR FIGURES: the rod is in the FAR hand (the BLUE arm of image 5) in CONTACT 1, PASS 1, CONTACT 2 and PASS 2. That arm comes down from the shoulder nearer the LEFT edge of the image, in front of the chest, to a fist at waist height just ahead of the belt; the green rod passes THROUGH that fist and shows on both sides of it. The NEAR arm (ORANGE in image 5), from the shoulder nearer the RIGHT edge under the cape, never touches the rod.'
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): skin #F0BF9D, #E1A782, shade #A77658 with dark stubble, under the hat brim, with both eyes drawn as they are there. No figure has a blank face or a face without eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hat #242129, #363137; the plate #363137, #242129, edges #4C4850, #6E6B74; the sash and tabard #C54844, shade #872A32; the collar #F5ECE4, #CCBDBA. Do not lighten any part.'
+    corrections:
+      WALK_A: 'in the earlier drawing this figure had a third fist at the belt and the rod ended in front of it, held by nothing. Draw exactly two fists here: the FAR fist at waist height ahead of the belt, closed round the rod, with a third of the rod showing behind it across the front of the belt; and the NEAR arm''s empty fist swung forward, in front of the stomach, clearly ABOVE the rod and not touching it. Nothing else at the belt but the buckle.'
     copy_notes:
       knife: In the attack FIRE, where both hands held the long rod, the short rod is kept by the FRONT hand (the hand nearer the cyan tip) at the place where that hand already is, on the same line, pointing at the enemy; the rear hand stays where it is as an empty closed fist. In every other figure the short rod stays in the one hand that carried the long rod
     pose_overrides:

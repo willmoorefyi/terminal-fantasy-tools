@@ -16,9 +16,11 @@ ALLOWED_ACTORS = {"factory", "factory-cli"}
 def needs_user(q, open_beads):
     """(bead, gate) for every open human gate on a bead, oldest first."""
     out = []
+    known = q.open_gates()                       # one read, not one per bead: the site asks for this every few seconds
     for b in open_beads:
         if fqueue.phase(b) in ("waiting-user", "approved"):
-            for g in fqueue.gates(q.show(b["id"]), "open"):
+            found = known.get(b["id"], []) if known is not None else fqueue.gates(q.show(b["id"]), "open")
+            for g in found:
                 out.append((b, g))
     return sorted(out, key=lambda x: x[1].get("created_at", ""))
 
@@ -97,7 +99,8 @@ def data(cfg, q, state):
                       "branch": meta.get("branch", ""), "summary": meta.get("summary", ""),
                       "description": b.get("description", ""), "acceptance": b.get("acceptance_criteria", "")})
     flight = []
-    ready_ids = {b["id"] for b in q.ready()}
+    ready_rows = q.ready()
+    ready_ids = {b["id"] for b in ready_rows}
     for b in rows:
         ph = fqueue.phase(b)
         if ph in fqueue.REENTRY and b["id"] in ready_ids and b["id"] not in kids:
@@ -107,7 +110,7 @@ def data(cfg, q, state):
             flight.append({"id": b["id"], "title": b["title"], "phase": ph, "priority": b.get("priority", 2),
                            "run": f"{k['kind']}, {int((time.time() - k['started']) / 60)} min" if k else ""})
     ready = [{"id": b["id"], "title": b["title"], "priority": b.get("priority", 2),
-              "lane": next(iter(fqueue.tagged(b, "lane:")), "")} for b in q.ready() if not fqueue.phase(b)]
+              "lane": next(iter(fqueue.tagged(b, "lane:")), "")} for b in ready_rows if not fqueue.phase(b)]
     batch = state.get("batch")
     return {"paused": fstate.paused(cfg), "now": time.strftime("%Y-%m-%d %H:%M"), "items": items,
             "flight": sorted(flight, key=lambda r: (r["phase"], r["priority"])),

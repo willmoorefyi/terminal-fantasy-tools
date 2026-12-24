@@ -140,6 +140,12 @@ def tick(cfg, dry=False):
                     line = fapply.signoff(q, b)
                     if line:
                         fstate.log(cfg, line)
+            asked = q.open_gates()
+            for b in q.listing("--status", "open"):
+                if fqueue.phase(b) == "waiting-user" and (asked is None or b["id"] not in asked):
+                    line = fapply.rejected(q, b)
+                    if line:
+                        fstate.log(cfg, line)
             in_progress = q.listing("--status", "in_progress")
             review(cfg, q, state, in_progress)
             line = fintegrate.maybe_start(cfg, q, state, in_progress)

@@ -23,6 +23,7 @@ import fstate      # noqa: E402
 APPROVE = {"structured": {"verdict": "approve", "summary": "fine"}}
 FINDINGS = {"structured": {"verdict": "findings", "summary": "no", "findings": [{"file": "a.ts", "line": 3, "problem": "off by one", "fix": "use <"}]}}
 DONE = {"structured": {"status": "done", "summary": "did it", "gate": {"play": "pass"}}, "commit": True}
+ALREADY = {"structured": {"status": "already-done", "summary": "tf-other did it", "gate": {"play": "not-run"}}}
 FAILED = {"structured": {"status": "failed", "summary": "could not", "gate": {"play": "fail"}}}
 
 
@@ -276,6 +277,37 @@ class F2Case(FactoryCase):
         self.assertEqual(self.calls()[1]["actor"], "reviewer")
         self.assertTrue(self.calls()[1]["cwd"].endswith("f-review"))
         self.assertIn(bid, self.page())
+
+    def test_already_done_is_closed_on_the_reviewers_word_with_nothing_merged(self):
+        bid = self.add()
+        self.plan([ALREADY, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        self.assertIn("made no change", self.calls()[1]["argv"][1])                 # the reviewer was told what to check
+        self.assertFalse(any(f.startswith("work-") for f in self.main_files()))      # nothing merged, no batch
+        self.assertEqual(fstate.load(self.cfg).get("merged", []), [])
+        self.assertIn("already on mainline", self.bead(bid).get("close_reason", ""))
+
+    def test_already_done_refuted_by_the_reviewer_or_with_a_commit_goes_back_to_the_worker(self):
+        bid = self.add()
+        self.plan([ALREADY, FINDINGS, dict(ALREADY, commit=True), DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))
+        self.assertIn("off by one", self.calls()[2]["argv"][1])                     # the reviewer's findings reached the worker
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=20))
+        self.assertIn("left commits", " ".join(c["argv"][1] for c in self.calls()))  # the claim with a commit was a failure
+        self.assertTrue(any(f.startswith("work-") for f in self.main_files()))       # and the real work merged
+
+    def test_a_question_answered_with_reject_closes_the_bead_without_another_run(self):
+        bid = self.add()
+        self.plan([FAILED, FAILED])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "reject\nduplicate of tf-other")
+        self.settle()
+        self.assertTrue(self.closed(bid))
+        self.assertEqual(len(self.calls()), 2)                                       # no third run
 
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
