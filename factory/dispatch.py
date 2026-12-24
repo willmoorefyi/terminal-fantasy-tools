@@ -32,6 +32,21 @@ def stop_reason(cfg, q):
     return ""
 
 
+QUIET = ("the nightly verify is running: no new run or batch starts until it ends (runs already live finish; "
+         "PLAN.md 4)")
+
+
+def quiet_for_nightly(cfg, state):
+    """True while the nightly holds its lock: this tick starts no child of any kind (worker, review, triage, art
+    director, batch). The hold is logged once when it begins and once when it ends."""
+    on = fstate.nightly_running(cfg)
+    if on != bool(state.get("nightly_quiet")):
+        state["nightly_quiet"] = on
+        fstate.save(cfg, state)
+        fstate.log(cfg, "nightly: running, new runs and batches are held" if on else "nightly: over, runs start again")
+    return on
+
+
 def reap(cfg, q, state):
     for bid, child in list(state["children"].items()):
         res = fruns.reap(child)
@@ -117,6 +132,8 @@ def tick(cfg, dry=False):
         why = stop_reason(cfg, q)
         state = fstate.load(cfg)
         if dry:
+            if not why and fstate.nightly_running(cfg):
+                return QUIET
             return why or "would start: " + (", ".join(f"{b} in slot {s}" for b, s in fill(cfg, q, state, True)) or "nothing")
         reap(cfg, q, state)                      # finished runs are applied even while paused
         for line in fintegrate.finish(cfg, q, state):
@@ -147,21 +164,29 @@ def tick(cfg, dry=False):
                     if line:
                         fstate.log(cfg, line)
             in_progress = q.listing("--status", "in_progress")
-            review(cfg, q, state, in_progress)
-            line = fintegrate.maybe_start(cfg, q, state, in_progress)
-            if line:
-                fstate.log(cfg, line)
-            for line in [*fintake.nightly(cfg, q, state), *fintake.answered(q), fintake.maybe_start(cfg, q, state),
-                         fart.resume_if_answered(cfg, q), fart.maybe_start(cfg, q, state)]:
+            quiet = quiet_for_nightly(cfg, state)
+            if quiet:
+                notices.append(QUIET)
+            else:
+                review(cfg, q, state, in_progress)
+                line = fintegrate.maybe_start(cfg, q, state, in_progress)
                 if line:
                     fstate.log(cfg, line)
-            started = fill(cfg, q, state, False)
+            # the steps that start no child run in the quiet hold too; the starts (triage, the art director) do not
+            for line in [*fintake.nightly(cfg, q, state), *fintake.answered(q),
+                         "" if quiet else fintake.maybe_start(cfg, q, state), fart.resume_if_answered(cfg, q),
+                         "" if quiet else fart.maybe_start(cfg, q, state)]:
+                if line:
+                    fstate.log(cfg, line)
+            started = [] if quiet else fill(cfg, q, state, False)
             line = fpage.backup(cfg, q, state)
             if line:
                 fstate.log(cfg, line)
         items = fpage.build(cfg, q, state, notices)
         fpage.notify(cfg, state, items, notices)
         fstate.save(cfg, state)
+        if not why and state.get("nightly_quiet"):
+            return QUIET
         return why or "started: " + (", ".join(f"{b} in slot {s}" for b, s in started) or "nothing")
 
 
