@@ -59,3 +59,18 @@ export function compose(s: Submission, doc: RefDoc, kind: string): string {
   if (s.note) lines.push(`The user's note on the whole request: ${s.note}`);
   return lines.join('\n');
 }
+
+/** The new-task form, checked: a title, optional description and acceptance, areas from the factory's list. */
+export function parseNewTask(body: unknown, known: string[]): { title: string; desc: string; acceptance: string; areas: string[]; priority: number; signoff: boolean } {
+  if (typeof body !== 'object' || body === null) throw new Error('the form is not an object');
+  const b = body as Record<string, unknown>;
+  const title = text(b.title ?? '', 'the title').replace(/\n/g, ' ');
+  if (!title) throw new Error('a task needs a title');
+  if (title.length > 160) throw new Error('the title is longer than 160 characters');
+  const areas = Array.isArray(b.areas) ? b.areas.map(a => String(a)) : [];
+  const bad = areas.filter(a => !known.includes(a));
+  if (bad.length) throw new Error(`unknown area ${bad.join(', ')}`);
+  const priority = Number(b.priority ?? 2);
+  if (!Number.isInteger(priority) || priority < 0 || priority > 4) throw new Error('priority is 0 to 4');
+  return { title, desc: text(b.desc ?? '', 'the description'), acceptance: text(b.acceptance ?? '', 'the acceptance'), areas, priority, signoff: b.signoff === true };
+}

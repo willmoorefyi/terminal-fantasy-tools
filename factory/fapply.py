@@ -1,6 +1,7 @@
 """Applying a finished run to its bead: the transitions of PLAN.md 3.2. Only the dispatcher calls this."""
 import re
 
+import fart
 import fconfig
 import fpage
 import fqueue
@@ -16,14 +17,14 @@ def _fail_text(res):
         return "the worker reported failed: " + s.get("summary", "")
     if s.get("status") == "done" and (s.get("gate") or {}).get("play") != "pass":
         return "the worker reported done but the play gate did not pass: " + s.get("summary", "")
-    if s.get("status") == "done" and not res.get("ahead"):
-        return "the worker reported done but its branch has no commit ahead of mainline"
+    if s.get("status") == "done" and not res.get("ahead") and not res.get("tools_ahead"):
+        return "the worker reported done but its branch has no commit ahead of mainline (in either repo)"
     if not s:
         return f"the run ended (exit {res.get('exit')}) without a structured result"
     return ""
 
 
-def _file_new(q, bead, items, art=()):
+def _file_new(q, cfg, bead, items, art=()):
     """File a worker's new beads and art requests; returns the ids that block the bead."""
     blockers = []
     known = fconfig.areas()["areas"]
@@ -38,9 +39,8 @@ def _file_new(q, bead, items, art=()):
     for ar in art:
         new = q.create(f"Render: {ar['pipeline']} {ar['pack'].rstrip('/').rsplit('/', 1)[-1]}",
                        f"Art request filed for {bead['id']}. Pack: {ar['pack']}", "The check passes on a render.",
-                       ["lane:art"], deps=[f"discovered-from:{bead['id']}"],
-                       metadata={"pack": ar["pack"], "pipeline": ar["pipeline"], "check": ar["check"],
-                                 "route": ar.get("route", "")})
+                       ["lane:art"], priority=bead.get("priority", 2), deps=[f"discovered-from:{bead['id']}"],
+                       metadata=fart.normalise(cfg, ar))
         blockers.append(new)
     return blockers
 
@@ -75,7 +75,7 @@ def worker(q, cfg, bead, res, child):
         q.set_phase(bid, "waiting-user", "run limit")
         return f"{bid}: failed {fails} times -> waiting-user"
     q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or []})
-    blockers = _file_new(q, bead, s.get("new_beads") or [], s.get("art_requests") or [])
+    blockers = _file_new(q, cfg, bead, s.get("new_beads") or [], s.get("art_requests") or [])
     if s["status"] == "needs-user":
         qn = s.get("question") or {"text": s.get("summary", "the worker needs a decision")}
         opts = " Options: " + " | ".join(qn["options"]) if qn.get("options") else ""
@@ -112,7 +112,13 @@ def context(q, bead):
         ask = (g.get("description") or "").split("Reason:", 1)[-1].strip()
         return f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
     if ph == "blocked":
-        return "The beads that blocked you are closed. Continue."
+        lines = ["The beads that blocked you are closed. Continue."]
+        for d in q.show(bead["id"]).get("dependencies") or []:
+            render = (q.show(d["id"]).get("metadata") or {}).get("render") if d.get("issue_type") != "gate" else None
+            if render:
+                lines.append(f"Render request {d['id']} delivered `{render}` (its check passed; the other attempts "
+                             "and ledger.jsonl are beside it). Import it.")
+        return "\n".join(lines)
     return ""
 
 

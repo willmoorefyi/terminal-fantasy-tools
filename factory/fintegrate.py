@@ -5,6 +5,7 @@ import os
 import subprocess
 import time
 
+import fintake
 import fqueue
 import fruns
 import fstate
@@ -31,17 +32,23 @@ def maybe_start(cfg, q, state, in_progress):
     if state.get("batch") or os.path.isdir(os.path.join(cfg["wip"], "verify", ".nightly.lock.d")):
         return ""
     beads = eligible(q, in_progress)
+    red = fintake.red_checks(q)
+    if red and not os.path.exists(fintake.ignore_file(cfg)):
+        # a red nightly: only its fixes merge, each batch also running the red check (PLAN.md 6 "A red nightly")
+        beads = [b for b in beads if any(lab.startswith("nightly:") for lab in fqueue.labels(b))]
     if not beads:
         return ""
+    verify = sorted({lab.split(":", 1)[1] for b in beads for lab in fqueue.labels(b) if lab.startswith("nightly:")})
     oldest = (beads[0].get("metadata") or {}).get("approved_at", 0)
-    if len(beads) < cfg["batch_min"] and time.time() - oldest < cfg["batch_wait"]:
+    if not verify and len(beads) < cfg["batch_min"] and time.time() - oldest < cfg["batch_wait"]:
         return ""
     batch = time.strftime("%Y%m%d-%H%M%S")
     rundir = os.path.join(cfg["factory_dir"], "batches", batch)
     os.makedirs(rundir)
     job = {"batch": batch, "repo": cfg["repo"], "mainline": cfg["mainline"], "int_branch": f"int-{batch}",
            "branches": {b["id"]: b["metadata"]["branch"] for b in beads}, "npm_ci": cfg["npm_ci"],
-           "gate": cfg["play_gate"], "gate_limit": cfg["limits"]["batch"] // 4}
+           "gate": cfg["play_gate"], "gate_limit": cfg["limits"]["batch"] // 4,
+           "verify": [cfg["verify_gate"] + [c] for c in verify]}
     with open(os.path.join(rundir, "job.json"), "w") as f:
         json.dump(job, f, indent=1)
     for b in beads:
@@ -79,6 +86,40 @@ def checkout_block(cfg, base):
 def _cleanup(cfg, branches):
     """Delete branches, detaching any factory worktree that has one checked out."""
     repo = cfg["repo"]
+    root = os.path.join(repo, ".claude", "worktrees")
+    for name in os.listdir(root) if os.path.isdir(root) else []:
+        wt = os.path.join(root, name)
+        if name.startswith("f-") and git(wt, "rev-parse", "--abbrev-ref", "HEAD")[1] in branches:
+            git(wt, "checkout", "-q", "--detach")
+    for br in branches:
+        git(repo, "branch", "-D", br)
+
+
+def merge_tools(cfg, bead, branch):
+    """After a bead's game change is on mainline: merge its tools-repo branch into the tools repo's main checkout
+    (PLAN.md 19). Returns a notice when it cannot, and leaves the branch for the user."""
+    repo, main = cfg["tools_repo"], cfg["tools_mainline"]
+    if git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}")[0] != 0:
+        return ""
+    if git(repo, "rev-list", "--count", f"{main}..{branch}")[1] in ("", "0"):
+        _cleanup_in(repo, [branch])
+        return ""
+    touched = git(repo, "diff", "--name-only", f"{main}...{branch}")[1].splitlines()
+    why = ""
+    if any(p.startswith("factory/") for p in touched):
+        why = "it changes factory/ (the factory runs from that code): merge it yourself after reading it"
+    elif git(repo, "rev-parse", "--abbrev-ref", "HEAD")[1] != main:
+        why = f"the tools checkout is not on `{main}`"
+    elif git(repo, "merge", "--no-ff", "--no-edit", "-q", branch)[0] != 0:
+        git(repo, "merge", "--abort")
+        why = "the merge conflicts with the tools checkout (or with uncommitted work there)"
+    if why:
+        return f"{bead}: the tools-repo branch `{branch}` is not merged: {why}"
+    _cleanup_in(repo, [branch])
+    return ""
+
+
+def _cleanup_in(repo, branches):
     root = os.path.join(repo, ".claude", "worktrees")
     for name in os.listdir(root) if os.path.isdir(root) else []:
         wt = os.path.join(root, name)
@@ -136,8 +177,14 @@ def finish(cfg, q, state):
     branches = [f"int-{batch['id']}"]
     for bid in res["merged"]:
         bead = q.show(bid)
-        branches.append((bead.get("metadata") or {}).get("branch") or f"f/{bid}")
+        branch = (bead.get("metadata") or {}).get("branch") or f"f/{bid}"
+        branches.append(branch)
         q.bd("close", bid, "--reason", f"merged in batch {batch['id']}", "--force")
+        if "tools" in fqueue.tagged(bead, "area:"):
+            note = merge_tools(cfg, bid, branch)
+            if note:
+                lines.append(note)
+                state.setdefault("tools_unmerged", []).append(note)
     _cleanup(cfg, branches)
     state["batch"] = None
     state.setdefault("merged", []).append(record)

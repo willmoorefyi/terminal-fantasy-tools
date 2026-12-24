@@ -74,7 +74,10 @@ def world_steps(job, wt, log):
 
 def gate(job, wt, log):
     code = world_steps(job, wt, log)
-    return code or run(job["gate"], wt, log, job["gate_limit"])
+    code = code or run(job["gate"], wt, log, job["gate_limit"])
+    for cmd in job.get("verify") or []:          # a red nightly's fix: the red check itself, on the merged tree
+        code = code or run(cmd, wt, log, 5400)
+    return code
 
 
 def isolate(job, wt, rundir, merged, log, failed):

@@ -1,0 +1,26 @@
+{
+ "type": "object",
+ "properties": {
+  "status": {"type": "string", "enum": ["done", "failed", "deferred", "needs-user"]},
+  "summary": {"type": "string"},
+  "attempts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "file": {"type": "string"},
+     "route": {"type": "string"},
+     "chat_url": {"type": "string"},
+     "check": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+     "notes": {"type": "string"}
+    },
+    "required": ["file", "route", "check"]
+   }
+  },
+  "best": {"type": "string"},
+  "provider": {"type": "string"},
+  "defer_until": {"type": "string"},
+  "question": {"type": "string"}
+ },
+ "required": ["status", "summary"]
+}

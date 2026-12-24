@@ -48,6 +48,8 @@ def npm_ci(wt):
 def prepare_slot(job):
     """The run's worktree: a worker's slot on the bead's branch, or the reviewer's detached checkout of it."""
     repo = job["repo"]
+    if job["kind"] in ("art", "triage"):        # triage reads the main checkout; the art director works from the main checkout: uploads and the
+        return repo                             # browser's snapshots must be under it, and it changes no tracked file
     slot = worktree(repo, job["worktree"], job["mainline"])
     if job["kind"] == "reviewer":
         sh(["git", "checkout", "-q", "--detach", job["branch"]], slot)
@@ -61,6 +63,26 @@ def prepare_slot(job):
     if job["npm_ci"]:
         npm_ci(slot)
     return slot
+
+
+def prepare_tools(job):
+    """The tools repo's worktree of a bead with `area:tools` (PLAN.md 19): the same slot name and branch name as in
+    the game repo. `.claude/` is kept out of the tools repo's status through its info/exclude."""
+    repo, branch = job["tools_repo"], job["branch"]
+    exclude = os.path.join(repo, ".git", "info", "exclude")
+    with open(exclude, "a+") as f:
+        f.seek(0)
+        if ".claude/" not in f.read().split():
+            f.write(".claude/\n")
+    wt = worktree(repo, job["worktree"], job["tools_mainline"])
+    exists = subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/heads/" + branch], cwd=repo, capture_output=True).returncode == 0
+    if job["kind"] == "reviewer":
+        sh(["git", "checkout", "-q", "--detach", branch if exists else job["tools_mainline"]], wt)
+    elif exists:
+        sh(["git", "checkout", "-q", branch], wt)
+    else:
+        sh(["git", "checkout", "-q", "-b", branch, job["tools_mainline"]], wt)
+    return wt
 
 
 def run_claude(job, slot):
@@ -104,11 +126,15 @@ def main(rundir):
     result = {"bead": job["bead"], "kind": job["kind"]}
     try:
         slot = prepare_slot(job)
+        tools = prepare_tools(job) if job.get("tools_repo") else None
         code, timed_out = run_claude(job, slot)
         result.update(parse(rundir), exit=code, timed_out=timed_out)
         if job["kind"] == "worker":
             result["ahead"] = int(sh(["git", "rev-list", "--count", f"{job['mainline']}..{job['branch']}"], job["repo"]))
             result["dirty"] = bool(sh(["git", "status", "--porcelain"], slot))
+            if tools:
+                result["tools_ahead"] = int(sh(["git", "rev-list", "--count", f"{job['tools_mainline']}..{job['branch']}"], job["tools_repo"]))
+                result["dirty"] = result["dirty"] or bool(sh(["git", "status", "--porcelain"], tools))
     except Exception as e:                      # every failure becomes a result the dispatcher can apply
         print("child failed:", repr(e), flush=True)
         result.update(exit=result.get("exit", -1), error=f"{type(e).__name__}: {e}")

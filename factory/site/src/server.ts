@@ -2,11 +2,11 @@
 // reference into a form, and hands the submitted answer to `factory answer`. Start: `node src/server.ts`.
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compose, parseSubmission } from './answer.ts';
+import { compose, parseNewTask, parseSubmission } from './answer.ts';
 import * as factory from './factory.ts';
 import { parseRef } from './refdoc.ts';
 import * as views from './views.ts';
@@ -18,7 +18,7 @@ const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const BEAD = /^[a-z]{1,8}-[a-z0-9.]{1,12}$/;
 const TYPES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.webp': 'image/webp', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.webm': 'video/webm',
-  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.html': 'text/plain; charset=utf-8' };
+  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.html': 'text/html; charset=utf-8' };
 
 export const app = new Hono();
 const origins = () => [`http://${HOST}:${PORT}`, `http://localhost:${PORT}`];
@@ -56,6 +56,41 @@ async function loadRef(d: factory.Data, id: string) {
 app.get('/', async c => c.html(views.home(await factory.data())));
 app.get('/queue', async c => c.html(views.queue(await factory.data())));
 app.get('/api/count', async c => c.json({ items: (await factory.data()).items.map(i => i.gate) }));
+
+app.get('/new', async c => c.html(views.newTask(await factory.data())));
+
+app.get('/history', async c => {
+  const d = await factory.data();
+  const rows: views.Past[] = [];
+  for (const bead of await readdir(d.refs).catch(() => [] as string[])) {     // no refs folder yet: no history
+    if (!BEAD.test(bead)) continue;
+    for (const name of (await readdir(path.join(d.refs, bead))).filter(n => /^answer-.*\.json$/.test(n))) {
+      try {
+        const a = JSON.parse(await readFile(path.join(d.refs, bead, name), 'utf8')) as { at?: string; text?: string };
+        rows.push({ bead, at: a.at ?? '', text: a.text ?? '' });
+      } catch (err) {
+        console.warn('unreadable answer file', bead, name, err);
+      }
+    }
+  }
+  return c.html(views.history(rows.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 100)));
+});
+
+app.post('/api/add', async c => {
+  const d = await factory.data();
+  let task: factory.NewTask;
+  try {
+    task = parseNewTask(await c.req.json(), d.areas);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 400);
+  }
+  try {
+    return c.json({ ok: true, id: await factory.add(task), ready: Boolean(task.acceptance && task.areas.length) });
+  } catch (err) {
+    console.error('add failed', err);
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 502);
+  }
+});
 
 app.get('/review/:id', async c => {
   const id = c.req.param('id');

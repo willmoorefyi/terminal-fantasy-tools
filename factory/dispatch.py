@@ -12,7 +12,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fapply      # noqa: E402
+import fart        # noqa: E402
 import fconfig     # noqa: E402
+import fintake     # noqa: E402
 import fintegrate  # noqa: E402
 import fpage      # noqa: E402
 import fqueue      # noqa: E402
@@ -35,7 +37,7 @@ def reap(cfg, q, state):
         res = fruns.reap(child)
         if res is None:
             continue
-        apply = fapply.reviewer if child["kind"] == "reviewer" else fapply.worker
+        apply = {"reviewer": fapply.reviewer, "art": fart.apply, "triage": fintake.apply}.get(child["kind"], fapply.worker)
         try:
             line = apply(q, cfg, q.show(bid), res, child)
         except Exception as e:                   # the bead stays held; the next tick tries again
@@ -121,8 +123,13 @@ def tick(cfg, dry=False):
             fstate.log(cfg, line)
         notices = fpage.audit(cfg, q, state)
         batch = state.get("batch") or {}
+        red = fintake.red_checks(q)
+        if red and not os.path.exists(fintake.ignore_file(cfg)):
+            notices.append("the nightly is red (" + ", ".join(f"{c}: {b}" for c, b in red.items()) + "): only its fixes merge "
+                           "until they pass (`factory resume --ignore-nightly` lifts this)")
         if batch.get("hold"):
             notices.append(f"batch {batch['id']} is ready but cannot fast-forward: {batch['hold']}")
+        notices += state.get("tools_unmerged", [])[-5:]
         started = []
         if why:
             notices.append("the factory is stopped: " + why)
@@ -138,6 +145,10 @@ def tick(cfg, dry=False):
             line = fintegrate.maybe_start(cfg, q, state, in_progress)
             if line:
                 fstate.log(cfg, line)
+            for line in [*fintake.nightly(cfg, q, state), *fintake.answered(q), fintake.maybe_start(cfg, q, state),
+                         fart.resume_if_answered(cfg, q), fart.maybe_start(cfg, q, state)]:
+                if line:
+                    fstate.log(cfg, line)
             started = fill(cfg, q, state, False)
             line = fpage.backup(cfg, q, state)
             if line:

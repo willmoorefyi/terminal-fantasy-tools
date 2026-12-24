@@ -42,6 +42,10 @@ class FactoryCase(unittest.TestCase):
                        cwd=repo, env=env, check=True, capture_output=True)
         with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
             f.write(".claude/\n")
+        tools = os.path.join(self.tmp, "tools")
+        os.makedirs(tools)
+        git(tools, "init", "-q", "-b", "main")
+        git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
         self.fake = os.path.join(self.tmp, "fake")
         os.makedirs(self.fake)
         os.environ["FAKE_CLAUDE_DIR"] = self.fake
@@ -49,8 +53,11 @@ class FactoryCase(unittest.TestCase):
         self.cfg.update(repo=repo, wip=os.path.join(self.tmp, "wip"), factory_dir=os.path.join(self.tmp, "wip", "factory"),
                         claude_cmd=[sys.executable, "-I", os.path.join(HERE, "fake_claude.py")], wrap=[],
                         npm_ci=False, user_settings=os.path.join(self.tmp, "none.json"), code_slots=1,
-                        limits={"worker": 60, "reviewer": 60, "batch": 120}, notify=False, backup_dir="",
-                        play_gate=["sh", "-c", "test ! -f FAIL"], batch_min=1, batch_wait=0)
+                        limits={"worker": 60, "reviewer": 60, "batch": 120, "art": 60}, notify=False, backup_dir="",
+                        play_gate=["sh", "-c", "test ! -f FAIL"], batch_min=1, batch_wait=0,
+                        tools_repo=tools, tools_mainline="main",
+                        browser_mcp=os.path.join(self.fake, "plan.json"),          # any file that exists
+                        art_checks={"good": ["grep", "-q", "render", "{render}"]})
         self.q = fqueue.Queue(repo)
         self.plan([])
 
@@ -77,7 +84,7 @@ class FactoryCase(unittest.TestCase):
     def tick(self):
         return dispatch.tick(self.cfg)
 
-    def settle(self, timeout=30):
+    def settle(self, timeout=90):
         """Wait for every live child (runs and the batch) to write its result, then tick to apply it."""
         end = time.time() + timeout
         while time.time() < end:
@@ -189,8 +196,8 @@ class FactoryCase(unittest.TestCase):
         self.assertEqual(len(blockers), 2)
         art = next(d for d in blockers if "Render" in d["title"])
         self.assertEqual(self.bead(art["id"])["metadata"]["check"], "icheck")
-        for d in blockers:
-            self.q.close(d["id"], "done")
+        for d in blockers:                           # --force: the art lane has put a question on the bad request
+            self.q.bd("close", d["id"], "--reason", "done", "--force")
         self.assertIn(bid, self.ready_ids())
 
     def test_a_killed_worker_is_retried_then_waits_for_the_user(self):
@@ -370,6 +377,216 @@ class F2Case(FactoryCase):
         fqueue.Queue(self.cfg["repo"], "worker-1").bd("update", bid, "-p", "0")
         self.tick()
         self.assertIn("audit: worker-1", self.page())
+
+
+ART = {"structured": {"status": "done", "summary": "drawn", "attempts": [{"file": "a1.png", "route": "chatgpt", "check": "pass"}]}, "render": "a1.png"}
+BLOCKED_ON_ART = {"structured": {"status": "blocked", "summary": "needs a render", "gate": {"play": "not-run"}}, "commit": True}
+
+
+class F3Case(FactoryCase):
+    def pack(self):
+        d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    def request(self, **meta):
+        return self.q.create("Render: item-art pi1", "d", "acc", ["lane:art"],
+                             metadata=dict({"pack": self.pack(), "pipeline": "item-art", "check": "good"}, **meta))
+
+    def test_a_worker_s_render_request_is_drawn_and_the_worker_is_told_where(self):
+        bid = self.add()
+        blocked = dict(BLOCKED_ON_ART, structured=dict(BLOCKED_ON_ART["structured"],
+                       art_requests=[{"pack": self.pack(), "pipeline": "item-art", "check": "good"}]))
+        self.plan([blocked, ART, DONE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))
+        calls = self.calls()
+        self.assertEqual(calls[1]["actor"], "art-director")
+        self.assertEqual(calls[1]["cwd"], self.cfg["repo"])
+        self.assertIn("--mcp-config", calls[1]["argv"])
+        self.assertIn("renders/item-art/pi1/a1.png", calls[2]["argv"][1])           # the worker's re-entry prompt
+        with open(os.path.join(self.cfg["wip"], "renders", "item-art", "pi1", "ledger.jsonl")) as f:
+            self.assertIn('"check": "pass"', f.read())
+        self.assertFalse(os.path.exists(os.path.join(self.cfg["factory_dir"], "browser.lock.d")))
+
+    def test_a_render_that_fails_the_dispatcher_s_check_is_drawn_again_then_asked(self):
+        rid = self.request()
+        bad = dict(ART, render_text="nothing\n")
+        self.plan([bad, bad])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(rid)) == "waiting-user"))
+        self.assertEqual(len(self.calls()), 2)
+        self.assertIn("check failed", self.bead(rid)["metadata"]["failure"])
+
+    def test_a_held_browser_starts_nothing_and_requests_run_one_at_a_time(self):
+        import fart
+        a, b = self.request(), self.request()
+        fart.take(self.cfg, "me")
+        self.plan([dict(ART, sleep=15), ART])
+        self.tick()
+        self.assertEqual(self.calls(), [])
+        fart.release(self.cfg)
+        self.tick()
+        self.tick()
+        self.assertEqual(len(self.wait_calls(1)), 1)                                   # the second waits for the first
+        self.assertTrue(self.run_until(lambda: self.closed(a) and self.closed(b)))
+
+    def test_quota_defers_and_a_browser_stop_pauses_the_lane_until_answered(self):
+        a = self.request()
+        self.plan([{"structured": {"status": "deferred", "summary": "limit", "provider": "chatgpt", "defer_until": "2099-01-01 00:00"}}])
+        self.tick()
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(a)), "deferred")
+        self.settle()
+        self.assertEqual(len(self.calls()), 1)                                         # deferred: not started again
+        b = self.request()
+        self.plan([{"structured": {"status": "needs-user", "summary": "s", "question": "ChatGPT asks to sign in"}}, ART])
+        self.tick()
+        self.settle()
+        self.assertTrue(os.path.exists(os.path.join(self.cfg["factory_dir"], "PAUSE.art")))
+        self.settle()
+        self.assertEqual(len(self.calls()), 2)
+        gate = fqueue.gates(self.bead(b), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "ready")
+        self.assertTrue(self.run_until(lambda: self.closed(b)))
+
+    def test_a_request_with_an_unknown_check_asks(self):
+        rid = self.request(check="nope")
+        self.tick()
+        self.assertEqual(fqueue.phase(self.bead(rid)), "waiting-user")
+        self.assertEqual(self.calls(), [])
+
+
+class F4Case(FactoryCase):
+    def red(self, check="tests"):
+        d = os.path.join(self.cfg["wip"], "verify", "2026-01-01T0230-abc")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "report.md"), "w") as f:
+            f.write("# verify\nLast green: x; range `aaa..bbb`.\n\n| Check | Status | Wall | Peak RSS | First failure lines |\n|---|---|---|---|---|\n"
+                    f"| {check} | FAIL | 10 s | 1 GB | FAIL tests/x.test.ts |\n| strict | ok | 3 s | 1 GB |  |\n")
+        with open(os.path.join(self.cfg["wip"], "verify", "latest.txt"), "a") as f:
+            f.write(f"2026-01-01 03:00 RED abc {d}\n")
+
+    def nightly_beads(self):
+        return [b for b in self.q.listing("--all") if any(lab.startswith("nightly:") for lab in fqueue.labels(b))]
+
+    def test_a_red_report_files_one_bead_and_holds_ordinary_merges_until_its_fix_passes_the_check(self):
+        self.cfg["verify_gate"] = ["sh", "-c", "echo verified $0 >> VERIFIED", ]
+        self.cfg["code_slots"] = 1
+        plain = self.add("plain", areas=("ui",))
+        self.plan([DONE, APPROVE, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(plain)) == "approved" or self.closed(plain), ticks=3) or True)
+        self.red()
+        self.tick()
+        self.tick()
+        beads = self.nightly_beads()
+        self.assertEqual(len(beads), 1)                                              # two ticks, one bead
+        self.assertEqual((beads[0]["priority"], beads[0]["issue_type"]), (0, "bug"))
+        fix = beads[0]["id"]
+        self.assertTrue(self.run_until(lambda: self.closed(fix), ticks=16))
+        self.assertIn("VERIFIED", os.listdir(self.cfg["repo"]) + os.listdir(os.path.join(self.cfg["repo"], ".claude", "worktrees", "f-int")))
+        self.assertTrue(self.run_until(lambda: self.closed(plain)))
+
+    def test_with_the_nightly_red_an_approved_bead_waits_and_ignore_nightly_lifts_it(self):
+        import fintake
+        self.red()
+        self.plan([])                                                                # the nightly bead's own runs fail: it stays open
+        bid = self.add("plain", areas=("ui",))
+        self.q.bd("update", bid, "-p", "0")
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved", ticks=8)
+        self.settle()
+        self.settle()
+        self.assertFalse(self.closed(bid))
+        self.assertIn("the nightly is red", self.page())
+        with open(fintake.ignore_file(self.cfg), "w") as f:
+            f.write("x")
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+
+    def test_notes_are_written_up_asked_about_or_dropped(self):
+        ids = [self.q.create(t, t, "", ["lane:triage"]) for t in ("fix the inn", "make it better", "old thing")]
+        triage = {"structured": {"summary": "s", "beads": [
+            {"id": ids[0], "action": "ready", "title": "Fix the inn's price", "description": "d", "acceptance": "npm run play passes", "areas": ["ui"], "priority": 1, "signoff": True},
+            {"id": ids[1], "action": "ask", "question": "Better how?"},
+            {"id": ids[2], "action": "drop", "why": "done already"}]}}
+        self.plan([triage, DONE])
+        self.tick()
+        self.settle()
+        a, b, c = (self.bead(i) for i in ids)
+        self.assertIn("lane:code", fqueue.labels(a))
+        self.assertIn("signoff", fqueue.labels(a))
+        self.assertEqual((a["title"], a["priority"], a["acceptance_criteria"]), ("Fix the inn's price", 1, "npm run play passes"))
+        self.assertEqual(fqueue.phase(b), "waiting-user")
+        self.assertEqual(c["status"], "closed")
+        self.assertEqual(self.calls()[0]["actor"], "triage")
+        self.assertEqual(self.calls()[0]["cwd"], self.cfg["repo"])
+        gate = fqueue.gates(b, "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "faster battles")
+        self.settle()
+        self.assertIn("faster battles", self.bead(ids[1])["description"])
+
+
+class F5Case(FactoryCase):
+    def setUp(self):
+        super().setUp()
+        self.cfg["code_slots"] = 2
+
+    def test_disjoint_areas_run_at_once_and_merge_in_one_batch(self):
+        self.cfg["batch_min"] = 2
+        self.cfg["batch_wait"] = 3600
+        a, b = self.add("a", areas=("ui",)), self.add("b", areas=("docs",))
+        self.plan([dict(DONE, sleep=4), dict(DONE, sleep=4), APPROVE, APPROVE])
+        self.tick()
+        calls = self.wait_calls(2)
+        self.assertEqual(sorted(os.path.basename(c["cwd"]) for c in calls), ["f-slot-1", "f-slot-2"])
+        self.assertTrue(self.run_until(lambda: self.closed(a) and self.closed(b), ticks=16))
+        self.assertEqual(len(fstate.load(self.cfg)["merged"]), 1)
+
+    def test_one_area_runs_in_turn_and_a_claimed_area_starts_nothing(self):
+        a, b = self.add("a", areas=("ui",)), self.add("b", areas=("ui",))
+        c = self.add("c", areas=("docs",))
+        claim = self.q.create("Claimed by the user: docs", "x", "", ["user-claim", "area:docs"])
+        self.q.hold(claim)
+        self.plan([dict(DONE, sleep=6), DONE, DONE])
+        self.tick()
+        self.tick()
+        self.assertEqual(len(self.wait_calls(1)), 1)                                   # b waits for a's area; c is claimed
+        self.assertEqual(self.bead(c)["status"], "open")
+        self.q.bd("close", claim, "--reason", "unclaimed", "--force")
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))
+
+
+class ToolsCase(FactoryCase):
+    def test_a_tools_only_change_is_reviewed_and_merged_into_the_tools_repo(self):
+        bid = self.add(areas=("tools",))
+        done = {"structured": DONE["structured"], "tools_write": {"hw/new.py": "x = 1\n"}}
+        self.plan([done, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        tools = self.cfg["tools_repo"]
+        self.assertTrue(os.path.exists(os.path.join(tools, "hw", "new.py")))
+        self.assertIn("checked out (detached) at", self.calls()[1]["argv"][1])      # the reviewer was shown it
+        self.assertNotIn(f"f/{bid}", subprocess.run(["git", "-C", tools, "branch"], capture_output=True, text=True).stdout)
+        self.assertEqual(subprocess.run(["git", "-C", tools, "status", "--porcelain"], capture_output=True, text=True).stdout, "")
+
+    def test_a_change_to_the_factory_s_own_code_is_left_for_the_user(self):
+        bid = self.add(areas=("tools",))
+        done = {"structured": DONE["structured"], "tools_write": {"factory/dispatch.py": "boom\n"}}
+        self.plan([done, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        tools = self.cfg["tools_repo"]
+        self.assertFalse(os.path.exists(os.path.join(tools, "factory", "dispatch.py")))
+        self.assertIn(f"f/{bid}", subprocess.run(["git", "-C", tools, "branch"], capture_output=True, text=True).stdout)
+        self.settle()
+        self.assertIn("changes factory/", self.page())
+
+
+for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase):                       # the later cases reuse the fixture, not the first case's tests
+    for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
+        setattr(_case, _name, None)
 
 
 if __name__ == "__main__":

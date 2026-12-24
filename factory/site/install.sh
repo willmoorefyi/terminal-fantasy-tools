@@ -19,7 +19,7 @@ case "${1:-status}" in
     for tool in node npm bd python3; do
       command -v "$tool" > /dev/null || { echo "install: $tool is not on PATH" >&2; exit 1; }
     done
-    (cd "$HERE" && npm ci --omit=dev --no-audit --no-fund > /dev/null) || { echo "install: npm ci failed" >&2; exit 1; }
+    (cd "$HERE" && npm ci --no-audit --no-fund > /dev/null) || { echo "install: npm ci failed" >&2; exit 1; }
     cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

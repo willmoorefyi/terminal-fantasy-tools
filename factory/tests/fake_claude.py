@@ -25,6 +25,22 @@ if ref and not step.get("no_ref") and st in ("needs-user", "done"):
     os.makedirs(os.path.dirname(ref.group(1)), exist_ok=True)
     with open(ref.group(1), "w") as f:
         f.write("# reference\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+renders = re.search(r"Deliver renders to `([^`]+)`", " ".join(sys.argv))
+if renders and step.get("render"):
+    os.makedirs(renders.group(1), exist_ok=True)
+    with open(os.path.join(renders.group(1), step["render"]), "w") as f:
+        f.write(step.get("render_text", "a render\n"))
+    step["structured"]["best"] = os.path.join(renders.group(1), step["render"])
+twt = re.search(r"checked out for you at `([^`]+)`", " ".join(sys.argv))
+if twt and step.get("tools_write"):
+    for name, text in step["tools_write"].items():
+        path = os.path.join(twt.group(1), name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+    subprocess.run(["git", "add", "-A"], cwd=twt.group(1), check=True)
+    subprocess.run(["git", "-c", "user.name=worker", "-c", "user.email=w@example.invalid", "commit", "-q", "-m", "tools work"],
+                   cwd=twt.group(1), check=True)
 if step.get("commit"):
     files = step.get("write") or {f"work-{int(time.time() * 1000)}.txt": "work\n"}
     for name, text in files.items():

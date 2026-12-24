@@ -9,7 +9,7 @@ export const e = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, c =
 function page(title: string, body: string, script = ''): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><link rel="stylesheet" href="/static/site.css">${script ? `<script type="module" src="${script}"></script>` : ''}</head>
-<body><header class="top"><a href="/" class="brand">Factory</a><nav><a href="/">Review</a><a href="/queue">Queue</a></nav></header>
+<body><header class="top"><a href="/" class="brand">Factory</a><nav><a href="/">Review</a><a href="/queue">Queue</a><a href="/new">New task</a><a href="/history">Answers</a></nav></header>
 <main>${body}</main></body></html>`;
 }
 
@@ -76,6 +76,25 @@ ${editor('note', item.kind === 'signoff' ? 'What to change, or why you reject it
     : 'Submit sends your choices to the next worker run. Request changes sends it back with your notes; Reject tells the worker to drop the request.'}</p>
 </section></form>
 <section id="done" hidden><h1>Sent</h1><p>The factory has your answer and is acting on it.</p><pre id="sent"></pre><p><a href="/">Back to review</a></p></section>`, '/static/client.ts');
+}
+
+export function newTask(d: Data): string {
+  return page('New task', `<form id="new"><div class="head"><h1>New task</h1>
+<p class="hint">A title and a few words are enough: a task without an acceptance and an area waits for triage, which reads the code and writes the rest. Fill everything in and it is ready for a worker at once.</p></div>
+<section class="overall"><label class="field">Title<input name="title" required maxlength="160" placeholder="Imperative, short: Fix the inn's price in Pravoka"></label>
+<label class="field">What and why</label>${editor('desc', 'What should change, where, and why. File paths and scenario ids help.')}
+<label class="field">Acceptance <span class="hint">(optional: how to tell it is done)</span></label>${editor('acceptance', 'Commands and what they print, what the screen shows')}
+<fieldset><legend>Areas <span class="hint">(optional)</span></legend><div class="chips">${d.areas.map(a => `<label><input type="checkbox" name="area" value="${e(a)}">${e(a)}</label>`).join('')}</div></fieldset>
+<div class="row"><label class="field">Priority <select name="priority"><option value="0">0 broken play</option><option value="1">1 playtest finding</option><option value="2" selected>2 default</option><option value="3">3 later</option><option value="4">4 someday</option></select></label>
+<label class="check"><input type="checkbox" name="signoff"> I must approve it before it merges (art, a look, a design call)</label></div>
+<p id="error" class="error" role="alert"></p><div class="actions"><button type="submit" class="approve">File the task</button></div></section></form>
+<section id="done" hidden><h1>Filed</h1><p id="sent"></p><p><a href="/new">Another</a> &middot; <a href="/queue">The queue</a></p></section>`, '/static/newtask.ts');
+}
+
+export interface Past { bead: string; at: string; text: string }
+export function history(rows: Past[]): string {
+  const body = rows.map(r => `<section class="decision"><p><span class="id">${e(r.bead)}</span> &middot; ${e(r.at.replace('T', ' ').slice(0, 16))} &middot; <a href="/refs/${e(r.bead)}/index.html">reference</a></p><pre>${e(r.text)}</pre></section>`).join('');
+  return page('Answers', `<h2>Your answers <span class="count">${rows.length}</span></h2>${body || '<p class="empty">No answer has been sent from the site yet.</p>'}`);
 }
 
 export function gone(id: string): string {

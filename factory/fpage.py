@@ -1,9 +1,11 @@
 """The user's page, notifications, the audit and the backup (PLAN.md 9, 3.2 "The audit", SF-3)."""
 import html
 import os
+import shutil
 import subprocess
 import time
 
+import fconfig
 import fmd
 import fqueue
 import fstate
@@ -70,8 +72,14 @@ def notify(cfg, state, items, notices):
         if key in seen or not cfg["notify"]:
             continue
         safe = "".join(c for c in text if c.isalnum() or c in " -_.:,")[:120]
-        subprocess.run(["osascript", "-e", f'display notification "{safe}" with title "factory"'],
-                       capture_output=True, timeout=20)
+        url = f"http://127.0.0.1:{cfg['site_port']}/"
+        tn = shutil.which("terminal-notifier")
+        if tn:                                   # a click opens the review site
+            subprocess.run([tn, "-title", "factory", "-message", safe, "-open", url, "-group", key],
+                           capture_output=True, timeout=20)
+        else:
+            subprocess.run(["osascript", "-e", f'display notification "{safe}" with title "factory" subtitle "127.0.0.1:{int(cfg["site_port"])}"'],
+                           capture_output=True, timeout=20)
     state["notified"] = [k for k, _ in new]
 
 
@@ -89,8 +97,11 @@ def data(cfg, q, state):
                       "branch": meta.get("branch", ""), "summary": meta.get("summary", ""),
                       "description": b.get("description", ""), "acceptance": b.get("acceptance_criteria", "")})
     flight = []
+    ready_ids = {b["id"] for b in q.ready()}
     for b in rows:
         ph = fqueue.phase(b)
+        if ph in fqueue.REENTRY and b["id"] in ready_ids and b["id"] not in kids:
+            ph = "queued"                        # unblocked, answered or returned: it waits for a free slot
         if ph and ph != "waiting-user":
             k = kids.get(b["id"])
             flight.append({"id": b["id"], "title": b["title"], "phase": ph, "priority": b.get("priority", 2),
@@ -103,7 +114,8 @@ def data(cfg, q, state):
             "ready": sorted(ready, key=lambda r: (r["priority"], r["id"])),
             "batch": {"id": batch["id"], "beads": batch["beads"], "state": batch.get("hold") or batch["status"]} if batch else None,
             "merged": list(reversed(state.get("merged", []))), "repo": cfg["repo"], "mainline": cfg["mainline"],
-            "refs": os.path.join(cfg["wip"], "review", "factory", "refs")}
+            "refs": os.path.join(cfg["wip"], "review", "factory", "refs"),
+            "areas": sorted(fconfig.areas()["areas"])}
 
 
 def build(cfg, q, state, notices):

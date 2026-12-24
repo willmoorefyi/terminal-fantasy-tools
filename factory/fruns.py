@@ -16,6 +16,7 @@ DENY = [
     "Bash(git -C:*)", "Bash(bd update:*)", "Bash(bd close:*)", "Bash(bd reopen:*)", "Bash(bd set-state:*)",
     "Bash(bd gate:*)", "Bash(bd dep:*)", "Bash(bd delete:*)", "Bash(bd create:*)", "Bash(rclone:*)",
     "Bash(aws:*)", "Bash(curl:*)", "Bash(brew:*)", "Bash(launchctl:*)",
+    "Bash(" + os.path.join(os.path.dirname(os.path.abspath(__file__)), "factory") + ":*)",     # the queue's CLI is the user's
 ]
 USER_KEYS = ("env", "model", "fallbackModel", "availableModels", "enforceAvailableModels", "modelOverrides")
 
@@ -24,25 +25,41 @@ READ_ONLY = ["Edit", "Write", "NotebookEdit", "Bash(git commit:*)", "Bash(git ad
              "Bash(git merge:*)", "Bash(git reset:*)", "Bash(git stash:*)"]
 
 
-def settings(cfg, kind="worker"):
+def tools_wt(cfg, name):
+    return os.path.join(cfg["tools_repo"], ".claude", "worktrees", name)
+
+
+def wants_tools(bead):
+    return "tools" in fqueue.tagged(bead, "area:")
+
+
+def settings(cfg, kind="worker", tools=False):
     """The run's settings: the deny rules, the sandbox, and the model keys copied from the user's settings."""
-    out: dict = {"permissions": {"deny": DENY + (READ_ONLY if kind == "reviewer" else [])}}
+    out: dict = {"permissions": {"deny": DENY + (READ_ONLY if kind in ("reviewer", "triage") else [])}}
     try:
         with open(cfg["user_settings"]) as f:
             user = json.load(f)
         out.update({k: user[k] for k in USER_KEYS if k in user})
     except (FileNotFoundError, json.JSONDecodeError) as e:
         print(f"factory: user settings not read ({e}); the run uses the defaults", file=sys.stderr)
+    if kind == "art":                           # the art director drives the user's Chrome: no sandbox, no git
+        out["permissions"]["deny"] += ["Bash(git commit:*)", "Bash(git add:*)", "Bash(git merge:*)", "Bash(git reset:*)",
+                                       "Bash(git checkout:*)", "Bash(rm -rf:*)", "Edit", "NotebookEdit"]
+        return out
     if cfg["sandbox"]:
         home = os.path.expanduser("~")
         roots = ["/tmp", "/private/tmp"]
         if kind == "worker":
             roots = [cfg["repo"] + "/.git", cfg["repo"] + "/.beads", cfg["wip"], home + "/.npm"] + roots
+            if tools:                            # a bead with area:tools also writes its tools-repo worktree
+                roots += [cfg["tools_repo"] + "/.git", os.path.join(cfg["tools_repo"], ".claude", "worktrees")]
         out["sandbox"] = {
             "enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False,
             "autoAllowBashIfSandboxed": True, "filesystem": {"allowWrite": roots},
             "network": {"allowedDomains": [], "allowLocalBinding": True},
         }
+        if kind == "worker":                     # the one command that leaves the sandbox: captures of the running game
+            out["sandbox"]["excludedCommands"] = [os.path.join(cfg["here"], "fshot") + " *"]
     return out
 
 
@@ -67,6 +84,11 @@ def review_prompt(cfg, bead):
     ])
 
 
+def _checks(cfg):
+    import fart                                  # here, not at the top: fart imports this module
+    return fart.checks(cfg)
+
+
 def prompt(cfg, bead, context):
     meta = bead.get("metadata") or {}
     lines = [
@@ -87,11 +109,21 @@ def prompt(cfg, bead, context):
         "- The queue is read-only for you (`bd show`, `bd list`, `bd ready`). Never run a `bd` write, by any route. "
         "Work you find goes in `new_beads`; a render you need goes in `art_requests`; a decision only the user "
         "can make goes in `question` with status `needs-user`.",
+        "- An `art_requests` entry is a render the art director draws for you: `pack` (a directory you built under "
+        f"`{os.path.join(cfg['wip'], 'packs')}/<pipeline>/<job>/` holding the message as `PROMPT.md` and the guide "
+        "and reference images), `pipeline`, and `check`, one of: " + ", ".join(_checks(cfg)) + ". "
+        "Commit your work so far, report `blocked`, and you are run again with the render's path when it is drawn.",
         "- A `new_beads` entry needs a description an agent with no context can work from, an acceptance, and "
         f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}.",
         "- When the user must decide (status `needs-user`, or any bead labelled `signoff`), first write the "
         f"user's reference: `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'ref.md')}` with "
         "its pictures beside it (standing rules, 'When the user must decide'). A run without it is refused.",
+        f"- A capture of the running game: start the dev server yourself (`npx vite --port <a free port> --strictPort "
+        f"--host 127.0.0.1 &`), then run exactly `{os.path.join(cfg['here'], 'fshot')} \"http://127.0.0.1:<port>/?mute=1&scenario=<id>\" "
+        "--wait 1500 --shot <file.png>` as its own command (no `cd`, pipe or `&&` in the same call: only that form "
+        "leaves the sandbox, where a browser cannot start). Steps run in order: `--size WxH` first, then any of "
+        "`--wait MS`, `--press KEY`, `--click X,Y`, `--shot FILE` (shots go under the wip folder or /tmp). The "
+        "server ends with your run.",
         "- Balance guardrails are re-baselined with a note and listed in `guardrails`, never asked.",
         "- Your final answer is the structured result: `done` (committed, gate passing), `blocked` (with the "
         "`new_beads` that have `blocks_me`), `needs-user`, or `failed` (say what you tried).",
@@ -107,20 +139,41 @@ def start(cfg, bead, slot, context, kind="worker"):
     os.makedirs(rundir)
     spath = os.path.join(rundir, "settings.json")
     fd = os.open(spath, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    os.write(fd, json.dumps(settings(cfg, kind)).encode())
+    tools = kind in ("worker", "reviewer") and wants_tools(bead)
+    wt_name = {"reviewer": "f-review", "art": "", "triage": ""}.get(kind, f"f-slot-{slot}")
+    os.write(fd, json.dumps(settings(cfg, kind, tools)).encode())
     os.close(fd)
-    with open(os.path.join(cfg["here"], "schema", "review.json" if kind == "reviewer" else "result.json")) as f:
+    with open(os.path.join(cfg["here"], "schema", {"reviewer": "review.json", "art": "art.json", "triage": "triage.json"}.get(kind, "result.json"))) as f:
         schema = f.read()
-    text = review_prompt(cfg, bead) if kind == "reviewer" else prompt(cfg, bead, context)
+    if kind == "art":
+        import fart                              # here, not at the top: fart imports this module
+        text = fart.prompt(cfg, bead)
+    elif kind == "triage":
+        text = bead["triage_prompt"]
+    else:
+        text = review_prompt(cfg, bead) if kind == "reviewer" else prompt(cfg, bead, context)
+    if tools:
+        twt = tools_wt(cfg, wt_name)
+        text += "\n\n## The tools repo\n" + (
+            f"This bead has `area:tools`. The worker's tools-repo change is checked out (detached) at `{twt}`: read it "
+            f"with `git diff {cfg['tools_mainline']}...HEAD` there, and review it with the game repo's diff."
+            if kind == "reviewer" else
+            f"This bead has `area:tools`: the tools repo is checked out for you at `{twt}` on the same branch name "
+            f"(`{(bead.get('metadata') or {}).get('branch') or 'f/' + bead['id']}`). Make tools changes there and commit "
+            f"them there; run the game's tools with `TF_GAME_REPO` set to your game worktree. Never write to "
+            f"`{cfg['tools_repo']}` itself (the live tools), and never change `factory/` (the factory runs from it): "
+            "a change the factory needs goes in `new_beads`. A bead may be done with commits in either repo or both.")
+    mcp = ["--mcp-config", cfg["browser_mcp"], "--strict-mcp-config"] if kind == "art" else ["--strict-mcp-config", "--no-chrome"]
     job = {
         "bead": bead["id"], "kind": kind, "rundir": rundir, "repo": cfg["repo"], "mainline": cfg["mainline"],
-        "worktree": "f-review" if kind == "reviewer" else f"f-slot-{slot}",
+        "worktree": wt_name,
+        "tools_repo": cfg["tools_repo"] if tools else "", "tools_mainline": cfg["tools_mainline"],
         "branch": (bead.get("metadata") or {}).get("branch") or f"f/{bead['id']}",
-        "npm_ci": cfg["npm_ci"] and kind == "worker", "limit": cfg["limits"][kind], "wrap": cfg["wrap"],
-        "actor": "reviewer" if kind == "reviewer" else f"worker-{slot}",
+        "npm_ci": cfg["npm_ci"] and kind == "worker", "limit": cfg["limits"]["reviewer" if kind == "triage" else kind], "wrap": cfg["wrap"],
+        "actor": {"reviewer": "reviewer", "art": "art-director", "triage": "triage"}.get(kind, f"worker-{slot}"),
         "cmd": cfg["claude_cmd"] + [
             "-p", text, "--output-format", "json", "--json-schema", schema,
-            "--setting-sources", "project", "--settings", spath, "--strict-mcp-config", "--no-chrome",
+            "--setting-sources", "project", "--settings", spath, *mcp,
             "--append-system-prompt-file", os.path.join(cfg["here"], "STANDING_RULES.md"),
             "--model", cfg["model"], "--fallback-model", cfg["fallback"],
             "--session-id", str(uuid.uuid4()), "--name", f"f {bead['id']} {kind}",

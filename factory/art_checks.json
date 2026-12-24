@@ -1,0 +1,5 @@
+{
+ "_doc": "Named checks of a render (PLAN.md 7.2). {render} the delivered file, {pack} the pack directory, {tools} the tools repo, {game} the game repo. Exit 0 passes. Add a row when a pipeline gains a measured check.",
+ "image": ["python3", "-I", "{tools}/factory/fart_image.py", "{render}"],
+ "icheck": ["python3", "-I", "{tools}/items/icheck.py", "{render}", "{pack}/layout.json"]
+}

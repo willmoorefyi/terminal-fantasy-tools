@@ -19,7 +19,9 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import dispatch    # noqa: E402
+import fart        # noqa: E402
 import fconfig     # noqa: E402
+import fintake     # noqa: E402
 import fpage       # noqa: E402
 import fqueue      # noqa: E402
 import fstate      # noqa: E402
@@ -35,8 +37,10 @@ def cmd_status(cfg, q, _):
         if b.get("issue_type") in ("gate", "event"):
             continue
         ph = fqueue.phase(b) or ("ready" if b["id"] in ready else "not ready")
+        if ph in fqueue.REENTRY and b["id"] in ready and b["id"] not in state["children"] and not fqueue.gates(q.show(b["id"]), "open"):
+            ph = "queued"
         groups.setdefault(ph, []).append(b)
-    order = ["running", "review", "approved", "batch", "waiting-user", "rework", "blocked", "deferred", "ready", "not ready"]
+    order = ["running", "review", "approved", "batch", "waiting-user", "queued", "rework", "blocked", "deferred", "ready", "not ready"]
     for ph in sorted(groups, key=lambda p: order.index(p) if p in order else 99):
         print(f"\n{ph} ({len(groups[ph])})")
         for b in sorted(groups[ph], key=lambda b: (b.get("priority", 2), b["id"])):
@@ -50,8 +54,16 @@ def cmd_status(cfg, q, _):
 
 
 def cmd_add(cfg, q, a):
-    if not (a.desc and a.acceptance and a.area):
-        sys.exit("factory add needs --desc, --acceptance and --area (until triage exists, F4)")
+    if a.title == "-":                           # the site's form: one JSON object on stdin
+        f = json.load(sys.stdin)
+        a.title, a.desc, a.acceptance = f["title"].strip(), f.get("desc", "").strip(), f.get("acceptance", "").strip()
+        a.area, a.priority, a.signoff = ",".join(f.get("areas") or []), int(f.get("priority", 2)), bool(f.get("signoff"))
+    if not a.title:
+        sys.exit("factory add needs a title")
+    if not (a.desc and a.acceptance and a.area):   # a bare note: triage writes the fields (PLAN.md 8)
+        labs = ["lane:triage"] + (["signoff"] if a.signoff else [])
+        print(q.create(a.title[:120], a.desc or a.title, a.acceptance or "", labs, a.priority, kind=a.type))
+        return
     known = fconfig.areas()["areas"]
     areas = [x.strip() for x in a.area.split(",") if x.strip()]
     bad = [x for x in areas if x not in known]
@@ -77,6 +89,60 @@ def cmd_answer(cfg, q, a):
     print(f"{a.id}: gate {gates[-1]['id']} resolved")
 
 
+def cmd_art(cfg, q, a):
+    """factory art submit PACK --pipeline NAME --check ID [--route R] [--for BEAD] [--title T] [--priority N]"""
+    pack = os.path.abspath(a.pack)
+    if not os.path.isdir(pack):
+        sys.exit(f"no pack directory {pack}")
+    if a.check not in fart.checks(cfg):
+        sys.exit(f"unknown check {a.check}; known: {', '.join(fart.checks(cfg))}")
+    bid = q.create(a.title or f"Render: {a.pipeline} {os.path.basename(pack.rstrip('/'))}",
+                   f"Art request filed by hand. Pack: {pack}", "The check passes on a render.", ["lane:art"], a.priority,
+                   metadata={"pack": pack, "pipeline": a.pipeline, "check": a.check, "route": a.route or ""})
+    if a.blocks:
+        q.dep_add(a.blocks, bid)
+    print(bid)
+
+
+def cmd_browser(cfg, q, a):
+    """factory browser take WHO | release | status: an interactive session's hold on the one browser."""
+    if a.action == "take":
+        if not fart.take(cfg, a.who or "an interactive session"):
+            sys.exit(f"the browser is held by {fart.holder(cfg)['who']}")
+        print("taken: the art lane starts nothing until `factory browser release`")
+    elif a.action == "release":
+        h = fart.holder(cfg)
+        if h and h.get("pid"):
+            sys.exit(f"the art director holds it ({h['who']}); it frees it when its run ends")
+        fart.release(cfg)
+        print("released")
+    else:
+        h = fart.holder(cfg)
+        print(f"held by {h['who']} since {h['at']}" if h else "free")
+        if os.path.exists(fart.pause_file(cfg)):
+            print("the art lane is paused:", open(fart.pause_file(cfg)).read().strip())
+
+
+def cmd_claim(cfg, q, a):
+    """factory claim AREA[,AREA] [WHY]: you are working there yourself; the factory starts nothing in those areas."""
+    known = fconfig.areas()["areas"]
+    areas = [x.strip() for x in a.area.split(",") if x.strip()]
+    bad = [x for x in areas if x not in known]
+    if bad:
+        sys.exit(f"unknown area {bad}; known: {', '.join(known)}")
+    bid = q.create(f"Claimed by the user: {', '.join(areas)}", a.why or "the user is working here", "",
+                   ["user-claim"] + [f"area:{x}" for x in areas])
+    q.hold(bid)
+    print(f"{bid}: claimed; `factory unclaim {bid}` (or `factory unclaim all`) frees it")
+
+
+def cmd_unclaim(cfg, q, a):
+    claims = [b for b in q.listing("--status", "in_progress", "--label", "user-claim") if a.id in ("all", b["id"])]
+    for b in claims:
+        q.bd("close", b["id"], "--reason", "unclaimed", "--force")
+    print(f"freed {len(claims)}")
+
+
 def cmd_data(cfg, q, a):
     print(json.dumps(fpage.data(cfg, q, fstate.load(cfg))))
 
@@ -94,9 +160,12 @@ def cmd_pause(cfg, q, a):
     print("paused: no new runs start; live runs finish (factory stop ends them)")
 
 
-def cmd_resume(cfg, q, _):
+def cmd_resume(cfg, q, a):
     fstate.set_paused(cfg, False)
-    print("resumed")
+    if a.ignore_nightly:                         # ordinary batches merge although the nightly is red, until a green one
+        with open(fintake.ignore_file(cfg), "w") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M") + "\n")
+    print("resumed" + (" (the red nightly no longer holds merges)" if a.ignore_nightly else ""))
 
 
 def cmd_stop(cfg, q, _):
@@ -135,6 +204,23 @@ def main():
     p.add_argument("id")
     p.add_argument("text")
     sub.add_parser("data")
+    p = sub.add_parser("claim")
+    p.add_argument("area")
+    p.add_argument("why", nargs="?")
+    p = sub.add_parser("unclaim")
+    p.add_argument("id")
+    p = sub.add_parser("art")
+    p.add_argument("action", choices=["submit"])
+    p.add_argument("pack")
+    p.add_argument("--pipeline", required=True)
+    p.add_argument("--check", required=True)
+    p.add_argument("--route")
+    p.add_argument("--for", dest="blocks")
+    p.add_argument("--title")
+    p.add_argument("--priority", type=int, default=2)
+    p = sub.add_parser("browser")
+    p.add_argument("action", choices=["take", "release", "status"])
+    p.add_argument("who", nargs="?")
     p = sub.add_parser("prio")
     p.add_argument("id")
     p.add_argument("n", type=int)
@@ -143,7 +229,8 @@ def main():
     p.add_argument("why")
     p = sub.add_parser("pause")
     p.add_argument("why", nargs="?", default="the user's pause")
-    sub.add_parser("resume")
+    p = sub.add_parser("resume")
+    p.add_argument("--ignore-nightly", action="store_true")
     sub.add_parser("stop")
     p = sub.add_parser("tick")
     p.add_argument("--dry-run", action="store_true")

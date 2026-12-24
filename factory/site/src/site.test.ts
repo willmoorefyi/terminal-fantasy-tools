@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { compose, parseSubmission } from './answer.ts';
+import { compose, parseNewTask, parseSubmission } from './answer.ts';
 import { parseRef, renderMd } from './refdoc.ts';
 
 const MD = `# tf-x: two calls
@@ -89,10 +89,10 @@ mkdirSync(path.join(refs, 'tf-x'), { recursive: true });
 writeFileSync(path.join(refs, 'tf-x', 'ref.md'), MD);
 writeFileSync(path.join(refs, 'tf-x', 'a.png'), 'png');
 writeFileSync(path.join(dir, 'secret.txt'), 'secret');
-writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], repo: '/r', mainline: 'mainline', refs,
+writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], repo: '/r', mainline: 'mainline', refs, areas: ['battle', 'ui'],
   items: [{ id: 'tf-x', title: 'Two <b>calls</b>', kind: 'signoff', ask: 'ok?', gate: 'g1', asked_at: '', priority: 2, branch: 'f/tf-x', summary: '', description: '', acceptance: '' }] }));
 const cli = path.join(dir, 'factory');
-writeFileSync(cli, `#!/bin/sh\ncase "$1" in data) cat "${dir}/data.json";; answer) cat > "${dir}/answer-$2.txt";; esac\n`);
+writeFileSync(cli, `#!/bin/sh\ncase "$1" in data) cat "${dir}/data.json";; answer) cat > "${dir}/answer-$2.txt";; add) cat > "${dir}/add.json"; echo tf-new;; tick) :;; esac\n`);
 chmodSync(cli, 0o755);
 process.env.FACTORY_CLI = cli;
 process.env.FACTORY_SITE_PORT = '4999';
@@ -131,4 +131,35 @@ test('an answer is refused from another origin, with a stale gate, or malformed;
   assert.match(sent, /^approve: 1A 2A/);
   assert.match(sent, /\*\*good\*\*/);
   assert.match(readFileSync(path.join(refs, 'tf-x', 'answer-g1.json'), 'utf8'), /"verdict": "approve"/);
+});
+
+test('a new task needs a title, a known area and a priority from 0 to 4', () => {
+  const t = parseNewTask({ title: ' Fix\nit ', desc: 'd', acceptance: 'a', areas: ['ui'], priority: 1, signoff: true }, ['battle', 'ui']);
+  assert.deepEqual(t, { title: 'Fix it', desc: 'd', acceptance: 'a', areas: ['ui'], priority: 1, signoff: true });
+  assert.equal(parseNewTask({ title: 'note' }, []).priority, 2);
+  assert.throws(() => parseNewTask({ title: '' }, []), /needs a title/);
+  assert.throws(() => parseNewTask({ title: 'x'.repeat(161) }, []), /160/);
+  assert.throws(() => parseNewTask({ title: 't', areas: ['nope'] }, ['ui']), /unknown area nope/);
+  assert.throws(() => parseNewTask({ title: 't', priority: 9 }, []), /0 to 4/);
+  assert.throws(() => parseNewTask('t', []), /not an object/);
+});
+
+test('a task filed on the site reaches the factory; a bare note is marked for triage; another origin is refused', async () => {
+  const add = (body: unknown, headers: Record<string, string> = {}) => app.request('/api/add', { method: 'POST',
+    headers: { ...H, origin: 'http://127.0.0.1:4999', 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  assert.equal((await add({ title: 't' }, { origin: 'http://evil.example' })).status, 403);
+  assert.equal((await add({ title: '' })).status, 400);
+  const full = await add({ title: 'Fix it', acceptance: 'works', areas: ['ui'], priority: 1 });
+  assert.deepEqual(await full.json(), { ok: true, id: 'tf-new', ready: true });
+  assert.equal(JSON.parse(readFileSync(path.join(dir, 'add.json'), 'utf8')).title, 'Fix it');
+  assert.equal((await (await add({ title: 'a note' })).json()).ready, false);
+  assert.equal((await app.request('/new', { headers: H })).status, 200);
+});
+
+test('the history lists the answers given, newest first', async () => {
+  writeFileSync(path.join(refs, 'tf-x', 'answer-g0.json'), JSON.stringify({ at: '2026-01-01T00:00:00Z', text: 'older <i>answer</i>' }));
+  writeFileSync(path.join(refs, 'tf-x', 'answer-bad.json'), '{');
+  const html = await (await app.request('/history', { headers: H })).text();
+  assert.match(html, /older &#60;i&#62;answer/);
+  assert.ok(html.indexOf('approve: 1A 2A') < html.indexOf('older'), 'newest first');
 });

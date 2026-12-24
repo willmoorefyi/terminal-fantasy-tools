@@ -424,4 +424,43 @@ The user's words: the CLI "isn't working that well"; an approval website on a Ty
 - **The answer.** `answer.ts` checks the form against the reference (every decision answered unless rejecting, "none of these" and a rejection need a note, the gate id must be the open one so a stale page is refused) and composes the gate's text: first line `approve: 1A 2A`, `answered: 1A 2B`, `changes requested: ...` or `reject`, then one line per decision with the option's text and the user's note. On a sign-off any choice but the first option makes it a change request, never an approval. The form is also kept as `refs/{bead}/answer-{gate}.json`.
 - **Exposure.** Loopback only: the host is fixed in `server.ts` with no override. There is no sign-in, so every request must carry this site's own Host (refuses DNS rebinding), every write must come from this site's own Origin as JSON (refuses another page posting to localhost), files are served only from inside the bead's folder (resolved paths), queue text is escaped, and the content policy runs no inline script (a reference's own HTML cannot script the page).
 - **Tests.** `npm test` in `factory/site` (9: the parser, the answer text, the guards against a stand-in CLI); `npm run check` type-checks.
-- **Not built yet.** Adding a task from the site; a history of past answers; notifications that open the page; the dispatcher's own questions as structured forms (they get the note and the buttons).
+- **Follow-ups (built 2026-12-24).** `/new` files a task (`factory add -`, JSON on stdin; with no acceptance or area it is a bare note for triage, section 21); `/history` lists the answers given, newest first, from the `answer-{gate}.json` files; a task that only waits its turn behind another shows as `queued`, not `blocked`; a notification carries the site's address as its subtitle. Tests: 12.
+- **Not built.** Notifications that open the page on a click (needs `terminal-notifier`, which is not installed); the dispatcher's own questions as structured forms (they get the note and the buttons).
+
+## 19. The tools-repo lane (2026-12-24)
+
+Work on the tools repo (packs, importers, cards) used to be refused; now a bead labelled `repo:tools` (or one whose areas are tools areas) gets a second worktree.
+
+- **The run.** `frun_child.prepare_tools` makes `{tools_repo}/.claude/worktrees/{slot}` on branch `f/{id}` from `tools_mainline` (`main`) and names it in the prompt; `.claude/` is in the tools repo's `.git/info/exclude`. The sandbox's write roots gain that worktree. A result counts as work when either repo's branch is ahead (`tools_ahead`).
+- **The merge.** After the game batch lands, `fintegrate.merge_tools` fast-forwards or merges each bead's tools branch into `main`. It refuses, and says so on the page (`state["tools_unmerged"]`), when the tools checkout is not on `main`, the merge conflicts, or the branch touches `factory/` (the factory never rewrites itself; that is the user's or an interactive session's work).
+- **No gate.** The tools repo has no `play`; the reviewer reads the diff of both repos.
+- **Tests.** `ToolsCase` (2): a tools commit merges with its game bead; a branch that touches `factory/` is held.
+
+## 20. Captures by workers (2026-12-24)
+
+A worker has no browser tool and its sandbox blocks Chrome's Mach services, so "look at it in a running battle" tasks could not be done. `factory/fshot URL OUT.png [--wait ms] [--size WxH] [--click x,y ...]` takes the picture.
+
+- **How.** `fshot` runs `fshot.ts` on the site's `playwright-core` with its own headless shell (no profile, no sign-in, nothing of the user's Chrome). It is the single entry of the worker's `sandbox.excludedCommands`, so it alone runs outside the sandbox; the entry must match the whole call, so a worker cannot chain another command onto it.
+- **Its own limits.** The URL must be `http://127.0.0.1` or `localhost` and carry `mute=1`; the page's requests are held to loopback; the picture is written only under `$TF_WIP_DIR` or `/tmp`.
+- **Proved** in a real sandboxed headless run: the picture was written, and in the same run a write outside the allowed roots was refused.
+- **Rule.** A reference for a visual sign-off uses `fshot` captures (STANDING_RULES, "When the user must decide").
+
+## 21. F3 to F6 results (2026-12-24)
+
+**F3, the art director.** `fart.py`: one browser holder (`browser.lock.d`, `factory browser take|release|status`), named checks (`art_checks.json`: `image`, `icheck`; a request with an unknown check is normalised to `image` with the requester's wording kept as a note), renders and the ledger under `$TF_WIP_DIR/renders/{pipeline}/{job}/`, the dispatcher's own re-run of the check before it closes the bead, deferral on quota (`quota.jsonl`, `--defer`), and the lane pause (`PAUSE.art` plus one needs-user item) when the browser needs the user. The local `playwright-chrome` registration was removed (ruling 5); the definition with the token lives outside both repos (`browser_mcp`).
+- Real runs: the proof request (an item sheet, nine pictures on magenta) rendered and passed `icheck` in about 6 minutes; the first worker-filed request (instrument sheet w28c) rendered and passed; a third was running at the time of writing.
+- Deviations from 7.3 / 7.4, all deliberate: the art director moves its own files out of `~/Downloads` (as 7.3 says; the dispatcher only checks that `best` is inside the render folder); routes are in the prompt, not `art_routes.yaml`; the **Drive route is not built** (the browser routes carry the load; `jobs/gdrive_jobs.py` stays a hand tool); **`pick` and `fix` are not verbs**: the review site's "request changes" sends the user's notes to the import bead's worker, which re-imports another attempt or files a fix render through `art_requests`.
+- Not yet seen end to end: a hero sheet from pack to sign-off to `mainline` (the first ones are in the queue now).
+- Tests: `F3Case` (5).
+
+**F4, intake.** `fintake.py`. The nightly: a red `verify/latest.txt` makes one priority 0 bug per failing check (`nightly:{check}`, area `tests-infra`); while one is open only `nightly:*` beads are batched, and their batch also runs `npm run verify -- --only {check}`; a green report, or `factory resume --ignore-nightly`, lifts the hold. Triage: a bare note (`factory add "text"`, or the site's form with no acceptance) is `lane:triage`; a read-only run turns up to five at a time into full beads, drops duplicates, or asks. The plan's `inbox.md` is replaced by the site's New task page.
+- Real runs: the red report of 2026-12-23 (`tests`: a hook timeout in `hwBatchD.test.ts`) became a P0 bead on the first tick, was fixed, reviewed and batched within 15 minutes; triage dropped one stale note.
+- Tests: `F4Case` (3).
+
+**F5, parallel slots.** Slots 2..N, area locks and `factory claim AREA` / `unclaim` are built; `F5Case` (2) shows two disjoint beads running at once and merging in one batch, and two beads of one area running in turn. `npm run play` (quest step off) with 1, 2 and 3 runs at once on this machine: 88 s alone, 100 and 104 s for two, 135 s each for three (all pass; the live factory was working at the same time). Set: `code_slots` 2: two runs cost 16 % each, three cost 53 %, and the reviewer, the batch gate and the art director share the same cores (`factory/config.json`).
+
+**F6, documents.** `docs/agents/factory.md` and its `AGENTS.md` row are on the game's `mainline` (`AGENTS.md` 28.4 KB); the tools README has the `factory/` row.
+
+**Suite.** `python3 -I factory/tests/test_factory.py`: 35 tests, about 30 minutes; the full run of 2026-12-24 found one real fault (bd reads a `YYYY-MM-DD HH:MM` defer date as natural language and lands in the past, so a deferred render restarted at once; `fart.apply` now passes the full ISO form), fixed, after which `F3Case` passes 5 of 5 and the other 30 had passed. Site: `npm run check` clean, `npm test` 12 of 12.
+
+**Risks added.** The worker's deny list and the CLI guard are guard rails, not a boundary: a worker has Python and loopback (`allowLocalBinding`), so it could write the queue through `bd` in a script or post to the review site. Answer: the audit names any queue write by an actor other than the dispatcher's, no worker has a push right, and merges go through the reviewer and the gate. A site token for writes is the next step if a worker ever does it.

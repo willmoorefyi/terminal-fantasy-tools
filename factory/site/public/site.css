@@ -38,3 +38,8 @@ button.approve, button.changes, button.reject, button.ghost { font:inherit; font
 button.approve { background:var(--ok); color:#fff; } button.changes { background:#fff; color:var(--warn); border-color:var(--warn); } button.approve.changes { background:var(--warn); color:#fff; }
 button.reject { background:#fff; color:var(--bad); border-color:var(--bad); margin-left:auto; } button.ghost { background:#fff; border-color:var(--line); color:var(--accent); }
 button:disabled { opacity:.5; cursor:wait; } .error { color:var(--bad); font-weight:600; min-height:1.2rem; }
+.ph-queued { background:#e6e0fa; }
+.field { display:block; font-weight:600; margin:1rem 0 .3rem; } .field input, .field select { display:block; width:100%; font:inherit; padding:.5rem .6rem; border:1px solid var(--line); border-radius:6px; margin-top:.3rem; font-weight:400; }
+.field select { width:auto; } .row { display:flex; gap:2rem; align-items:end; flex-wrap:wrap; } .check { display:flex; gap:.5rem; align-items:center; padding-bottom:.5rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.4rem; } .chips label { border:1px solid var(--line); border-radius:999px; padding:.2rem .7rem; cursor:pointer; display:flex; gap:.35rem; align-items:center; }
+.chips label:has(input:checked) { background:#eef2ff; border-color:var(--accent); }
