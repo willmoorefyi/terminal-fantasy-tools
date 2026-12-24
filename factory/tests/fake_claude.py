@@ -5,6 +5,7 @@ A step: {"structured": {...}, "commit": true, "write": {"name": "text"}, "exit":
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -18,6 +19,12 @@ with open(os.path.join(d, "plan.json"), "w") as f:
 with open(os.path.join(d, "calls.jsonl"), "a") as f:
     f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(), "actor": os.environ.get("BEADS_ACTOR")}) + "\n")
 time.sleep(float(step.get("sleep", 0)))
+st = (step.get("structured") or {}).get("status")
+ref = re.search(r"`(/[^`]+/refs/[^`/]+/ref\.md)`", " ".join(sys.argv))
+if ref and not step.get("no_ref") and st in ("needs-user", "done"):
+    os.makedirs(os.path.dirname(ref.group(1)), exist_ok=True)
+    with open(ref.group(1), "w") as f:
+        f.write("# reference\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
 if step.get("commit"):
     files = step.get("write") or {f"work-{int(time.time() * 1000)}.txt": "work\n"}
     for name, text in files.items():

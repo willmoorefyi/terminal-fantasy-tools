@@ -322,6 +322,8 @@ Answered by the user on 2026-12-23:
 10. **The backlog** (`factory/backlog.md`) is imported after F2 is complete, not before.
 11. **Reviewing work.** The user wants an interactive medium (a website or the like) for reviewing the factory's work, built in a later phase. F2's static page is the stopgap.
 
+12. **A reference with every request for input (2026-12-23).** Any time the user must provide input, the page links a reference to review: a rendered markdown file or a visual comparison. A run writes `$TF_WIP_DIR/review/factory/refs/{bead}/ref.md` with its pictures beside it (`STANDING_RULES.md`, "When the user must decide"); `fpage.reference` renders it with `fmd.py` and links it in the item; a `needs-user` result, or a `done` on a `signoff` bead, without one is refused as a failed run; for a question the dispatcher itself raises, the page generates a reference from the queue.
+
 ## 14. Risks
 
 | Risk | Answer |

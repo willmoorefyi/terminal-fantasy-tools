@@ -351,6 +351,19 @@ class F2Case(FactoryCase):
         self.assertNotEqual(fqueue.phase(self.bead(bid)), "rework")                 # not failed: rebuilt
         self.assertTrue(self.run_until(lambda: self.closed(bid)))
 
+    def test_a_question_without_a_reference_is_refused_and_one_with_it_is_linked(self):
+        bid = self.add()
+        ask = {"structured": {"status": "needs-user", "summary": "s", "gate": {"play": "not-run"}, "question": {"text": "A or B?"}}}
+        self.plan([dict(ask, no_ref=True), ask])
+        self.tick()
+        self.settle()
+        self.assertIn("reference is missing", self.bead(bid)["metadata"]["failure"])
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        self.settle()
+        self.assertIn(f"refs/{bid}/index.html", self.page())
+        with open(os.path.join(self.cfg["wip"], "review", "factory", "refs", bid, "index.html")) as f:
+            self.assertIn("<table>", f.read())
+
     def test_the_audit_names_a_foreign_writer(self):
         bid = self.add()
         self.tick()

@@ -89,6 +89,9 @@ def prompt(cfg, bead, context):
         "can make goes in `question` with status `needs-user`.",
         "- A `new_beads` entry needs a description an agent with no context can work from, an acceptance, and "
         f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}.",
+        "- When the user must decide (status `needs-user`, or any bead labelled `signoff`), first write the "
+        f"user's reference: `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'ref.md')}` with "
+        "its pictures beside it (standing rules, 'When the user must decide'). A run without it is refused.",
         "- Balance guardrails are re-baselined with a note and listed in `guardrails`, never asked.",
         "- Your final answer is the structured result: `done` (committed, gate passing), `blocked` (with the "
         "`new_beads` that have `blocks_me`), `needs-user`, or `failed` (say what you tried).",

@@ -1,5 +1,6 @@
 """Applying a finished run to its bead: the transitions of PLAN.md 3.2. Only the dispatcher calls this."""
 import fconfig
+import fpage
 import fqueue
 
 
@@ -49,6 +50,10 @@ def worker(q, cfg, bead, res, child):
     s = res.get("structured") or {}
     q.meta(bid, {"run": child["rundir"], "cost": round((meta.get("cost") or 0) + (res.get("cost") or 0), 4)})
     fail = _fail_text(res)
+    wants_ref = s.get("status") == "needs-user" or (s.get("status") == "done" and "signoff" in fqueue.labels(bead))
+    if not fail and wants_ref and not fpage.has_ref(cfg, bid):
+        fail = ("the user's reference is missing: a question or a sign-off bead needs "
+                f"{fpage.ref_dir(cfg, bid)}/ref.md (standing rules, 'When the user must decide')")
     free = res.get("exit") == 144 or child.get("stopped")      # the Mac slept, or `factory stop`: not counted
     if free:
         q.meta(bid, {"failure": "the run was interrupted (sleep or stop); start again"})

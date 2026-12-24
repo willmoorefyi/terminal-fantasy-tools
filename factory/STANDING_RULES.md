@@ -28,6 +28,16 @@ A digest of the user's standing rulings that apply to unattended work, appended 
 - Landmarks keep or match their neighbours' footprints; every specific landmark or vehicle gets its own art. Do not shrink one without asking.
 - New hero classes copy an existing class's stats and gear; a base class is a young adult, a promoted one about thirty.
 
+## When the user must decide
+
+The user's rule of 2026-12-23: every request for the user's input comes with a reference to review, linked from the factory page, so that the decision is quick. It is a rendered markdown file or a visual comparison.
+
+- Before you report `needs-user`, and before you report `done` on a bead labelled `signoff`, write `$TF_WIP_DIR/review/factory/refs/{bead id}/ref.md`, with its pictures copied into the same folder and linked by relative name. The dispatcher renders it and links it beside the question. A run that asks without it is refused.
+- Shape: one `##` section per decision. Each has what is asked in one or two sentences, the pictures (a table row of images is a side-by-side comparison: before and after, or option A and option B, each captioned), the options, your recommendation on a line that starts with `> `, and the exact answer to type. End with one combined `factory answer` line that takes every recommendation.
+- Show, do not describe: a look, a layout, a sprite or a screen is shown as a capture (headless browser with `?mute=1`, or the review sheet), at a size where the point is visible. Numbers go in a small table. Say what a picture does not show.
+- Art sign-off: the new art beside what it replaces (or beside the concept), on magenta where it is a sheet, with the animation as a GIF when motion is the point.
+- Markdown the renderer knows: headings, paragraphs, lists, tables, images, links, bold, code, and raw HTML lines.
+
 ## Reporting
 
 - Say what you verified and what you did not. Never report "clean" or "passes" for something you did not run or look at.
