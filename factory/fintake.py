@@ -1,5 +1,6 @@
 """Intake (PLAN.md 8): the nightly's red checks become priority 0 beads, and bare notes (`lane:triage`) are
 written up by a read-only triage run into beads a worker can take."""
+import json
 import os
 import re
 import time
@@ -79,7 +80,17 @@ def notes(q):
 
 def prompt(cfg, beads):
     areas = fconfig.areas()["areas"]
-    body = "\n\n".join(f"### {b['id']} (priority {b.get('priority', 2)}): {b['title']}\n{b.get('description', '')}" for b in beads)
+    def one(b):
+        text = f"### {b['id']} (priority {b.get('priority', 2)}): {b['title']}\n{b.get('description', '')}"
+        if "draft" in fqueue.labels(b):
+            text += ("\n\n(For review: the user reads your write-up and approves, edits or remarks on it before it is "
+                     "queued. The text above is the conversation, the user's newest remark last.)")
+            old = (b.get("metadata") or {}).get("draft")
+            if old:
+                text += ("\nYour earlier draft, which the user's newest remark is about. Change what the remark asks "
+                         "and keep the rest:\n" + json.dumps(old, indent=1))
+        return text
+    body = "\n\n".join(one(b) for b in beads)
     return "\n".join([
         "You are the factory's triage run. Each note below is a task someone filed in a few words. Read the game "
         "repo (you are in its main checkout, read-only) and write each one up so that a worker with no other "
@@ -134,7 +145,8 @@ def apply(q, cfg, bead, res, child):
     done = []
     for bid in child.get("beads", [bead["id"]]):
         e = by_id.get(bid)
-        fails = ((q.show(bid).get("metadata") or {}).get("fails") or 0) + (0 if e else 1)
+        full = q.show(bid)
+        fails = ((full.get("metadata") or {}).get("fails") or 0) + (0 if e else 1)
         if not e:                                # the run died or skipped it: once more, then the user
             q.meta(bid, {"fails": fails})
             if fails < cfg["max_fails"]:
@@ -142,9 +154,25 @@ def apply(q, cfg, bead, res, child):
                 done.append(f"{bid} again")
                 continue
             e = {"action": "ask", "question": "Triage could not write this note up in two runs. Say more about what you want, or `drop`."}
-        if e["action"] == "drop":
+        if e["action"] == "drop" and "draft" in fqueue.labels(full):    # the user's own request never vanishes unseen
+            q.gate(bid, "The agent would not file this: " + e.get("why", "it is a duplicate or already done") +
+                   " Answer `drop` to close it, or say what is still missing and the agent writes it up.")
+            q.reopen(bid)
+            q.set_phase(bid, "waiting-user", "triage would drop")
+            done.append(f"{bid} asks (would drop)")
+        elif e["action"] == "drop":
             q.bd("close", bid, "--reason", "dropped at triage: " + e.get("why", "duplicate or already done"), "--force")
             done.append(f"{bid} dropped")
+        elif (e["action"] == "ready" and e.get("acceptance") and e.get("areas") and all(a in known for a in e["areas"])
+              and "draft" in fqueue.labels(full)):          # filed for review: the user approves or edits the write-up first
+            draft = {"title": (e.get("title") or full["title"])[:120], "description": e.get("description") or full.get("description", ""),
+                     "acceptance": e["acceptance"], "areas": e["areas"], "priority": min(4, max(0, int(e.get("priority", 2)))),
+                     "signoff": bool(e.get("signoff")), "guide": e.get("guide", "")}
+            q.meta(bid, {"draft": draft, "fails": 0})
+            q.gate(bid, f"{DRAFT_ASK} {draft['title']}")
+            q.reopen(bid)
+            q.set_phase(bid, "waiting-user", "draft")
+            done.append(f"{bid} drafted")
         elif e["action"] == "ready" and e.get("acceptance") and e.get("areas") and all(a in known for a in e["areas"]):
             args = ["update", bid, "-d", e.get("description") or bead.get("description", ""), "--acceptance", e["acceptance"],
                     "--remove-label", "lane:triage", "--add-label", "lane:code", "-p", str(min(4, max(0, int(e.get("priority", 2)))))]
@@ -164,6 +192,57 @@ def apply(q, cfg, bead, res, child):
             q.set_phase(bid, "waiting-user", "triage asks")
             done.append(f"{bid} asks")
     return "triage: " + ", ".join(done)
+
+
+DRAFT_ASK = "Draft task for your review:"
+
+
+def draft_answer(q, bid, form):
+    """The user's word on a drafted task (the site's draft page, through `factory draft`): approve it as edited
+    into the queue, send it back to triage with a remark, or reject it. Returns one line."""
+    full = q.show(bid)
+    gates = fqueue.gates(full, "open")
+    meta = full.get("metadata") or {}
+    if "draft" not in fqueue.labels(full) or not gates or not meta.get("draft"):
+        raise ValueError(f"{bid} has no draft waiting on the user")
+    gate = gates[-1]
+    if form.get("gate") and form["gate"] != gate["id"]:
+        raise ValueError("this page is out of date: the draft changed. Reload it.")
+    action, remark = form.get("action"), (form.get("note") or "").strip()
+    if action == "reject":
+        q.resolve_gate(gate["id"], "reject: " + (remark or "not wanted"))
+        q.bd("close", bid, "--reason", "rejected by the user as a draft: " + remark[:300], "--force")
+        return f"{bid}: draft rejected, closed"
+    if action == "revise":
+        if not remark:
+            raise ValueError("say what the agent should change")
+        q.resolve_gate(gate["id"], "revise: " + remark)
+        q.bd("update", bid, "-d", (full.get("description") or "") + f"\n\nThe user's remark on the draft ({time.strftime('%Y-%m-%d %H:%M')}): {remark}")
+        _back(q, bid, "draft remark")
+        return f"{bid}: draft sent back to triage with the user's remark"
+    if action != "approve":
+        raise ValueError("action is approve, revise or reject")
+    known = fconfig.areas()["areas"]
+    title, desc, acc = (str(form.get(k) or "").strip() for k in ("title", "desc", "acceptance"))
+    areas = [str(a) for a in form.get("areas") or []]
+    prio = int(form.get("priority", meta["draft"].get("priority", 2)))
+    if not title or not desc or not acc:
+        raise ValueError("a task needs a title, a description and an acceptance")
+    if not areas or any(a not in known for a in areas):
+        raise ValueError(f"choose at least one area from: {', '.join(known)}")
+    if not 0 <= prio <= 4:
+        raise ValueError("priority is 0 to 4")
+    q.resolve_gate(gate["id"], "approve: the draft, as the user left it")
+    args = ["update", bid, "--title", title[:160], "-d", desc, "--acceptance", acc, "-p", str(prio),
+            "--remove-label", "lane:triage", "--remove-label", "draft", "--add-label", "lane:code"]
+    for a in areas:
+        args += ["--add-label", f"area:{a}"]
+    if form.get("signoff"):
+        args += ["--add-label", "signoff"]
+    q.bd(*args)
+    q.meta(bid, {"guide": meta["draft"].get("guide", ""), "triaged": time.strftime("%Y-%m-%d"), "note": (full.get("description") or "")[:2000]})
+    _back(q, bid, "draft approved")
+    return f"{bid}: draft approved -> ready"
 
 
 def answered(q):

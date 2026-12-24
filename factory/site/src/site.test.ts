@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { compose, parseNewTask, parseSubmission } from './answer.ts';
+import { compose, parseDraft, parseNewTask, parseNote, parseSubmission } from './answer.ts';
 import { parseRef, renderMd } from './refdoc.ts';
 
 const MD = `# tf-x: two calls
@@ -90,9 +90,10 @@ writeFileSync(path.join(refs, 'tf-x', 'ref.md'), MD);
 writeFileSync(path.join(refs, 'tf-x', 'a.png'), 'png');
 writeFileSync(path.join(dir, 'secret.txt'), 'secret');
 writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], repo: '/r', mainline: 'mainline', refs, areas: ['battle', 'ui'],
-  items: [{ id: 'tf-x', title: 'Two <b>calls</b>', kind: 'signoff', ask: 'ok?', gate: 'g1', asked_at: '', priority: 2, branch: 'f/tf-x', summary: '', description: '', acceptance: '' }] }));
+  items: [{ id: 'tf-d', title: 'the inn', kind: 'draft', ask: 'Draft task for your review: Fix <the> inn', gate: 'g9', asked_at: '', priority: 2, branch: '', summary: '', description: 'the inn overcharges', acceptance: '',
+    draft: { title: 'Fix <the> inn', description: 'why', acceptance: 'npm run play passes', areas: ['ui'], priority: 1, signoff: false } }, { id: 'tf-x', title: 'Two <b>calls</b>', kind: 'signoff', ask: 'ok?', gate: 'g1', asked_at: '', priority: 2, branch: 'f/tf-x', summary: '', description: '', acceptance: '' }] }));
 const cli = path.join(dir, 'factory');
-writeFileSync(cli, `#!/bin/sh\ncase "$1" in data) cat "${dir}/data.json";; answer) cat > "${dir}/answer-$2.txt";; add) cat > "${dir}/add.json"; echo tf-new;; tick) :;; esac\n`);
+writeFileSync(cli, `#!/bin/sh\ncase "$1" in data) cat "${dir}/data.json";; answer) cat > "${dir}/answer-$2.txt";; add) cat > "${dir}/add.json"; echo tf-new;; draft) cat > "${dir}/draft-$2.json"; echo ok;; tick) :;; esac\n`);
 chmodSync(cli, 0o755);
 process.env.FACTORY_CLI = cli;
 process.env.FACTORY_SITE_PORT = '4999';
@@ -154,6 +155,10 @@ test('a task filed on the site reaches the factory; a bare note is marked for tr
   assert.equal(JSON.parse(readFileSync(path.join(dir, 'add.json'), 'utf8')).title, 'Fix it');
   assert.equal((await (await add({ title: 'a note' })).json()).ready, false);
   assert.equal((await app.request('/new', { headers: H })).status, 200);
+  assert.equal((await app.request('/new/manual', { headers: H })).status, 200);
+  assert.deepEqual(await (await add({ note: 'The inn overcharges.\nCheck the others.' })).json(), { ok: true, id: 'tf-new', ready: false });
+  assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'add.json'), 'utf8')), { title: 'The inn overcharges.', desc: 'The inn overcharges.\nCheck the others.', draft: true });
+  assert.equal((await add({ note: '  ' })).status, 400);
 });
 
 test('the history lists the answers given, newest first', async () => {
@@ -162,4 +167,24 @@ test('the history lists the answers given, newest first', async () => {
   const html = await (await app.request('/history', { headers: H })).text();
   assert.match(html, /older &#60;i&#62;answer/);
   assert.ok(html.indexOf('approve: 1A 2A') < html.indexOf('older'), 'newest first');
+});
+
+test('a draft is shown filled in; approving sends the edited fields, revising needs a remark, a stale page is refused', async () => {
+  const html = await (await app.request('/review/tf-d', { headers: H })).text();
+  assert.match(html, /name="title" required maxlength="160" value="Fix &#60;the&#62; inn"/);
+  assert.match(html, /value="ui" checked/);
+  assert.match(html, /the inn overcharges/);
+  const send = (body: unknown) => app.request('/api/draft/tf-d', { method: 'POST',
+    headers: { ...H, origin: 'http://127.0.0.1:4999', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const ok = { action: 'approve', gate: 'g9', title: 'Fix every inn', desc: 'd', acceptance: 'a', areas: ['ui', 'battle'], priority: 3, signoff: true };
+  assert.equal((await send({ ...ok, gate: 'old' })).status, 409);
+  assert.equal((await send({ ...ok, areas: [] })).status, 400);
+  assert.equal((await send({ action: 'revise', gate: 'g9', note: '' })).status, 400);
+  assert.equal((await app.request('/api/draft/tf-x', { method: 'POST', headers: { ...H, origin: 'http://127.0.0.1:4999', 'content-type': 'application/json' }, body: '{}' })).status, 409);
+  assert.equal((await send(ok)).status, 200);
+  const sent = JSON.parse(readFileSync(path.join(dir, 'draft-tf-d.json'), 'utf8'));
+  assert.deepEqual([sent.action, sent.title, sent.areas, sent.priority, sent.signoff], ['approve', 'Fix every inn', ['ui', 'battle'], 3, true]);
+  assert.equal((await send({ action: 'revise', gate: 'g9', note: 'narrower' })).status, 200);
+  assert.throws(() => parseDraft({ action: 'approve', title: 't', desc: 'd', acceptance: '', areas: ['ui'] }, ['ui']), /needs a title/);
+  assert.equal(parseNote({ note: 'x'.repeat(150) }).title.length, 100);
 });

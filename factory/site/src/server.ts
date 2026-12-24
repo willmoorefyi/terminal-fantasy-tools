@@ -6,7 +6,7 @@ import { readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compose, parseNewTask, parseSubmission } from './answer.ts';
+import { compose, parseDraft, parseNewTask, parseNote, parseSubmission } from './answer.ts';
 import * as factory from './factory.ts';
 import { parseRef } from './refdoc.ts';
 import * as views from './views.ts';
@@ -57,7 +57,8 @@ app.get('/', async c => c.html(views.home(await factory.data())));
 app.get('/queue', async c => c.html(views.queue(await factory.data())));
 app.get('/api/count', async c => c.json({ items: (await factory.data()).items.map(i => i.gate) }));
 
-app.get('/new', async c => c.html(views.newTask(await factory.data())));
+app.get('/new', c => c.html(views.newRequest()));
+app.get('/new/manual', async c => c.html(views.newTask(await factory.data())));
 
 app.get('/history', async c => {
   const d = await factory.data();
@@ -78,14 +79,15 @@ app.get('/history', async c => {
 
 app.post('/api/add', async c => {
   const d = await factory.data();
-  let task: factory.NewTask;
+  let task: factory.NewTask | ReturnType<typeof parseNote>;
   try {
-    task = parseNewTask(await c.req.json(), d.areas);
+    const body = await c.req.json() as Record<string, unknown>;
+    task = body && typeof body === 'object' && 'note' in body ? parseNote(body) : parseNewTask(body, d.areas);
   } catch (err) {
     return c.json({ error: err instanceof Error ? err.message : String(err) }, 400);
   }
   try {
-    return c.json({ ok: true, id: await factory.add(task), ready: Boolean(task.acceptance && task.areas.length) });
+    return c.json({ ok: true, id: await factory.add(task), ready: !('draft' in task) && Boolean(task.acceptance && task.areas.length) });
   } catch (err) {
     console.error('add failed', err);
     return c.json({ error: err instanceof Error ? err.message : String(err) }, 502);
@@ -102,7 +104,29 @@ app.get('/review/:id', async c => {
     item = d.items.find(i => i.id === id);
   }
   if (!item) return c.html(views.gone(id), 404);
+  if (item.kind === 'draft' && item.draft) return c.html(views.draft(item, item.draft, d));
   return c.html(views.review(item, await loadRef(d, id), d));
+});
+
+app.post('/api/draft/:id', async c => {
+  const id = c.req.param('id');
+  if (!BEAD.test(id)) return c.notFound();
+  const d = await factory.data(true);
+  const item = d.items.find(i => i.id === id && i.kind === 'draft');
+  if (!item) return c.json({ error: `${id} has no draft waiting on you` }, 409);
+  let form: ReturnType<typeof parseDraft>;
+  try {
+    form = parseDraft(await c.req.json(), d.areas);
+    if (form.gate !== item.gate) return c.json({ error: 'this page is out of date: the draft changed. Reload it.' }, 409);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 400);
+  }
+  try {
+    return c.json({ ok: true, text: await factory.draft(id, form) });
+  } catch (err) {
+    console.error('draft answer failed', id, err);
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 502);
+  }
 });
 
 app.post('/api/answer/:id', async c => {

@@ -74,3 +74,36 @@ export function parseNewTask(body: unknown, known: string[]): { title: string; d
   if (!Number.isInteger(priority) || priority < 0 || priority > 4) throw new Error('priority is 0 to 4');
   return { title, desc: text(b.desc ?? '', 'the description'), acceptance: text(b.acceptance ?? '', 'the acceptance'), areas, priority, signoff: b.signoff === true };
 }
+
+/** A request in the user's own words: the agent writes the task from it and the user reviews the draft. */
+export function parseNote(body: unknown): { title: string; desc: string; draft: true } {
+  if (typeof body !== 'object' || body === null) throw new Error('the form is not an object');
+  const note = text((body as Record<string, unknown>).note ?? '', 'the request');
+  if (!note) throw new Error('say what you want');
+  const first = note.split('\n')[0].trim();
+  return { title: first.length > 100 ? first.slice(0, 97) + '...' : first, desc: note, draft: true };
+}
+
+export interface DraftForm { action: 'approve' | 'revise' | 'reject'; gate: string; note: string; title: string; desc: string; acceptance: string; areas: string[]; priority: number; signoff: boolean }
+
+/** The user's word on a drafted task: approve it as edited, send it back with a remark, or reject it. */
+export function parseDraft(body: unknown, known: string[]): DraftForm {
+  if (typeof body !== 'object' || body === null) throw new Error('the form is not an object');
+  const b = body as Record<string, unknown>;
+  const action = b.action;
+  if (action !== 'approve' && action !== 'revise' && action !== 'reject') throw new Error('action is approve, revise or reject');
+  const note = text(b.note ?? '', 'the remark');
+  if (action === 'revise' && !note) throw new Error('say what the agent should change');
+  const form: DraftForm = { action, gate: String(b.gate ?? ''), note, title: text(b.title ?? '', 'the title').replace(/\n/g, ' '),
+    desc: text(b.desc ?? '', 'the description'), acceptance: text(b.acceptance ?? '', 'the acceptance'),
+    areas: Array.isArray(b.areas) ? b.areas.map(a => String(a)) : [], priority: Number(b.priority ?? 2), signoff: b.signoff === true };
+  if (action === 'approve') {
+    if (!form.title || !form.desc || !form.acceptance) throw new Error('a task needs a title, a description and an acceptance');
+    if (form.title.length > 160) throw new Error('the title is longer than 160 characters');
+    const bad = form.areas.filter(a => !known.includes(a));
+    if (bad.length) throw new Error(`unknown area ${bad.join(', ')}`);
+    if (!form.areas.length) throw new Error('choose at least one area');
+    if (!Number.isInteger(form.priority) || form.priority < 0 || form.priority > 4) throw new Error('priority is 0 to 4');
+  }
+  return form;
+}

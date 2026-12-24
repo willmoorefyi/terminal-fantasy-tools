@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import dispatch    # noqa: E402
 import fconfig     # noqa: E402
+import fintake     # noqa: E402
+import fpage       # noqa: E402
 import fqueue      # noqa: E402
 import fruns       # noqa: E402
 import fstate      # noqa: E402
@@ -570,6 +572,60 @@ class F4Case(FactoryCase):
         fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "faster battles")
         self.settle()
         self.assertIn("faster battles", self.bead(ids[1])["description"])
+
+    def test_a_request_is_drafted_revised_on_a_remark_and_queued_as_the_user_edits_it(self):
+        bid = self.q.create("the inn overcharges", "the inn overcharges", "", ["lane:triage", "draft"])
+        entry = {"id": bid, "action": "ready", "title": "Fix the inn's price", "description": "d1", "acceptance": "npm run play passes", "areas": ["ui"], "priority": 1}
+        self.plan([{"structured": {"summary": "s", "beads": [entry]}}, {"structured": {"summary": "s", "beads": [dict(entry, description="d2")]}}, DONE])
+        self.tick()
+        self.settle()
+        b = self.bead(bid)
+        self.assertEqual(fqueue.phase(b), "waiting-user")                             # drafted, not queued
+        self.assertEqual((b["metadata"]["draft"]["title"], b["title"]), ("Fix the inn's price", "the inn overcharges"))
+        item = [i for i in fpage.data(self.cfg, self.q, fstate.load(self.cfg))["items"] if i["id"] == bid][0]
+        self.assertEqual((item["kind"], item["draft"]["description"]), ("draft", "d1"))
+        cli = fqueue.Queue(self.cfg["repo"], "factory-cli")
+        with self.assertRaises(ValueError):
+            fintake.draft_answer(cli, bid, {"action": "revise", "note": ""})
+        fintake.draft_answer(cli, bid, {"action": "revise", "note": "all the inns, not one"})
+        self.settle()
+        self.settle()
+        again = self.calls()[1]["argv"][1]
+        self.assertIn("all the inns, not one", again)                                # the remark and the earlier draft reached triage
+        self.assertIn('"description": "d1"', again)
+        b = self.bead(bid)
+        self.assertEqual(b["metadata"]["draft"]["description"], "d2")
+        with self.assertRaises(ValueError):
+            fintake.draft_answer(cli, bid, {"action": "approve", "title": "T", "desc": "D", "acceptance": "A", "areas": ["nope"]})
+        fintake.draft_answer(cli, bid, {"action": "approve", "gate": fqueue.gates(b, "open")[0]["id"], "title": "Fix every inn's price",
+                                        "desc": "mine", "acceptance": "A", "areas": ["ui", "data"], "priority": 3, "signoff": True})
+        b = self.bead(bid)
+        self.assertEqual((b["title"], b["description"], b["acceptance_criteria"], b["priority"]), ("Fix every inn's price", "mine", "A", 3))
+        self.assertTrue({"lane:code", "area:ui", "area:data", "signoff"} <= set(fqueue.labels(b)))
+        self.assertFalse({"lane:triage", "draft"} & set(fqueue.labels(b)))
+        self.assertEqual(fqueue.phase(b), "")
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))                # a worker takes it
+        self.assertTrue(self.calls()[2]["actor"].startswith("worker"))
+
+    def test_a_request_the_agent_would_drop_comes_back_to_the_user(self):
+        bid = self.q.create("n", "n", "", ["lane:triage", "draft"])
+        self.plan([{"structured": {"summary": "s", "beads": [{"id": bid, "action": "drop", "why": "The menu shows it already."}]}}])
+        self.tick()
+        self.settle()
+        b = self.bead(bid)
+        self.assertEqual(fqueue.phase(b), "waiting-user")
+        self.assertIn("The menu shows it already.", fqueue.gates(b, "open")[0]["description"])
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(fqueue.gates(b, "open")[0]["id"], "drop")
+        self.settle()
+        self.assertTrue(self.closed(bid))
+
+    def test_a_rejected_draft_is_closed(self):
+        bid = self.q.create("n", "n", "", ["lane:triage", "draft"])
+        self.plan([{"structured": {"summary": "s", "beads": [{"id": bid, "action": "ready", "title": "T", "description": "d", "acceptance": "a", "areas": ["ui"]}]}}])
+        self.tick()
+        self.settle()
+        fintake.draft_answer(fqueue.Queue(self.cfg["repo"], "factory-cli"), bid, {"action": "reject", "note": "no"})
+        self.assertTrue(self.closed(bid))
 
 
 class F5Case(FactoryCase):

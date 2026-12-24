@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const CLI = process.env.FACTORY_CLI ?? fileURLToPath(new URL('../../factory', import.meta.url));
 
-export interface Item { id: string; title: string; kind: string; ask: string; gate: string; asked_at: string; priority: number; branch: string; summary: string; description: string; acceptance: string }
+export interface Draft { title: string; description: string; acceptance: string; areas: string[]; priority: number; signoff: boolean }
+export interface Item { draft?: Draft | null; id: string; title: string; kind: string; ask: string; gate: string; asked_at: string; priority: number; branch: string; summary: string; description: string; acceptance: string }
 export interface Row { id: string; title: string; phase?: string; priority: number; run?: string; lane?: string }
 export interface Merged { batch: string; beads: string[]; merged_at: string; seconds?: number; returned?: string[] }
 export interface Data { paused: boolean; now: string; items: Item[]; flight: Row[]; ready: Row[]; batch: { id: string; beads: string[]; state: string } | null; merged: Merged[]; repo: string; mainline: string; refs: string; areas: string[] }
@@ -45,13 +46,26 @@ export function data(fresh = false): Promise<Data> {
 export async function answer(bead: string, text: string): Promise<void> {
   await run(['answer', bead, '-'], text);
   good = null;
-  // Let the dispatcher act on it now instead of at its next two-minute tick; its own lock makes this safe.
-  spawn(CLI, ['tick'], { detached: true, stdio: 'ignore' }).unref();
+  tick();
 }
 
 /** File a task; without an acceptance and an area it is a bare note that waits for triage. Returns the bead id. */
-export async function add(task: NewTask): Promise<string> {
+export async function add(task: NewTask | { title: string; desc: string; draft: true }): Promise<string> {
   const out = await run(['add', '-'], JSON.stringify(task));
   good = null;
+  tick();
   return out.trim().split('\n').at(-1) ?? '';
+}
+
+/** The user's word on a drafted task (approve as edited, revise with a remark, reject). */
+export async function draft(bead: string, form: object): Promise<string> {
+  const out = await run(['draft', bead, '-'], JSON.stringify(form));
+  good = null;
+  tick();
+  return out.trim();
+}
+
+// Let the dispatcher act now instead of at its next two-minute tick; its own lock makes this safe.
+function tick(): void {
+  spawn(CLI, ['tick'], { detached: true, stdio: 'ignore' }).unref();
 }

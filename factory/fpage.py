@@ -94,7 +94,9 @@ def data(cfg, q, state):
     for b, g in needs_user(q, rows):
         meta = b.get("metadata") or {}
         reference(cfg, b, g)
-        items.append({"id": b["id"], "title": b["title"], "kind": "signoff" if fqueue.phase(b) == "approved" else "question",
+        draft = meta.get("draft") if "draft" in fqueue.labels(b) and _ask(g).startswith("Draft task") else None
+        items.append({"id": b["id"], "title": b["title"], "draft": draft,
+                      "kind": "draft" if draft else "signoff" if fqueue.phase(b) == "approved" else "question",
                       "ask": _ask(g), "gate": g["id"], "asked_at": g.get("created_at", ""), "priority": b.get("priority", 2),
                       "branch": meta.get("branch", ""), "summary": meta.get("summary", ""),
                       "description": b.get("description", ""), "acceptance": b.get("acceptance_criteria", "")})

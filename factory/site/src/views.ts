@@ -1,6 +1,6 @@
 // Server-rendered pages. Every value from the queue or a form is escaped here (`e`); only a reference's own
 // markdown is rendered as HTML, under a content policy that runs no inline script.
-import type { Data, Item } from './factory.ts';
+import type { Data, Draft, Item } from './factory.ts';
 import { renderMd } from './refdoc.ts';
 import type { RefDoc } from './refdoc.ts';
 
@@ -13,7 +13,7 @@ function page(title: string, body: string, script = ''): string {
 <main>${body}</main></body></html>`;
 }
 
-const kindLabel = (k: string) => (k === 'signoff' ? 'Sign-off' : 'Question');
+const kindLabel = (k: string) => (k === 'signoff' ? 'Sign-off' : k === 'draft' ? 'Draft task' : 'Question');
 
 export function home(d: Data): string {
   const cards = d.items.map(i => `<a class="card ${e(i.kind)}" href="/review/${e(i.id)}">
@@ -78,9 +78,41 @@ ${editor('note', item.kind === 'signoff' ? 'What to change, or why you reject it
 <section id="done" hidden><h1>Sent</h1><p>The factory has your answer and is acting on it.</p><pre id="sent"></pre><p><a href="/">Back to review</a></p></section>`, '/static/client.ts');
 }
 
+export function newRequest(): string {
+  return page('New task', `<form id="note"><div class="head"><h1>What do you want done?</h1>
+<p class="hint">Say it in your own words. An agent reads the code, writes the task (description, acceptance, areas, priority) and puts the draft under <b>Needs you</b> in a few minutes. You approve it, edit it, or tell the agent what to change; only then does it enter the queue.</p></div>
+<section class="overall"><textarea name="note" class="big" rows="8" required autofocus placeholder="The inn in Pravoka charges more than the sign says. Make them match, and check the other inns while you are there."></textarea>
+<p id="error" class="error" role="alert"></p><div class="actions"><button type="submit" class="approve">Send to the agent</button></div>
+<p class="hint">Know exactly what you want? <a href="/new/manual">Write the whole task yourself.</a></p></section></form>
+<section id="done" hidden><h1>Sent</h1><p id="sent"></p><p><a href="/new">Another</a> &middot; <a href="/">Back to review</a></p></section>`, '/static/newtask.ts');
+}
+
+export function draft(item: Item, dr: Draft, d: Data): string {
+  const prios = ['0 broken play', '1 playtest finding', '2 default', '3 later', '4 someday'];
+  return page(`${item.id}: draft`, `<form id="draft" data-bead="${e(item.id)}" data-gate="${e(item.gate)}">
+<div class="head"><span class="tag draft">Draft task</span><span class="id">${e(item.id)}</span><h1>Is this the task you meant?</h1>
+<p class="hint">The agent wrote this from your request. Edit anything and approve it into the queue, or tell the agent what to change and it writes a new draft.</p></div>
+<section class="decision"><h2>Your request</h2><pre class="said">${e(item.description)}</pre></section>
+<section class="overall"><h2>The task</h2>
+<label class="field">Title<input name="title" required maxlength="160" value="${e(dr.title)}"></label>
+<label class="field">What and why<textarea name="desc" class="big" rows="12">${e(dr.description)}</textarea></label>
+<label class="field">Acceptance <span class="hint">(how a worker and the reviewer tell it is done)</span><textarea name="acceptance" class="big" rows="6">${e(dr.acceptance)}</textarea></label>
+<fieldset><legend>Areas</legend><div class="chips">${d.areas.map(a => `<label><input type="checkbox" name="area" value="${e(a)}"${dr.areas.includes(a) ? ' checked' : ''}>${e(a)}</label>`).join('')}</div></fieldset>
+<div class="row"><label class="field">Priority <select name="priority">${prios.map((p, i) => `<option value="${i}"${i === dr.priority ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+<label class="check"><input type="checkbox" name="signoff"${dr.signoff ? ' checked' : ''}> I must approve the result before it merges (art, a look, a design call)</label></div>
+<h2>Or tell the agent</h2>
+<textarea name="note" class="big" rows="4" placeholder="What to change in the draft: narrower, another approach, something it missed. Needed for Revise; optional for Reject."></textarea>
+<p id="error" class="error" role="alert"></p>
+<div class="actions"><button type="submit" data-action="approve" class="approve">Approve into the queue</button>
+<button type="submit" data-action="revise" class="changes">Ask the agent to revise</button>
+<button type="submit" data-action="reject" class="reject">Reject</button></div>
+<p class="hint">Approve files the task exactly as the fields read now. Revise keeps your edits out and sends your remark to the agent, which writes a new draft.</p></section></form>
+<section id="done" hidden><h1>Sent</h1><p id="sent"></p><p><a href="/">Back to review</a></p></section>`, '/static/draft.ts');
+}
+
 export function newTask(d: Data): string {
-  return page('New task', `<form id="new"><div class="head"><h1>New task</h1>
-<p class="hint">A title and a few words are enough: a task without an acceptance and an area waits for triage, which reads the code and writes the rest. Fill everything in and it is ready for a worker at once.</p></div>
+  return page('New task', `<form id="new"><div class="head"><h1>New task, written by hand</h1>
+<p class="hint">Fill everything in and it is ready for a worker at once. <a href="/new">Or say it in a few words and let the agent write it.</a></p></div>
 <section class="overall"><label class="field">Title<input name="title" required maxlength="160" placeholder="Imperative, short: Fix the inn's price in Pravoka"></label>
 <label class="field">What and why</label>${editor('desc', 'What should change, where, and why. File paths and scenario ids help.')}
 <label class="field">Acceptance <span class="hint">(optional: how to tell it is done)</span></label>${editor('acceptance', 'Commands and what they print, what the screen shows')}

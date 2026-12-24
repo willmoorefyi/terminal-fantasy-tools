@@ -58,6 +58,9 @@ def cmd_add(cfg, q, a):
         f = json.load(sys.stdin)
         a.title, a.desc, a.acceptance = f["title"].strip(), f.get("desc", "").strip(), f.get("acceptance", "").strip()
         a.area, a.priority, a.signoff = ",".join(f.get("areas") or []), int(f.get("priority", 2)), bool(f.get("signoff"))
+        if f.get("draft"):                       # a request in the user's words: triage drafts it, the user reviews the draft
+            print(q.create(a.title[:120], a.desc or a.title, "", ["lane:triage", "draft"], a.priority, kind=a.type))
+            return
     if not a.title:
         sys.exit("factory add needs a title")
     if not (a.desc and a.acceptance and a.area):   # a bare note: triage writes the fields (PLAN.md 8)
@@ -87,6 +90,14 @@ def cmd_answer(cfg, q, a):
         sys.exit("empty answer")
     q.resolve_gate(gates[-1]["id"], text)
     print(f"{a.id}: gate {gates[-1]['id']} resolved")
+
+
+def cmd_draft(cfg, q, a):
+    """factory draft ID - : the site's draft page; one JSON object on stdin (action, gate, the edited fields, note)."""
+    try:
+        print(fintake.draft_answer(q, a.id, json.load(sys.stdin)))
+    except ValueError as e:
+        sys.exit(str(e))
 
 
 def cmd_art(cfg, q, a):
@@ -204,6 +215,9 @@ def main():
     p.add_argument("id")
     p.add_argument("text")
     sub.add_parser("data")
+    p = sub.add_parser("draft")
+    p.add_argument("id")
+    p.add_argument("text")
     p = sub.add_parser("claim")
     p.add_argument("area")
     p.add_argument("why", nargs="?")
