@@ -503,6 +503,76 @@ class F3Case(FactoryCase):
         self.assertEqual(self.calls(), [])
 
 
+class NightlyQuietCase(FactoryCase):
+    """PLAN.md 4, "Quiet while the nightly runs": with the nightly's lock held a tick starts no child."""
+
+    def request(self):
+        pack = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
+        os.makedirs(pack, exist_ok=True)
+        return self.q.create("Render: item-art pi1", "d", "acc", ["lane:art"],
+                             metadata={"pack": pack, "pipeline": "item-art", "check": "good"})
+
+    def lock(self, on=True, pid=None):
+        d = os.path.join(self.cfg["wip"], "verify", ".nightly.lock.d")
+        shutil.rmtree(d, ignore_errors=True)
+        if on:
+            os.makedirs(d)
+            if pid is not None:
+                with open(os.path.join(d, "pid"), "w") as f:
+                    f.write(str(pid))
+
+    def kinds(self):
+        return sorted(c["kind"] for c in fstate.load(self.cfg)["children"].values())
+
+    def test_no_worker_triage_or_art_director_starts_and_they_start_on_the_tick_after_the_lock_is_gone(self):
+        self.add()
+        self.q.create("a note", "a note", "", ["lane:triage"])
+        self.request()
+        self.plan([{"sleep": 30}] * 3)
+        self.lock(pid=os.getpid())                      # a live holder, as the nightly's own pid
+        for _ in range(2):
+            self.assertIn("nightly verify is running", self.tick())
+            self.assertEqual(self.kinds(), [])
+        self.assertEqual(self.calls(), [])
+        self.assertIn("nightly verify is running", dispatch.tick(self.cfg, dry=True))
+        self.assertIn("nightly verify is running", self.page())
+        self.lock(False)
+        self.assertIn("in slot 1", self.tick())
+        self.assertEqual(self.kinds(), ["art", "triage", "worker"])
+        with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
+            log = f.read()
+        self.assertEqual(log.count("nightly: running"), 1)          # logged once, not every tick
+        self.assertEqual(log.count("nightly: over"), 1)
+
+    def test_a_live_run_finishes_but_no_review_or_batch_starts_until_the_lock_is_gone(self):
+        bid = self.add()
+        self.plan([DONE, APPROVE])
+        self.tick()                                     # the worker starts before the nightly
+        self.lock()                                     # the bare directory (the bead's fixture) holds too
+        self.settle()                                   # its result is applied in the hold
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "review")
+        self.assertEqual(len(self.calls()), 1)          # no reviewer
+        self.lock(False)
+        self.tick()
+        self.assertEqual(self.kinds(), ["reviewer"])
+        self.lock()
+        self.settle()                                   # the review is applied in the hold
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "approved")
+        self.assertFalse(fstate.load(self.cfg).get("batch"))
+        self.lock(False)
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+
+    def test_a_lock_whose_holder_is_dead_does_not_hold(self):
+        p = subprocess.Popen(["true"])
+        p.wait()
+        self.lock(pid=p.pid)
+        bid = self.add()
+        self.plan([{"sleep": 30}])
+        self.assertIn(bid, self.tick())
+
+
 class F4Case(FactoryCase):
     def red(self, check="tests"):
         d = os.path.join(self.cfg["wip"], "verify", "2026-01-01T0230-abc")

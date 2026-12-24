@@ -130,6 +130,11 @@ macOS notification. It exports `TF_WIP_DIR` to `verify.sh`. Each night it also r
 file under the worktree's `assets-src`, so the checks read only what a clean checkout of `mainline` has. A
 `TF_GAME_REPO` that is not a git checkout is logged to `nightly.log` and notified as RED.
 
+Before `verify` starts, and with its lock already held, it waits up to 30 minutes (`FF_NIGHTLY_BATCH_WAIT`, seconds)
+for a factory batch that is live (the `batch` record of `$TF_WIP_DIR/factory/state.json`), so that the batch's play
+gate does not run beside the suite; past the bound it starts anyway and logs it. The factory's side of this (no new
+run while the lock is held) is `factory/PLAN.md` section 4.
+
 ```sh
 nightly/nightly-install.sh install       # write ~/Library/LaunchAgents/dev.ffgame.verify.plist and load it
 nightly/nightly-install.sh uninstall     # unload it and remove the plist

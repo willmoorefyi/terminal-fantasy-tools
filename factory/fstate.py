@@ -54,6 +54,21 @@ def set_paused(cfg, on, why=""):
         os.remove(p)
 
 
+def nightly_running(cfg):
+    """Is the nightly `npm run verify` running? Its lock `$TF_WIP_DIR/verify/.nightly.lock.d` exists and the pid in
+    it is alive. A lock with no pid file counts as held (the nightly writes the pid just after the mkdir); a lock
+    whose holder is dead (the nightly was killed before its trap ran) does not, so it cannot stop the factory."""
+    lock = os.path.join(cfg["wip"], "verify", ".nightly.lock.d")
+    if not os.path.isdir(lock):
+        return False
+    try:
+        with open(os.path.join(lock, "pid")) as f:
+            pid = int(f.read().strip())
+    except (FileNotFoundError, ValueError):
+        return True
+    return alive(pid)
+
+
 class TickLock:
     """mkdir lock with a pid, as the nightly's: a second tick exits, a dead holder is taken over."""
 

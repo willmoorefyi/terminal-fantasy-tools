@@ -29,7 +29,7 @@ def eligible(q, beads):
 
 def maybe_start(cfg, q, state, in_progress):
     """Start a batch when the trigger of PLAN.md 6 holds; returns a log line or ''."""
-    if state.get("batch") or os.path.isdir(os.path.join(cfg["wip"], "verify", ".nightly.lock.d")):
+    if state.get("batch") or fstate.nightly_running(cfg):
         return ""
     beads = eligible(q, in_progress)
     red = fintake.red_checks(q)
