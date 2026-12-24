@@ -20,9 +20,13 @@ DENY = [
 USER_KEYS = ("env", "model", "fallbackModel", "availableModels", "enforceAvailableModels", "modelOverrides")
 
 
-def settings(cfg):
+READ_ONLY = ["Edit", "Write", "NotebookEdit", "Bash(git commit:*)", "Bash(git add:*)", "Bash(git checkout:*)",
+             "Bash(git merge:*)", "Bash(git reset:*)", "Bash(git stash:*)"]
+
+
+def settings(cfg, kind="worker"):
     """The run's settings: the deny rules, the sandbox, and the model keys copied from the user's settings."""
-    out: dict = {"permissions": {"deny": DENY}}
+    out: dict = {"permissions": {"deny": DENY + (READ_ONLY if kind == "reviewer" else [])}}
     try:
         with open(cfg["user_settings"]) as f:
             user = json.load(f)
@@ -31,14 +35,36 @@ def settings(cfg):
         print(f"factory: user settings not read ({e}); the run uses the defaults", file=sys.stderr)
     if cfg["sandbox"]:
         home = os.path.expanduser("~")
+        roots = ["/tmp", "/private/tmp"]
+        if kind == "worker":
+            roots = [cfg["repo"] + "/.git", cfg["repo"] + "/.beads", cfg["wip"], home + "/.npm"] + roots
         out["sandbox"] = {
             "enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False,
-            "autoAllowBashIfSandboxed": True,
-            "filesystem": {"allowWrite": [cfg["repo"] + "/.git", cfg["repo"] + "/.beads", cfg["wip"],
-                                          "/tmp", "/private/tmp", home + "/.npm"]},
+            "autoAllowBashIfSandboxed": True, "filesystem": {"allowWrite": roots},
             "network": {"allowedDomains": [], "allowLocalBinding": True},
         }
     return out
+
+
+def review_prompt(cfg, bead):
+    meta = bead.get("metadata") or {}
+    return "\n".join([
+        f"You are the factory's reviewer for bead {bead['id']}: {bead['title']}",
+        "You have not seen the worker's reasoning, only its result. You are in a detached checkout of its branch "
+        f"`{meta.get('branch')}`. Read the change with `git diff {cfg['mainline']}...HEAD` and the files round it.",
+        "", "## The task", bead.get("description", ""),
+        "", "## Acceptance", bead.get("acceptance_criteria", ""),
+        "", "## The worker's summary", meta.get("summary", "(none)"),
+        "", "## How to review",
+        "- Judge the diff against the task and the acceptance: correctness first, then the repo's rules (AGENTS.md "
+        "and the guide of the area), then whether it does more or less than the task asked.",
+        "- Report only defects you can point at (file, line, what goes wrong, what to do). No style preferences, "
+        "no restating of the diff. If the acceptance asks for something the diff cannot show (a look, a capture), "
+        "say it is unverified in `summary`; that alone is not a finding.",
+        "- You cannot edit, commit or run the gate (the integrate step runs it). You may run a single test file "
+        "or a read-only command to check a claim.",
+        "- `approve` when a careful maintainer would merge it as it is; otherwise `findings`.",
+    ])
 
 
 def prompt(cfg, bead, context):
@@ -71,35 +97,44 @@ def prompt(cfg, bead, context):
 
 
 def start(cfg, bead, slot, context, kind="worker"):
-    """Spawn the child for a bead; returns the child's record for state.json."""
-    n = len([d for d in _listdir(os.path.join(cfg["factory_dir"], "runs", bead["id"]))]) + 1
+    """Spawn the child for a bead; returns the child's record for state.json. `slot` is a worker's slot number;
+    the reviewer works in the `f-review` worktree."""
+    n = len(_listdir(os.path.join(cfg["factory_dir"], "runs", bead["id"]))) + 1
     rundir = os.path.join(cfg["factory_dir"], "runs", bead["id"], str(n))
     os.makedirs(rundir)
     spath = os.path.join(rundir, "settings.json")
     fd = os.open(spath, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    os.write(fd, json.dumps(settings(cfg)).encode())
+    os.write(fd, json.dumps(settings(cfg, kind)).encode())
     os.close(fd)
-    with open(os.path.join(cfg["here"], "schema", "result.json")) as f:
+    with open(os.path.join(cfg["here"], "schema", "review.json" if kind == "reviewer" else "result.json")) as f:
         schema = f.read()
+    text = review_prompt(cfg, bead) if kind == "reviewer" else prompt(cfg, bead, context)
     job = {
-        "bead": bead["id"], "kind": kind, "slot": slot, "rundir": rundir, "repo": cfg["repo"],
-        "mainline": cfg["mainline"], "branch": f"f/{bead['id']}", "npm_ci": cfg["npm_ci"],
-        "limit": cfg["limits"][kind], "wrap": cfg["wrap"], "actor": f"{kind}-{slot}",
+        "bead": bead["id"], "kind": kind, "rundir": rundir, "repo": cfg["repo"], "mainline": cfg["mainline"],
+        "worktree": "f-review" if kind == "reviewer" else f"f-slot-{slot}",
+        "branch": (bead.get("metadata") or {}).get("branch") or f"f/{bead['id']}",
+        "npm_ci": cfg["npm_ci"] and kind == "worker", "limit": cfg["limits"][kind], "wrap": cfg["wrap"],
+        "actor": "reviewer" if kind == "reviewer" else f"worker-{slot}",
         "cmd": cfg["claude_cmd"] + [
-            "-p", prompt(cfg, bead, context), "--output-format", "json", "--json-schema", schema,
+            "-p", text, "--output-format", "json", "--json-schema", schema,
             "--setting-sources", "project", "--settings", spath, "--strict-mcp-config", "--no-chrome",
             "--append-system-prompt-file", os.path.join(cfg["here"], "STANDING_RULES.md"),
             "--model", cfg["model"], "--fallback-model", cfg["fallback"],
-            "--session-id", str(uuid.uuid4()), "--name", f"f {bead['id']}",
+            "--session-id", str(uuid.uuid4()), "--name", f"f {bead['id']} {kind}",
         ],
     }
     with open(os.path.join(rundir, "job.json"), "w") as f:
         json.dump(job, f, indent=1)
+    return spawn(cfg, "frun_child.py", rundir, kind=kind, slot=slot, limit=job["limit"],
+                 areas=fqueue.tagged(bead, "area:") if kind == "worker" else [])
+
+
+def spawn(cfg, script, rundir, **record):
+    """Start a detached child of the factory on a run directory; returns its record for state.json."""
     log = open(os.path.join(rundir, "child.log"), "w")
-    p = subprocess.Popen([sys.executable, "-I", os.path.join(cfg["here"], "frun_child.py"), rundir],
+    p = subprocess.Popen([sys.executable, "-I", os.path.join(cfg["here"], script), rundir],
                          stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-    return {"pid": p.pid, "kind": kind, "slot": slot, "rundir": rundir, "started": time.time(),
-            "limit": job["limit"], "areas": fqueue.tagged(bead, "area:")}
+    return dict(record, pid=p.pid, rundir=rundir, started=time.time())
 
 
 def reap(child):

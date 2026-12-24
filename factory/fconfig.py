@@ -22,7 +22,13 @@ DEFAULTS = {
     "sandbox": True,
     "npm_ci": True,
     "code_slots": 1,
-    "limits": {"worker": 5400},       # seconds per run, about twice a long bead
+    "limits": {"worker": 5400, "reviewer": 1800, "batch": 7200},   # seconds, about twice the usual
+    "play_gate": ["npm", "run", "play"],          # the integrate step's gate, run in the f-int worktree
+    "batch_min": 3,                   # a batch starts with this many approved beads waiting ...
+    "batch_wait": 1800,               # ... or when the oldest has waited this long (seconds)
+    "max_reviews": 2,                 # review rounds before the bead waits for the user
+    "backup_dir": HOME + "/.local/share/tf-factory/beads-backup",
+    "notify": True,
     "max_fails": 2,                   # consecutive failed runs before the bead waits for the user
     "play_cmd": "timeout 900 npm run play",
 }

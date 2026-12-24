@@ -1,5 +1,7 @@
 # Factory backlog (until F1)
 
+**Retired 2026-12-23: every task below is a bead in the factory's queue (imported after F2). Do not append here; use `factory add`.**
+
 Tasks waiting for the software factory (`factory/PLAN.md`, section 8.1). At F1 this file is imported once with `bd create -f factory/backlog.md` and retired. Append only; do not reorder or edit another session's entries. One task per `##` heading, in this shape:
 
     ## {short title, imperative}

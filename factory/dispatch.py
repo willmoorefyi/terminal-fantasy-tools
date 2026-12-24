@@ -2,7 +2,8 @@
 
     python3 -I factory/dispatch.py [--dry-run]
 
-F1 scope: the code lane with its slots. Review, integration, art and intake are later phases.
+F2 scope: the code lane, review, integration, sign-off gates, the page, the audit and the backup. Art and intake
+are later phases.
 """
 import os
 import subprocess
@@ -12,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fapply      # noqa: E402
 import fconfig     # noqa: E402
+import fintegrate  # noqa: E402
+import fpage      # noqa: E402
 import fqueue      # noqa: E402
 import fruns       # noqa: E402
 import fstate      # noqa: E402
@@ -32,14 +35,28 @@ def reap(cfg, q, state):
         res = fruns.reap(child)
         if res is None:
             continue
+        apply = fapply.reviewer if child["kind"] == "reviewer" else fapply.worker
         try:
-            line = fapply.worker(q, cfg, q.show(bid), res, child)
+            line = apply(q, cfg, q.show(bid), res, child)
         except Exception as e:                   # the bead stays held; the next tick tries again
             fstate.log(cfg, f"apply failed for {bid}: {type(e).__name__}: {e}")
             continue
         del state["children"][bid]
         fstate.save(cfg, state)
         fstate.log(cfg, line)
+
+
+def review(cfg, q, state, in_progress):
+    """Start the reviewer on the oldest bead in phase `review` (one reviewer at a time)."""
+    if any(c["kind"] == "reviewer" for c in state["children"].values()):
+        return
+    waiting = [b for b in in_progress if fqueue.phase(b) == "review" and b["id"] not in state["children"]]
+    if not waiting:
+        return
+    bead = sorted(waiting, key=lambda b: (b.get("priority", 2), b.get("updated_at", "")))[0]
+    state["children"][bead["id"]] = fruns.start(cfg, bead, "review", "", kind="reviewer")
+    fstate.save(cfg, state)
+    fstate.log(cfg, f"{bead['id']}: review started")
 
 
 def candidates(q, state):
@@ -97,12 +114,38 @@ def tick(cfg, dry=False):
             return "another tick is running"
         why = stop_reason(cfg, q)
         state = fstate.load(cfg)
-        if not dry:
-            reap(cfg, q, state)                  # finished runs are applied even while paused
+        if dry:
+            return why or "would start: " + (", ".join(f"{b} in slot {s}" for b, s in fill(cfg, q, state, True)) or "nothing")
+        reap(cfg, q, state)                      # finished runs are applied even while paused
+        for line in fintegrate.finish(cfg, q, state):
+            fstate.log(cfg, line)
+        notices = fpage.audit(cfg, q, state)
+        batch = state.get("batch") or {}
+        if batch.get("hold"):
+            notices.append(f"batch {batch['id']} is ready but cannot fast-forward: {batch['hold']}")
+        started = []
         if why:
-            return why
-        started = fill(cfg, q, state, dry)
-        return ("would start: " if dry else "started: ") + (", ".join(f"{b} in slot {s}" for b, s in started) or "nothing")
+            notices.append("the factory is stopped: " + why)
+        else:
+            in_progress = q.listing("--status", "in_progress")
+            for b in in_progress:
+                if fqueue.phase(b) == "approved":
+                    line = fapply.signoff(q, b)
+                    if line:
+                        fstate.log(cfg, line)
+            in_progress = q.listing("--status", "in_progress")
+            review(cfg, q, state, in_progress)
+            line = fintegrate.maybe_start(cfg, q, state, in_progress)
+            if line:
+                fstate.log(cfg, line)
+            started = fill(cfg, q, state, False)
+            line = fpage.backup(cfg, q, state)
+            if line:
+                fstate.log(cfg, line)
+        items = fpage.build(cfg, q, state, notices)
+        fpage.notify(cfg, state, items, notices)
+        fstate.save(cfg, state)
+        return why or "started: " + (", ".join(f"{b} in slot {s}" for b, s in started) or "nothing")
 
 
 if __name__ == "__main__":

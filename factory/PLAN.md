@@ -49,7 +49,7 @@ intake ──> queue (beads) ──> dispatcher ──┬─> code worker (workt
 
 **Set-up (SF-2).** In `$REPO`: `bd init --stealth --skip-agents --skip-hooks --non-interactive -p tf`, then `bd config set metrics.disabled true`, and the backup of SF-3. Beads sends usage metrics to an outside endpoint by default. That setting is per machine (`~/.config/bd/config.yaml`), so it turns metrics off for every use of `bd` by this user, and it is the user's file: it is changed at F0 (done 2026-12-23, ruling 6), and the dispatcher refuses to run while `bd config show` reports `metrics.disabled = false`. Stealth keeps `.beads/` out of commits through `.git/info/exclude`; `AGENTS.md` and the git hooks are not touched. No gate reads the queue, so a clean checkout still passes every gate.
 
-**Backup (SF-3).** `bd backup init "$TF_FACTORY_BACKUP"` (default `$HOME/personal/terminal-fantasy-backup/beads`, a folder of its own because the wip folder is deletable by rule), and `bd config set backup.enabled true`. With that set beads backs up by itself after writes (every 15 minutes at most); the dispatcher's daily `bd backup sync` is the backstop. Restore, in a checkout set up as in SF-2, is `bd backup restore --force "$TF_FACTORY_BACKUP"` (without `--force` it refuses because the database exists). This is the Dolt-native backup: gates, history and state are kept. `bd export` is not used (it is not a full backup and drops gates by default).
+**Backup (SF-3).** `bd backup init "$TF_FACTORY_BACKUP"` (default `$HOME/.local/share/tf-factory/beads-backup`, `backup_dir` of the config; a folder of its own because the wip folder is deletable by rule, and outside `~/personal` so no sibling folder appears there), and `bd config set backup.enabled true`. With that set beads backs up by itself after writes (every 15 minutes at most); the dispatcher's daily `bd backup sync` is the backstop. Restore, in a checkout set up as in SF-2, is `bd backup restore --force "$TF_FACTORY_BACKUP"` (without `--force` it refuses because the database exists). This is the Dolt-native backup: gates, history and state are kept. `bd export` is not used (it is not a full backup and drops gates by default).
 
 **Actors (SF-13).** `BEADS_ACTOR` is `factory` for the dispatcher, `factory-cli` for the CLI, `worker-{slot}`, `reviewer`, `art-director` and `triage` for runs. The user's own `bd` commands keep the git name. Every status change in history therefore says who made it.
 
@@ -104,7 +104,7 @@ There are no leases (SF-14). The dispatcher is the only claimer and knows its ch
 
 ### 3.3 Areas (SF-5)
 
-`factory/areas.yaml` maps each `area:{name}` to path globs (`battle`, `scenes`, `field`, `world`, `maps`, `data`, `art-heroes`, `art-monsters`, `art-items`, `ui`, `tests-infra`, `docs`, `tools`) and names shared resources (`port-5199` for `npm run sites:walk`). The dispatcher starts a bead only if none of its areas or resources is held by a bead in phase `running` or by a `user-claim` bead. `area:world` also holds `maps` and `data` (the quest gate reads all three). When a worker's diff leaves its bead's areas the reviewer is told; it is not refused. Beads past `running` hold no area: the integrate step's merge is the backstop for overlap.
+`factory/areas.json` (JSON: the factory uses the standard library only) maps each `area:{name}` to path globs (`battle`, `scenes`, `field`, `world`, `maps`, `data`, `art-heroes`, `art-monsters`, `art-items`, `ui`, `tests-infra`, `docs`, `tools`) and names shared resources (`port-5199` for `npm run sites:walk`). The dispatcher starts a bead only if none of its areas or resources is held by a bead in phase `running` or by a `user-claim` bead. `area:world` also holds `maps` and `data` (the quest gate reads all three). When a worker's diff leaves its bead's areas the reviewer is told; it is not refused. Beads past `running` hold no area: the integrate step's merge is the backstop for overlap.
 
 ## 4. The dispatcher
 
@@ -316,7 +316,7 @@ Answered by the user on 2026-12-23:
 4. **Hours.** Any time, on AC or battery. It stops only when the user says stop and resumes only when the user says resume.
 5. **The browser.** At the end of F3 the local `playwright-chrome` registration is removed, so the browser is reachable only under the lock; the art director may use Chrome Profile 3 at any hour (a background tab, never raised).
 6. **Beads metrics** are off for this machine (set 2026-12-23).
-7. **Models.** Every run uses Fable 5.2, with Opus 5.5 as the fallback (`model` and `fallback` in `factory/config.yaml`, passed as `--model` and `--fallback-model`).
+7. **Models.** Every run uses Fable 5.2, with Opus 5.5 as the fallback (`model` and `fallback` in the defaults of `factory/fconfig.py`, overridable by `factory/config.json` and then by the file `FACTORY_CONFIG` names, passed as `--model` and `--fallback-model`).
 8. **Launch.** Runs start the way the user starts Claude: `claude --dangerously-skip-permissions --aws-profile wlmmoor`, on the AWS account of the user settings' profile. The deny rules and the sandbox are what bound a run.
 9. **Standing rules.** `factory/STANDING_RULES.md` is approved as written (2026-12-23). Its art section is art-specific; more rules will be appended later.
 10. **The backlog** (`factory/backlog.md`) is imported after F2 is complete, not before.
@@ -399,3 +399,14 @@ Run 2026-12-23 in a scratch clone under `/tmp` (its `origin` pointed at a scratc
 | A headless art-director render | Works: with `--mcp-config` the run connected to Chrome Profile 3, reused the existing tab, and `wait_img.js` and `rg_dl.js` ran unchanged; one 2048 x 2048 Gemini render in 82 s, first attempt (`$TF_WIP_DIR/factory/f0-art/spike.jpeg`). It ran on Opus 5.6 (before the model fix above) |
 | Chrome never frontmost | Pass: the user confirmed they had switched to Chrome themselves during the run |
 | Moving the download | The run's `mv`, `ls` and `stat` on `~/Downloads` were refused under `dontAsk` although allowed by pattern (paths outside the working directory). F3: the run reports the downloaded file's name and the dispatcher moves it, checking its time |
+
+## 17. F1 and F2 results (2026-12-23)
+
+| Check | Result |
+|-------|--------|
+| The factory's own tests (`python3 -I factory/tests/test_factory.py`, real `bd`, a fake `claude`) | 31 pass (about 17 minutes): the F1 transitions, review approve / findings / two-round limit, the sign-off gate and its answers, a batch merged and fast-forwarded, a failing branch dropped and returned, a conflicting branch returned, a checkout that is not clean holding the fast-forward, mainline moving during a batch (rebuilt), the audit notice |
+| First real batch | `tf-7e5` and `tf-9gf` reviewed, merged, gated (`npm run play`: 497 files, build / tests / travel / sites ok) and fast-forwarded to local `mainline` unattended; `tf-1ft` conflicted with `tf-7e5` and went back to its worker by itself |
+| launchd `ProcessType` | Must be `Interactive`: `Background` pinned the runs to the efficiency cores and the play tests timed out (found by the factory's own beads) |
+| Backlog import | The 41 remaining tasks of `backlog.md` filed: 14 `lane:code` (2 of them behind a question), 14 `lane:art` (a render is owed: they wait for F3), 12 `lane:tools` (the tools repo: no lane takes them yet), 1 `lane:triage` |
+
+Known gaps carried forward: the world steps of the integrate step have not run on a real world change; a run killed at its time limit after it reported is counted as a failure; the diagnosis run of a failed batch is not built; the tools repo has no worker lane; the red-nightly exemption and `nightly:{check}` beads are F4.

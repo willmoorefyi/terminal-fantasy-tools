@@ -18,33 +18,48 @@ def sh(args, cwd, check=True):
     return p.stdout.strip()
 
 
-def prepare_slot(job):
-    """The slot as the nightly prepares its worktree: a linked worktree, reset, cleaned, on the bead's branch."""
-    repo = job["repo"]
-    slot = os.path.join(repo, ".claude", "worktrees", f"f-slot-{job['slot']}")
-    if not os.path.isdir(slot):
-        sh(["git", "worktree", "add", "--detach", slot, job["mainline"]], repo)
-    if not os.path.isfile(os.path.join(slot, ".git")):
+def worktree(repo, name, mainline):
+    """A factory worktree, made if missing, reset and cleaned, as the nightly prepares its own."""
+    wt = os.path.join(repo, ".claude", "worktrees", name)
+    if not os.path.isdir(wt):
+        sh(["git", "worktree", "add", "--detach", wt, mainline], repo)
+    if not os.path.isfile(os.path.join(wt, ".git")):
         # a plain directory of that name would send the reset below to the main checkout
-        raise RuntimeError(f"{slot} is not a linked git worktree (no .git file)")
-    sh(["git", "reset", "-q", "--hard"], slot)
-    sh(["git", "clean", "-qfd"], slot)
+        raise RuntimeError(f"{wt} is not a linked git worktree (no .git file)")
+    sh(["git", "reset", "-q", "--hard"], wt)
+    sh(["git", "clean", "-qfd"], wt)
+    return wt
+
+
+def npm_ci(wt):
+    lock = os.path.join(wt, "package-lock.json")
+    if not os.path.isfile(lock):
+        return
+    with open(lock, "rb") as f:
+        sha = hashlib.sha256(f.read()).hexdigest()
+    mark = os.path.join(wt, "node_modules", ".f-lock-sha")
+    have = open(mark).read().strip() if os.path.isfile(mark) else ""
+    if have != sha:
+        sh(["npm", "ci", "--no-audit", "--no-fund"], wt)
+        with open(mark, "w") as f:
+            f.write(sha)
+
+
+def prepare_slot(job):
+    """The run's worktree: a worker's slot on the bead's branch, or the reviewer's detached checkout of it."""
+    repo = job["repo"]
+    slot = worktree(repo, job["worktree"], job["mainline"])
+    if job["kind"] == "reviewer":
+        sh(["git", "checkout", "-q", "--detach", job["branch"]], slot)
+        return slot
     exists = subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/heads/" + job["branch"]],
                             cwd=repo, capture_output=True).returncode == 0
     if exists:
         sh(["git", "checkout", "-q", job["branch"]], slot)
     else:
         sh(["git", "checkout", "-q", "-b", job["branch"], job["mainline"]], slot)
-    lock = os.path.join(slot, "package-lock.json")
-    if job["npm_ci"] and os.path.isfile(lock):
-        with open(lock, "rb") as f:
-            sha = hashlib.sha256(f.read()).hexdigest()
-        mark = os.path.join(slot, "node_modules", ".f-lock-sha")
-        have = open(mark).read().strip() if os.path.isfile(mark) else ""
-        if have != sha:
-            sh(["npm", "ci", "--no-audit", "--no-fund"], slot)
-            with open(mark, "w") as f:
-                f.write(sha)
+    if job["npm_ci"]:
+        npm_ci(slot)
     return slot
 
 
@@ -91,8 +106,9 @@ def main(rundir):
         slot = prepare_slot(job)
         code, timed_out = run_claude(job, slot)
         result.update(parse(rundir), exit=code, timed_out=timed_out)
-        result["ahead"] = int(sh(["git", "rev-list", "--count", f"{job['mainline']}..{job['branch']}"], job["repo"]))
-        result["dirty"] = bool(sh(["git", "status", "--porcelain"], slot))
+        if job["kind"] == "worker":
+            result["ahead"] = int(sh(["git", "rev-list", "--count", f"{job['mainline']}..{job['branch']}"], job["repo"]))
+            result["dirty"] = bool(sh(["git", "status", "--porcelain"], slot))
     except Exception as e:                      # every failure becomes a result the dispatcher can apply
         print("child failed:", repr(e), flush=True)
         result.update(exit=result.get("exit", -1), error=f"{type(e).__name__}: {e}")

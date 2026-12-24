@@ -20,6 +20,8 @@ import fqueue      # noqa: E402
 import fruns       # noqa: E402
 import fstate      # noqa: E402
 
+APPROVE = {"structured": {"verdict": "approve", "summary": "fine"}}
+FINDINGS = {"structured": {"verdict": "findings", "summary": "no", "findings": [{"file": "a.ts", "line": 3, "problem": "off by one", "fix": "use <"}]}}
 DONE = {"structured": {"status": "done", "summary": "did it", "gate": {"play": "pass"}}, "commit": True}
 FAILED = {"structured": {"status": "failed", "summary": "could not", "gate": {"play": "fail"}}}
 
@@ -38,6 +40,8 @@ class FactoryCase(unittest.TestCase):
         env = dict(os.environ, BD_NON_INTERACTIVE="1", BEADS_ACTOR="factory")
         subprocess.run(["bd", "init", "--stealth", "--skip-agents", "--skip-hooks", "--non-interactive", "-p", "tf"],
                        cwd=repo, env=env, check=True, capture_output=True)
+        with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
+            f.write(".claude/\n")
         self.fake = os.path.join(self.tmp, "fake")
         os.makedirs(self.fake)
         os.environ["FAKE_CLAUDE_DIR"] = self.fake
@@ -45,7 +49,8 @@ class FactoryCase(unittest.TestCase):
         self.cfg.update(repo=repo, wip=os.path.join(self.tmp, "wip"), factory_dir=os.path.join(self.tmp, "wip", "factory"),
                         claude_cmd=[sys.executable, "-I", os.path.join(HERE, "fake_claude.py")], wrap=[],
                         npm_ci=False, user_settings=os.path.join(self.tmp, "none.json"), code_slots=1,
-                        limits={"worker": 60})
+                        limits={"worker": 60, "reviewer": 60, "batch": 120}, notify=False, backup_dir="",
+                        play_gate=["sh", "-c", "test ! -f FAIL"], batch_min=1, batch_wait=0)
         self.q = fqueue.Queue(repo)
         self.plan([])
 
@@ -73,14 +78,31 @@ class FactoryCase(unittest.TestCase):
         return dispatch.tick(self.cfg)
 
     def settle(self, timeout=30):
-        """Wait for every live child to write its result, then tick to apply it."""
+        """Wait for every live child (runs and the batch) to write its result, then tick to apply it."""
         end = time.time() + timeout
         while time.time() < end:
-            kids = fstate.load(self.cfg)["children"].values()
+            state = fstate.load(self.cfg)
+            kids = list(state["children"].values())
+            if (state.get("batch") or {}).get("status") == "running":
+                kids.append(state["batch"])
             if all(os.path.exists(os.path.join(c["rundir"], "result.json")) or not fstate.alive(c["pid"]) for c in kids):
                 break
             time.sleep(0.1)
         return self.tick()
+
+    def run_until(self, done, ticks=12):
+        for _ in range(ticks):
+            if done():
+                return True
+            self.settle()
+        return done()
+
+    def closed(self, bid):
+        return self.bead(bid)["status"] == "closed"
+
+    def page(self):
+        with open(os.path.join(self.cfg["wip"], "review", "factory", "index.html")) as f:
+            return f.read()
 
     def wait_calls(self, n, timeout=20):
         end = time.time() + timeout
@@ -229,6 +251,112 @@ class FactoryCase(unittest.TestCase):
         self.assertTrue(s["sandbox"]["enabled"])
         self.assertFalse(s["sandbox"]["allowUnsandboxedCommands"])
         self.assertIn(self.cfg["repo"] + "/.beads", s["sandbox"]["filesystem"]["allowWrite"])
+
+
+class F2Case(FactoryCase):
+    def main_files(self):
+        return os.listdir(self.cfg["repo"])
+
+    def test_done_reviewed_merged_and_closed(self):
+        bid = self.add()
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        self.assertTrue(any(f.startswith("work-") for f in self.main_files()))       # mainline moved in the checkout
+        branches = subprocess.run(["git", "-C", self.cfg["repo"], "branch"], capture_output=True, text=True).stdout
+        self.assertNotIn(f"f/{bid}", branches)
+        self.assertNotIn("int-", branches)
+        self.assertEqual(self.calls()[1]["actor"], "reviewer")
+        self.assertTrue(self.calls()[1]["cwd"].endswith("f-review"))
+        self.assertIn(bid, self.page())
+
+    def test_findings_return_to_the_worker_then_to_the_user(self):
+        bid = self.add()
+        self.plan([DONE, FINDINGS, DONE, FINDINGS])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        self.assertIn("off by one", self.calls()[2]["argv"][1])                     # the second worker run saw them
+        self.assertIn(f"factory answer {bid}", self.page())
+
+    def test_signoff_holds_the_merge_until_approved(self):
+        bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved"))
+        self.settle()
+        self.settle()
+        self.assertFalse(self.closed(bid))                                           # no batch takes it
+        self.assertIn("Sign-off", self.page())
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "approve")
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+
+    def test_signoff_fix_request_returns_to_the_worker(self):
+        bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([DONE, APPROVE, DONE])
+        self.tick()
+        self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved")
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "make the roof red")
+        self.settle()
+        self.assertIn("make the roof red", self.wait_calls(3)[2]["argv"][1])
+
+    def test_a_failing_branch_is_dropped_and_the_rest_merge(self):
+        self.cfg["batch_min"] = 2
+        self.cfg["batch_wait"] = 3600
+        good = self.add("good")
+        bad = self.add("bad", areas=("ui",))
+        self.plan([DONE, APPROVE, dict(DONE, write={"FAIL": "x"}), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(good), ticks=16))
+        b = self.bead(bad)
+        self.assertNotEqual(b["status"], "closed")                                   # returned (and perhaps re-taken)
+        self.assertIn("Returned by batch", b["metadata"]["failure"])
+        self.assertNotIn("FAIL", self.main_files())
+
+    def test_a_conflicting_branch_is_returned(self):
+        self.cfg["batch_min"] = 2
+        self.cfg["batch_wait"] = 3600
+        a = self.add("a")
+        b = self.add("b", areas=("ui",))
+        self.plan([dict(DONE, write={"same.txt": "one\n"}), APPROVE, dict(DONE, write={"same.txt": "two\n"}), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(a), ticks=16))
+        self.assertIn("merge conflict", self.bead(b)["metadata"]["failure"])
+
+    def test_a_dirty_checkout_holds_the_fast_forward(self):
+        bid = self.add()
+        with open(os.path.join(self.cfg["repo"], "untracked.txt"), "w") as f:
+            f.write("mine\n")
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.run_until(lambda: (fstate.load(self.cfg).get("batch") or {}).get("hold"), ticks=8)
+        self.assertFalse(self.closed(bid))
+        self.assertIn("not clean", self.page())
+        os.remove(os.path.join(self.cfg["repo"], "untracked.txt"))
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+
+    def test_mainline_moving_during_a_batch_rebuilds_it(self):
+        bid = self.add()
+        with open(os.path.join(self.cfg["repo"], "untracked.txt"), "w") as f:      # hold the batch at the fast-forward
+            f.write("mine\n")
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.run_until(lambda: (fstate.load(self.cfg).get("batch") or {}).get("hold"), ticks=8)
+        os.remove(os.path.join(self.cfg["repo"], "untracked.txt"))
+        git(self.cfg["repo"], "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "the user's commit")
+        self.settle()
+        with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
+            self.assertIn("it will be rebuilt", f.read())
+        self.assertNotEqual(fqueue.phase(self.bead(bid)), "rework")                 # not failed: rebuilt
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+
+    def test_the_audit_names_a_foreign_writer(self):
+        bid = self.add()
+        self.tick()
+        fqueue.Queue(self.cfg["repo"], "worker-1").bd("update", bid, "-p", "0")
+        self.tick()
+        self.assertIn("audit: worker-1", self.page())
 
 
 if __name__ == "__main__":

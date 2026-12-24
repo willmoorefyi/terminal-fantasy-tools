@@ -1,0 +1,21 @@
+{
+ "type": "object",
+ "properties": {
+  "verdict": {"type": "string", "enum": ["approve", "findings"]},
+  "summary": {"type": "string"},
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "file": {"type": "string"},
+     "line": {"type": "integer"},
+     "problem": {"type": "string"},
+     "fix": {"type": "string"}
+    },
+    "required": ["file", "problem"]
+   }
+  }
+ },
+ "required": ["verdict", "summary"]
+}

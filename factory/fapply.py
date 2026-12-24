@@ -67,7 +67,7 @@ def worker(q, cfg, bead, res, child):
         q.reopen(bid)
         q.set_phase(bid, "waiting-user", "run limit")
         return f"{bid}: failed {fails} times -> waiting-user"
-    q.meta(bid, {"fails": 0, "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or []})
+    q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or []})
     blockers = _file_new(q, bead, s.get("new_beads") or [], s.get("art_requests") or [])
     if s["status"] == "needs-user":
         qn = s.get("question") or {"text": s.get("summary", "the worker needs a decision")}
@@ -107,3 +107,66 @@ def context(q, bead):
     if ph == "blocked":
         return "The beads that blocked you are closed. Continue."
     return ""
+
+
+def reviewer(q, cfg, bead, res, child):
+    """Apply a reviewer's result (PLAN.md 5.3); returns one line for the log."""
+    import time
+    bid = bead["id"]
+    meta = bead.get("metadata") or {}
+    s = res.get("structured") or {}
+    if s.get("verdict") not in ("approve", "findings"):          # a dead or broken reviewer: start it again, twice
+        tries = (meta.get("review_fails") or 0) + 1
+        q.meta(bid, {"review_fails": tries})
+        if tries < cfg["max_fails"] + 1:
+            return f"{bid}: the reviewer ended without a verdict ({res.get('error') or res.get('exit')}); it is started again"
+        q.gate(bid, f"The reviewer failed {tries} times on this bead. Log: {child['rundir']}")
+        q.reopen(bid)
+        q.set_phase(bid, "waiting-user", "reviewer failed")
+        return f"{bid}: reviewer failed {tries} times -> waiting-user"
+    q.meta(bid, {"review_fails": 0, "review": s.get("summary", "")[:2000]})
+    if s["verdict"] == "approve":
+        q.meta(bid, {"approved_at": time.time(), "findings": ""})
+        q.set_phase(bid, "approved", "reviewer approved")
+        if "signoff" in fqueue.labels(bead):
+            q.gate(bid, f"Sign-off: {bead['title']}. Branch {meta.get('branch')}. {meta.get('summary', '')[:600]}")
+        return f"{bid}: approved" + (" (waits for sign-off)" if "signoff" in fqueue.labels(bead) else "")
+    rounds = (meta.get("reviews") or 0) + 1
+    text = "The reviewer's findings:\n" + "\n".join(
+        f"- {f.get('file')}:{f.get('line', '')} {f.get('problem')} Fix: {f.get('fix', '')}" for f in s.get("findings") or [])
+    q.meta(bid, {"reviews": rounds, "findings": text[:3000]})
+    if rounds >= cfg["max_reviews"]:
+        q.gate(bid, f"The reviewer rejected this bead {rounds} times. Worker: {meta.get('summary', '')[:300]} "
+                    f"Reviewer: {text[:600]} Answer with what to do (or 'approve' to accept it as it is).")
+        q.meta(bid, {"reviews": 0})
+        q.reopen(bid)
+        q.set_phase(bid, "waiting-user", "review limit")
+        return f"{bid}: rejected {rounds} times -> waiting-user"
+    q.reopen(bid)
+    q.set_phase(bid, "rework", "review findings")
+    return f"{bid}: findings -> rework"
+
+
+def signoff(q, bead):
+    """An approved sign-off bead whose gate the user has resolved (PLAN.md 7.4): 'approve...' leaves it for the
+    next batch, 'reject...' drops it, anything else is a fix request. Returns a log line or ''."""
+    full = q.show(bead["id"])
+    if "signoff" not in fqueue.labels(full) or fqueue.gates(full, "open"):
+        return ""
+    closed = fqueue.gates(full, "closed")
+    if not closed:
+        return ""
+    answer = (closed[-1].get("close_reason") or "").strip()
+    meta = full.get("metadata") or {}
+    if meta.get("signoff_seen") == closed[-1]["id"]:
+        return ""
+    q.meta(full["id"], {"signoff_seen": closed[-1]["id"], "answer": answer})
+    if answer.lower().startswith("approve"):
+        return f"{full['id']}: sign-off approved"
+    if answer.lower().startswith("reject"):
+        q.bd("close", full["id"], "--reason", "rejected at sign-off: " + answer, "--force")
+        return f"{full['id']}: rejected at sign-off, closed (branch {meta.get('branch')} kept)"
+    q.meta(full["id"], {"findings": "The user's sign-off answer asks for a change: " + answer})
+    q.reopen(full["id"])
+    q.set_phase(full["id"], "rework", "sign-off fix")
+    return f"{full['id']}: sign-off asks for a fix -> rework"
