@@ -44,6 +44,26 @@ fi
 echo $$ > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
 
+# A quiet machine (the red nightly of 2026-12-24 was load: a factory batch gate, two workers and reviews ran beside
+# it). With the lock above held the factory starts no new batch; one that started just before is given up to
+# FF_NIGHTLY_BATCH_WAIT seconds (30 minutes) to end, then the nightly runs anyway and says so. The batch is the `batch`
+# record of the factory's state.json (its pid); no factory, or no live batch, is no wait.
+batch_pid() {
+  python3 -I -c 'import json, sys
+try:
+    b = json.load(open(sys.argv[1])).get("batch") or {}
+except (OSError, ValueError):
+    b = {}
+print(b.get("pid") or "" if b.get("status", "running") == "running" else "")' "$TF_WIP_DIR/factory/state.json" 2>> "$ROOT/nightly.log"
+}
+waited=0
+while bp=$(batch_pid) && [ -n "$bp" ] && kill -0 "$bp" 2> /dev/null; do
+  if [ "$waited" -ge "${FF_NIGHTLY_BATCH_WAIT:-1800}" ]; then log "factory batch $bp still live after ${waited}s: starting beside it"; break; fi
+  [ "$waited" -eq 0 ] && log "waiting for the factory's batch $bp (up to ${FF_NIGHTLY_BATCH_WAIT:-1800}s)"
+  sleep "${FF_NIGHTLY_BATCH_POLL:-30}"; waited=$((waited + ${FF_NIGHTLY_BATCH_POLL:-30}))
+done
+[ "$waited" -gt 0 ] && log "waited ${waited}s for the factory's batch"
+
 if [ ! -d "$WT" ]; then
   git -C "$REPO" worktree add --detach "$WT" mainline >> "$ROOT/nightly.log" 2>&1 || { log "worktree add failed"; exit 1; }
 fi
