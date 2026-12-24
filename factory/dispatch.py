@@ -126,7 +126,7 @@ def fill(cfg, q, state, dry):
 
 def tick(cfg, dry=False):
     q = fqueue.Queue(cfg["repo"])
-    with fstate.TickLock(cfg) as lock:
+    with fstate.TickLock(cfg) as lock, q.cached():       # one tick reads each queue listing once (fqueue.Queue.cached)
         if not lock.held:
             return "another tick is running"
         why = stop_reason(cfg, q)
@@ -163,7 +163,7 @@ def tick(cfg, dry=False):
                     line = fapply.rejected(q, b)
                     if line:
                         fstate.log(cfg, line)
-            in_progress = q.listing("--status", "in_progress")
+            in_progress = q.listing("--status", "in_progress")       # fresh if a sign-off or a rejection wrote above
             quiet = quiet_for_nightly(cfg, state)
             if quiet:
                 notices.append(QUIET)
