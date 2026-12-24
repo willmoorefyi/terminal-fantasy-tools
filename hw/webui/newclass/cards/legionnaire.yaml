@@ -178,6 +178,7 @@ classes:
       place: held
       groups: [sword]
       guide_from: thrust
+      guide_keys: [READY, null, READY]      # key 1 steps forward behind the shield and key 3 stands upright behind it: the knight's THRUST_DRAW and THRUST_RECOVER crouch (61 and 63 px against READY's 69)
       k1: a step forward leading with the shield, which is held out in front at arm's length; the rod fist is back at the hip, the rod level and pointing at the enemy
       k2: the shield swings aside, toward the viewer, and the rod stabs straight forward through the gap, the rod arm stretched out and the rod level at chest height, the front knee bent
       k3: recovered, standing upright behind the shield, which is back in front of the body; the rod is held low, its fist by the thigh, pointing forward and down
@@ -191,6 +192,7 @@ classes:
       place: held
       groups: [pole]
       guide_from: heavy
+      guide_keys: [null, null, HEAVY_RAISE]      # key 3 is key 1's pose again (the fist beside the helmet, the weight back): the knight's HEAVY_FOLLOW kneels (54 px against READY's 69, HEAVY_RAISE's 66)
       hands: one
       k1: 'the rod raised overhand: its fist above the shoulder beside the helmet, the rod sloping down toward the enemy with the cyan tip lowest and farthest left; the shield forward in front of the body'
       k2: 'a downward overhand stab over the shield''s top rim: the rod arm driven forward and down from the shoulder, the rod pointing down and left past the rim, the front knee bent, the shield still in front of the body'

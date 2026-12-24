@@ -97,6 +97,7 @@ classes:
       place: held
       groups: [sword, knife]
       guide_from: slash
+      guide_keys: [null, null, READY]      # key 3 finishes high and open, the weight back on the rear foot: the monk's SLASH_FOLLOW squats (61 px against READY's 71)
       k1: a quick step in, the body turned a little away from the enemy; the rod arm is folded in front of the chest, its fist in front of the far shoulder, the rod pointing up and back over that shoulder; the free hand low at its own side
       k2: 'the backhand cut: the rod arm unfolds and sweeps out toward the enemy at chest height, nearly straight, the rod level with its cyan tip toward the enemy; the front knee bent, the free hand back on its own side, the coat swinging. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the cut finished high and open: the rod fist out on the enemy side at shoulder height, the rod pointing up and forward; the rod arm stays on that side and does not swing on behind the body; the weight settling back onto the rear foot. The rod stays in the same fist'
