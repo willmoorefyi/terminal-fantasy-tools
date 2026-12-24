@@ -33,7 +33,9 @@ def git(repo, *args):
     subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
 
 
-class FactoryCase(unittest.TestCase):
+class FactoryBase(unittest.TestCase):
+    """The fixture and its helpers. It holds no test: every case class inherits from it, so each test runs once."""
+
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="sf-test-"))
         repo = os.path.join(self.tmp, "game")
@@ -126,6 +128,8 @@ class FactoryCase(unittest.TestCase):
     def ready_ids(self):
         return [b["id"] for b in self.q.ready()]
 
+
+class FactoryCase(FactoryBase):
     # the transitions
     def test_done_goes_to_review_and_stays(self):
         bid = self.add()
@@ -263,7 +267,7 @@ class FactoryCase(unittest.TestCase):
         self.assertIn(self.cfg["repo"] + "/.beads", s["sandbox"]["filesystem"]["allowWrite"])
 
 
-class F2Case(FactoryCase):
+class F2Case(FactoryBase):
     def main_files(self):
         return os.listdir(self.cfg["repo"])
 
@@ -429,7 +433,7 @@ ART = {"structured": {"status": "done", "summary": "drawn", "attempts": [{"file"
 BLOCKED_ON_ART = {"structured": {"status": "blocked", "summary": "needs a render", "gate": {"play": "not-run"}}, "commit": True}
 
 
-class F3Case(FactoryCase):
+class F3Case(FactoryBase):
     def pack(self):
         d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
         os.makedirs(d, exist_ok=True)
@@ -503,7 +507,7 @@ class F3Case(FactoryCase):
         self.assertEqual(self.calls(), [])
 
 
-class NightlyQuietCase(FactoryCase):
+class NightlyQuietCase(FactoryBase):
     """PLAN.md 4, "Quiet while the nightly runs": with the nightly's lock held a tick starts no child."""
 
     def request(self):
@@ -573,7 +577,7 @@ class NightlyQuietCase(FactoryCase):
         self.assertIn(bid, self.tick())
 
 
-class F4Case(FactoryCase):
+class F4Case(FactoryBase):
     def red(self, check="tests"):
         d = os.path.join(self.cfg["wip"], "verify", "2026-01-01T0230-abc")
         os.makedirs(d, exist_ok=True)
@@ -698,7 +702,7 @@ class F4Case(FactoryCase):
         self.assertTrue(self.closed(bid))
 
 
-class F5Case(FactoryCase):
+class F5Case(FactoryBase):
     def setUp(self):
         super().setUp()
         self.cfg["code_slots"] = 2
@@ -728,7 +732,7 @@ class F5Case(FactoryCase):
         self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))
 
 
-class ToolsCase(FactoryCase):
+class ToolsCase(FactoryBase):
     def test_a_tools_only_change_is_reviewed_and_merged_into_the_tools_repo(self):
         bid = self.add(areas=("tools",))
         done = {"structured": DONE["structured"], "tools_write": {"hw/new.py": "x = 1\n"}}
@@ -752,11 +756,6 @@ class ToolsCase(FactoryCase):
         self.assertIn(f"f/{bid}", subprocess.run(["git", "-C", tools, "branch"], capture_output=True, text=True).stdout)
         self.settle()
         self.assertIn("changes factory/", self.page())
-
-
-for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase):                       # the later cases reuse the fixture, not the first case's tests
-    for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
-        setattr(_case, _name, None)
 
 
 if __name__ == "__main__":
