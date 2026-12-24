@@ -1,0 +1,23 @@
+{
+  "name": "factory-site",
+  "private": true,
+  "type": "module",
+  "description": "The factory's review site: a loopback-only server where the user answers the factory's questions and sign-offs",
+  "scripts": {
+    "start": "node src/server.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test src/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.5",
+    "marked": "^18.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

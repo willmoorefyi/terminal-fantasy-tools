@@ -29,7 +29,7 @@ DEFAULTS = {
     "max_reviews": 2,                 # review rounds before the bead waits for the user
     "backup_dir": HOME + "/.local/share/tf-factory/beads-backup",
     "notify": True,
-    "max_fails": 2,                   # consecutive failed runs before the bead waits for the user
+    "site_port": 4747, "max_fails": 2,                   # consecutive failed runs before the bead waits for the user
     "play_cmd": "timeout 900 npm run play",
 }
 

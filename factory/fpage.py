@@ -75,6 +75,37 @@ def notify(cfg, state, items, notices):
     state["notified"] = [k for k, _ in new]
 
 
+def data(cfg, q, state):
+    """What the review site shows, as plain data (the site reads it through `factory data`)."""
+    rows = [b for b in q.listing("--status", "open") + q.listing("--status", "in_progress")
+            if b.get("issue_type") not in ("gate", "event")]
+    kids = state.get("children", {})
+    items = []
+    for b, g in needs_user(q, rows):
+        meta = b.get("metadata") or {}
+        reference(cfg, b, g)
+        items.append({"id": b["id"], "title": b["title"], "kind": "signoff" if fqueue.phase(b) == "approved" else "question",
+                      "ask": _ask(g), "gate": g["id"], "asked_at": g.get("created_at", ""), "priority": b.get("priority", 2),
+                      "branch": meta.get("branch", ""), "summary": meta.get("summary", ""),
+                      "description": b.get("description", ""), "acceptance": b.get("acceptance_criteria", "")})
+    flight = []
+    for b in rows:
+        ph = fqueue.phase(b)
+        if ph and ph != "waiting-user":
+            k = kids.get(b["id"])
+            flight.append({"id": b["id"], "title": b["title"], "phase": ph, "priority": b.get("priority", 2),
+                           "run": f"{k['kind']}, {int((time.time() - k['started']) / 60)} min" if k else ""})
+    ready = [{"id": b["id"], "title": b["title"], "priority": b.get("priority", 2),
+              "lane": next(iter(fqueue.tagged(b, "lane:")), "")} for b in q.ready() if not fqueue.phase(b)]
+    batch = state.get("batch")
+    return {"paused": fstate.paused(cfg), "now": time.strftime("%Y-%m-%d %H:%M"), "items": items,
+            "flight": sorted(flight, key=lambda r: (r["phase"], r["priority"])),
+            "ready": sorted(ready, key=lambda r: (r["priority"], r["id"])),
+            "batch": {"id": batch["id"], "beads": batch["beads"], "state": batch.get("hold") or batch["status"]} if batch else None,
+            "merged": list(reversed(state.get("merged", []))), "repo": cfg["repo"], "mainline": cfg["mainline"],
+            "refs": os.path.join(cfg["wip"], "review", "factory", "refs")}
+
+
 def build(cfg, q, state, notices):
     """Write $TF_WIP_DIR/review/factory/index.html; returns the needs-user items."""
     rows = [b for b in q.listing("--status", "open") + q.listing("--status", "in_progress")
@@ -86,7 +117,8 @@ def build(cfg, q, state, notices):
            "code{background:#eee;padding:.1rem .3rem}h2{margin-top:2rem;border-bottom:1px solid #ccc}"
            ".ask{background:#fff7d6;padding:.6rem;margin:.5rem 0;border-left:4px solid #e0a800}"
            ".note{background:#fde;padding:.6rem;margin:.5rem 0}td{padding:.1rem .8rem .1rem 0;vertical-align:top}</style>",
-           f"<h1>Factory</h1><p>{time.strftime('%Y-%m-%d %H:%M')} &middot; "
+           f"<h1>Factory</h1><p><a href=\"http://127.0.0.1:{cfg['site_port']}/\"><b>Open the review site</b></a> "
+           f"(answer there)</p><p>{time.strftime('%Y-%m-%d %H:%M')} &middot; "
            f"{'<b>PAUSED</b> (factory resume)' if fstate.paused(cfg) else 'running'}</p>"]
     out.append(f"<h2>Needs you ({len(items) + len(notices)})</h2>")
     for n in notices:

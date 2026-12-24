@@ -10,6 +10,7 @@
     factory tick [--dry-run]
 """
 import argparse
+import json
 import os
 import signal
 import sys
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import dispatch    # noqa: E402
 import fconfig     # noqa: E402
+import fpage       # noqa: E402
 import fqueue      # noqa: E402
 import fstate      # noqa: E402
 
@@ -68,8 +70,15 @@ def cmd_answer(cfg, q, a):
     gates = fqueue.gates(q.show(a.id), "open")
     if not gates:
         sys.exit(f"{a.id} has no open gate")
-    q.resolve_gate(gates[-1]["id"], a.text)
+    text = sys.stdin.read().strip() if a.text == "-" else a.text          # "-": the answer comes on stdin (the site)
+    if not text:
+        sys.exit("empty answer")
+    q.resolve_gate(gates[-1]["id"], text)
     print(f"{a.id}: gate {gates[-1]['id']} resolved")
+
+
+def cmd_data(cfg, q, a):
+    print(json.dumps(fpage.data(cfg, q, fstate.load(cfg))))
 
 
 def cmd_prio(cfg, q, a):
@@ -125,6 +134,7 @@ def main():
     p = sub.add_parser("answer")
     p.add_argument("id")
     p.add_argument("text")
+    sub.add_parser("data")
     p = sub.add_parser("prio")
     p.add_argument("id")
     p.add_argument("n", type=int)

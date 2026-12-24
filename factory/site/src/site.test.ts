@@ -1,0 +1,134 @@
+// The site's tests: the reference parser, the answer text, and the server's guards against a stand-in factory CLI.
+import assert from 'node:assert/strict';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { compose, parseSubmission } from './answer.ts';
+import { parseRef, renderMd } from './refdoc.ts';
+
+const MD = `# tf-x: two calls
+
+Intro text.
+
+<div class="ans">To take every recommendation: <code>factory answer tf-x "1A 2B"</code></div>
+
+## 1. The menu
+
+Body one. ![shot](a.png)
+
+- **A** Keep it (as built).
+- **B** Change it.
+
+> Recommend **A**: it is built.
+
+## 2. The name
+
+- **A** Steady
+- **B** Fire
+
+> Recommend **B**: shorter.
+
+## Notes
+
+Not a decision.
+`;
+
+test('a reference is read as decisions with options and recommendations', () => {
+  const doc = parseRef(MD);
+  assert.equal(doc.title, 'tf-x: two calls');
+  assert.deepEqual(doc.decisions.map(d => [d.id, d.title, d.options.length, d.recommend]), [['1', 'The menu', 2, 'A'], ['2', 'The name', 2, 'B']]);
+  assert.match(doc.introMd, /Intro text/);
+  assert.doesNotMatch(doc.introMd, /factory answer/);
+  assert.match(doc.outroMd, /Not a decision/);
+  assert.doesNotMatch(doc.decisions[0].bodyMd, /\*\*A\*\*/);
+});
+
+test('a reference with no decisions still parses', () => {
+  const doc = parseRef('# t\n\nJust text.\n\n## The question\nWhat now?\n');
+  assert.equal(doc.decisions.length, 0);
+  assert.match(doc.introMd, /What now/);
+});
+
+test('relative pictures point at the bead folder', () => {
+  const html = renderMd('![a](p.png) [x](list.txt) [y](https://example.invalid/)', '/refs/tf-x/');
+  assert.match(html, /src="\/refs\/tf-x\/p.png"/);
+  assert.match(html, /href="\/refs\/tf-x\/list.txt"/);
+  assert.match(html, /href="https:\/\/example.invalid\/"/);
+});
+
+const doc = parseRef(MD);
+const sub = (over: object) => ({ gate: 'g1', verdict: 'approve', note: '', decisions: [{ id: '1', choice: 'A', note: '' }, { id: '2', choice: 'B', note: '' }], ...over });
+
+test('a sign-off with every first option is an approval the dispatcher reads', () => {
+  const s = parseSubmission(sub({ decisions: [{ id: '1', choice: 'A', note: '' }, { id: '2', choice: 'A', note: 'fine' }] }), doc);
+  const text = compose(s, doc, 'signoff');
+  assert.match(text, /^approve: 1A 2A\n/);
+  assert.match(text, /The user's note: fine/);
+});
+
+test('a sign-off with another option is a change request, never an approval', () => {
+  const text = compose(parseSubmission(sub({}), doc), doc, 'signoff');
+  assert.match(text, /^changes requested: 1A 2B/);
+});
+
+test('a question is answered, a rejection needs a reason, other needs a note', () => {
+  assert.match(compose(parseSubmission(sub({}), doc), doc, 'question'), /^answered: 1A 2B/);
+  assert.throws(() => parseSubmission(sub({ verdict: 'reject' }), doc), /says why/);
+  assert.match(compose(parseSubmission(sub({ verdict: 'reject', note: 'no' }), doc), doc, 'signoff'), /^reject: /);
+  assert.throws(() => parseSubmission(sub({ decisions: [{ id: '1', choice: 'other', note: '' }, { id: '2', choice: 'B', note: '' }] }), doc), /needs a note/);
+  assert.throws(() => parseSubmission(sub({ decisions: [{ id: '1', choice: 'Z', note: '' }, { id: '2', choice: 'B', note: '' }] }), doc), /no option Z/);
+  assert.throws(() => parseSubmission(sub({ decisions: [{ id: '1', choice: 'A', note: '' }] }), doc), /2 is not answered/);
+  assert.throws(() => parseSubmission(sub({ verdict: 'maybe' }), doc), /verdict/);
+});
+
+// The server against a stand-in CLI that serves data.json and records the answer it is given.
+const dir = mkdtempSync(path.join(tmpdir(), 'site-test-'));
+const refs = path.join(dir, 'refs');
+mkdirSync(path.join(refs, 'tf-x'), { recursive: true });
+writeFileSync(path.join(refs, 'tf-x', 'ref.md'), MD);
+writeFileSync(path.join(refs, 'tf-x', 'a.png'), 'png');
+writeFileSync(path.join(dir, 'secret.txt'), 'secret');
+writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], repo: '/r', mainline: 'mainline', refs,
+  items: [{ id: 'tf-x', title: 'Two <b>calls</b>', kind: 'signoff', ask: 'ok?', gate: 'g1', asked_at: '', priority: 2, branch: 'f/tf-x', summary: '', description: '', acceptance: '' }] }));
+const cli = path.join(dir, 'factory');
+writeFileSync(cli, `#!/bin/sh\ncase "$1" in data) cat "${dir}/data.json";; answer) cat > "${dir}/answer-$2.txt";; esac\n`);
+chmodSync(cli, 0o755);
+process.env.FACTORY_CLI = cli;
+process.env.FACTORY_SITE_PORT = '4999';
+const { app } = await import('./server.ts');
+const H = { host: '127.0.0.1:4999' };
+const post = (body: unknown, headers: Record<string, string> = {}) => app.request('/api/answer/tf-x', { method: 'POST',
+  headers: { ...H, origin: 'http://127.0.0.1:4999', 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+test('pages render, escaped, for the local host only', async () => {
+  const home = await app.request('/', { headers: H });
+  assert.equal(home.status, 200);
+  const html = await home.text();
+  assert.match(html, /Two &#60;b&#62;calls/);
+  assert.equal((await app.request('/', { headers: { host: 'evil.example:4999' } })).status, 403);
+  const review = await (await app.request('/review/tf-x', { headers: H })).text();
+  assert.match(review, /name="d-1" value="A"/);
+  assert.match(review, /recommended/);
+  assert.equal((await app.request('/review/tf-none', { headers: H })).status, 404);
+});
+
+test('reference files are served from the bead folder and nowhere else', async () => {
+  assert.equal((await app.request('/refs/tf-x/a.png', { headers: H })).status, 200);
+  assert.equal((await app.request('/refs/tf-x/..%2F..%2Fsecret.txt', { headers: H })).status, 404);
+  assert.equal((await app.request('/refs/tf-x/../../secret.txt', { headers: H })).status, 404);
+  assert.equal((await app.request('/static/client.ts', { headers: H })).headers.get('content-type'), 'text/javascript; charset=utf-8');
+});
+
+test('an answer is refused from another origin, with a stale gate, or malformed; a good one reaches the factory', async () => {
+  assert.equal((await post(sub({}), { origin: 'http://evil.example' })).status, 403);
+  assert.equal((await post(sub({}), { 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await post(sub({ gate: 'old' }))).status, 409);
+  assert.equal((await post(sub({ verdict: 'nope' }))).status, 400);
+  const ok = await post(sub({ decisions: [{ id: '1', choice: 'A', note: '' }, { id: '2', choice: 'A', note: '' }], note: '**good**' }));
+  assert.equal(ok.status, 200);
+  const sent = readFileSync(path.join(dir, 'answer-tf-x.txt'), 'utf8');
+  assert.match(sent, /^approve: 1A 2A/);
+  assert.match(sent, /\*\*good\*\*/);
+  assert.match(readFileSync(path.join(refs, 'tf-x', 'answer-g1.json'), 'utf8'), /"verdict": "approve"/);
+});
