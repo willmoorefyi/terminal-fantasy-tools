@@ -1,4 +1,4 @@
-"""Locations of the step-measuring scripts in this folder (pass S1, docs/STEPS_FF1_PLAN.md in the game repo).
+"""Locations of the step-measuring scripts in this folder (pass S1, docs/STEPS_ORIG_PLAN.md in the game repo).
 
   WORK      $TF_WIP_DIR/research/steps-ff1/: the work folder every script reads and writes (the decoded FF1 data,
             the json results). FF1's disassembly files go to WORK + 'ff1src/' (fetch.py <that folder> <file> ...),
