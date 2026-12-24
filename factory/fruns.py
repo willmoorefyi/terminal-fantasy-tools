@@ -81,6 +81,21 @@ def review_prompt(cfg, bead):
         "- You cannot edit, commit or run the gate (the integrate step runs it). You may run a single test file "
         "or a read-only command to check a claim.",
         "- `approve` when a careful maintainer would merge it as it is; otherwise `findings`.",
+    ] if not meta.get("already") else [
+        f"You are the factory's reviewer for bead {bead['id']}: {bead['title']}",
+        f"The worker made no change. It says `{cfg['mainline']}` (and, for a tools bead, the tools repo's "
+        f"`{cfg['tools_mainline']}`) already satisfies the task. Your approval closes the bead with nothing merged, "
+        "so check the claim, not the worker's word.",
+        "", "## The task", bead.get("description", ""),
+        "", "## Acceptance", bead.get("acceptance_criteria", ""),
+        "", "## The worker's claim", meta.get("summary", "(none)"),
+        "", "## How to review",
+        f"- Read the files as they are on `{cfg['mainline']}` (`git show {cfg['mainline']}:path`, `git log "
+        f"{cfg['mainline']}`), not as your checkout has them, and go through the acceptance point by point.",
+        "- `approve` only when every point of the acceptance holds there now. Name what you checked in `summary`.",
+        "- `findings` when any point does not hold or cannot be shown: say which, and what is missing (file, "
+        "what to do). The worker is then run again to do the work.",
+        "- You cannot edit or commit. You may run a single test file or a read-only command to check a claim.",
     ])
 
 
@@ -125,6 +140,9 @@ def prompt(cfg, bead, context):
         "`--wait MS`, `--press KEY`, `--click X,Y`, `--shot FILE` (shots go under the wip folder or /tmp). The "
         "server ends with your run.",
         "- Balance guardrails are re-baselined with a note and listed in `guardrails`, never asked.",
+        "- If the task is already satisfied on mainline (a duplicate, or another bead did it), change nothing and "
+        "report `already-done`: say in `summary` which commit or file shows each acceptance point (the gate may be "
+        "`not-run`). A reviewer checks the claim; never use it for work that is only partly there.",
         "- Your final answer is the structured result: `done` (committed, gate passing), `blocked` (with the "
         "`new_beads` that have `blocks_me`), `needs-user`, or `failed` (say what you tried).",
     ]
