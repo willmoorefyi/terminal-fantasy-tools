@@ -208,6 +208,15 @@ def selftest() -> bool:
     bad = copy.deepcopy(card); bad["classes"][cls]["moves"][1]["skeleton"][1]["arm"] = "near"
     err, _ = K.validate(bad, cls); right = any("changes inside the sequence cut" in e for e in err); good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest card: an arm change inside a move is {'refused' if right else 'NOT refused'}")
+    # an upright key on a crouched guide cell is noted; `guide_keys` names the upright cell and sizes the figure from it
+    dc, _ = C.load_card("dark_fighter_hero"); low = copy.deepcopy(dc["classes"]["dark_fighter_hero"]); k3 = "MV_DRAG_CUT_K3"
+    hts = C.atlas(low["model"])[0]["native_heights"]
+    _, dlay, dnote = G.compose("dark_fighter_hero", "C"); seed = dlay["newclass"]["figures"][k3]["seed"]
+    low["moves"][0].pop("guide_keys", None)
+    right = (bool(K.stands_low(low, k3, C.move_seeds(low["moves"][0])[2])) and not K.stands_low(low, k3, seed) and not any("crouches" in n for n in dnote)
+             and dlay["heights"][k3] == hts[seed.lower()] >= K.LOW * hts["ready"])
+    good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest guide size: an upright key on a crouched cell is {'noted, and its guide_keys cell sizes the figure' if right else 'NOT handled'} ({k3}: {seed}, {dlay['heights'][k3]} px)")
     import fix as F                                       # ACCEPTANCE.md N1: a fix of separate poses for READY's hand only is refused
     for keys, why, want in ((["CAST"], "the rod is in the other hand than in READY", True), (["CHANT_B", "ITEM"], "the weapon changed hands when the hero cast", True),
                             (["CAST"], "the rod leans on the hip with no fist on it", False), (["ITEM"], "a third hand", False), (["MV_CUT_K1"], "the rod is in the other arm than on K2", False),

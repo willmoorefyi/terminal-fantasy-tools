@@ -2,7 +2,9 @@
 
 Sheets C and E hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
 first) for a move of four to six keys; a move's figures are seeded from the model's cells of its `guide_from` profile
-(slash | heavy | thrust | punch | flail; a move of more than three keys names the cell of each key in `guide_cells`),
+(slash | heavy | thrust | punch | flail; a move of more than three keys names the cell of each key in `guide_cells`;
+a key the card poses more upright than its profile cell names another model cell in `guide_keys`, and stands at that
+cell's size in the guide and the layout: the profile's crouched frame made the render smaller than sheet A's figures),
 or, with `guide_from: null`, from the model's READY cell without a rod (a stand-in for the place and the size only:
 the pose is the card's own).
 
@@ -131,8 +133,8 @@ def seed_of(c: dict, key: str) -> tuple[str, bool]:
     m = C.move_of(c, key)
     if not m:
         return key, True
-    gf = m.get("guide_from")
-    return (C.PROFILE_KEYS[gf][C.move_cells(m)[C.key_no(key) - 1] - 1], True) if gf in C.PROFILE_KEYS else ("READY", False)
+    seeds = C.move_seeds(m)
+    return (seeds[C.key_no(key) - 1], True) if seeds else ("READY", False)
 
 
 def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
@@ -194,6 +196,9 @@ def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
         if got is None:
             got = cellfig(c, key, group, src, seeded)
         slot, info = got
+        low = K.stands_low(c, key, src) if seeded and info["source"] == f"model:{c['model']}" and info.get("seed") == src else None
+        if low:
+            note.append(low)
         x, y = col * SLOT, y0 + row * SLOT
         im.alpha_composite(slot, (x, y))
         lay["keys"].append(key); lay["boxes"][key] = [x + 6, y + 6, x + SLOT - 6, y + SLOT - 6]

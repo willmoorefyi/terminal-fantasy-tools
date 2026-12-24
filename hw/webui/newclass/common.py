@@ -212,6 +212,17 @@ def move_cells(m: dict) -> list[int]:
     return list(g) if isinstance(g, list) and len(g) == n else [min(i, 2) + 1 for i in range(n)]
 
 
+def move_seeds(m: dict) -> list[str] | None:
+    """Per key, the model cell that seeds its guide figure: the card's `guide_keys` entry where it names one (a key the
+    card poses more upright than the profile's crouched frame: the figure's size comes from that cell), else the cell
+    of the move's `guide_from` profile (`guide_cells`). None: `guide_from` is null (the pose is the card's own)."""
+    gf = m.get("guide_from")
+    if gf not in PROFILE_KEYS:
+        return None
+    n = len(move_paras(m)); gk = m.get("guide_keys"); gk = gk if isinstance(gk, list) and len(gk) == n else [None] * n
+    return [str(k).upper() if k else PROFILE_KEYS[gf][i - 1] for k, i in zip(gk, move_cells(m))]
+
+
 MOVE_KEY = re.compile(r"MV_(.+)_K([1-6])")
 
 
