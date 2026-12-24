@@ -143,7 +143,7 @@ classes:
     moves:
     - id: level_sweep
       skeleton:
-      - {pose: atk_wind, main: [29, 22], other: [52, 48], rod: 135}
+      - {pose: atk_wind, main: [23, 24], other: [52, 48], rod: 100}
       - {pose: atk_hit, main: [10, 30], other: [46, 48], rod: 0}
       - {pose: ready, main: [18, 50], other: [46, 48], rod: 315}
       families: [great_sword, sword, axe, scythe]
@@ -152,7 +152,7 @@ classes:
       groups: [sword, heavy]
       guide_from: slash
       hands: one
-      k1: standing square and upright, the feet wide apart; the rod arm is bent up in FRONT of its own shoulder, on the enemy side, its fist at ear height, the rod pointing up and back over that shoulder, away from the enemy; the free fist is NOT forward; it is drawn back, closed and empty, at the rear hip, and the cape hangs behind. The rod stays in the same fist in all three figures.
+      k1: 'standing square and upright, the feet wide apart; the rod arm is bent up in FRONT of its own shoulder, on the enemy side, its fist at ear height, well clear of the helm: a gap of plain background shows between the fist and the helm''s crest. The rod stands almost upright from that fist, leaning only a little back, its cyan tip high above the crests of the helm. THE WHOLE ROD IS IN FRONT OF THE HELM, on the enemy side: no part of the rod passes behind the helm, behind a crest or over the head, and the whole rod from the fist to the cyan tip is seen against the plain background. The free fist is NOT forward; it is drawn back, closed and empty, at the rear hip, and the cape hangs behind. The rod stays in the same fist in all three figures.'
       k2: 'the sweep, made by the rod arm only: the hips turn toward the enemy and the rod arm swings round level in front of the chest, its fist ahead of the chest at shoulder height, the rod level with its cyan tip toward the enemy; the front knee is a little bent and the free fist is drawn back to the hip. The rod stays in the same fist in all three figures. Keep the whole figure, the cape and the rod inside its own third of the image'
       k3: 'the sweep finished: the rod arm has swung through to the enemy side and stays there, its fist low ahead of the front hip, the rod pointing down and forward; the body upright again, the cape swinging behind, the free fist at the hip. The rod arm has not gone behind the torso. The rod stays in the same fist in all three figures.'
     fallback: level_sweep
@@ -195,6 +195,10 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): the crested great helm with its narrow visor slit and the two small violet eye dots (#B465E4, #ECADFF) inside it, drawn in every figure as they are there. Never a blank helm without its eye dots, and never an open face.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the plate #1C1F30, #262B42, #131421, highlights #343C57, #465172; the cape''s lining #251734, #342046, #482962; the crescent mark #823CA9, #B465E4. Do not lighten any part.'
+      - 'THE BUILD AND THE SIZE are those of image 3 (sheet A), figure for figure: each figure exactly as tall and as wide as the figure of image 2 that stands in its place, with the wide, low, heavy build of image 3: the same big helm, the same broad studded shoulder plates, the same short sturdy legs. Not taller, not slimmer and not more upright than image 3''s standing figure.'
+      - 'THE PIXEL SIZE is that of image 3 (sheet A): the same coarse square pixel blocks, the same number of blocks from the helm''s crests to the feet, the same flat shading with few tones. No finer pixels and no finer shading than image 3.'
+      - 'THE IMAGE is 2 : 1, twice as wide as it is high, the shape of image 2. Not 16 : 9.'
+      - 'FIGURE 1''S ROD is not hidden: it stands in front of the helm on the enemy side, clear of the helm and its crests, as the stick figure of image 4 shows.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the cape pooled behind, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, holding the rod loosely; the rod slopes down behind that fist, its cyan tip resting on the ground line behind the hero (toward the RIGHT edge of the image), the whole rod inside the figure''s own place and no part of it below the feet. Not aiming, not striking, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the crested great helm with two violet eye dots, the full black plate with studded shoulder plates and the violet crescent mark, the long ragged-edged cape with its purple lining; the sash is gone. On sheets drawn from the base class's the poses do not change.
