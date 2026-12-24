@@ -1,4 +1,6 @@
 """Applying a finished run to its bead: the transitions of PLAN.md 3.2. Only the dispatcher calls this."""
+import re
+
 import fconfig
 import fpage
 import fqueue
@@ -152,6 +154,11 @@ def reviewer(q, cfg, bead, res, child):
     return f"{bid}: findings -> rework"
 
 
+# A sign-off is approved by "approve...", "yes", "ok", "accept...", or by option A of every decision ("1A", "1A 2A"):
+# the standing rules make option A of a sign-off reference "as built".
+APPROVES = re.compile(r"(?i)(approve|(accept|yes|ok|lgtm)[\s.!]*$|(\d+\s*A\b[\s,;]*)+$)")
+
+
 def signoff(q, bead):
     """An approved sign-off bead whose gate the user has resolved (PLAN.md 7.4): 'approve...' leaves it for the
     next batch, 'reject...' drops it, anything else is a fix request. Returns a log line or ''."""
@@ -166,7 +173,7 @@ def signoff(q, bead):
     if meta.get("signoff_seen") == closed[-1]["id"]:
         return ""
     q.meta(full["id"], {"signoff_seen": closed[-1]["id"], "answer": answer})
-    if answer.lower().startswith("approve"):
+    if APPROVES.match(answer.strip()):
         return f"{full['id']}: sign-off approved"
     if answer.lower().startswith("reject"):
         q.bd("close", full["id"], "--reason", "rejected at sign-off: " + answer, "--force")
