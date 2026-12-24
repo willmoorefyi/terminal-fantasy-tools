@@ -162,8 +162,12 @@ def compose(cls: str, sheet: str) -> tuple[Image.Image, dict, list[str]]:
     import skel as K
 
     def own_line(key):
-        """The rod's angle a card states for a non-attack key it poses itself (`pose_overrides` + `skeleton_keys`), or
+        """The rod's angle a card states for a key it poses itself (`pose_overrides` + `skeleton_keys`; a move's `skeleton`), or
         None. The guide's rod follows it: a rod on the model's line beside a described one came back as two rods."""
+        if C.is_move_key(key):      # a move's key: the card's `skeleton` entry of that key (the death knight's level sweep K1: the model's line ran behind the helm)
+            sk = C.move_of(c, key).get("skeleton") or []; i = int(key[-1]) - 1
+            r = sk[i].get("rod") if i < len(sk) and isinstance(sk[i], dict) else None
+            return float(r) if isinstance(r, (int, float)) else None
         e = (c.get("skeleton_keys") or {}).get(key) or {}
         ok = key in (c.get("pose_overrides") or {}) and not C.is_move_key(key) and isinstance(e.get("rod"), (int, float))
         return float(e["rod"]) if ok else None
