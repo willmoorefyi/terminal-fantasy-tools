@@ -330,6 +330,18 @@ class F2Case(FactoryCase):
         fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "approve")
         self.assertTrue(self.run_until(lambda: self.closed(bid)))
 
+    def test_a_signoff_stands_when_the_batch_sends_the_bead_back(self):
+        self.cfg["play_gate"] = ["sh", "-c", "! grep -q bad FAIL 2>/dev/null"]
+        bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([dict(DONE, write={"FAIL": "bad\n"}), APPROVE, dict(DONE, write={"FAIL": "good\n"}), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved"))
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "approve")
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=20))          # merged with no second answer
+        self.assertEqual(len(self.calls()), 4)                                       # it did go back and round again
+        self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # and the user was asked once
+
     def test_signoff_fix_request_returns_to_the_worker(self):
         bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
         self.plan([DONE, APPROVE, DONE])

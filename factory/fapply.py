@@ -149,9 +149,12 @@ def reviewer(q, cfg, bead, res, child):
     if s["verdict"] == "approve":
         q.meta(bid, {"approved_at": time.time(), "findings": ""})
         q.set_phase(bid, "approved", "reviewer approved")
-        if "signoff" in fqueue.labels(bead):
+        # The user signs a bead off once: when the batch sent it back (a conflict with mainline, a failed gate) and
+        # the reviewer has passed it again, the sign-off stands. Only the user's own change request asks again.
+        ask = "signoff" in fqueue.labels(bead) and not meta.get("signed")
+        if ask:
             q.gate(bid, f"Sign-off: {bead['title']}. Branch {meta.get('branch')}. {meta.get('summary', '')[:600]}")
-        return f"{bid}: approved" + (" (waits for sign-off)" if "signoff" in fqueue.labels(bead) else "")
+        return f"{bid}: approved" + (" (waits for sign-off)" if ask else " (the user's sign-off stands)" if meta.get("signed") else "")
     rounds = (meta.get("reviews") or 0) + 1
     text = "The reviewer's findings:\n" + "\n".join(
         f"- {f.get('file')}:{f.get('line', '')} {f.get('problem')} Fix: {f.get('fix', '')}" for f in s.get("findings") or [])
@@ -202,11 +205,12 @@ def signoff(q, bead):
         return ""
     q.meta(full["id"], {"signoff_seen": closed[-1]["id"], "answer": answer})
     if APPROVES.match(answer.strip()):
+        q.meta(full["id"], {"signed": True})
         return f"{full['id']}: sign-off approved"
     if answer.lower().startswith("reject"):
         q.bd("close", full["id"], "--reason", "rejected at sign-off: " + answer, "--force")
         return f"{full['id']}: rejected at sign-off, closed (branch {meta.get('branch')} kept)"
-    q.meta(full["id"], {"findings": "The user's sign-off answer asks for a change: " + answer})
+    q.meta(full["id"], {"findings": "The user's sign-off answer asks for a change: " + answer, "signed": False})
     q.reopen(full["id"])
     q.set_phase(full["id"], "rework", "sign-off fix")
     return f"{full['id']}: sign-off asks for a fix -> rework"
