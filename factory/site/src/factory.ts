@@ -20,21 +20,31 @@ function run(args: string[], input?: string): Promise<string> {
   });
 }
 
-let cache: { at: number; data: Promise<Data> } | null = null;
+let good: { at: number; data: Data } | null = null;
+let pending: Promise<Data> | null = null;
 
-/** `factory data`, shared by requests that land within a few seconds of each other. */
+function refresh(): Promise<Data> {
+  // One read at a time: under load a read takes seconds, and a second one started meanwhile only slows both.
+  pending ??= run(['data']).then(out => {
+    const d = JSON.parse(out) as Data;
+    good = { at: Date.now(), data: d };
+    return d;
+  }).finally(() => { pending = null; });
+  return pending;
+}
+
+/** `factory data`. A page gets the last read at once and a new read starts behind it when that one is over five
+ *  seconds old; `fresh` (a write's own check) waits for a read. A read older than five minutes is never shown. */
 export function data(fresh = false): Promise<Data> {
-  if (fresh || !cache || Date.now() - cache.at > 5000) {
-    const p = run(['data']).then(out => JSON.parse(out) as Data);
-    cache = { at: Date.now(), data: p };
-    p.catch(() => { cache = null; });
-  }
-  return cache.data;
+  const age = good ? Date.now() - good.at : Infinity;
+  if (fresh || !good || age > 300_000) return refresh();
+  if (age > 5000) refresh().catch(err => console.error('background read failed', err));
+  return Promise.resolve(good.data);
 }
 
 export async function answer(bead: string, text: string): Promise<void> {
   await run(['answer', bead, '-'], text);
-  cache = null;
+  good = null;
   // Let the dispatcher act on it now instead of at its next two-minute tick; its own lock makes this safe.
   spawn(CLI, ['tick'], { detached: true, stdio: 'ignore' }).unref();
 }
@@ -42,6 +52,6 @@ export async function answer(bead: string, text: string): Promise<void> {
 /** File a task; without an acceptance and an area it is a bare note that waits for triage. Returns the bead id. */
 export async function add(task: NewTask): Promise<string> {
   const out = await run(['add', '-'], JSON.stringify(task));
-  cache = null;
+  good = null;
   return out.trim().split('\n').at(-1) ?? '';
 }

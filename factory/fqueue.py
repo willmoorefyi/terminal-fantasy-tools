@@ -45,6 +45,17 @@ class Queue:
         d = self.bdj("show", bead_id)
         return d[0] if isinstance(d, list) else d
 
+    def open_gates(self):
+        """Open human gates by the bead each blocks, from one read; None when a gate does not name its bead
+        (the caller then reads bead by bead)."""
+        out = {}
+        for g in self.bdj("list", "--type", "gate", "--status", "open", "--limit", "0"):
+            m = re.match(r"Ad-hoc gate blocking (\S+)", g.get("description") or "")
+            if not m:
+                return None
+            out.setdefault(m.group(1), []).append(g)
+        return out
+
     def listing(self, *filters):
         return self.bdj("list", "--limit", "0", *filters)
 

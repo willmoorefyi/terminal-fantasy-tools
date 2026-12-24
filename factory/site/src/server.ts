@@ -95,8 +95,12 @@ app.post('/api/add', async c => {
 app.get('/review/:id', async c => {
   const id = c.req.param('id');
   if (!BEAD.test(id)) return c.notFound();
-  const d = await factory.data(true);
-  const item = d.items.find(i => i.id === id);
+  let d = await factory.data();
+  let item = d.items.find(i => i.id === id);
+  if (!item) {                                   // not in the last read: it may be newer than that
+    d = await factory.data(true);
+    item = d.items.find(i => i.id === id);
+  }
   if (!item) return c.html(views.gone(id), 404);
   return c.html(views.review(item, await loadRef(d, id), d));
 });
@@ -153,4 +157,5 @@ app.onError((err, c) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   serve({ fetch: app.fetch, hostname: HOST, port: PORT }, info => console.log(`factory site on http://${HOST}:${info.port}/`));
+  factory.data().catch(err => console.error('first read failed', err));   // so the first page does not wait for it
 }
