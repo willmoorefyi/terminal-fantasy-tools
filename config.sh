@@ -7,8 +7,8 @@
 #   TF_WIP_DIR     transient packs, fetched renders, review sheets,   (default ~/personal/terminal-fantasy-wip)
 #                  logs and the nightly's state (layout: tfconfig.py)
 #
-# FF_REPO is the older name of TF_GAME_REPO. It still works and, when set, wins: it is the per-run override the tools
-# have always documented (point one command at a worktree while TF_GAME_REPO stays on the main checkout).
-TF_GAME_REPO="${FF_REPO:-${TF_GAME_REPO:-$HOME/personal/ff-game}}"
+# Setting TF_GAME_REPO for one command (TF_GAME_REPO=<worktree> <tool>) points that run at a worktree
+# while the default stays on the main checkout.
+TF_GAME_REPO="${TF_GAME_REPO:-$HOME/personal/ff-game}"
 TF_WIP_DIR="${TF_WIP_DIR:-$HOME/personal/terminal-fantasy-wip}"
 export TF_GAME_REPO TF_WIP_DIR

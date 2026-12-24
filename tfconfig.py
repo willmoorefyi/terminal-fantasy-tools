@@ -4,8 +4,8 @@
   TF_WIP_DIR     transient packs, fetched renders, review sheets,   (default ~/personal/terminal-fantasy-wip)
                  logs and the nightly's state
 
-FF_REPO is the older name of TF_GAME_REPO. It still works and, when set, wins: it is the per-run override the tools
-have always documented (point one command at a worktree while TF_GAME_REPO stays on the main checkout).
+Setting TF_GAME_REPO for one command (TF_GAME_REPO=<worktree> <tool>) points that run at a worktree
+while the default stays on the main checkout.
 
 Layout under TF_WIP_DIR (created on demand, nothing in it is a source of truth):
   packs/<pipeline>/<job>/      a job pack: prompt.txt, the reference images, layout.json
@@ -39,8 +39,8 @@ def _first(*names: str) -> str | None:
 
 
 def game_repo(*overrides: str) -> Path:
-    """The game checkout: a tool's own older variable(s) first (e.g. MSR_REPO), then FF_REPO, then TF_GAME_REPO."""
-    v = _first(*overrides, "FF_REPO", "TF_GAME_REPO")
+    """The game checkout: a tool's own older variable(s) first (e.g. MSR_REPO), then TF_GAME_REPO."""
+    v = _first(*overrides, "TF_GAME_REPO")
     return Path(v).expanduser() if v else _HOME / "personal" / "ff-game"
 
 

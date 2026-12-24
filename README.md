@@ -49,9 +49,9 @@ The split:
 | `TF_GAME_REPO` | `$HOME/personal/ff-game` | The game checkout the tools read and import into |
 | `TF_WIP_DIR` | `$HOME/personal/terminal-fantasy-wip` | Scratch and output root |
 
-- `FF_REPO` is the older name of `TF_GAME_REPO`. When set it wins, so `FF_REPO=<worktree> <tool>` still points one
-  command at a worktree. `msr_variants.py`, `msr_kneel_fit.py` and `msr_smooth.py` read `MSR_REPO` before that.
-- The `msr/msr_*.sh` scripts change the checkout they work in (record, retire, approve). Point `FF_REPO` at a
+- `TF_GAME_REPO=<worktree> <tool>` points one command at a worktree. `msr_variants.py`, `msr_kneel_fit.py` and
+  `msr_smooth.py` read `MSR_REPO` before that.
+- The `msr/msr_*.sh` scripts change the checkout they work in (record, retire, approve). Point `TF_GAME_REPO` at a
   worktree of the game repo rather than at the main checkout.
 - Tools that took the repo as their first argument still do: pass `"$TF_GAME_REPO"`.
 - Some tools use paths relative to the current folder (`hw/*.py`, `hw/imp.sh`, `packs/town_houses_build.sh`,

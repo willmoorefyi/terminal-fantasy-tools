@@ -23,7 +23,7 @@ from PIL import Image
 import os
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the tools repo root: python3 -I leaves it off sys.path
 import tfconfig  # noqa: E402  (TF_GAME_REPO, TF_WIP_DIR)
-REPO = tfconfig.game_repo("MSR_REPO")   # $MSR_REPO, $FF_REPO, else $TF_GAME_REPO
+REPO = tfconfig.game_repo("MSR_REPO")   # $MSR_REPO, else $TF_GAME_REPO
 GEN = REPO / "assets-src/gen"
 MATCH = 22.0
 sys.path.insert(0, str(REPO / "assets-src"))
