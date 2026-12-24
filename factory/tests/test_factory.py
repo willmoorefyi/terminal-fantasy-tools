@@ -298,6 +298,17 @@ class F2Case(FactoryCase):
         self.assertIn("left commits", " ".join(c["argv"][1] for c in self.calls()))  # the claim with a commit was a failure
         self.assertTrue(any(f.startswith("work-") for f in self.main_files()))       # and the real work merged
 
+    def test_a_question_answered_with_reject_closes_the_bead_without_another_run(self):
+        bid = self.add()
+        self.plan([FAILED, FAILED])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "reject\nduplicate of tf-other")
+        self.settle()
+        self.assertTrue(self.closed(bid))
+        self.assertEqual(len(self.calls()), 2)                                       # no third run
+
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
         self.plan([DONE, FINDINGS, DONE, FINDINGS])

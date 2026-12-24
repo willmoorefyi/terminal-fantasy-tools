@@ -168,6 +168,20 @@ def reviewer(q, cfg, bead, res, child):
     return f"{bid}: findings -> rework"
 
 
+def rejected(q, bead):
+    """A waiting-user bead whose question the user answered with 'reject...': closed, not run again (the worker
+    would only be told the user said no). Returns a log line or ''."""
+    full = q.show(bead["id"])
+    closed = fqueue.gates(full, "closed")
+    if fqueue.gates(full, "open") or not closed:
+        return ""
+    answer = (closed[-1].get("close_reason") or "").strip()
+    if not answer.lower().startswith("reject"):
+        return ""
+    q.bd("close", full["id"], "--reason", "rejected by the user: " + answer[:400], "--force")
+    return f"{full['id']}: rejected by the user, closed (branch {(full.get('metadata') or {}).get('branch') or 'none'} kept)"
+
+
 # A sign-off is approved by "approve...", "yes", "ok", "accept...", or by option A of every decision ("1A", "1A 2A"):
 # the standing rules make option A of a sign-off reference "as built".
 APPROVES = re.compile(r"(?i)(approve|(accept|yes|ok|lgtm)[\s.!]*$|(\d+\s*A\b[\s,;]*)+$)")
