@@ -95,6 +95,7 @@ classes:
       place: dual
       groups: [sword]
       guide_from: slash
+      guide_keys: [null, null, null, null, null, READY]      # key 6 rises back to the stance, both fists by the hips: the warrior's SLASH_FOLLOW crouches (59 px against READY's 69); keys 4 and 5 are the crouched cut and stay on it
       keys:
       - 'a low wide stance, the chest forward, both arms drawn back and out to the sides, the green rod in one fist and the yellow rod in the other, each pointing up and back on its own side; neither arm has swung yet'
       - 'the first swing, made by the green-rod arm only: a step onto the bent front knee while the green rod is swung across in front of the body at chest height, level, its tip forward toward the enemy; the yellow-rod arm has not moved: it is still drawn back, its rod pointing up and back. Each rod stays in its own fist'
@@ -193,6 +194,7 @@ classes:
       place: dual
       groups: [sword]
       guide_from: heavy
+      guide_keys: [null, null, null, null, null, READY]      # key 6 rises out of the landing, both fists by the hips: the knight's HEAVY_FOLLOW kneels (54 px against READY's 69); keys 4 and 5 are the landing and stay on it
       keys:
       - 'airborne at the top of a leap, the knees tucked up and the feet clear of the ground, both arms stretched overhead, the green rod in one fist and the yellow rod in the other, both pointing up and back, the cloak flying up behind; neither arm has swung yet'
       - 'coming down, the first swing, made by the green-rod arm only: the green rod is brought down in front of the body to chest height, its tip forward toward the enemy, the front foot reaching for the ground; the yellow-rod arm has not moved: it is still stretched overhead, its rod pointing up and back. Each rod stays in its own fist'

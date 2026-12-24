@@ -182,6 +182,7 @@ classes:
       place: held
       groups: [pole, sword]
       guide_from: thrust
+      guide_keys: [null, null, READY, null, READY]      # key 3 is the upright full turn and key 5 stands upright behind the shield: the knight's THRUST_DRAW and THRUST_RECOVER crouch (61 and 63 px against READY's 69)
       hands: one
       guide_cells: [1, 2, 1, 2, 3]      # K2 is a jab by the weapon arm since 2026-12-23 (the shield punch came back with the arms swapped four times)
       keys:

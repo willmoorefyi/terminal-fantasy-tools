@@ -83,6 +83,7 @@ classes:
       place: held
       groups: [knife]
       guide_from: slash
+      guide_keys: [null, null, READY]      # key 3 is the turn finished, both feet down and the knees only soft: the monk's SLASH_FOLLOW squats (61 px against READY's 71)
       k1: up on the ball of the front foot, the rear foot lifted behind, the body coiled a little away from the enemy; the rod arm is folded in, its fist in front of the far shoulder, the rod pointing up and back; the free arm is curved out in front at chest height
       k2: 'the turn opens toward the enemy: the rod arm sweeps out level at shoulder height, nearly straight, the rod level with its cyan tip toward the enemy; the free arm is curved overhead; the weight on the front foot, the rear leg stretched behind with its toe on the ground. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the turn finished: both feet down, the knees soft; the rod fist is low beside the front hip on its own side, the rod pointing down and back, trailing; the rod arm does not cross the body; the free arm is held out toward the enemy with its hand open, the head turned to the enemy. The rod stays in the same fist'
@@ -187,6 +188,7 @@ classes:
       place: dual
       groups: [knife, sword]
       guide_from: slash
+      guide_keys: [null, null, READY, null, READY]      # key 3 is the upright pivot and key 5 the poised finish: the master's SLASH_FOLLOW squats (60 px against READY's 72); key 4, the second cut, stays on it
       keys:
       - a low coiled stance on the balls of the feet, the body turned a little away from the enemy; both arms are drawn back, each on its own side, the green rod in one fist and the red rod in the other, each pointing up and back; neither arm has swung yet
       - 'the first cut, made by the green-rod arm only: a step onto the front foot while the green rod sweeps forward at chest height, level, its cyan tip toward the enemy; the red-rod arm has not moved: it is still drawn back on its own side, its rod pointing up and back. Each rod stays in its own fist. Keep the whole figure and both rods inside its own third of the image'
