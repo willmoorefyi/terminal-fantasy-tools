@@ -1,8 +1,10 @@
 """The factory's tests: the transitions of PLAN.md 3.2 against a real `bd` in a temporary git repo, with a fake
 `claude`.   python3 -I -m unittest discover -s factory/tests -t factory   (or: python3 -I factory/tests/test_factory.py)
 """
+import atexit
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -33,24 +35,44 @@ def git(repo, *args):
     subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
 
 
+_TEMPLATE = os.environ.get("FACTORY_TEST_TEMPLATE", "")
+
+
+def template():
+    """A directory holding the empty game repo (with its `bd` queue) and the empty tools repo, built once per run
+    and copied by every setUp: `bd init` is 5 s, a copy is 0.05 s, and the queue stores no absolute path. A
+    parallel run builds it in the parent and hands it to its shards in FACTORY_TEST_TEMPLATE."""
+    global _TEMPLATE
+    if _TEMPLATE:
+        return _TEMPLATE
+    root = os.path.realpath(tempfile.mkdtemp(prefix="sf-template-"))
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
+    repo = os.path.join(root, "game")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "mainline")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+    env = dict(os.environ, BD_NON_INTERACTIVE="1", BEADS_ACTOR="factory")
+    subprocess.run(["bd", "init", "--stealth", "--skip-agents", "--skip-hooks", "--non-interactive", "-p", "tf"],
+                   cwd=repo, env=env, check=True, capture_output=True)
+    with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
+        f.write(".claude/\n")
+    tools = os.path.join(root, "tools")
+    os.makedirs(tools)
+    git(tools, "init", "-q", "-b", "main")
+    git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+    _TEMPLATE = root
+    return root
+
+
 class FactoryBase(unittest.TestCase):
     """The fixture and its helpers. It holds no test: every case class inherits from it, so each test runs once."""
 
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="sf-test-"))
         repo = os.path.join(self.tmp, "game")
-        os.makedirs(repo)
-        git(repo, "init", "-q", "-b", "mainline")
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
-        env = dict(os.environ, BD_NON_INTERACTIVE="1", BEADS_ACTOR="factory")
-        subprocess.run(["bd", "init", "--stealth", "--skip-agents", "--skip-hooks", "--non-interactive", "-p", "tf"],
-                       cwd=repo, env=env, check=True, capture_output=True)
-        with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
-            f.write(".claude/\n")
         tools = os.path.join(self.tmp, "tools")
-        os.makedirs(tools)
-        git(tools, "init", "-q", "-b", "main")
-        git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+        shutil.copytree(os.path.join(template(), "game"), repo, symlinks=True)
+        shutil.copytree(os.path.join(template(), "tools"), tools, symlinks=True)
         self.fake = os.path.join(self.tmp, "fake")
         os.makedirs(self.fake)
         os.environ["FAKE_CLAUDE_DIR"] = self.fake
@@ -472,7 +494,7 @@ class F3Case(FactoryBase):
         import fart
         a, b = self.request(), self.request()
         fart.take(self.cfg, "me")
-        self.plan([dict(ART, sleep=15), ART])
+        self.plan([dict(ART, sleep=25), ART])          # outlasts the two ticks below, also in a parallel run
         self.tick()
         self.assertEqual(self.calls(), [])
         fart.release(self.cfg)
@@ -723,7 +745,7 @@ class F5Case(FactoryBase):
         c = self.add("c", areas=("docs",))
         claim = self.q.create("Claimed by the user: docs", "x", "", ["user-claim", "area:docs"])
         self.q.hold(claim)
-        self.plan([dict(DONE, sleep=6), DONE, DONE])
+        self.plan([dict(DONE, sleep=15), DONE, DONE])  # outlasts the two ticks below, also in a parallel run
         self.tick()
         self.tick()
         self.assertEqual(len(self.wait_calls(1)), 1)                                   # b waits for a's area; c is claimed
@@ -758,5 +780,45 @@ class ToolsCase(FactoryBase):
         self.assertIn("changes factory/", self.page())
 
 
+def test_ids():
+    """Every test of this file as `Case.test_name`, each once."""
+    loader = unittest.TestLoader()
+    cases = [c for c in globals().values() if isinstance(c, type) and issubclass(c, unittest.TestCase)]
+    cases.sort(key=lambda c: c.__name__)
+    return [f"{c.__name__}.{n}" for c in cases for n in loader.getTestCaseNames(c)]
+
+
+def run_parallel(jobs):
+    """The whole file over `jobs` processes, each a plain `test_factory.py Case.test ...` run of its share. Every
+    test has its own temporary repos, queue and FAKE_CLAUDE_DIR, so shards share nothing but the read-only
+    template. The time of a test is `bd` processes started by the dispatcher (about 0.5 s each, a dozen a tick),
+    which do not speed up; they do run side by side. Returns the exit code: 0 only if every shard passed and the
+    shards together ran each test once."""
+    ids = test_ids()
+    shards = [ids[i::jobs] for i in range(jobs)]
+    env = dict(os.environ, FACTORY_TEST_TEMPLATE=template(), FACTORY_TEST_JOBS="1")
+    start = time.time()
+    procs = [subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "-v", *shard], env=env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for shard in shards if shard]
+    ran, bad = 0, 0
+    for n, (p, shard) in enumerate(zip(procs, [x for x in shards if x]), 1):
+        out = p.communicate()[0]
+        m = re.search(r"^Ran (\d+) tests? in ", out, re.M)
+        count = int(m.group(1)) if m else 0
+        ran += count
+        if p.returncode != 0 or count != len(shard):          # a shard runs exactly the tests it was given
+            bad += 1
+            print(f"---- shard {n} of {len(procs)}: exit {p.returncode}, ran {count} of {len(shard)} ----\n{out}", flush=True)
+        else:
+            print(f"shard {n} of {len(procs)}: {count} tests ok", flush=True)
+    print(f"{'FAILED' if bad else 'OK'}: ran {ran} of {len(ids)} tests in {time.time() - start:.0f} s over {len(procs)} processes")
+    return 1 if bad or ran != len(ids) else 0
+
+
 if __name__ == "__main__":
+    # A bare run is split over processes (FACTORY_TEST_JOBS, default 6; 1 is the plain serial run). A run that
+    # names cases or tests, or passes any option, is unittest's own.
+    JOBS = int(os.environ.get("FACTORY_TEST_JOBS", "6"))
+    if len(sys.argv) == 1 and JOBS > 1:
+        sys.exit(run_parallel(JOBS))
     unittest.main()
