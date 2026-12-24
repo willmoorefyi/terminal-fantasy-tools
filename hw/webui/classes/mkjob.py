@@ -1,7 +1,7 @@
 """mkjob.py <sender.js>: write .playwright-mcp/cl/job.js = the sender, then wait for the image (up to 4 min), then save
 every variant to ~/Downloads/cgimg_<N>.png. One playwright call per render."""
 import sys
-JS = "/Users/wlmmoor/personal/ff-game/.playwright-mcp/cl/"
+JS = "/Users/wlmmoor/personal/terminal-fantasy/.playwright-mcp/cl/"
 send = open(sys.argv[1] if "/" in sys.argv[1] else JS + sys.argv[1]).read().strip()
 save = open(JS + "save_imgs.js").read().strip()
 wait = """async (page) => { const p = page.context().pages().find(x=>x.url().includes('chatgpt.com'));

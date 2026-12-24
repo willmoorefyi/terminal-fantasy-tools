@@ -33,7 +33,7 @@ import skel as K  # noqa: E402
 import skelcheck as V  # noqa: E402
 import skeleton as D  # noqa: E402
 
-WORKTREE = Path("/Users/wlmmoor/personal/ff-game/.claude/worktrees/agent-a6abbc80e01f80235")
+WORKTREE = Path("/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/agent-a6abbc80e01f80235")
 OVER, OVER_R = 0.7, 7     # a fist with this share of figure px in OVER_R px round it lies over the body
 STOCK = dict(K.DATA["sequences"], status=D.STATUS)
 

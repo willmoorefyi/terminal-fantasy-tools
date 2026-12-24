@@ -1,6 +1,6 @@
 # Explorer briefing: Drive image pipeline and three hero art defects (read-only, 2026-12-13)
 
-Worktree inspected: `/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-p2-wrap` (HEAD 08776499, clean) = `$W`.
+Worktree inspected: `/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-p2-wrap` (HEAD 08776499, clean) = `$W`.
 Scratch tools live outside the repo: `~/temp/ff-game/tools/` = `$T`, `~/temp/ff-game/hw/` = `$HW`.
 Nothing was submitted, edited or built. My scratch files: `/tmp/sword-explorer-drive/` (`fr.py`, PNG crops, `hist/`).
 Frame coordinates are native px in the 80x80 cell, (x, y), origin top-left.
@@ -12,7 +12,7 @@ Frame coordinates are native px in the 80x80 cell, (x, y), origin top-left.
 | Step | Command | Reads | Writes |
 |---|---|---|---|
 | 1 notes | hand-written JSON: `{KEY: "fix text"}`, optional `_refs` (`cls/key` pose refs), v3 only `_pose` | - | e.g. `$HW/v3-art/n_black_mage_fix4.json` |
-| 2 pack | `FF_REPO=<repo snapshot> python3 -I -B $HW/v3-art/fixpack_v3.py <cls> <job> <notes.json>` (stock: `$HW/p2/tools/fixpack.py`) | `$T/build_hero_jobs.py`; `$FF_REPO/assets-src/gen/approved/<cls>/battle.png` (+ partner, `barbarian`); `hero_hw.cut(cls)` of the repo | `$HW/packs/hw-<cls>-<job>/`: `prompt.txt`, `1_this_hero.png`, `2_partner.png`, `3_style.png`, `4_layout_guide.png`, `5_previous.png`, optional `6_pose_ref.png`, `layout.json` |
+| 2 pack | `TF_GAME_REPO=<repo snapshot> python3 -I -B $HW/v3-art/fixpack_v3.py <cls> <job> <notes.json>` (stock: `$HW/p2/tools/fixpack.py`) | `$T/build_hero_jobs.py`; `$TF_GAME_REPO/assets-src/gen/approved/<cls>/battle.png` (+ partner, `barbarian`); `hero_hw.cut(cls)` of the repo | `$HW/packs/hw-<cls>-<job>/`: `prompt.txt`, `1_this_hero.png`, `2_partner.png`, `3_style.png`, `4_layout_guide.png`, `5_previous.png`, optional `6_pose_ref.png`, `layout.json` |
 | 3 submit | `python3 -I $T/gdrive_jobs.py submit hw-<cls>-<job> <packdir>` | pack dir | Drive `<job>/` (prompt.txt + every image; `layout.json` is NOT uploaded); local `~/temp/ff-game/gdrive-prompts/jobs.json` |
 | 4 wait | `... gdrive_jobs.py wait <job> [--every 60] [--max 3600]`, `status [<job>]` | Drive listing | - |
 | 5 import | from the worktree: `sh $HW/p2/tools/imp.sh <cls> <job>` = `gdrive_jobs.py fetch hw-<cls>-<job> /tmp/hw-p2/renders/hw-<cls>-<job>` then `python3 -I assets-src/gen/hero_hw.py record <cls> <job> <render.png> <pack>/layout.json` then `hero_hw.py cut <cls>` (prints errors) | Drive `output/` | `$W/assets-src/gen/user_art/<cls>/hw/hw-<cls>-<job>.png`; a render row in `assets-src/gen/hero_hw.yaml` |

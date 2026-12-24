@@ -1,5 +1,5 @@
 """Shared by card.py, guide.py, prompt.py and checks.py: locations, the game data read (never written), the sheet plan
-of a new class from its card's moves, the hold groups and the pixel masks. Plans: ff-game/docs/REMIX_ATTACK_PLAN.md
+of a new class from its card's moves, the hold groups and the pixel masks. Plans: terminal-fantasy/docs/REMIX_ATTACK_PLAN.md
 (sections 3, 5.1, 5.3) over docs/HERO_NEW_CLASS_ART_PLAN.md (its section 0)."""
 from __future__ import annotations
 

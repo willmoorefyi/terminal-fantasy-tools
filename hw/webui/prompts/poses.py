@@ -1,6 +1,6 @@
 import json, os
 from PIL import Image, ImageDraw, ImageFont
-G = "/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-dowel/assets-src/gen/approved/"
+G = "/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-dowel/assets-src/gen/approved/"
 OUT = os.path.expanduser("~/personal/terminal-fantasy-wip/packs/gemini-bm-weapons/")
 os.makedirs(OUT, exist_ok=True)
 def key(cls, name):

@@ -33,7 +33,7 @@ step fast;    npm run test:fast -- --maxWorkers=6 --minWorkers=1 > $L/fast.log 2
 fi
 if [[ $P == B ]]; then
 step travel;  npm run travel > $L/travel.log 2>&1 || { echo FAIL travel; tail $L/travel.log; exit 1; }
-step grind;   npm run grind-fit -- --check docs/steps_ff1_base.json > $L/grind.log 2>&1 || { echo FAIL grind; tail $L/grind.log; exit 1; }
+step grind;   npm run grind-fit -- --check docs/steps_orig_base.json > $L/grind.log 2>&1 || { echo FAIL grind; tail $L/grind.log; exit 1; }
 step mutate;  npm run quest -- --strict --mutate --jobs 6 > $L/mutate.log 2>&1 || { echo FAIL mutate; tail -30 $L/mutate.log; exit 1; }
 step reset;   npm run quest -- --strict --only c --from-reset > $L/reset.log 2>&1 || { echo FAIL reset; tail -30 $L/reset.log; exit 1; }
 step full;    npm run test:full -- --maxWorkers=6 --minWorkers=1 > $L/full.log 2>&1 || { echo FAIL full; grep -E "^ FAIL|over 90" $L/full.log | head -30; }

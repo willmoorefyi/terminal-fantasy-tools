@@ -5,7 +5,7 @@
 
 Each pack: prompt.txt, 1_this_hero.png (its approved sheet, labelled), 2_partner.png (the pair's other class),
 3_style.png (a user-rendered class sheet: style only), 4_layout_guide.png, layout.json (boxes, keys, grips).
-Reads the game repo at $FF_REPO, else $TF_GAME_REPO (tfconfig.py). Writes nothing into the repo.
+Reads the game repo at $TF_GAME_REPO (tfconfig.py). Writes nothing into the repo.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the tools repo root: python3 -I leaves it off sys.path
 import tfconfig  # noqa: E402  (TF_GAME_REPO, TF_WIP_DIR)
 
-REPO = tfconfig.game_repo()   # $FF_REPO, else $TF_GAME_REPO
+REPO = tfconfig.game_repo()   # $TF_GAME_REPO
 APP = REPO / "assets-src/gen/approved"
 MAG = (255, 0, 255)
 CANVAS = (1024, 1024)

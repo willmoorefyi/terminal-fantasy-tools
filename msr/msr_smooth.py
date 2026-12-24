@@ -2,7 +2,7 @@
 import re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # the tools repo root: python3 -I leaves it off sys.path
 import tfconfig  # noqa: E402  (TF_GAME_REPO, TF_WIP_DIR)
-p = tfconfig.game_repo("MSR_REPO")/"assets-src/gen/monster_scale.yaml"   # $MSR_REPO, $FF_REPO, else $TF_GAME_REPO
+p = tfconfig.game_repo("MSR_REPO")/"assets-src/gen/monster_scale.yaml"   # $MSR_REPO, else $TF_GAME_REPO
 t = p.read_text()
 for s in sys.argv[1:]:
     m = re.search(rf"^{s}:\s*(.*?)\s*(#.*)?$", t, re.M)

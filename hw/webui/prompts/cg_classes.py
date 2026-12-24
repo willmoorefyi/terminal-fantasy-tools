@@ -7,7 +7,7 @@ One new chat per sheet: the drawing, then its rod copy in the same chat.
 import base64, json, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-GAME = "/Users/wlmmoor/personal/ff-game"
+GAME = "/Users/wlmmoor/personal/terminal-fantasy"
 HWT = GAME + "/.claude/worktrees/hw/"
 APP = HWT + "assets-src/gen/approved/"
 WA = HWT + "assets/sprites/"

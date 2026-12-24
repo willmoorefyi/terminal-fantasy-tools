@@ -1,7 +1,7 @@
 """rodcheck2.py drawing rod: per figure, scale the rod copy's figure to the drawing's bbox, then the share of changed px outside a band round the rod."""
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("FF_REPO") or os.environ.get("TF_GAME_REPO") or "~/personal/ff-game"), "assets-src"))   # the main checkout
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("TF_GAME_REPO") or "~/personal/terminal-fantasy"), "assets-src"))   # the main checkout
 import numpy as np
 from PIL import Image
 from PIL import ImageFilter

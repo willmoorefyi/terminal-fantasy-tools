@@ -1,5 +1,5 @@
 # Oracle design: the hold pipeline for every other weapon family, 2026-12-13
-Read-only design. `W` = `/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-sword` (HEAD 628c1e98 plus fix round 2's uncommitted work); repo paths are relative to
+Read-only design. `W` = `/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-sword` (HEAD 628c1e98 plus fix round 2's uncommitted work); repo paths are relative to
 `W`. Angles: 0 = screen-left (the enemy), 90 = up, 180 = right, 270 = down; a weapon's angle is the direction of its FAR END from the hand (blade tip, hammer head,
 staff head, claw tines). "Computed" = my read-only one-liners over the committed data; "viewed" = the v4 sheets in `~/temp/ff-game/review/hw-weapons-v4/`; "guess" is
 marked. Rulings R1-R22 stand for every family.

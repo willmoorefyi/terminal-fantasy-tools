@@ -1,11 +1,10 @@
 """The one place every Python tool of this repo takes its locations from (the shell tools use config.sh, same rules).
 
-  TF_GAME_REPO   the game checkout the tools read and import into   (default ~/personal/ff-game)
+  TF_GAME_REPO   the game checkout the tools read and import into   (default ~/personal/terminal-fantasy)
   TF_WIP_DIR     transient packs, fetched renders, review sheets,   (default ~/personal/terminal-fantasy-wip)
                  logs and the nightly's state
 
-FF_REPO is the older name of TF_GAME_REPO. It still works and, when set, wins: it is the per-run override the tools
-have always documented (point one command at a worktree while TF_GAME_REPO stays on the main checkout).
+To point one command at a worktree, set TF_GAME_REPO for that command: TF_GAME_REPO=<worktree> <tool>.
 
 Layout under TF_WIP_DIR (created on demand, nothing in it is a source of truth):
   packs/<pipeline>/<job>/      a job pack: prompt.txt, the reference images, layout.json
@@ -39,9 +38,9 @@ def _first(*names: str) -> str | None:
 
 
 def game_repo(*overrides: str) -> Path:
-    """The game checkout: a tool's own older variable(s) first (e.g. MSR_REPO), then FF_REPO, then TF_GAME_REPO."""
-    v = _first(*overrides, "FF_REPO", "TF_GAME_REPO")
-    return Path(v).expanduser() if v else _HOME / "personal" / "ff-game"
+    """The game checkout: a tool's own older variable(s) first (e.g. MSR_REPO), then TF_GAME_REPO."""
+    v = _first(*overrides, "TF_GAME_REPO")
+    return Path(v).expanduser() if v else _HOME / "personal" / "terminal-fantasy"
 
 
 GAME_REPO = game_repo()

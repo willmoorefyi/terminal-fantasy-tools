@@ -1,6 +1,6 @@
 """mkfix.py "<text>" [file ...]: write .playwright-mcp/cl/fix.js, a message (with pasted images) in the open chat."""
 import base64, json, sys
-JS = "/Users/wlmmoor/personal/ff-game/.playwright-mcp/cl/"
+JS = "/Users/wlmmoor/personal/terminal-fantasy/.playwright-mcp/cl/"
 new = "--new" in sys.argv
 if new: sys.argv.remove("--new")
 t = sys.argv[1]
