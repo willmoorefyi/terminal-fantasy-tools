@@ -1,0 +1,32 @@
+"""A stand-in for `claude -p` in the factory's tests. It pops the next step from $FAKE_CLAUDE_DIR/plan.json,
+records its argv in calls.jsonl, optionally commits a file in the cwd (the slot), and prints a result object.
+
+A step: {"structured": {...}, "commit": true, "exit": 0, "sleep": 0, "raw": "text printed instead of JSON"}
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+d = os.environ["FAKE_CLAUDE_DIR"]
+with open(os.path.join(d, "plan.json")) as f:
+    plan = json.load(f)
+step = plan.pop(0) if plan else {"structured": {"status": "failed", "summary": "no plan", "gate": {"play": "not-run"}}}
+with open(os.path.join(d, "plan.json"), "w") as f:
+    json.dump(plan, f)
+with open(os.path.join(d, "calls.jsonl"), "a") as f:
+    f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(), "actor": os.environ.get("BEADS_ACTOR")}) + "\n")
+time.sleep(float(step.get("sleep", 0)))
+if step.get("commit"):
+    name = f"work-{int(time.time() * 1000)}.txt"
+    with open(name, "w") as f:
+        f.write("work\n")
+    subprocess.run(["git", "add", name], check=True)
+    subprocess.run(["git", "-c", "user.name=worker", "-c", "user.email=w@example.invalid", "commit", "-q", "-m", "work"], check=True)
+if "raw" in step:
+    print(step["raw"])
+else:
+    print(json.dumps({"type": "result", "is_error": False, "total_cost_usd": 0.01, "num_turns": 1,
+                      "session_id": "fake", "structured_output": step.get("structured")}))
+sys.exit(int(step.get("exit", 0)))

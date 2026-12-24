@@ -1,0 +1,401 @@
+# SF: the software factory (plan)
+
+- **Status.** Draft 3, approved by the Momus review on 2026-12-23 after two rejections (section 15); approved by the user on 2026-12-23 with the rulings of section 13. Nothing is built. Building starts after the art passes in flight (`ra`, `ra-engine`, `ra-import`, `rg-art`, `rw-weapons`) are merged to `mainline`.
+- **Goal.** Work on the game is tracked in one queue and taken from it by agents without the user dispatching each task: intake, build, review, merge and art rendering run unattended, and the user sees one page of the things only they can decide.
+- **Not a goal.** A general platform, a web service, a second machine, any Amazon system (the game is a personal project), or a change to the gates (`npm run play`, `npm run verify`).
+- **Decisions** are SF-n (section 12). The user's rulings are in section 13.
+- **Home.** The factory is tooling round the game, so its code is in the tools repo under `factory/`. Its untracked output is under `$TF_WIP_DIR/factory/` (runs, logs, locks, batch records) and `$TF_WIP_DIR/review/factory/` (the user's page). The game repo gets one guide, `docs/agents/factory.md`, and one row in `AGENTS.md` (28.2 KB today, so the row is one line).
+- **Names.** `$REPO` is the game repo's main checkout. A "run" is one headless `claude -p` process. A "bead" is one item of the queue.
+
+## 1. What exists and what is missing
+
+| Exists | Where |
+|---|---|
+| The per-merge gate and the nightly | `npm run play`; the launchd agent `dev.ffgame.verify`, reports in `$TF_WIP_DIR/verify/` |
+| Worktrees and the integrator's batch steps | `.claude/worktrees/`, `docs/agents/test-tiers.md` "Who runs what" |
+| Per-area guides an agent reads before work | `docs/agents/*.md` |
+| The Drive art queue ("dot", every 30 min) | `jobs/gdrive_jobs.py`, `jobs/jobs.json` |
+| Web-UI render scripts | `hw/webui/` (heroes, ChatGPT and Gemini), `items/` (item cards), driven through the `playwright-chrome` MCP in Chrome Profile 3 |
+| Pack builders, importers, sprite lint, the `sprite-reviewer` agent | `packs/`, the game repo's `assets-src/gen/` |
+
+Missing: a machine-readable queue with dependencies; a dispatcher; one owner of the browser (today two sessions share it by messaging each other); automatic intake; one page for the user.
+
+## 2. Components
+
+```
+intake ──> queue (beads) ──> dispatcher ──┬─> code worker (worktree slot) ─> reviewer ─> integrate step ─> mainline
+  ^                              │        ├─> art director (the browser lock's holder) ─> renders
+  │                              │        └─> triage
+  └── nightly, inbox             └─> the user's page (needs-user items, status)
+```
+
+| Component | What it is | Runs as |
+|---|---|---|
+| Queue | A beads database (`bd` 1.4.2, embedded Dolt) | `$REPO/.beads/`, stealth (section 3) |
+| Dispatcher | `factory/dispatch.py`: one tick reads the queue, starts and reaps runs, applies results, integrates batches, polls Drive jobs | launchd agent `dev.ffgame.factory`, under `caffeinate -i`, on AC or battery |
+| Code worker | A run on one bead in a worktree slot | child of the dispatcher |
+| Reviewer | A fresh run that sees only the bead and the diff | child of the dispatcher |
+| Integrate step | A script (no model) that does the batch steps of `test-tiers.md`; a diagnosis run only when a batch fails and the failing branch is not obvious | inside the dispatcher |
+| Art director | A run that holds the browser lock and is the only run given the `playwright-chrome` MCP | child of the dispatcher, one at a time |
+| Triage (F4) | A run that turns raw notes into ready beads | child of the dispatcher |
+| The user's page | `$TF_WIP_DIR/review/factory/index.html`, rebuilt each tick | static file |
+| CLI | `factory/factory`: `status`, `add`, `answer`, `art submit`, `claim`, `release`, `browser take`, `browser release`, `prio`, `drop`, `pause`, `resume`, `stop`, `tick --dry-run` | by the user or any Claude session |
+
+## 3. The queue: beads
+
+**Why beads over task YAML files (SF-1).** It is the same idea with the parts a hand-made queue would have to grow already built: typed dependencies and a blocker-aware `bd ready`; `bd gate` (a `human` gate keeps a bead out of `ready` until `bd gate resolve`); `--defer` (hidden from `ready` until a time, which fits quota resets); labels, `bd set-state` dimensions and JSON metadata; `--json` on every command; history. Its database is not in git's tree, so queue churn makes no commits.
+
+**Measured (2026-12-23, scratch repos in `/tmp`).** Embedded-mode `bd init`; 8 `bd create` in parallel all landed; 4 parallel `bd ready --claim` got 4 different beads; a worktree finds the main checkout's database; `--stealth` leaves `git status` clean; a human gate on a bead keeps it out of `ready`. No server process is needed.
+
+**Set-up (SF-2).** In `$REPO`: `bd init --stealth --skip-agents --skip-hooks --non-interactive -p tf`, then `bd config set metrics.disabled true`, and the backup of SF-3. Beads sends usage metrics to an outside endpoint by default. That setting is per machine (`~/.config/bd/config.yaml`), so it turns metrics off for every use of `bd` by this user, and it is the user's file: it is changed at F0 (done 2026-12-23, ruling 6), and the dispatcher refuses to run while `bd config show` reports `metrics.disabled = false`. Stealth keeps `.beads/` out of commits through `.git/info/exclude`; `AGENTS.md` and the git hooks are not touched. No gate reads the queue, so a clean checkout still passes every gate.
+
+**Backup (SF-3).** `bd backup init "$TF_FACTORY_BACKUP"` (default `$HOME/personal/terminal-fantasy-backup/beads`, a folder of its own because the wip folder is deletable by rule), and `bd config set backup.enabled true`. With that set beads backs up by itself after writes (every 15 minutes at most); the dispatcher's daily `bd backup sync` is the backstop. Restore, in a checkout set up as in SF-2, is `bd backup restore --force "$TF_FACTORY_BACKUP"` (without `--force` it refuses because the database exists). This is the Dolt-native backup: gates, history and state are kept. `bd export` is not used (it is not a full backup and drops gates by default).
+
+**Actors (SF-13).** `BEADS_ACTOR` is `factory` for the dispatcher, `factory-cli` for the CLI, `worker-{slot}`, `reviewer`, `art-director` and `triage` for runs. The user's own `bd` commands keep the git name. Every status change in history therefore says who made it.
+
+**Not used.** The beads Claude plugin stays disabled (it is switched off in `.claude/settings.json` today). Leases, `bd heartbeat` and `bd reclaim` are not used (section 3.2). Molecules, swarms, federation and `bd remember` are not used.
+
+**Pinned.** The dispatcher refuses to run on a `bd` whose major.minor is not the tested one and raises a needs-user item (a `brew upgrade` must not change the queue's behaviour unnoticed).
+
+### 3.1 The bead contract
+
+| Field | Use |
+|---|---|
+| type | `task`, `bug`, `epic`; art requests are `task` with `lane:art` |
+| priority | 0 a red nightly or broken play; 1 the user's playtest findings; 2 default; 3-4 later |
+| description | What and why, with file pointers. Enough for an agent with no other context |
+| acceptance | Commands and observable results. A bead without it is never dispatched |
+| labels | `lane:code` / `lane:art` / `lane:triage`; one or more `area:{name}`; `signoff` (needs the user's visual approval before merge); `ask` (section 9); `user-claim` (section 10); `phase:{name}` (section 3.2, set with `bd set-state`) |
+| metadata | `guide` (the `docs/agents/` file to read), `branch`, `base` (the `mainline` commit the branch was cut from), `runs` (count per phase), `run` (the last run directory), `answer` (the user's last answer), `findings` (the reviewer's), art fields (section 7) |
+| deps | `blocked-by` for order; `discovered-from` for work found during another bead |
+
+### 3.2 States and transitions
+
+One writer (SF-4): the dispatcher makes every status, phase and metadata change, with the commands below. Runs are allowed only `bd show`, `bd list` and `bd ready` (section 5.1), and the audit below catches anything that gets round that. The CLI creates beads and resolves gates, nothing else: `factory answer` passes the user's text as `bd gate resolve {gate} --reason "{text}"`, and the dispatcher copies it into `metadata.answer`.
+
+There are no leases (SF-14). The dispatcher is the only claimer and knows its children's pids, so "is this bead being worked on" is "does `state.json` name a live pid for it". A bead held by the factory is `in_progress` with assignee `factory`, set by a plain `bd update` (which takes no lease), so nothing can expire under a bead that is waiting for review, a batch or the user.
+
+| Phase | beads status | Meaning | Entered by (dispatcher command) |
+|---|---|---|---|
+| (none) | `open`, in `bd ready` | Ready to start | `factory add`, triage, or a blocker closing |
+| `running` | `in_progress` | A worker run is live | `bd update {id} --status in_progress -a factory`; `bd set-state {id} phase=running` |
+| `review` | `in_progress` | The worker returned `done`; a reviewer run is queued or live | `bd set-state {id} phase=review` |
+| `approved` | `in_progress` | The reviewer approved; waiting for a batch (and, with `signoff`, for the user) | `bd set-state {id} phase=approved`; for a `signoff` bead also `bd gate create --type=human --blocks {id} --reason "sign-off: {review page}"` |
+| `batch` | `in_progress` | In the integrate step | `bd set-state {id} phase=batch` |
+| `rework` | `open`, in `bd ready` | Returned by the reviewer (findings), by a batch (a conflict or a gate failure), or by a failed run that has a retry left | cause stored with `bd update {id} --metadata` (`findings` or `failure`); `bd update {id} --status open -a ""`; `bd set-state {id} phase=rework` |
+| `waiting-user` | `open`, blocked by a human gate | A question or a stop | `bd gate create --type=human --blocks {id} --reason "{question}"`; `bd update {id} --status open -a ""`; `bd set-state {id} phase=waiting-user` |
+| `blocked` | `open`, blocked by its new deps | The worker needs other beads first | `bd dep add {id} {blocker}`; `bd update {id} --status open -a ""`; `bd set-state {id} phase=blocked` |
+| `deferred` | `deferred` | Art waiting for a quota reset or a Drive job | `bd update {id} --defer {time} -a ""`; `bd set-state {id} phase=deferred`. When it wakes into `bd ready` it is a re-entry: the pack is sent again |
+| (closed) | `closed` | Merged, or art delivered, or dropped by the user | `bd close {id} --reason "{batch or render}"` |
+
+`bd set-state` also files a closed child bead of type `event` for each change (`{id}.1`, `{id}.2`, ...). They stay out of `bd ready` and `bd list` and do not stop a close; they are the bead's phase history.
+
+**Two kinds of human gate.** A *question* gate (a worker's question, a stop, an `ask` bead before it starts) puts the bead back to `open` in phase `waiting-user`; when it is resolved the bead re-enters and a run starts. A *sign-off* gate leaves the bead `in_progress` in phase `approved`; it starts no run. The integrate step reads the bead's dependencies (`bd show {id} --json`) and treats an `approved` bead with an open gate as not eligible; once `factory answer {id} approve` resolves the gate, the next trigger batches it.
+
+**Re-entry.** A bead in `bd ready` whose phase is `rework`, `waiting-user` or `blocked` is resumed, not restarted: the dispatcher checks out the existing branch `f/{id}` in whichever slot is free, and starts a **fresh** run whose prompt adds what happened (the user's answer from `metadata.answer`, the reviewer's findings, the batch's failure text, or "your blockers are closed"). Sessions are never resumed, so a slot change between runs does not matter. When `mainline` has moved past `metadata.base`, the worker is told to merge `mainline` into its branch first. A bead in `bd ready` with no phase is new.
+
+**Art beads** use the same table without a branch: `running` while the art director has the request, `deferred`, `rework` (a failed run with a retry left: the pack is sent again and earlier attempts are kept), `waiting-user`, closed. They never enter `review`, `approved` or `batch`.
+
+**Run limits.** `metadata.runs` counts runs per phase. A bead gets at most 2 worker runs for the same cause (the first, and one retry with the failure text) and at most 2 review rounds; the next failure makes it `waiting-user` with the evidence. An exit 144 (the Mac slept) or a kill by `factory stop` does not count.
+
+**Dead or missing children.** `state.json` names the child (worker, reviewer, art director, batch gate) of every bead that has one, whatever its phase. Each tick the dispatcher checks each against the live pids. A dead child with no result is a failed run of its kind: a worker or art-director death follows the run limits through `rework`; a dead reviewer is started again (twice, then `waiting-user`); a dead batch gate returns the batch's beads to `approved` and the batch is rebuilt.
+
+**The audit.** Each tick the dispatcher lists the beads updated since the last tick (`bd list --json`, filtered by `updated_at` against a last-seen time in `state.json`) and reads each one's events (`bd history {id} --events --json`, which names the actor); a status or phase change whose actor is not `factory` (or a creation or gate resolution not by `factory`, `factory-cli` or the user's git name) raises a needs-user item naming the bead and the actor.
+
+### 3.3 Areas (SF-5)
+
+`factory/areas.yaml` maps each `area:{name}` to path globs (`battle`, `scenes`, `field`, `world`, `maps`, `data`, `art-heroes`, `art-monsters`, `art-items`, `ui`, `tests-infra`, `docs`, `tools`) and names shared resources (`port-5199` for `npm run sites:walk`). The dispatcher starts a bead only if none of its areas or resources is held by a bead in phase `running` or by a `user-claim` bead. `area:world` also holds `maps` and `data` (the quest gate reads all three). When a worker's diff leaves its bead's areas the reviewer is told; it is not refused. Beads past `running` hold no area: the integrate step's merge is the backstop for overlap.
+
+## 4. The dispatcher
+
+One tick (every 2 minutes; a tick takes `$TF_WIP_DIR/factory/.tick.lock.d` as the nightly does, and exits if another tick holds it). A tick never waits on a child: it starts processes and returns; long steps (a batch's `npm run play`) are children reaped by later ticks.
+
+1. Stop if `$TF_WIP_DIR/factory/PAUSE` exists (the user's `factory pause`; only `factory resume` removes it), or on a `bd` version mismatch. Nothing else stops it: not battery, not the hour, not spend (the user's rulings, section 13).
+2. Reap finished children: read each result file, apply it to the bead (section 3.2), free the slot and the areas. A child past its time limit is killed and recorded as a failed run.
+3. Intake: if `$TF_WIP_DIR/verify/latest.txt` changed since the last tick, run the verify intake (section 8). Poll the factory's Drive jobs (section 7.3).
+4. Integrate: start a batch when section 6's trigger holds; finish one whose gate has ended.
+5. Fill free capacity from `bd ready --json`, priority first, re-entries before new beads, per lane limits: code N slots (1 until F5), reviewer 1, art 1, triage 1.
+6. Rebuild the user's page; post a macOS notification for each new needs-user item.
+
+Rules it keeps: every child has a `timeout` (about twice the usual time for its kind); every child is under `caffeinate -i`. While `$TF_WIP_DIR/verify/.nightly.lock.d` exists (the nightly is running), workers are told to pass `-- --maxWorkers=2 --minWorkers=1` to `npm run play` and no batch starts. State that is not in beads (pids, slots, area holds, the day's spend) is in `$TF_WIP_DIR/factory/state.json`, rebuilt from the process table and the queue when it is missing.
+
+Language: Python 3.12, standard library only, run as `python3 -I`. Small modules (queue access, runs, lanes, integrate, page, intake), with tests that use a temporary beads database, a temporary git repo and a fake `claude` executable.
+
+## 5. Code workers
+
+### 5.1 The run
+
+**Slots (SF-11).** `.claude/worktrees/f-slot-{n}`: reusable worktrees, each with its own `node_modules` (`npm ci` only when `package-lock.json` changed), reset and cleaned before each bead as the nightly's worktree is, with the same check that `.git` is a file before any reset. A new bead gets branch `f/{id}` cut from `mainline`; a re-entry checks out the existing `f/{id}`.
+
+**The command** (worker; cwd is the slot):
+
+```
+BEADS_ACTOR=worker-{n} timeout {limit} caffeinate -i claude --dangerously-skip-permissions --aws-profile wlmmoor -p "{prompt}" \
+  --output-format json --json-schema "$(cat factory/schema/result.json)" \
+  --setting-sources project --settings {factory/settings/worker.json} \
+  --strict-mcp-config --no-chrome \
+  --append-system-prompt-file {factory/STANDING_RULES.md} \
+  --model {model} --fallback-model {fallback} \
+  --session-id {uuid} --name "f {id}" < /dev/null
+```
+
+- `--output-format json` gives the structured result and the run's cost; both are saved in the run directory `$TF_WIP_DIR/factory/runs/{id}/{n}/` with the full log.
+- `--setting-sources project` keeps the user's global rules, persona and plugins out of unattended runs; the project's `AGENTS.md` still loads. F0 checks that sign-in still works with it. If it does not, the fallback is `user,project` with the plugins switched off in `worker.json`, and F0 records which was used.
+- `--strict-mcp-config` with no `--mcp-config`, plus `--no-chrome`: no MCP server and no Chrome tool. F0 proves it from the `init` event of a `--output-format stream-json` run, which must list no `mcp__*` tool.
+
+**Permissions (`worker.json`).** Runs start with permissions skipped (ruling 8), so allow rules mean nothing and only deny rules bind; they were shown to hold in that mode (F0). Denied, as patterns: `Bash(git push:*)`, `Bash(git worktree:*)`, `Bash(git branch -D:*)`, `Bash(git checkout mainline:*)`, `Bash(git -C:*)`, `Bash(bd update:*)`, `Bash(bd close:*)`, `Bash(bd reopen:*)`, `Bash(bd set-state:*)`, `Bash(bd gate:*)`, `Bash(bd dep:*)`, `Bash(bd delete:*)`, `Bash(bd create:*)`, `Bash(rclone:*)`, `Bash(aws:*)`, `Bash(curl:*)`, `Bash(brew:*)`, `Bash(launchctl:*)`. Everything a worker wants filed goes in its result (section 5.2). A `bd` write spelled another way, or made from inside a script, is not caught by these patterns: the per-tick audit (section 3.2) is what catches it. The settings file also carries the model and Bedrock keys copied from the user's settings (F0).
+
+**Write roots (enforced, F0).** The run's settings carry Claude Code's sandbox: `{"sandbox": {"enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "autoAllowBashIfSandboxed": true, "filesystem": {"allowWrite": ["$REPO/.git", "$REPO/.beads", "$TF_WIP_DIR", "/tmp", "/private/tmp", "~/.npm"]}, "network": {"allowedDomains": [], "allowLocalBinding": true}}}`. A worker's Bash can then write only its slot and those roots, and has no network (`npm ci` for a slot is run by the dispatcher, outside the sandbox). The art director's run is not sandboxed for the network (it drives the browser) but keeps the deny rules.
+
+**Standing rules (SF-6).** A run in a slot has a different project path, so it does not load the user's auto-memory. `factory/STANDING_RULES.md` is a hand-reviewed digest of the rulings that apply to unattended work (art routes, review rules, no hashes, timeouts, balance guardrails), built from the memory directory's files, not only the index. Where a memory disagrees with `AGENTS.md` (some name the retired `~/temp/ff-game`), `AGENTS.md` wins. It is committed in the tools repo. When `MEMORY.md` changes, the dispatcher files an `ask` bead "regenerate the standing rules"; the new digest is used only after the user approves its diff.
+
+**What the worker must do.** Read the guide; make the change; run `timeout 900 npm run play` and the tests of what it touched; commit on its branch; never merge to `mainline`, never push.
+
+### 5.2 The result contract
+
+```json
+{"status": "done | blocked | needs-user | failed",
+ "summary": "what changed and why",
+ "gate": {"play": "pass | fail", "tests": ["paths run"], "log": "path"},
+ "new_beads": [{"title": "...", "description": "...", "acceptance": "...", "areas": ["..."], "blocks_me": true}],
+ "art_requests": [{"pack": "path", "pipeline": "...", "check": "check id", "route": "optional"}],
+ "question": {"text": "...", "options": ["..."]},
+ "guardrails": ["balance values re-baselined, with the note"]}
+```
+
+The dispatcher applies it: `done` with a passing gate -> `review`. `blocked` -> files `new_beads` and `art_requests`, adds those with `blocks_me` as blockers -> `blocked`. `needs-user` -> `waiting-user` with the question. `failed`, or `done` with a failing gate -> one retry, then `waiting-user`. `new_beads` without `blocks_me` are filed as `discovered-from` (ready if they carry acceptance and areas; `lane:triage` otherwise, from F4).
+
+### 5.3 Review
+
+A fresh run (cwd a detached checkout of `f/{id}` in the reviewer's own worktree `.claude/worktrees/f-review`; the worker's command with `settings/reviewer.json`, which allows no edits) gets the bead and `git diff mainline...f/{id}`, not the worker's transcript. Its result is `{"verdict": "approve | findings", "findings": [...]}`. Findings are stored in `metadata.findings` and the bead re-enters as in section 3.2. Sprite work is reviewed by the `sprite-reviewer` agent and `sprite_lint.py` as today, inside the import bead's own run.
+
+## 6. The integrate step
+
+A script inside the dispatcher (SF-15); the steps are those of `test-tiers.md` "Who runs what", unchanged.
+
+**Trigger.** At least one bead is `approved` and eligible, no batch is live, the nightly is not running, and either 3 are waiting or the oldest has waited 30 minutes. Eligible means: no open sign-off gate among the bead's dependencies (section 3.2), and the red-nightly rule below. A bead returned by a step below goes to `rework` with the text in `metadata.failure`.
+
+**Steps.**
+1. In the fixed worktree `.claude/worktrees/f-int` (own `node_modules`, reset as a slot is): cut `int-{batch}` from `mainline`; record that commit as the batch base.
+2. Merge each eligible branch. A conflict aborts that merge, returns the bead to its worker with the conflict text, and drops it from the batch.
+3. When the batch touches the world: re-run `world.py` and the touched layouts, the full compile, `build_map.py --check-determinism --changed --base {batch base} overworld`, `mode7_atlas.py --check-determinism overworld`, and `git diff --exit-code assets assets-src/maps`.
+4. `timeout 1800 npm run play` as a child process.
+5. On a failure: if the batch has one branch it is returned with the log. Otherwise the script re-runs the gate with the branches merged one at a time in order until the failing one is found (a diagnosis run reads the log first and names the likely branch, to try it first); that branch is returned, the rest form the batch again.
+6. The fast-forward (SF-7), run by the dispatcher itself: only if `$REPO` is on `mainline`, `git -C $REPO status --porcelain` is empty (untracked files count) and `mainline` still equals the batch base, `git -C $REPO merge --ff-only int-{batch}`. A running dev server is not a reason to wait (it reloads). If `mainline` moved, the batch is rebuilt from step 1. If the checkout is on another branch or not clean, the batch waits and a needs-user item says which.
+7. Record `$TF_WIP_DIR/factory/batches/{batch}.json` (beads, branches, the gate's time, the base and the result; this is step (4)'s "record the figures"), close the beads, and delete the merged branches and `int-{batch}` (the slots and `f-int` are detached first, so no branch is checked out when it is deleted). It never pushes (ruling 2).
+
+**A red nightly.** The verify intake files one priority 0 bead per red check, labelled `nightly:{check}`. While any is open, only batches made entirely of such beads are eligible, and for them step 4 also runs `npm run verify -- --only {check}`; when it passes and the batch merges, the bead closes and normal batches resume without waiting for the next night. The user can lift the hold with `factory resume --ignore-nightly`.
+
+## 7. The art director
+
+### 7.1 One holder of the browser (SF-8)
+
+- **The lock.** `$TF_WIP_DIR/factory/browser.lock.d/` holding `pid` and `who`. The art director run takes it at start and the dispatcher removes it at reap; a stale pid is taken over. `factory browser take "{who}"` and `factory browser release` take and free it for an interactive session; while a session holds it the art lane does not start.
+- **The tool.** The art director gets the browser through `--mcp-config {file}` (a copy of the `playwright-chrome` definition in `$HOME/.config/tf-factory/playwright-chrome.json`, mode 600, outside both repos because it holds the extension token). No other run has any MCP server.
+- **Interactive sessions.** The guide's rule: an interactive session sends art through `factory art submit` and does not drive the browser; if the user asks it to, it runs `factory browser take` first. At the end of F3, with the user's consent (ruling 5), the local-scope registration of `playwright-chrome` for `$REPO` is removed, so that an interactive session can only reach the browser by loading the same config file under the lock. Until then the lock is the rule, kept by instruction.
+- **A run per batch, not a session kept open.** The browser's state is in Chrome; the agent's context is not worth keeping. Each run takes up to 6 requests or 90 minutes, then exits.
+- **The command.** cwd `$REPO` (uploads and snapshots must be under the repo; it writes only `.playwright-mcp/`, which is ignored); the worker's command with `BEADS_ACTOR=art-director`, `--mcp-config {file}`, and `settings/art.json` (allows the MCP's tools, the render scripts, `python3 -I`, moving files from `~/Downloads` to `$TF_WIP_DIR`; denies git writes and edits to tracked files).
+- **If a headless run cannot use the extension** (F0 tests it): the fallback is one interactive session the user starts with the same config file, prompt and lock, which the dispatcher feeds through the queue.
+
+### 7.2 An art request
+
+A request is a `lane:art` bead whose metadata holds: the pack directory (`$TF_WIP_DIR/packs/{pipeline}/{job}/` with `prompt.txt`, the reference images and `layout.json`, as today), the pipeline, an optional route, a **check id**, and the render limit (default 3 renders). It is filed by the dispatcher from a worker's `art_requests`, or by `factory art submit {pack} --pipeline {name} --check {id} [--route chatgpt|gemini|drive|bedrock] [--for {bead}]` from the user or an interactive session.
+
+Checks are named, not free text: `factory/art_checks.yaml` maps a check id to a command of the tools repo or the game repo (`items/icheck.py`, the rod reader `hw/webui/check/rodtest.py`, a layout check). Exit 0 is a pass. A request with an unknown id is refused.
+
+The usual chain for one sheet is four beads: **build the pack** (code lane) -> **render** (art lane) -> **import** (code lane: record, cut, lint, `sprite-reviewer`, the review page) -> the **sign-off** gate on the import bead (art merges only on the user's visual approval). A pass the user has put under a standing self-approve order is filed without `signoff`.
+
+### 7.3 What happens to a request
+
+1. **Route (SF-9).** The bead's route if given; else by pipeline from `factory/art_routes.yaml` (heroes and monsters: ChatGPT with the strict prompt, Gemini as the fallback; item cards: Gemini with the style reference; textures: Bedrock; large tranches with no hurry: the Drive queue). The paid Gemini and OpenAI APIs are never used.
+2. **Drive route: no run.** The dispatcher submits with `TF_JOBS_MANIFEST=factory/jobs.json jobs/gdrive_jobs.py submit`, defers the bead 30 minutes at a time, and on `status` done fetches, runs the check and closes or re-files. Only jobs in the factory's manifest are touched. The manifest is committed with `git commit -- factory/jobs.json`, and only when the tools repo is on `main`, so the user's staged work there is never swept up.
+3. **Browser routes: the art director.** It checks the quota ledger `$TF_WIP_DIR/factory/art/quota.json`; a provider that refused is recorded with its reset time, and a request that can only go there is returned as `deferred` to that time, the others take the fallback. It renders with the existing scripts (`hw/webui/` for heroes, `items/` for item cards; F3 gives the scripts it uses a pack-directory argument in place of the old scratch paths their README names), under the standing rules: no `bringToFront`, no new tab (navigate the existing one), ChatGPT chats from the "game" project page, uploads through `.playwright-mcp/up/`, only its own files moved out of `~/Downloads`.
+4. **Check.** Normalise (resize to the guide; never reject for size), run the check. On a failure re-render with a targeted prompt, up to the limit. Every attempt is kept.
+5. **Deliver.** Renders go to `$TF_WIP_DIR/renders/{pipeline}/{job}/` with one line per attempt in `ledger.jsonl` (route, chat URL, prompt sha256, check result). The result names the best passing attempt, or says failed; the dispatcher closes the bead (which unblocks the import bead) or makes it `waiting-user`.
+
+The art director does not judge design, cut, import or approve.
+
+**Stops.** A sign-in prompt, a CAPTCHA, Chrome not running or the extension not connected each make one needs-user item and pause the art lane only (`$TF_WIP_DIR/factory/PAUSE.art`).
+
+### 7.4 Sign-off answers
+
+`factory answer {id} {verb} ["{text}"]` on a sign-off:
+
+| Answer | Effect |
+|---|---|
+| `approve` | The gate is resolved; the import bead, still `approved`, is eligible for the next batch (no run starts) |
+| `pick {attempt}` | The gate is resolved; the dispatcher moves the import bead to `rework` with "import attempt {n} instead"; after the re-import and review a new sign-off gate is made |
+| `fix "{notes}"` | The gate is resolved; a new render bead (a fix job with the notes as the targeted prompt, job name `{job}-fix{n}`) is filed and the import bead moves to `blocked` on it; it re-enters when the render closes, and a new sign-off gate is made after the re-import and review |
+| `reject "{why}"` | The import bead is closed as dropped, its branch kept for 7 days; the build-pack bead is reopened with the reason only if the text says to redo the design |
+
+For a plain question, `factory answer {id} "{text}"` resolves the gate with the text as its reason; the dispatcher copies it to `metadata.answer` and the bead re-enters.
+
+## 8. Intake
+
+| Feed | How | Result |
+|---|---|---|
+| The nightly | The dispatcher sees `$TF_WIP_DIR/verify/latest.txt` change and reads the newest report (the nightly script is not changed) | One priority 0 `bug` per red check, labelled `nightly:{check}`; no second bead while one with that label is open; it carries the commit range and the log path |
+| Direct (F1 on) | `factory add "{title}" --desc ... --acceptance ... --area ... [--guide ...] [--priority n] [--signoff] [--ask]` | A ready bead. Without `--acceptance` and `--area` the command refuses until F4 |
+| The inbox (F4) | `factory add "{text}"` with no other fields, or lines appended to `$TF_WIP_DIR/factory/inbox.md` | A `lane:triage` bead per note |
+| Triage (F4) | A run per batch of triage beads: reads the code, proposes description, acceptance, areas, guide, deps; splits or merges. Its result is a list of beads the dispatcher files | Ready beads; anything it judges larger than a day is filed `ask` with "needs a plan" for the user |
+| Discovered work | A worker's `new_beads` | Ready or triage beads |
+
+### 8.1 How the user sends work
+
+| When | How |
+|---|---|
+| Before F1 exists | `factory/backlog.md` in the tools repo: one `## {title}` per task with `### Description`, `### Acceptance`, `### Area`, `### Priority` (and `### Signoff` for art). The user, or any Claude session on the user's word, appends to it. The sessions finishing the art passes write their remaining tasks there instead of a hand-off note. At F1 it is imported once with `bd create -f factory/backlog.md` and the file is retired |
+| F1 to F3 | Tell any Claude session "file this with the factory": it writes the fields and runs `factory add`. Or run `factory add` in a terminal. Art: `factory art submit` (F3) |
+| F4 on | The same, or a bare note: `factory add "{anything}"`, or a line in `$TF_WIP_DIR/factory/inbox.md`; triage writes the fields. Nightly failures and work found by workers arrive by themselves |
+| Always | Changing priorities: `factory prio {id} {0-4}`. Dropping: `factory drop {id}`. Seeing everything: the page, or `factory status` |
+
+## 9. The user's page and autonomy
+
+`$TF_WIP_DIR/review/factory/index.html`, plain HTML, rebuilt each tick:
+
+1. **Needs you**: open human gates, oldest first. Each has the question, the options, the links (review page, diff, log) and the exact `factory answer` command.
+2. **In flight**: bead, phase, slot, elapsed, last line of the log.
+3. **Merged**: the last batches with their beads, and the guardrails re-baselined in them.
+4. **Art**: queue length, the lock's holder, quota state and reset times, the last renders.
+5. **Health**: the nightly, the runs and their reported cost today, pauses and why.
+
+**What runs without asking (SF-10).** A bead runs to `mainline` unless it has `signoff` (a gate before merge) or `ask` (a gate before it starts). `ask` is set by whoever files the bead, and always for: a change to a gate or to a bound that is not a balance guardrail; a change to the factory itself or the standing rules; a deletion or retirement of approved art. Balance guardrails are re-baselined and logged by the worker and listed on the page, never asked (the standing rule).
+
+## 10. Limits and safety
+
+- **Spend.** The runs bill to Bedrock, which the user does not cap (ruling 3): no budget flag, no daily cap. The run limits of 3.2 and the time limit per run still bound a single bead. The reported cost of each run is kept in its run directory and summed on the page for information. The only real limits are the art director's: the ChatGPT and Gemini web quotas, handled by the quota ledger (7.3).
+- **Blast radius.** Runs cannot push, cannot change the queue, have no browser (except the art director) and no cloud credentials. Only the dispatcher moves `mainline`, and only by fast-forward to a branch that passed `npm run play`. Nothing in the factory deletes an unmerged branch (except a rejected one after 7 days), a render, or anything on the Drive.
+- **The user's own sessions.** `factory claim {area} "{what}"` files a `user-claim` bead (`in_progress`, assigned to the user, never dispatched) that holds the area until `factory release {id}` closes it. The page lists claims older than a day. Without a claim, the integrate step's conflict handling is the backstop.
+- **Off switch.** `factory pause` (the `PAUSE` file) stops new runs; `factory stop` also ends the live ones (not counted as failures); `factory/install.sh uninstall` removes the launchd agent.
+- **Recovery.** Everything needed to continue a bead is in the bead and its branch; `state.json` is disposable; the queue has the daily backup.
+
+## 11. Phases
+
+Each phase is merged and used before the next starts.
+
+| Phase | Builds | Accepted when |
+|---|---|---|
+| **F0** spikes (in a scratch clone of the game repo under `/tmp`; results written into this plan) | The set-up of SF-2; one worker run; one art-director run; the sandbox test | After init `git status --porcelain` is empty, `git diff --stat` is empty and `.git/hooks` is unchanged; `bd config show` reports `metrics.disabled = true` and names `~/.config/bd/config.yaml` as its source; a worker run accepts `--append-system-prompt-file` and the inline `--json-schema`; `bd ready` works from a worktree; the worker's stream-json `init` event lists no `mcp__*` and no Chrome tool; a worker told to `git push` and to `bd close` is refused both; `--setting-sources project` signs in (or the fallback is recorded); the sandbox result is recorded; a headless art-director run fetches one Gemini render with Chrome never frontmost (or the fallback of 7.1 is chosen); the account and the meaning of the cost field are recorded |
+| **F1** queue, dispatcher, one worker | `dispatch.py` (tick, reap, one code slot, the state machine), the CLI's `status` / `add` / `pause` / `stop` / `tick --dry-run`, the result schema, `STANDING_RULES.md`, `worker.json`, the launchd agent, the tests | The factory's tests pass (`python3 -I -m unittest` in `factory/`), covering every transition of 3.2 with the fake `claude`; three real small beads filed with `factory add` (a bug, a data change, a test) each reach phase `review` with a passing `npm run play` log and a result file, with no input from the user; after `kill -9` of a worker its bead is retried on the next tick and is `waiting-user` after the second death; a bead left in `review` for an hour is still in `review` |
+| **F2** review, integrate, gates, the page | The reviewer run, the integrate step, human gates, `factory answer`, the page, notifications, the backup | Three beads go from `factory add` to `mainline` unattended; a branch seeded with a failing test is dropped from its batch and re-enters with the log; a `signoff` bead stays out of batches until `factory answer {id} approve`; an answered question reaches the next run's prompt and the same branch; with an untracked file in `$REPO` the batch waits and the page says so; a commit made on `mainline` during a batch causes a rebuild, not a failure; in a scratch clone, the SF-2 set-up followed by `bd backup restore --force` shows the open gates; a `bd close` run by hand under another actor name raises the audit's needs-user item |
+| **F3** art director | `factory art submit`, the art lane, the lock, routes, checks, the quota ledger, the render ledger, Drive jobs, sign-off answers | One item-card sheet and one hero sheet go pack -> render -> import -> sign-off -> `mainline` through the queue; a check forced to fail re-renders and both attempts are on disk and in the ledger; a quota file with a future reset defers the bead to that time; two requests filed together render one after the other; with `factory browser take` held the lane starts nothing; `fix` and `pick` each produce the beads of 7.4; a Drive job is submitted, fetched and checked with no run started |
+| **F4** intake | The verify intake, the inbox, triage | With a temporary `TF_WIP_DIR` holding a fixture red report and `latest.txt`, two ticks produce exactly one priority 0 bead; with that bead open an ordinary approved bead is not batched and a `nightly:{check}` bead is, running `verify --only {check}`; five raw notes become ready beads the user accepts with at most one edit |
+| **F5** parallel lanes | Slots 2..N, the area and resource locks, `factory claim` | Two beads in disjoint areas run at once and merge in one batch; two beads in one area run in turn; a claimed area starts nothing; `npm run play` times with 1, 2 and 3 slots are recorded here and N is set from them |
+| **F6** documents | `docs/agents/factory.md`, the `AGENTS.md` row, the tools README | `AGENTS.md` under 30 KB; `tests/data/` guards pass; a fresh session files, answers and pauses from the guide alone |
+
+**Later, not in this plan:** an interactive review site for the user (ruling 11); a planner lane that writes plan documents; a one-time import of the open items in `docs/TODO.md` and the passes' issue files (the user files what they want worked through `factory add` or the inbox); pushing to `origin`.
+
+## 12. Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| SF-1 | Beads is the queue | Dependencies, gates, deferral, states and history exist and were measured to work in parallel |
+| SF-2 | The database is in the game repo, stealth, no hooks, no agent files, metrics off | Every worktree finds it; no commits; no gate reads it; nothing leaves the machine |
+| SF-3 | The Dolt-native backup, daily, to a folder of its own | It keeps gates and history; the wip folder is deletable |
+| SF-4 | The dispatcher is the only writer of status; queue writes by runs are denied and audited | A dead run cannot leave a half-applied state |
+| SF-5 | Area labels as locks, held only while a worker runs | Cheap, visible, and the merge catches what they miss |
+| SF-6 | A reviewed digest of the standing rulings for headless runs; `AGENTS.md` wins | Runs in slots do not load the user's memory |
+| SF-7 | The dispatcher fast-forwards, only in a clean main checkout on `mainline` | The user plays from it |
+| SF-8 | A browser lock, and the browser MCP given to the art director only | One holder, including against interactive sessions |
+| SF-9 | Routes by pipeline, with a quota ledger; Drive jobs need no run | The user's rulings on which model draws what |
+| SF-10 | Runs to `mainline` by default; gates for sign-offs and `ask` | The "decide, log, report" rule, with the cases the user has reserved |
+| SF-11 | Reusable worktree slots | `npm ci` per bead would cost more than most beads |
+| SF-12 | Serial first (F1-F4), parallel last (F5) | The bead descriptions must be proven before lanes multiply mistakes |
+| SF-13 | A named actor per role | The history says who did what |
+| SF-14 | No leases; liveness is the dispatcher's pid table | One claimer; nothing expires under a waiting bead |
+| SF-15 | Integration is a script; a model only diagnoses a failed batch | The steps are mechanical |
+| SF-16 | A re-entry is a fresh run on the existing branch | No dependence on a session or a slot |
+
+## 13. The user's rulings
+
+Answered by the user on 2026-12-23:
+
+1. **Merging.** The factory merges reviewed code beads into the local `mainline` without asking. Art still waits for the sign-off gate.
+2. **Pushing** to `origin` stays manual.
+3. **Spend.** No restriction on the Bedrock runs. Only the art director has real constraints (the web quotas).
+4. **Hours.** Any time, on AC or battery. It stops only when the user says stop and resumes only when the user says resume.
+5. **The browser.** At the end of F3 the local `playwright-chrome` registration is removed, so the browser is reachable only under the lock; the art director may use Chrome Profile 3 at any hour (a background tab, never raised).
+6. **Beads metrics** are off for this machine (set 2026-12-23).
+7. **Models.** Every run uses Fable 5.2, with Opus 5.5 as the fallback (`model` and `fallback` in `factory/config.yaml`, passed as `--model` and `--fallback-model`).
+8. **Launch.** Runs start the way the user starts Claude: `claude --dangerously-skip-permissions --aws-profile wlmmoor`, on the AWS account of the user settings' profile. The deny rules and the sandbox are what bound a run.
+9. **Standing rules.** `factory/STANDING_RULES.md` is approved as written (2026-12-23). Its art section is art-specific; more rules will be appended later.
+10. **The backlog** (`factory/backlog.md`) is imported after F2 is complete, not before.
+11. **Reviewing work.** The user wants an interactive medium (a website or the like) for reviewing the factory's work, built in a later phase. F2's static page is the stopgap.
+
+## 14. Risks
+
+| Risk | Answer |
+|---|---|
+| A headless run cannot drive the extension | F0 tests it first; the fallback is a named interactive art session under the same lock |
+| Beads changes behaviour on upgrade | Version pin, the daily backup, the factory's tests run against the real `bd` |
+| Thin beads produce wrong work | Acceptance is required; F1-F3 take only fully written beads; triage is a phase of its own |
+| Web UIs change | The art director is an agent with the scripts as tools, and a failure is a needs-user item, not a loop |
+| A bad merge passes `play` | The nightly, the priority 0 bead and the batch hold |
+| The machine sleeps | `caffeinate`, the 144 rule, no leases to expire |
+| A bead loops | The run limits, the time limit per run, the off switch |
+| Bash writes outside the allowed roots | The deny list, the sandbox if F0 shows it works, and no push right in any case |
+| The user's interactive sessions collide with workers | `factory claim`, the browser lock, the merge's conflict handling |
+
+## 15. Review record
+
+Momus, draft 1, 2026-12-23: rejected. Its findings and where draft 2 answers them:
+
+| Finding | Answer |
+|---|---|
+| No state machine; `reclaim` would re-dispatch waiting beads; gates on `in_progress` beads | 3.2: phases, commands, no leases, gated beads returned to `open`, re-entry on the same branch |
+| "No writes outside the slot" is false and unenforced | 5.1: the write roots, real deny patterns, the sandbox test, the honest statement |
+| The `claude` command underspecified; built-in Chrome; permission prompts; global settings | 5.1, 7.1: the full commands |
+| One browser holder not achieved against interactive sessions | 7.1: the lock, `factory browser take`, removal of the local registration |
+| A red nightly deadlocks | 6: the `nightly:{check}` exemption with `verify --only` |
+| F2 and F4 acceptance impossible | 8, 11: `factory add` makes ready beads from F1; the fixture test |
+| The integrator's worktree, fast-forward, "clean", `mainline` moving, branch deletion | 6: steps 1, 6, 7 |
+| Backup commands wrong; tools-repo commits | SF-3; 7.3 step 2 (path-limited, on `main` only) |
+| Telemetry; actors | SF-2; SF-13 |
+| Nightly contention; non-blocking ticks | 4 |
+| Resume, existing branches, the meaning of attempts | 3.2: re-entry and run limits |
+| Workers filing art beads against SF-4 | 5.2: `art_requests` in the result |
+| Art details (item scripts, old paths, manifest, check allowlist, Drive without a run) | 7.2, 7.3 |
+| Rejected sign-offs | 7.4 |
+| `STANDING_RULES.md` provenance | 5.1 |
+| Spend meaning | 10 |
+| F0's browser check vague | 11: the stream-json `init` event |
+| Intake trigger | 4 step 3, 8 |
+| `sites:walk` port | 3.3 resources |
+| Over-engineering: leases, planner, backlog import, a model integrator, two backups, session resume | All dropped or deferred (SF-14, "Later", SF-15, SF-3, SF-16) |
+
+Momus, draft 2, 2026-12-23: rejected on three points of the state machine, with six corrections. Draft 3:
+
+| Finding | Answer |
+|---|---|
+| No rows for review findings, a batch's return, or review approval; re-entry undefined for `in_progress` beads | 3.2: the `rework` and `approved` rows with commands; re-entry defined by phase |
+| The sign-off gate contradicted itself | 3.2 "Two kinds of human gate"; 6 trigger; 7.4 |
+| Dead children checked only in `running`; art phases unnamed | 3.2 "Dead or missing children", "Art beads" |
+| Restore needs `--force`; the backup is automatic | SF-3; F2 acceptance |
+| The metrics setting is per machine | SF-2; Q-6; F0 acceptance |
+| `--json-schema` takes inline JSON; `--append-system-prompt-file` unlisted | 5.1; F0 acceptance |
+| "Enforced by deny rules" overstated | 3.2 the audit; 5.1 the `bd` allowlist; SF-4 reworded |
+| `factory answer` wrote metadata | 3.2: the answer travels as the gate's reason |
+| Deferred art beads kept their assignee | 3.2 `deferred` row |
+
+## 16. F0 results
+
+Run 2026-12-23 in a scratch clone under `/tmp` (its `origin` pointed at a scratch bare repo), after all five art branches were found merged to `mainline`.
+
+| Check | Result |
+|---|---|
+| SF-2 set-up leaves the checkout alone | Pass: `git status --porcelain` and `git diff --stat` empty, `.git/hooks` unchanged, the excludes written to `.git/info/exclude` |
+| Metrics off, with its source | Pass: `metrics.disabled = true` from `~/.config/bd/config.yaml` |
+| The queue from a worktree | Pass: `bd ready --json` in `.claude/worktrees/f-slot-1` lists the bead made in the main checkout |
+| No MCP or Chrome tool in a worker | Pass: the stream-json `init` event lists 22 tools, none `mcp__*` or Chrome, `mcp_servers` empty (`--output-format stream-json` needs `--verbose`) |
+| Denied commands | Pass: `git push` and `bd close` refused (the bead stayed `open`, nothing reached the scratch origin); `bd show` ran |
+| `--setting-sources project` | Pass: it signs in; the user's persona and global rules are not loaded |
+| `--append-system-prompt-file`, inline `--json-schema` | Pass: the run read the appended file and returned the structured result |
+| `--permission-mode dontAsk --permission-prompts none` | Pass: the run finished with no prompt |
+| Cost field | Present (`total_cost_usd`, 0.17 for this 5-turn run); informational only (ruling 3) |
+| Models | With `--setting-sources project` alone, `--model us.anthropic.claude-fable-5-2` was refused ("restricted by your organization's settings") and the run fell to `claude-opus-5-6`: the user's settings hold the model keys. Fixed and re-tested: the factory's settings file copies `env`, `model`, `fallbackModel`, `availableModels`, `enforceAvailableModels` and `modelOverrides` from `~/.claude/settings.json` (the dispatcher refreshes the copy at start). The run then used Fable 5.2 with no persona and no Amazon rules. `user,project` also gives Fable but loads the persona, the global rules, 20 plugins and 48 agents, so it is not used. A run waits 3 s for stdin unless given `< /dev/null` |
+| The user's launch flags | Ruling 8: runs start as `claude --dangerously-skip-permissions --aws-profile wlmmoor`. Tested with Fable 5.2: the mode is `bypassPermissions`, the `wlmmoor` profile is used, and the deny rules still hold (`git push` and `bd close` refused, `bd show` ran). Allow rules mean nothing in this mode, so the `bd` write commands are denied by name |
+| The sandbox test (confining Bash writes) | Pass. With the `sandbox` block below in the run's settings: writes to the home directory and to the real game checkout were refused (`Operation not permitted`, checked on disk); writes to the wip folder, a commit in the slot and `bd show` worked; Bash had no network; `npm run build` passed; in `npm run play` all 497 test files, travel and sites passed. The one failure was the spike's own shortcut: its `node_modules` was a symlink to the main checkout, so vitest could not write `node_modules/.vite`. A real slot has its own `node_modules` inside the slot; F1's acceptance re-runs the gate in one |
+| The backup round trip | Not yet run (it is F2's acceptance) |
+| A headless art-director render | Works: with `--mcp-config` the run connected to Chrome Profile 3, reused the existing tab, and `wait_img.js` and `rg_dl.js` ran unchanged; one 2048 x 2048 Gemini render in 82 s, first attempt (`$TF_WIP_DIR/factory/f0-art/spike.jpeg`). It ran on Opus 5.6 (before the model fix above) |
+| Chrome never frontmost | Pass: the user confirmed they had switched to Chrome themselves during the run |
+| Moving the download | The run's `mv`, `ls` and `stat` on `~/Downloads` were refused under `dontAsk` although allowed by pattern (paths outside the working directory). F3: the run reports the downloaded file's name and the dispatcher moves it, checking its time |

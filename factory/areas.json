@@ -1,0 +1,18 @@
+{
+ "areas": {
+  "battle": {"globs": ["src/battle/**", "src/scenes/battle/**", "tests/battle/**", "tests/scenes/battle/**"]},
+  "scenes": {"globs": ["src/scenes/**", "tests/scenes/**"]},
+  "field": {"globs": ["src/systems/**", "src/scenes/exploration/**", "src/entities/**"]},
+  "world": {"globs": ["assets-src/tools/layouts/world*.py", "assets/data/world-anchors.yaml", "assets/data/quest.yaml", "src/progression/**"], "holds": ["maps", "data"]},
+  "maps": {"globs": ["assets-src/maps/**", "assets/maps/**", "assets-src/tools/layouts/**"]},
+  "data": {"globs": ["assets/data/**"]},
+  "art-heroes": {"globs": ["assets-src/gen/hero*", "assets-src/gen/user_art/**", "assets/sprites/heroes/**"]},
+  "art-monsters": {"globs": ["assets-src/gen/monster*", "assets/sprites/monsters/**"]},
+  "art-items": {"globs": ["assets-src/gen/weapon*", "assets-src/gen/item*", "assets/sprites/items/**"]},
+  "ui": {"globs": ["src/ui/**", "tests/ui/**"]},
+  "tests-infra": {"globs": ["tests/helpers/**", "tests/tiers.ts", "vitest.workspace.ts", "scripts/**"]},
+  "docs": {"globs": ["docs/**", "AGENTS.md", "README.md"]},
+  "tools": {"globs": ["~/personal/terminal-fantasy-tools/**"]}
+ },
+ "resources": {"port-5199": "npm run sites:walk"}
+}

@@ -1,0 +1,50 @@
+{
+ "type": "object",
+ "properties": {
+  "status": {"type": "string", "enum": ["done", "blocked", "needs-user", "failed"]},
+  "summary": {"type": "string"},
+  "gate": {
+   "type": "object",
+   "properties": {
+    "play": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+    "tests": {"type": "array", "items": {"type": "string"}},
+    "log": {"type": "string"}
+   },
+   "required": ["play"]
+  },
+  "new_beads": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "title": {"type": "string"},
+     "description": {"type": "string"},
+     "acceptance": {"type": "string"},
+     "areas": {"type": "array", "items": {"type": "string"}},
+     "blocks_me": {"type": "boolean"}
+    },
+    "required": ["title", "description"]
+   }
+  },
+  "art_requests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "pack": {"type": "string"},
+     "pipeline": {"type": "string"},
+     "check": {"type": "string"},
+     "route": {"type": "string"}
+    },
+    "required": ["pack", "pipeline", "check"]
+   }
+  },
+  "question": {
+   "type": "object",
+   "properties": {"text": {"type": "string"}, "options": {"type": "array", "items": {"type": "string"}}},
+   "required": ["text"]
+  },
+  "guardrails": {"type": "array", "items": {"type": "string"}}
+ },
+ "required": ["status", "summary", "gate"]
+}

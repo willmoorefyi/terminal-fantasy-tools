@@ -1,0 +1,147 @@
+#!/usr/bin/env -S python3 -I
+"""The factory's command line (PLAN.md 2, 8.1).
+
+    factory status
+    factory add "TITLE" --desc TEXT --acceptance TEXT --area a[,b] [--guide docs/agents/x.md] [--priority 0-4]
+                        [--signoff] [--ask] [--type task|bug]
+    factory answer ID "TEXT"          resolve the bead's open gate with the answer
+    factory prio ID N | factory drop ID "WHY"
+    factory pause ["WHY"] | resume | stop
+    factory tick [--dry-run]
+"""
+import argparse
+import os
+import signal
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+import dispatch    # noqa: E402
+import fconfig     # noqa: E402
+import fqueue      # noqa: E402
+import fstate      # noqa: E402
+
+
+def cmd_status(cfg, q, _):
+    state = fstate.load(cfg)
+    print("factory:", "PAUSED" if fstate.paused(cfg) else "running", "| bd", q.version())
+    rows = q.listing("--status", "open") + q.listing("--status", "in_progress")
+    ready = {b["id"] for b in q.ready()}
+    groups = {}
+    for b in rows:
+        if b.get("issue_type") in ("gate", "event"):
+            continue
+        ph = fqueue.phase(b) or ("ready" if b["id"] in ready else "not ready")
+        groups.setdefault(ph, []).append(b)
+    order = ["running", "review", "approved", "batch", "waiting-user", "rework", "blocked", "deferred", "ready", "not ready"]
+    for ph in sorted(groups, key=lambda p: order.index(p) if p in order else 99):
+        print(f"\n{ph} ({len(groups[ph])})")
+        for b in sorted(groups[ph], key=lambda b: (b.get("priority", 2), b["id"])):
+            child = state["children"].get(b["id"])
+            extra = f"  slot {child['slot']}, {int((time.time() - child['started']) / 60)} min" if child else ""
+            if ph == "waiting-user":
+                gates = fqueue.gates(q.show(b["id"]), "open")
+                ask = (gates[-1].get("description") or "").split("Reason:", 1)[-1].strip() if gates else ""
+                extra = f"\n      asks: {ask[:300]}\n      answer: factory answer {b['id']} \"...\""
+            print(f"  P{b.get('priority', 2)} {b['id']}  {b['title'][:80]}{extra}")
+
+
+def cmd_add(cfg, q, a):
+    if not (a.desc and a.acceptance and a.area):
+        sys.exit("factory add needs --desc, --acceptance and --area (until triage exists, F4)")
+    known = fconfig.areas()["areas"]
+    areas = [x.strip() for x in a.area.split(",") if x.strip()]
+    bad = [x for x in areas if x not in known]
+    if bad:
+        sys.exit(f"unknown area {bad}; known: {', '.join(known)}")
+    labs = ["lane:code"] + [f"area:{x}" for x in areas] + (["signoff"] if a.signoff else []) + (["ask"] if a.ask else [])
+    bid = q.create(a.title, a.desc, a.acceptance, labs, a.priority, kind=a.type,
+                   metadata={"guide": a.guide} if a.guide else None)
+    if a.ask:
+        q.gate(bid, "May this bead start? (filed with --ask)")
+        q.set_phase(bid, "waiting-user", "ask")
+    print(bid)
+
+
+def cmd_answer(cfg, q, a):
+    gates = fqueue.gates(q.show(a.id), "open")
+    if not gates:
+        sys.exit(f"{a.id} has no open gate")
+    q.resolve_gate(gates[-1]["id"], a.text)
+    print(f"{a.id}: gate {gates[-1]['id']} resolved")
+
+
+def cmd_prio(cfg, q, a):
+    q.bd("update", a.id, "-p", str(a.n))
+
+
+def cmd_drop(cfg, q, a):
+    q.close(a.id, "dropped by the user: " + a.why)
+
+
+def cmd_pause(cfg, q, a):
+    fstate.set_paused(cfg, True, a.why)
+    print("paused: no new runs start; live runs finish (factory stop ends them)")
+
+
+def cmd_resume(cfg, q, _):
+    fstate.set_paused(cfg, False)
+    print("resumed")
+
+
+def cmd_stop(cfg, q, _):
+    fstate.set_paused(cfg, True, "factory stop")
+    state = fstate.load(cfg)
+    for bid, child in state["children"].items():
+        child["stopped"] = True
+        try:
+            os.killpg(child["pid"], signal.SIGTERM)
+            print(f"stopped the run of {bid}")
+        except ProcessLookupError:
+            pass
+    fstate.save(cfg, state)
+    print("paused; stopped runs return to the queue uncounted at the next tick")
+
+
+def cmd_tick(cfg, q, a):
+    print(dispatch.tick(cfg, dry=a.dry_run))
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="factory")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    p = sub.add_parser("add")
+    p.add_argument("title")
+    p.add_argument("--desc")
+    p.add_argument("--acceptance")
+    p.add_argument("--area")
+    p.add_argument("--guide")
+    p.add_argument("--priority", type=int, default=2)
+    p.add_argument("--type", default="task", choices=["task", "bug"])
+    p.add_argument("--signoff", action="store_true")
+    p.add_argument("--ask", action="store_true")
+    p = sub.add_parser("answer")
+    p.add_argument("id")
+    p.add_argument("text")
+    p = sub.add_parser("prio")
+    p.add_argument("id")
+    p.add_argument("n", type=int)
+    p = sub.add_parser("drop")
+    p.add_argument("id")
+    p.add_argument("why")
+    p = sub.add_parser("pause")
+    p.add_argument("why", nargs="?", default="the user's pause")
+    sub.add_parser("resume")
+    sub.add_parser("stop")
+    p = sub.add_parser("tick")
+    p.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    cfg = fconfig.load()
+    q = fqueue.Queue(cfg["repo"], actor="factory" if a.cmd == "tick" else "factory-cli")
+    globals()["cmd_" + a.cmd](cfg, q, a)
+
+
+if __name__ == "__main__":
+    main()
