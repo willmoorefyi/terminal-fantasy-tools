@@ -4,7 +4,7 @@
   python3 -I build_monster_jobs.py build <out_dir> sprite ...  # <out_dir>/msr-<sprite>/{prompt.txt, 1_*.png, 2_*.png}
   python3 -I build_monster_jobs.py build <out_dir> --all
 
-Reads the game repo at $FF_REPO, else $TF_GAME_REPO (tfconfig.py). Writes nothing into the repo.
+Reads the game repo at $TF_GAME_REPO (tfconfig.py). Writes nothing into the repo.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the tools repo root: python3 -I leaves it off sys.path
 import tfconfig  # noqa: E402  (TF_GAME_REPO, TF_WIP_DIR)
 
-REPO = tfconfig.game_repo()   # $FF_REPO, else $TF_GAME_REPO
+REPO = tfconfig.game_repo()   # $TF_GAME_REPO
 GEN = REPO / "assets-src/gen"
 APP = GEN / "approved"
 MAG = (255, 0, 255)

@@ -2,7 +2,7 @@
 import itertools, pathlib, subprocess, sys, yaml
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # the tools repo root: python3 -I leaves it off sys.path
 import tfconfig  # noqa: E402  (TF_GAME_REPO, TF_WIP_DIR)
-REPO = tfconfig.game_repo("MSR_REPO")   # $MSR_REPO, $FF_REPO, else $TF_GAME_REPO
+REPO = tfconfig.game_repo("MSR_REPO")   # $MSR_REPO, else $TF_GAME_REPO
 G = REPO/"assets-src/gen"
 TRIES = [{}] + [{"u": list(u)} for u in [(0.3, 0.3), (0.25, 0.35), (0.35, 0.25), (0.25, 0.25), (0.2, 0.3), (0.3, 0.2), (0.2, 0.2), (0.15, 0.25), (0.15, 0.15)]] \
     + [{"u": list(u), "width": False} for u in [(0.35, 0.35), (0.25, 0.25)]] + [{"u": list(u), "shear": False} for u in [(0.35, 0.35), (0.25, 0.25)]] \
