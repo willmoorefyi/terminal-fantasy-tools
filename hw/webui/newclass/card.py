@@ -176,6 +176,16 @@ def check(base: str, strict: bool = False) -> int:
             gc = m.get("guide_cells")
             if gc is not None and (not isinstance(gc, list) or len(gc) != len(paras) or any(x not in (1, 2, 3) for x in gc)):
                 me(f"guide_cells {gc}: one of 1, 2, 3 per key ({len(paras)} keys)")
+            gk = m.get("guide_keys")
+            if gk is not None:
+                try:
+                    cells = set(C.atlas(c["model"])[0]["native_heights"])
+                except (OSError, KeyError):
+                    cells = None
+                if m.get("guide_from") not in C.PROFILE_KEYS or not isinstance(gk, list) or len(gk) != len(paras) or any(x is not None and not isinstance(x, str) for x in gk):
+                    me(f"guide_keys {gk}: per key ({len(paras)} keys) null or a cell of the model, on a move with a `guide_from` profile")
+                elif cells is not None and any(x and x.lower() not in cells for x in gk):
+                    me(f"guide_keys {gk}: not a cell of {c['model']}: {', '.join(x for x in gk if x and x.lower() not in cells)}")
             if m.get("hands") not in (None, "one", "both"):
                 me(f"hands {m['hands']}: one or both")
             if m.get("off_group") and (m.get("place") != "dual" or m["off_group"] not in groups):
@@ -265,6 +275,12 @@ def check(base: str, strict: bool = False) -> int:
     for cid in card["classes"]:
         if not err:
             e, n = skel.validate(card, cid); err += e; info += n
+            cc = card["classes"][cid]              # an upright key on a crouched guide cell (the render follows the guide's size)
+            for m in C.moves(cc):
+                for k, src in zip(C.move_keys(m), C.move_seeds(m) or []):
+                    low = skel.stands_low(cc, k, src)
+                    if low:
+                        info.append(f"{cid}: {low}")
     for t in todo:
         print("TODO ", t)
     for x in info:

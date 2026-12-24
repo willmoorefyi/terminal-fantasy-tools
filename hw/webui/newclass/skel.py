@@ -189,6 +189,32 @@ def swapped(c: dict, model: str, key: str) -> bool:
     return a is not None and b is not None and a != b
 
 
+STAND = ("ready", "ready_gauge", "victory", "victory_b", "cast", "chant_b", "item")      # the stock poses that stand upright
+LOW = 0.92               # a guide cell under this share of the model's READY height crouches
+
+
+def stands_low(c: dict, key: str, src: str) -> str | None:
+    """A note when the card poses a move's key upright (its `skeleton` entry builds on a standing stock pose and sinks
+    it by no more than READY does) and the guide's cell `src` crouches: image 2 would then show a smaller figure than
+    sheet A's standing ones, and the render follows it (the dark fighter's first sheet C). None when they agree."""
+    e, stated = entry(c, key)
+    if not (C.is_move_key(key) and stated and e.get("pose") in STAND):
+        return None
+    if float(spec_of(c, key).get("drop", 0)) > POSES["ready"].get("drop", 0) or float(spec_of(c, key).get("air", 0)):
+        return None
+    try:
+        hts = C.atlas(c["model"])[0]["native_heights"]
+    except OSError:
+        return None
+    h, std = hts.get(src.lower()), hts["ready"]
+    if h is None or h >= LOW * std:
+        return None
+    up = sorted((k for k in hts if k in STAND and hts[k] >= LOW * std), key=lambda k: -hts[k])
+    return (f"{key}: the card poses it upright (skeleton pose {e['pose']}), but the guide's cell {src} of {c['model']} crouches: {h} px against "
+            f"READY's {std}. The render would be drawn smaller than sheet A's standing figures: name an upright cell for this key in the move's "
+            f"`guide_keys` (e.g. {', '.join(k.upper() for k in up[:3])})")
+
+
 def model_of(card: dict, cls: str, key: str) -> tuple[str, str] | None:
     """(model, its cell) whose recorded grip and figure a non-attack key is fitted to; None for a pose of the card's own."""
     c = card["classes"][cls]
