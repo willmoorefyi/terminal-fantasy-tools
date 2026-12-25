@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fapply      # noqa: E402
 import fart        # noqa: E402
 import fconfig     # noqa: E402
+import fhouse      # noqa: E402
 import fintake     # noqa: E402
 import fintegrate  # noqa: E402
 import fpage      # noqa: E402
@@ -71,6 +72,7 @@ def review(cfg, q, state, in_progress):
     if not waiting:
         return
     bead = sorted(waiting, key=lambda b: (b.get("priority", 2), b.get("updated_at", "")))[0]
+    bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
     state["children"][bead["id"]] = fruns.start(cfg, bead, "review", "", kind="reviewer")
     fstate.save(cfg, state)
     fstate.log(cfg, f"{bead['id']}: review started")
@@ -110,6 +112,7 @@ def fill(cfg, q, state, dry):
         if dry:
             continue
         ctx = fapply.context(q, bead)
+        bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
         base = subprocess.run(["git", "-C", cfg["repo"], "rev-parse", cfg["mainline"]],
                               capture_output=True, text=True).stdout.strip()
         q.hold(bead["id"])
@@ -126,7 +129,7 @@ def fill(cfg, q, state, dry):
 
 def tick(cfg, dry=False):
     q = fqueue.Queue(cfg["repo"])
-    with fstate.TickLock(cfg) as lock:
+    with fstate.TickLock(cfg) as lock, q.cached():       # one tick reads each queue listing once (fqueue.Queue.cached)
         if not lock.held:
             return "another tick is running"
         why = stop_reason(cfg, q)
@@ -160,10 +163,10 @@ def tick(cfg, dry=False):
             asked = q.open_gates()
             for b in q.listing("--status", "open"):
                 if fqueue.phase(b) == "waiting-user" and (asked is None or b["id"] not in asked):
-                    line = fapply.rejected(q, b)
+                    line = fapply.rejected(q, b) or fhouse.answered(q, cfg, b)
                     if line:
                         fstate.log(cfg, line)
-            in_progress = q.listing("--status", "in_progress")
+            in_progress = q.listing("--status", "in_progress")       # fresh if a sign-off or a rejection wrote above
             quiet = quiet_for_nightly(cfg, state)
             if quiet:
                 notices.append(QUIET)

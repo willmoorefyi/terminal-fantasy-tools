@@ -1,10 +1,14 @@
 """Queue access: a thin wrapper over the `bd` CLI (PLAN.md 3). Every write names its actor."""
+import contextlib
+import copy
 import json
 import os
 import re
 import subprocess
 
 REENTRY = ("rework", "waiting-user", "blocked", "deferred")
+# `bd` commands that leave every bead as it was: they keep the tick's read cache. Any other command drops it.
+KEEPS_CACHE = ("list", "ready", "show", "version", "history", "backup", "config")
 
 
 class QueueError(RuntimeError):
@@ -15,8 +19,36 @@ class Queue:
     def __init__(self, repo, actor="factory"):
         self.repo = repo
         self.actor = actor
+        self._cache = None                       # the reads of one tick, by command; None outside `cached()`
+
+    @contextlib.contextmanager
+    def cached(self):
+        """For the length of the `with` (one tick, under the TickLock), `listing`, `ready`, `open_gates` and
+        `version` are read from `bd` once per set of arguments; a write through this Queue drops every entry, so
+        a read after it is fresh. A write by another process (the CLI, the site) is seen by the next tick's reads.
+        Outside the `with` nothing is kept: the tests and the `factory` CLI hold a Queue across ticks."""
+        if self._cache is not None:              # nested: the outer `with` owns the cache
+            yield self
+            return
+        self._cache = {}
+        try:
+            yield self
+        finally:
+            self._cache = None
+
+    def _read(self, key, fetch):
+        if self._cache is None:
+            return fetch()
+        if key not in self._cache:
+            self._cache[key] = fetch()
+        return copy.deepcopy(self._cache[key])   # a caller may change its rows
+
+    def _drop_on_write(self, args):
+        if self._cache and (not args or args[0] not in KEEPS_CACHE):
+            self._cache.clear()
 
     def _run(self, args, check):
+        self._drop_on_write(args)
         env = dict(os.environ, BEADS_ACTOR=self.actor, BD_NON_INTERACTIVE="1")
         p = subprocess.run(["bd", "-C", self.repo, *args], capture_output=True, text=True, env=env, timeout=120)
         if check and p.returncode != 0:
@@ -35,11 +67,14 @@ class Queue:
 
     # reads
     def version(self):
-        m = re.search(r"(\d+)\.(\d+)\.\d+", self.bd("version"))
-        return f"{m.group(1)}.{m.group(2)}" if m else "?"
+        def fetch():
+            m = re.search(r"(\d+)\.(\d+)\.\d+", self.bd("version"))
+            return f"{m.group(1)}.{m.group(2)}" if m else "?"
+        return self._read(("version",), fetch)
 
     def ready(self):
-        return [b for b in self.bdj("ready", "--limit", "0") if b.get("issue_type") not in ("gate", "event")]
+        return self._read(("ready",), lambda: [b for b in self.bdj("ready", "--limit", "0")
+                                               if b.get("issue_type") not in ("gate", "event")])
 
     def show(self, bead_id):
         d = self.bdj("show", bead_id)
@@ -48,16 +83,18 @@ class Queue:
     def open_gates(self):
         """Open human gates by the bead each blocks, from one read; None when a gate does not name its bead
         (the caller then reads bead by bead)."""
-        out = {}
-        for g in self.bdj("list", "--type", "gate", "--status", "open", "--limit", "0"):
-            m = re.match(r"Ad-hoc gate blocking (\S+)", g.get("description") or "")
-            if not m:
-                return None
-            out.setdefault(m.group(1), []).append(g)
-        return out
+        def fetch():
+            out = {}
+            for g in self.listing("--type", "gate", "--status", "open"):
+                m = re.match(r"Ad-hoc gate blocking (\S+)", g.get("description") or "")
+                if not m:
+                    return None
+                out.setdefault(m.group(1), []).append(g)
+            return out
+        return self._read(("open_gates",), fetch)
 
     def listing(self, *filters):
-        return self.bdj("list", "--limit", "0", *filters)
+        return self._read(("list", *filters), lambda: self.bdj("list", "--limit", "0", *filters))
 
     # writes (the dispatcher's, PLAN.md 3.2)
     def hold(self, bead_id):

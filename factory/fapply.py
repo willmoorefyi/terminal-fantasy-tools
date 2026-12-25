@@ -3,6 +3,7 @@ import re
 
 import fart
 import fconfig
+import fhouse
 import fpage
 import fqueue
 
@@ -27,6 +28,51 @@ def _fail_text(res):
     return ""
 
 
+def _asked(gate):
+    return (gate.get("description") or "").split("Reason:", 1)[-1].strip()
+
+
+def rulings(q, full):
+    """Every answer the user has given on this bead, and on the bead it was filed from, oldest first: they go into
+    every later prompt (worker and reviewer), whatever sent the bead back, so nothing is asked twice."""
+    out = []
+    parent = (full.get("metadata") or {}).get("parent")
+    rows = [(parent, q.show(parent))] if parent else []
+    for bid, b in rows + [(full["id"], full)]:
+        for g in fqueue.gates(b, "closed"):
+            answer = (g.get("close_reason") or "").strip()
+            if answer:
+                out.append(f"- ({bid}) Asked: {' '.join(_asked(g).split())[:400]}\n  The user: {answer[:900]}")
+    return "\n".join(out)
+
+
+def _same_question(full, text):
+    """The user's answer to this very question, if they have given one on this bead; else ''."""
+    want = " ".join(text.split()).lower()
+    for g in reversed(fqueue.gates(full, "closed")):
+        if " ".join(_asked(g).split()).lower() == want and (g.get("close_reason") or "").strip():
+            return g["close_reason"].strip()
+    return ""
+
+
+def _waits(q, bead, s):
+    """The open beads a blocked worker says it waits on: `waits_on`, else the ids its summary names. Returns
+    (open ids, closed ids)."""
+    named = list(s.get("waits_on") or []) or re.findall(r"\b" + re.escape(bead["id"].split("-")[0]) + r"-[a-z0-9]{2,6}\b", s.get("summary", ""))
+    live, shut = [], []
+    for bid in dict.fromkeys(named):
+        if bid == bead["id"]:
+            continue
+        try:
+            row = q.show(bid)
+        except fqueue.QueueError:
+            continue                              # not a bead id (a word with a hyphen in the summary)
+        if row.get("issue_type") in ("gate", "event"):
+            continue
+        (shut if row.get("status") == "closed" else live).append(bid)
+    return live, shut
+
+
 def _file_new(q, cfg, bead, items, art=()):
     """File a worker's new beads and art requests; returns the ids that block the bead."""
     blockers = []
@@ -36,7 +82,7 @@ def _file_new(q, cfg, bead, items, art=()):
         ready = bool(nb.get("acceptance") and areas and len(areas) == len(nb.get("areas", [])))
         labs = ["lane:code" if ready else "lane:triage"] + [f"area:{a}" for a in areas]
         new = q.create(nb["title"], nb["description"], nb.get("acceptance", ""), labs,
-                       deps=[f"discovered-from:{bead['id']}"])
+                       deps=[f"discovered-from:{bead['id']}"], metadata={"parent": bead["id"]})
         if nb.get("blocks_me"):
             blockers.append(new)
     for ar in art:
@@ -59,6 +105,8 @@ def worker(q, cfg, bead, res, child):
     if not fail and wants_ref and not fpage.has_ref(cfg, bid):
         fail = ("the user's reference is missing: a question or a sign-off bead needs "
                 f"{fpage.ref_dir(cfg, bid)}/ref.md (standing rules, 'When the user must decide')")
+    if not fail and s.get("housekeeping"):       # refused before the user is asked (PLAN.md 22)
+        fail = fhouse.ask_refusal(cfg, s)
     free = res.get("exit") == 144 or child.get("stopped")      # the Mac slept, or `factory stop`: not counted
     if free:
         q.meta(bid, {"failure": "the run was interrupted (sleep or stop); start again"})
@@ -77,16 +125,37 @@ def worker(q, cfg, bead, res, child):
         q.reopen(bid)
         q.set_phase(bid, "waiting-user", "run limit")
         return f"{bid}: failed {fails} times -> waiting-user"
-    q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or []})
+    q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or [],
+                 "housekeeping": "", "housekeeping_result": ""})
     blockers = _file_new(q, cfg, bead, s.get("new_beads") or [], s.get("art_requests") or [])
     if s["status"] == "needs-user":
         qn = s.get("question") or {"text": s.get("summary", "the worker needs a decision")}
         opts = " Options: " + " | ".join(qn["options"]) if qn.get("options") else ""
-        q.gate(bid, qn["text"] + opts)
+        before = _same_question(q.show(bid), qn["text"] + opts)
+        if before:                               # asked and answered already: the answer goes back, the user is not asked
+            q.meta(bid, {"failure": "You asked the user a question they have already answered on this bead. Their "
+                                    f"answer stands, act on it and do not ask again: {before[:900]}"})
+            q.reopen(bid)
+            q.set_phase(bid, "rework", "question already answered")
+            return f"{bid}: asked an answered question -> rework with the answer"
+        hk = s.get("housekeeping")
+        if hk:                                   # the dispatcher says what a yes removes, in its own words
+            opts += (" On your approval (approve, yes, or option A of every decision) the dispatcher itself "
+                     "removes: " + fhouse.describe(hk) + ".")
+        gid = q.gate(bid, qn["text"] + opts)
+        if hk:                                   # tied to this gate: only its answer can approve the removals
+            q.meta(bid, {"housekeeping": {"remove": hk["remove"], "close": bool(hk.get("close")), "gate": gid}})
         q.reopen(bid)
         q.set_phase(bid, "waiting-user", "question")
         return f"{bid}: question -> waiting-user"
     if s["status"] == "blocked":
+        live, shut = _waits(q, bead, s)
+        blockers += [b for b in live if b not in blockers]
+        if not blockers and shut:                # what it waited for is closed since: go on, nobody is asked
+            q.meta(bid, {"failure": f"You reported blocked on {', '.join(shut)}, which is closed now. Merge mainline and continue."})
+            q.reopen(bid)
+            q.set_phase(bid, "rework", "blockers closed")
+            return f"{bid}: blocked on closed {','.join(shut)} -> rework"
         if not blockers:
             q.gate(bid, "The worker reported blocked but named no blocking bead: " + s.get("summary", "")[:300])
             q.reopen(bid)
@@ -115,7 +184,8 @@ def context(q, bead):
             return "The user's gate was resolved without an answer."
         g = closed[-1]
         ask = (g.get("description") or "").split("Reason:", 1)[-1].strip()
-        return f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
+        return (f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
+                + ("\n" + meta["housekeeping_result"] if meta.get("housekeeping_result") else ""))
     if ph == "blocked":
         lines = ["The beads that blocked you are closed. Continue."]
         for d in q.show(bead["id"]).get("dependencies") or []:

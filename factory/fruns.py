@@ -72,6 +72,8 @@ def review_prompt(cfg, bead):
         "", "## The task", bead.get("description", ""),
         "", "## Acceptance", bead.get("acceptance_criteria", ""),
         "", "## The worker's summary", meta.get("summary", "(none)"),
+        *(["", "## The user's answers on this task (they stand; work that follows them is not a defect)", bead["rulings"]]
+          if bead.get("rulings") else []),
         "", "## How to review",
         "- Judge the diff against the task and the acceptance: correctness first, then the repo's rules (AGENTS.md "
         "and the guide of the area), then whether it does more or less than the task asked.",
@@ -113,6 +115,10 @@ def prompt(cfg, bead, context):
     ]
     if meta.get("guide"):
         lines += ["", f"Read `{meta['guide']}` before you change anything (AGENTS.md's topic guides rule)."]
+    if bead.get("rulings"):
+        lines += ["", "## The user's answers so far (they stand)", bead["rulings"],
+                  "Act on these. Never ask the user anything they answer, in the same words or in others; a new "
+                  "question must say what is new since them."]
     if context:
         lines += ["", "## This is a re-entry: what happened before", context,
                   f"Your earlier work is on this branch. If `{cfg['mainline']}` has moved, merge it into the branch first."]
@@ -139,7 +145,18 @@ def prompt(cfg, bead, context):
         "leaves the sandbox, where a browser cannot start). Steps run in order: `--size WxH` first, then any of "
         "`--wait MS`, `--press KEY`, `--click X,Y`, `--shot FILE` (shots go under the wip folder or /tmp). The "
         "server ends with your run.",
+        "- You cannot remove a worktree or a branch (your sandbox and permissions refuse it). When the task is to "
+        "remove merged ones, report `needs-user` with `housekeeping`: `{\"remove\": [{\"repo\": \"game\" or \"tools\", "
+        "\"worktree\": absolute path, \"branch\": name}], \"close\": true when the bead is nothing else}`, and a "
+        "reference whose option A of every decision is to remove them. On the user's approval the dispatcher runs "
+        "`git worktree remove` and `git branch -d` itself; it refuses a worktree that is not clean, a branch not "
+        f"merged into `{cfg['mainline']}`, the main checkout and the factory's `f-*` worktrees, and tells you why.",
         "- Balance guardrails are re-baselined with a note and listed in `guardrails`, never asked.",
+        "- If the task must wait for another bead (its text says \"after X is on mainline\", or it builds on work "
+        "that is not merged), find that bead (`bd list --status open`, `bd list --status in_progress`, `bd show ID`; "
+        "reads only) and report `blocked` with its id in `waits_on`: you are run again when it closes, and nobody "
+        "is asked. If no bead does that work, file it in `new_beads` with `blocks_me`. Never report `blocked` with "
+        "neither, and never ask the user whether to wait.",
         "- If the task is already satisfied on mainline (a duplicate, or another bead did it), change nothing and "
         "report `already-done`: say in `summary` which commit or file shows each acceptance point (the gate may be "
         "`not-run`). A reviewer checks the claim; never use it for work that is only partly there.",
@@ -179,8 +196,11 @@ def start(cfg, bead, slot, context, kind="worker"):
             f"This bead has `area:tools`: the tools repo is checked out for you at `{twt}` on the same branch name "
             f"(`{(bead.get('metadata') or {}).get('branch') or 'f/' + bead['id']}`). Make tools changes there and commit "
             f"them there; run the game's tools with `TF_GAME_REPO` set to your game worktree. Never write to "
-            f"`{cfg['tools_repo']}` itself (the live tools), and never change `factory/` (the factory runs from it): "
-            "a change the factory needs goes in `new_beads`. A bead may be done with commits in either repo or both.")
+            f"`{cfg['tools_repo']}` itself (the live tools). A change under `factory/` is made and tested on this "
+            "branch like any other and is not a question for the user (their ruling of 2026-12-24): the integrate "
+            "step leaves a branch that touches `factory/` unmerged and puts a notice on the page, and the user or "
+            "an interactive session merges it by hand. Say in `summary` that the tools branch waits for that merge. "
+            "A bead may be done with commits in either repo or both.")
     mcp = ["--mcp-config", cfg["browser_mcp"], "--strict-mcp-config"] if kind == "art" else ["--strict-mcp-config", "--no-chrome"]
     job = {
         "bead": bead["id"], "kind": kind, "rundir": rundir, "repo": cfg["repo"], "mainline": cfg["mainline"],
