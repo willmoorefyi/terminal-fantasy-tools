@@ -6,8 +6,10 @@ on any FAIL.
       (the layout's planned line, else the median of its row's figures)
   checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>] [--bare <bare copy>]
       one rod per rod-holding figure; none on the keys that must have none; green #00FF00 / cyan #00FFFF nowhere
-      else; each rod straight; its length within 15 % of the stated length (the key's own hold group in the layout,
-      else --base); a rod whose butt ends inside the fist is measured against the stated length less its butt stub.
+      else; each rod straight; its length against the stated length (the key's own hold group in the layout, else
+      --base; a rod whose butt ends inside the fist is measured against the stated length less its butt stub) is
+      printed, and past 15 % marked as a NOTE: a length never fails the check (ACCEPTANCE.md N3, the user's ruling
+      of 2026-12-25 on bead tf-pt5r: the cutter normalises it, and a short reading is often a hidden rod).
       --group <group> (or --type): a group copy. Each key whose rod that copy changes (the layout's `copies`; on an
       attack sheet only the rows whose move serves the group) is measured as that group, the others as drawn; with
       a layout that has no such list (recipe-layout) every rod is that group.
@@ -57,6 +59,7 @@ RESIDUAL = 1.5        # native px: a rod's RMS distance from its own line (the i
 OFFLINE = 2.5         # native px off the line: not part of this rod (PIECE_SPREAD)
 MIN_PIECE = 2.0       # native px^2: smaller green / cyan is render noise
 BAND, FIST = 5.0, 9.0  # native px: the band round a rod, and the half side of a fist box, left out of the bare diff
+TIP_ONLY = 0.9        # this share of a rod's px in the tip colour: only the cap was read (a dull shaft past the tolerance). Was caught by the length, which no longer fails
 FIST_HALF = 2.0       # native px: half a fist along the rod (the importer's FIST_HALF)
 CAP_START, CAP_MAX = 1.5, 9.0   # native px: a tip cap starts this close to the rod's end and is at most this long (measured 3.3 to 7.3 on the accepted sheets)
 OWN = 8.0             # native px: a rod piece this close to a figure is that figure's (OWN_DROP)
@@ -259,19 +262,21 @@ def cap_at_end(ct: np.ndarray, lo: float, hi: float, ks: float) -> bool:
 
 
 def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tuple[bool, str]:
-    """One rod against its group's stated length: straight, alone on its line, the length, the tip."""
+    """One rod: straight, alone on its line, the tip; its length against its group's stated length is printed and
+    never fails (LEN_TOL marks it as a NOTE: ACCEPTANCE.md N3)."""
     full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
     stub = ", butt hidden in the fist" + (" (a pole is held a third of the way up: look at this rod; an unchanged sword rod measures the same)" if t == "pole" and s.newclass else "")
     cands = [(full, "")] + ([] if t in C.NO_STUB else [(hid, stub)])
     want, how = min(cands, key=lambda w: abs(r["len"] / w[0] - 1))
     dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
     lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
-    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() or cap_at_end(ct, lo, hi, s.ks) \
+    tip = f"no {tipname} tip" if not ct.size else f"only the {tipname} tip cap was read, no shaft: the rod is not read whole (dull rod colours? give --bare)" if ct.size >= TIP_ONLY * r["t"].size \
+        else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() or cap_at_end(ct, lo, hi, s.ks) \
         else f"{tipname} at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else f"{tipname} off the tip"
-    ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith(f"{tipname} at"))
+    ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and tip.startswith(f"{tipname} at"))
     return ok, (f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (marker colour off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "
                 f"straight to {r['rms'] / s.ks:.2f} native px (limit {RESIDUAL}); length {r['len']:.0f} px = {r['len'] / s.ks:.1f} native, "
-                f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
+                f"stated {t} {want:.0f} px{how} ({dev:+.0%}{'' if abs(dev) <= LEN_TOL else f'; NOTE: past {LEN_TOL:.0%}, not a reject reason, ACCEPTANCE.md N3'}); {tip}")
 
 
 def rods(render, layp, base: str | None, typ: str | None, barep: str | None = None) -> bool:

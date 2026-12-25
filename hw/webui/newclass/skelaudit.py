@@ -185,7 +185,7 @@ def run(classes: list[str], repo: Path, md: bool) -> bool:
 # ---------------------------------------------------------------- selftest
 def synth(card: dict, cls: str, lay: dict, sks: dict, fault: str | None, key: str) -> tuple[np.ndarray, np.ndarray]:
     """(a rod drawing, its bare copy) of the layout's figures, drawn from their skeletons; `fault` on `key`:
-    swap (the rod in the other hand), reverse (the rod turned round), beside (the rod 7 px off the fist)."""
+    swap (the rod in the other hand), reverse (the rod turned round), beside (the rod 10 px off the fist: the fist limit is 6)."""
     c = card["classes"][cls]; dims = C.rod_dims(); skin = V.hand_colours(c)[0]; S = lay["scale"]; out = []
     for rods in (True, False):
         im = Image.new("RGB", tuple(lay["canvas"]), C.MAG); d = ImageDraw.Draw(im)
@@ -204,7 +204,7 @@ def synth(card: dict, cls: str, lay: dict, sks: dict, fault: str | None, key: st
                     elif fault == "reverse":
                         bx, by, tx, ty = 2 * mh[0] - bx, 2 * mh[1] - by, 2 * mh[0] - tx, 2 * mh[1] - ty
                     elif fault == "beside":
-                        L = max(1e-6, ((tx - bx) ** 2 + (ty - by) ** 2) ** 0.5); nx, ny = -(ty - by) / L * 7, (tx - bx) / L * 7
+                        L = max(1e-6, ((tx - bx) ** 2 + (ty - by) ** 2) ** 0.5); nx, ny = -(ty - by) / L * 10, (tx - bx) / L * 10
                         bx, tx, by, ty = bx + nx, tx + nx, by + ny, ty + ny
                 L = max(1e-6, ((tx - bx) ** 2 + (ty - by) ** 2) ** 0.5); t = 1 - 3 / L
                 d.line([P((bx, by)), P((tx, ty))], fill=C.GREEN, width=int(2 * S))
@@ -279,6 +279,11 @@ def selftest() -> bool:
     for name, r, want in cases:
         ok, text = X.measure(sh, r, "knife", dims); right = ok == want and ("off the tip" in text) != want; good &= right
         print(f"{'PASS' if right else 'FAIL'} selftest tip cap: {name} on a {dims['knife'][0]:.0f} px knife rod reads '{text.rsplit('; ', 1)[1]}'")
+    t2 = np.arange(0.0, dims["knife"][0] * 4.0 * 1.6, 0.5)                    # a rod 60 % over its stated length: a NOTE in the line, never a FAIL
+    long = {"len": float(t2.max() - t2.min()), "t": t2, "cyan_t": t2[t2 <= 16], "off": [], "rms": 0.0}
+    ok, text = X.measure(sh, long, "knife", dims); ok2, text2 = X.measure(sh, {**long, "rms": 2.0 * 4.0}, "knife", dims)
+    right = ok and "NOTE: past 15%" in text and not ok2 and "NOTE" not in X.measure(sh, rod(0, 6), "knife", dims)[1]; good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest rod length: a rod 60 % over its stated length is {'a NOTE in its line and passes; the same rod bent still fails' if right else 'NOT handled: ' + text}")
     right = [V.px(v, 16) for v in (16.4, 16.0, 15.6, 12.0, 17.6)] == ["16.4", "16", "15.6", "12", "18"]; good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest display: a value just past its limit is printed with a decimal (16.4 against 16), not as the limit")
     right = all(s in STOCK and s not in (K.DATA.get("one_arm") or []) for s in ("stand", "cast", "action")) and set(K.DATA["one_arm"]) == {"walk", "victory"}; good &= right
