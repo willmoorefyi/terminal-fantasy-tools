@@ -71,6 +71,7 @@ def review(cfg, q, state, in_progress):
     if not waiting:
         return
     bead = sorted(waiting, key=lambda b: (b.get("priority", 2), b.get("updated_at", "")))[0]
+    bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
     state["children"][bead["id"]] = fruns.start(cfg, bead, "review", "", kind="reviewer")
     fstate.save(cfg, state)
     fstate.log(cfg, f"{bead['id']}: review started")
@@ -110,6 +111,7 @@ def fill(cfg, q, state, dry):
         if dry:
             continue
         ctx = fapply.context(q, bead)
+        bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
         base = subprocess.run(["git", "-C", cfg["repo"], "rev-parse", cfg["mainline"]],
                               capture_output=True, text=True).stdout.strip()
         q.hold(bead["id"])

@@ -45,6 +45,19 @@ def npm_ci(wt):
             f.write(sha)
 
 
+def free_branch(repo, branch, keep):
+    """Detach any other factory worktree that still has `branch` checked out (the slot of the bead's earlier run),
+    so this slot can take it; git refuses one branch in two worktrees."""
+    out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=repo, capture_output=True, text=True).stdout
+    path = ""
+    for line in out.splitlines():
+        if line.startswith("worktree "):
+            path = line[9:]
+        elif line == f"branch refs/heads/{branch}" and os.path.realpath(path) != os.path.realpath(keep) \
+                and os.sep + os.path.join(".claude", "worktrees", "f-") in path:
+            sh(["git", "checkout", "-q", "--detach"], path)
+
+
 def prepare_slot(job):
     """The run's worktree: a worker's slot on the bead's branch, or the reviewer's detached checkout of it."""
     repo = job["repo"]
@@ -57,6 +70,7 @@ def prepare_slot(job):
     exists = subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/heads/" + job["branch"]],
                             cwd=repo, capture_output=True).returncode == 0
     if exists:
+        free_branch(repo, job["branch"], slot)
         sh(["git", "checkout", "-q", job["branch"]], slot)
     else:
         sh(["git", "checkout", "-q", "-b", job["branch"], job["mainline"]], slot)
@@ -79,6 +93,7 @@ def prepare_tools(job):
     if job["kind"] == "reviewer":
         sh(["git", "checkout", "-q", "--detach", branch if exists else job["tools_mainline"]], wt)
     elif exists:
+        free_branch(repo, branch, wt)
         sh(["git", "checkout", "-q", branch], wt)
     else:
         sh(["git", "checkout", "-q", "-b", branch, job["tools_mainline"]], wt)

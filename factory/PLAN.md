@@ -469,3 +469,14 @@ A worker has no browser tool and its sandbox blocks Chrome's Mach services, so "
 
 **Requests in the user's words (the user's request, 2026-12-24).** The site's New task page is one text box. The request is filed as a note labelled `draft`; triage reads the code and writes the task; the write-up is not queued but kept as `metadata.draft` behind a gate, and the site shows it as a Draft task: the request (and every later remark), the fields filled in and editable, and three buttons. Approve files the task as the fields read (`factory draft ID -`, `fintake.draft_answer`); Revise sends the remark to triage, which gets its earlier draft back and writes a new one; Reject closes it. A request the agent would drop (a duplicate, already done) comes back with the reason, never closed unseen. The form with every field is still at `/new/manual`; `factory add "note"` from a shell is queued without review, as before. Tests: three in `F4Case`, one on the site (13).
 
+**Nothing is asked twice (the user's instruction, 2026-12-25).** What sent a bead back to the user without a decision to make, and what answers it now:
+- *The answer was lost on the way round.* Only the run straight after an answer saw it; a run after review findings or a batch return did not, and asked again. Every worker and reviewer prompt now carries all the user's answers on the bead, and on the bead it was filed from (`fapply.rulings`, `metadata.parent`), with the rule that they stand.
+- *The same question again.* A worker's question whose text the user has already answered on that bead opens no gate: the bead goes back with the answer (`_same_question`).
+- *A sign-off after a batch return.* Asked once (`metadata.signed`); only the user's own change request asks again.
+- *"Blocked" on work another bead does.* The result has `waits_on` (ids of existing beads); the dispatcher adds the dependency and the bead re-enters when they close. With no `waits_on` the ids named in the summary are used; if they are closed by then the bead goes straight back to work.
+- *A change under `factory/`.* The user gave the same answer four times (the worker writes it on the tools branch, the integrator holds it, it is merged by hand); it is now the rule in the prompt, not a question.
+- *Review rounds.* Three before the user is asked (`max_reviews`).
+- *A bead that came back in another slot* failed twice on "branch already used by worktree" and asked: `frun_child.free_branch` detaches the idle slot first.
+- *A duplicate.* `already-done`, checked by the reviewer. *A rejected question* closes the bead.
+Still asked, on purpose: a run that fails `max_fails` times, a reviewer that fails, the review limit, a real question.
+

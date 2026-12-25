@@ -311,6 +311,41 @@ class F2Case(FactoryCase):
         self.assertTrue(self.closed(bid))
         self.assertEqual(len(self.calls()), 2)                                       # no third run
 
+    def test_the_users_answers_reach_every_later_run_and_an_answered_question_is_not_asked_again(self):
+        bid = self.add()
+        ask = {"structured": {"status": "needs-user", "summary": "s", "question": {"text": "Red or blue?"}, "gate": {"play": "not-run"}}}
+        self.plan([ask, DONE, FINDINGS, ask, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(fqueue.gates(self.bead(bid), "open")[0]["id"], "blue, always")
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=24))
+        calls = self.calls()
+        self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # asked once, though the worker asked twice
+        self.assertIn("blue, always", calls[2]["argv"][1])                           # the reviewer saw the ruling
+        self.assertIn("blue, always", calls[3]["argv"][1])                           # and the run after the findings
+        self.assertIn("already answered", calls[4]["argv"][1])                       # the repeat question came back with the answer
+
+    def test_a_blocked_worker_waits_on_the_bead_it_names_and_goes_on_when_it_closes(self):
+        self.cfg["code_slots"] = 1
+        first = self.add("first", areas=("ui",))
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"], priority=1)
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}},
+                   DONE, APPROVE, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
+        self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
+
+    def test_a_bead_returns_to_another_slot_than_the_one_that_holds_its_branch(self):
+        import frun_child
+        repo = self.cfg["repo"]
+        wt = os.path.join(repo, ".claude", "worktrees")
+        git(repo, "branch", "f/x", self.cfg["mainline"])
+        git(repo, "worktree", "add", "-q", os.path.join(wt, "f-slot-2"), "f/x")       # its earlier run was in slot 2
+        job = {"repo": repo, "kind": "worker", "worktree": "f-slot-1", "mainline": self.cfg["mainline"], "branch": "f/x", "npm_ci": False}
+        slot = frun_child.prepare_slot(job)
+        head = subprocess.run(["git", "-C", slot, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(head, "f/x")
+
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
         self.plan([DONE, FINDINGS, DONE, FINDINGS])
