@@ -56,6 +56,7 @@ OFFLINE = 2.5         # native px off the line: not part of this rod (PIECE_SPRE
 MIN_PIECE = 2.0       # native px^2: smaller green / cyan is render noise
 BAND, FIST = 5.0, 9.0  # native px: the band round a rod, and the half side of a fist box, left out of the bare diff
 FIST_HALF = 2.0       # native px: half a fist along the rod (the importer's FIST_HALF)
+CAP_START, CAP_MAX = 1.5, 9.0   # native px: a tip cap starts this close to the rod's end and is at most this long (measured 3.3 to 7.3 on the accepted sheets)
 OWN = 8.0             # native px: a rod piece this close to a figure is that figure's (OWN_DROP)
 JOIN = 8.0            # native px: a piece that touches no figure and lies on a rod's line this near its end is that rod's
 
@@ -218,6 +219,15 @@ def box_mask(s: Sheet, key: str) -> np.ndarray:
     return m
 
 
+def cap_at_end(ct: np.ndarray, lo: float, hi: float, ks: float) -> bool:
+    """The tip colour is one unbroken cap that starts at an end of the rod. A drawn cap is 4 to 7 native px long
+    whatever the rod's length, so on a short rod (a knife, a sword whose butt ends in the fist) it is longer than the
+    fifth of the rod the plain reading allows: the accepted knife copies and the ronin's sheet A read 'off the tip'
+    with the cap exactly at the tip. The cap may reach CAP_MAX native px, never past the rod's middle."""
+    d = np.sort(hi - ct if abs(ct.mean() - lo) > abs(ct.mean() - hi) else ct - lo)      # from the end the cap is nearer
+    return bool(d[0] <= CAP_START * ks and d[-1] <= min(CAP_MAX * ks, 0.5 * (hi - lo)) and (np.diff(d) <= CAP_START * ks).all())
+
+
 def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tuple[bool, str]:
     """One rod against its group's stated length: straight, alone on its line, the length, the tip."""
     full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
@@ -226,7 +236,7 @@ def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tup
     want, how = min(cands, key=lambda w: abs(r["len"] / w[0] - 1))
     dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
     lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
-    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() \
+    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() or cap_at_end(ct, lo, hi, s.ks) \
         else f"{tipname} at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else f"{tipname} off the tip"
     ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith(f"{tipname} at"))
     return ok, (f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (marker colour off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "

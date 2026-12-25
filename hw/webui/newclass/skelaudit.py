@@ -3,8 +3,9 @@
 skeleton-atlas <class> ... [--game <checkout>] [--md]
     reads the game's built atlas (assets/sprites/battle-characters-ai.json, the `<class>@hw` sheet: its cells and
     its per-frame grips; $TF_GAME_REPO, else the pass's worktree, else tfconfig's checkout) and runs skelcheck's
-    place / arm / direction / fist checks on every key frame the card plans, and the sequence check over the stock
-    sequences and each move's frames (assets/data/weapon-motion.yaml `attackMoves.<class>.moves.<id>.sequence`).
+    place / arm / direction / fist checks on every key frame the card plans, and the sequence check over the walk,
+    the victory pair (`one_arm` in skeleton_poses.yaml; the stand, cast and action groups hold READY against separate
+    poses, where the hand may differ: ACCEPTANCE.md N1) and each move's frames (assets/data/weapon-motion.yaml `attackMoves.<class>.moves.<id>.sequence`).
     Per failing sequence it writes $TF_WIP_DIR/review/ra/skeleton/audit_<class>_<sequence>.png: the cells x4 on
     magenta with the skeleton laid over each and the recorded grip drawn (a white ring at the fist, a white line to
     the tip). --md: also $TF_WIP_DIR/review/ra/skeleton/AUDIT.md for the classes named.
@@ -96,7 +97,10 @@ def audit(cls: str, repo: Path) -> dict:
                 res.append(("second rod", False, "the pose model gives the other hand a second rod, the atlas records none"))
         first = next((s for s, ks in seqs.items() if key in ks), None)
         rows += [(first, key, n, ok, t) for n, ok, t in res]
+    asked = K.DATA.get("one_arm") or []
     for s, ks in seqs.items():                            # one arm's side per sequence, over the game's own frame lists
+        if s in STOCK and s not in asked:                 # separate poses against READY: the hand may differ (ACCEPTANCE.md N1),
+            continue                                      # as in the render check (skelcheck.sequence_check)
         got = {k: info[k] for k in ks if info.get(k)}
         if any(k in cells and V.two_hands(c, k, cells[k][1].get("group")) for k in ks):
             continue                                      # both hands hold the rod: one recorded fist does not tell the arm (skelcheck.py)
@@ -241,6 +245,18 @@ def selftest() -> bool:
     out = buf.getvalue().splitlines(); fails = [ln for ln in out if ln.startswith("FAIL") and (" arm:" in ln or "sequence" in ln)]
     right = V.two_hands(card2["classes"][cls2], key2, sks2[key2]["group"]) and not fails and any(ln.startswith("NOTE sequence fire") for ln in out); good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest two hands: the other fist of a two-hand row is {'not failed on the arm or the sequence (a NOTE)' if right else 'FAILED: ' + '; '.join(ln[5:90] for ln in fails[:3])}")
+    import types
+    import checks as X                                    # a tip cap longer than a fifth of a short rod is still at the tip; cyan in the rod's middle is not
+    sh = types.SimpleNamespace(ks=4.0, newclass=True); dims = C.rod_dims(); t = np.arange(0.0, dims["knife"][0] * 4.0, 0.5)
+    rod = lambda a, b: {"len": float(t.max() - t.min()), "t": t, "cyan_t": t[(t >= a * 4) & (t <= b * 4)], "off": [], "rms": 0.0}   # noqa: E731
+    cases = (("a 6 px cap at the end", rod(0, 6), True), ("a 6 px cap that starts 3 px in", rod(3, 9), False), ("a cap past the middle", rod(0, 12), False), ("cyan in the middle", rod(8, 12), False))
+    for name, r, want in cases:
+        ok, text = X.measure(sh, r, "knife", dims); right = ok == want and ("off the tip" in text) != want; good &= right
+        print(f"{'PASS' if right else 'FAIL'} selftest tip cap: {name} on a {dims['knife'][0]:.0f} px knife rod reads '{text.rsplit('; ', 1)[1]}'")
+    right = [V.px(v, 16) for v in (16.4, 16.0, 15.6, 12.0, 17.6)] == ["16.4", "16", "15.6", "12", "18"]; good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest display: a value just past its limit is printed with a decimal (16.4 against 16), not as the limit")
+    right = all(s in STOCK and s not in (K.DATA.get("one_arm") or []) for s in ("stand", "cast", "action")) and set(K.DATA["one_arm"]) == {"walk", "victory"}; good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest audit sequences: READY against separate poses (stand, cast, action) is not asked one arm; the walk and the victory pair are")
     import fix as F                                       # ACCEPTANCE.md N1: a fix of separate poses for READY's hand only is refused
     for keys, why, want in ((["CAST"], "the rod is in the other hand than in READY", True), (["CHANT_B", "ITEM"], "the weapon changed hands when the hero cast", True),
                             (["CAST"], "the rod leans on the hip with no fist on it", False), (["ITEM"], "a third hand", False), (["MV_CUT_K1"], "the rod is in the other arm than on K2", False),

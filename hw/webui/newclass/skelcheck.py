@@ -115,6 +115,12 @@ def two_hands(c: dict, key: str, group: str | None) -> bool:
     return group in C.TWO_HANDS and (group != "longgun" or firing(c, key))
 
 
+def px(v: float, lim: float) -> str:
+    """A measured distance as printed beside its limit: whole px, with a decimal where the whole number would read on
+    the other side of the limit than the value is (16.4 against 16 printed '16 px ... limit 16' on a FAIL)."""
+    return f"{v:.0f}" if (round(v) <= lim) == (v <= lim) and round(v) != lim or v == lim else f"{v:.1f}"
+
+
 def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, hands: np.ndarray | None = None, dropped: bool = False, fist_r: float = FIST_R, along: list | None = None, either: bool = False, pose_key: bool = False, both: bool = False) -> list[tuple[str, bool, str]]:
     """The checks of one rod: `fist` in image px (the fist point; a hovering rod's middle), `ang` its grip angle.
     `both`: both hands are on this rod, so which arm the found fist is on is not asked.
@@ -134,7 +140,7 @@ def judge(sk: dict, fr: Frame, fist, ang: float | None, second: bool = False, ha
     if either and pose_key and not hover and not second and not flip and d > lim_p and (f[0] - K.middle(sk)) * (want[0] - K.middle(sk)) < 0:
         lim_p = float("inf")                              # a separate pose with the rod on the body's other side: the other hand holds it
         flip = " (the rod is on the other side of the body than the pose model's: the other hand holds it in this separate pose, which is not a defect, ACCEPTANCE.md N1)"
-    out.append(("place", d <= lim_p, f"{'the rod is' if hover else 'the fist is'} {d:.0f} px from the pose model's {'hover point' if hover else arm + ' hand'} at {want[0]:.0f},{want[1]:.0f} (found {f[0]:.0f},{f[1]:.0f}; limit {PLACE_HOVER if hover else PLACE:.0f})" + flip))
+    out.append(("place", d <= lim_p, f"{'the rod is' if hover else 'the fist is'} {px(d, lim_p)} px from the pose model's {'hover point' if hover else arm + ' hand'} at {want[0]:.0f},{want[1]:.0f} (found {f[0]:.0f},{f[1]:.0f}; limit {PLACE_HOVER if hover else PLACE:.0f})" + flip))
     side = None
     if not hover:
         d2 = math.dist(f, alt); apart = math.dist(want, alt); sh = math.dist(f, K.shoulder(sk, arm)); lim = max(REACH_K * K.REACH, math.dist(want, K.shoulder(sk, arm)) + 8)   # (a model hand may be farther)
@@ -237,7 +243,7 @@ def render(path: str, layp: str, bare: str | None) -> bool:
         hd = G(sk["j"]["head"]); dh = math.dist(hd, fr.head) / s.ks
         df = abs(G((0, K.bottom(sk)))[1] - fr.bot) / s.ks; dm = abs(G((K.middle(sk), 0))[0] - fr.cx) / s.ks
         own = k in (c.get("pose_overrides") or {}); lm = BODY_OWN if own else BODY
-        good &= X.say(df <= BODY and dm <= lm and dh <= HEAD, k, f"body: feet {df:.0f} px, middle {dm:.0f} px from the pose model's (limit {BODY:.0f}{f', the middle {lm:.0f}: the card poses this key in words' if own else ''}); head {dh:.0f} px (limit {HEAD:.0f}: hair, hoods and raised arms move it)")
+        good &= X.say(df <= BODY and dm <= lm and dh <= HEAD, k, f"body: feet {px(df, BODY)} px, middle {px(dm, lm)} px from the pose model's (limit {BODY:.0f}{f', the middle {lm:.0f}: the card poses this key in words' if own else ''}); head {px(dh, HEAD)} px (limit {HEAD:.0f}: hair, hoods and raised arms move it)")
         for second, r in ((False, lines.get(k)), (True, lines2.get(k))):
             g = sk.get("group2") if second else sk.get("group"); name = "second rod " if second else ""
             has = sk["rod2"] is not None if second else (sk["rod"] is not None or bool(sk.get("drop_rod")))
