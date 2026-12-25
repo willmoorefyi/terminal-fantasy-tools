@@ -86,9 +86,12 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
     longer = ""
     if lay.get("fix") and len(was) == 1 and L > dims[was[0]][0]:
         tall = min((lay.get("model_heights") or lay.get("heights") or {}).get(k, std) for k in change)
-        longer = (f" In this image the new rod is about {px} pixels long from end to end, about {round(100 * px / lay['canvas'][0])} % of the image's width, "
-                  f"and it is {'SHORTER than' if L < tall else 'about as long as'} the figure that holds it is tall. Measure it against that figure and do not draw it longer: "
-                  "a rod that reaches from the ground to above the head is about twice too long.")
+        # the "ground to above the head" warning only where the rod is shorter than its figure (the legionnaire's poles):
+        # for a rod as long as its figure that reach IS the right length (the ranger's and the hunter's KNEEL copies)
+        against = ("it is SHORTER than the figure that holds it is tall. Measure it against that figure and do not draw it longer: "
+                   "a rod that reaches from the ground to above the head is about twice too long." if L < tall else
+                   "it is about as long as the figure that holds it is tall: measure it against that figure, it reaches no farther than the figure's own height.")
+        longer = (f" In this image the new rod is about {px} pixels long from end to end, about {round(100 * px / lay['canvas'][0])} % of the image's width, and {against}")
     if g in ("longgun", "bow", "float", "mount", "object") and not hold:
         how = (f"{which}, the green rod is redrawn to stand for {C.group_name(c, g)}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
                "Move only the rod and, where the new hold needs it, the forearms and hands that hold it; the head, the body, the legs, the feet and the outfit do not change.")
