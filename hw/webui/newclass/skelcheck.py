@@ -11,7 +11,7 @@ key's skeleton (skel.py). Per figure, each PASS / FAIL with its numbers, in nati
              (`hand_hexes: [...]` on the class overrides them)
              On a rod drawing with no bare copy given the drawing's own px are asked, within FIST_R_DRAW of the fist
              point and 2 px either way along the rod (coarse: a FAIL asks for a look at the hand): a rod left in the air or leaning on the body with no fist on it fails here
-  body       (a render) the torso's middle and the feet within BODY of the skeleton's at the guide's place, the head within HEAD;
+  body       (a render) the torso's middle within BODY and the feet within FEET of the skeleton's at the guide's place, the head within HEAD;
              on a key the card poses in words (`pose_overrides`: the guide shows no figure of that pose, and a wounded
              KNEEL sags forward of the stock kneel) the middle within BODY_OWN
   sequence   within the walk, the victory pair and each move's own keys the fist is on the same arm's side in every
@@ -51,7 +51,10 @@ PLACE_HOVER = 32.0     # a hovering rod is only asked to be in its area: no hand
 POSE_KEYS = ("CAST", "CHANT", "CHANT_B", "ITEM", "VICTORY", "VICTORY_B")      # separate poses: the weapon hand may differ from READY's (ACCEPTANCE.md N1)
 FIST_R_DRAW = 6.0      # the fist's reach on a rod drawing (no bare copy given)
 BODY_OWN = 20.0        # the torso's middle on a key the card poses in words (measured 15 to 17 on the accepted arquebusier and ronin KNEEL, legionnaire DEFEND and OFFHAND)
-PLACE, TURN, FIST_R, BODY, HEAD, HANDS_APART, REACH_K, HAND_TOL = 16.0, 60.0, 4.0, 14.0, 28.0, 8.0, 1.75, 48.0
+# place, fist, feet and head were 16, 4, 14 and 28, set before any render was measured; raised on the user's ruling of
+# 2026-12-25 (bead tf-pt5r) to about 3 px past the largest value on an accepted figure of the arquebusier, the ronin
+# and the legionnaire (place 16.4 to 18, the bare copy's nearest hand px 5 to 6, feet 15, head 29 to 31).
+PLACE, TURN, FIST_R, BODY, FEET, HEAD, HANDS_APART, REACH_K, HAND_TOL = 20.0, 60.0, 6.0, 14.0, 17.0, 34.0, 8.0, 1.75, 48.0
 
 
 def hand_colours(c: dict) -> list[tuple[int, int, int]]:
@@ -265,9 +268,9 @@ def render(path: str, layp: str, bare: str | None) -> bool:
     if bare:
         hands = hand_mask(b, hand_colours(c))
         print(f"hand colours {['#%02X%02X%02X' % h for h in hand_colours(c)]}: {int(hands.sum())} px in the bare copy")
-    fist_r = FIST_R
+    fist_r = FIST_R; drawn = False
     if hands is None and hand_colours(c):                 # no bare copy: the drawing's own fists (drawn over the rod)
-        hands = hand_mask(s.rgb, hand_colours(c)) & s.figmask; fist_r = FIST_R_DRAW
+        hands = hand_mask(s.rgb, hand_colours(c)) & s.figmask; fist_r = FIST_R_DRAW; drawn = True
     lines = X.rod_lines(s); lines2 = X.rod_lines(s, True) if s.pair2 else {}
     good = True; sides = {}; both = set(); kx, ky = s.rgb.shape[1] / lay["canvas"][0], s.rgb.shape[0] / lay["canvas"][1]
     for k in lay["keys"]:
@@ -280,7 +283,7 @@ def render(path: str, layp: str, bare: str | None) -> bool:
         hd = G(sk["j"]["head"]); dh = math.dist(hd, fr.head) / s.ks
         df = abs(G((0, K.bottom(sk)))[1] - fr.bot) / s.ks; dm = abs(G((K.middle(sk), 0))[0] - fr.cx) / s.ks
         own = k in (c.get("pose_overrides") or {}); lm = BODY_OWN if own else BODY
-        good &= X.say(df <= BODY and dm <= lm and dh <= HEAD, k, f"body: feet {px(df, BODY)} px, middle {px(dm, lm)} px from the pose model's (limit {BODY:.0f}{f', the middle {lm:.0f}: the card poses this key in words' if own else ''}); head {px(dh, HEAD)} px (limit {HEAD:.0f}: hair, hoods and raised arms move it)")
+        good &= X.say(df <= FEET and dm <= lm and dh <= HEAD, k, f"body: feet {px(df, FEET)} px (limit {FEET:.0f}), middle {px(dm, lm)} px from the pose model's (limit {lm:.0f}{': the card poses this key in words' if own else ''}); head {px(dh, HEAD)} px (limit {HEAD:.0f}: hair, hoods and raised arms move it)")
         for second, r in ((False, lines.get(k)), (True, lines2.get(k))):
             g = sk.get("group2") if second else sk.get("group"); name = "second rod " if second else ""
             has = sk["rod2"] is not None if second else (sk["rod"] is not None or bool(sk.get("drop_rod")))
@@ -290,7 +293,7 @@ def render(path: str, layp: str, bare: str | None) -> bool:
                 continue
             fist, ang, mid = rod_of(s, r, g, dims)
             d = r["d"]; w = 2.0 * s.ks                           # a drawing's own fist: the fist point is not exact: a little way along the rod too
-            along = [[fist[0] + v * d[0], fist[1] + v * d[1]] for v in (-w, -w / 2, 0.0, w / 2, w)] if fist_r != FIST_R else None
+            along = [[fist[0] + v * d[0], fist[1] + v * d[1]] for v in (-w, -w / 2, 0.0, w / 2, w)] if drawn else None
             res = judge(sk, fr, mid if g in C.NO_FIST and not second else fist, ang, second, hands, dropped=bool(sk.get("drop_rod")) and sk["rod"] is None and not second, fist_r=fist_r, along=along, either=True, pose_key=k in POSE_KEYS, both=two_hands(c, k, g, sk))
             if not second and two_hands(c, k, g, sk):
                 both.add(k)
