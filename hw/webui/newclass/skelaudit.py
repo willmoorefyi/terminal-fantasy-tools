@@ -3,8 +3,11 @@
 skeleton-atlas <class> ... [--game <checkout>] [--md]
     reads the game's built atlas (assets/sprites/battle-characters-ai.json, the `<class>@hw` sheet: its cells and
     its per-frame grips; $TF_GAME_REPO, else the pass's worktree, else tfconfig's checkout) and runs skelcheck's
-    place / arm / direction / fist checks on every key frame the card plans, and the sequence check over the stock
-    sequences and each move's frames (assets/data/weapon-motion.yaml `attackMoves.<class>.moves.<id>.sequence`).
+    place / arm / direction / fist checks on every key frame the card plans, and the sequence check over the walk,
+    the victory pair (`one_arm` in skeleton_poses.yaml; the stand, cast and action groups hold READY against separate
+    poses, where the hand may differ: ACCEPTANCE.md N1) and each move's frames (assets/data/weapon-motion.yaml `attackMoves.<class>.moves.<id>.sequence`).
+    A key is judged against the skeleton its sheet was drawn from (the pack's sticks_<sheet>.json, skelcheck.as_drawn),
+    else against the card as it is now; a NOTE says which.
     Per failing sequence it writes $TF_WIP_DIR/review/ra/skeleton/audit_<class>_<sequence>.png: the cells x4 on
     magenta with the skeleton laid over each and the recorded grip drawn (a white ring at the fist, a white line to
     the tip). --md: also $TF_WIP_DIR/review/ra/skeleton/AUDIT.md for the classes named.
@@ -46,6 +49,28 @@ def game(path: str | None = None) -> Path:
     return WORKTREE if WORKTREE.exists() else C.GAME
 
 
+def drawn_skeletons(card: dict, cls: str) -> tuple[dict, list[str]]:
+    """({key: skeleton}, notes): the skeletons the class's accepted sheets were drawn against, from the sticks files of
+    its pack (skelcheck.as_drawn: the card's where it states the key otherwise now). A key of a sheet with no sticks
+    file is left out: the audit then builds it from the card as it is now, which for CAST, CHANT_B and ITEM of a class
+    whose model swaps hands is the READY stand-in, not what an older sheet was drawn from."""
+    c = card["classes"][cls]; by = {}; out, notes, none = {}, [], []
+    for k, s in C.key_sheet(C.sheet_plan(c)).items():
+        by.setdefault(C.live(c, s), []).append(k)
+    for s, ks in by.items():
+        got = V.as_drawn(card, cls, ks, str(C.pack(cls) / f"sticks_{s}.json"))
+        if got is None:
+            none.append(s); continue
+        now = {k: K.pose(card, cls, k) for k in ks if k in got[0] and not C.is_move_key(k)}
+        diff = [k for k, p in now.items() if V.differs(p, got[0][k])]
+        out.update({k: v for k, v in got[0].items() if k in ks})
+        if diff:
+            notes.append(f"NOTE {cls}: {', '.join(diff)} judged against sticks_{s}.json, the pose model sheet {s} was drawn from (the card as it is now would pose {'it' if len(diff) == 1 else 'them'} otherwise)")
+    if none:
+        notes.append(f"NOTE {cls}: no sticks file in the pack for sheet {', '.join(none)}: {'its' if len(none) == 1 else 'their'} keys are judged against the card as it is now")
+    return out, notes
+
+
 def audit(cls: str, repo: Path) -> dict:
     """-> {rows: [(sequence, frame, check, ok, text)], seqs: {name: [KEY]}, sheets: [png]} for one class."""
     card, _ = C.load_card(cls); c = card["classes"][cls]; dims = C.rod_dims()
@@ -61,12 +86,13 @@ def audit(cls: str, repo: Path) -> dict:
         seqs[mid] = list(dict.fromkeys(f"MV_{mid.upper()}_K{st['key']}" for st in mv.get("sequence") or []))
     hands_cols = V.hand_colours(c)
     rows, cells, info = [], {}, {}
+    drawn, notes = drawn_skeletons(card, cls)
     for key in dict.fromkeys(k for ks in seqs.values() for k in ks):
         if key not in planned:
             rows.append((None, key, "card", False, "the game plays this frame but the card plans no such key")); continue
         i = sh["poses"].index(key.lower()); x, y = (i % cols) * cw, (sh["row"] + i // cols) * ch
         im = page.crop((x, y, x + cw, y + ch)); a = np.asarray(im)
-        sk = K.pose(card, cls, key); fr = V.Frame(a[..., 3] > 128, sk, 1.0); g = sh["grips"].get(key.lower())
+        sk = drawn.get(key) or K.pose(card, cls, key); fr = V.Frame(a[..., 3] > 128, sk, 1.0); g = sh["grips"].get(key.lower())
         cells[key] = (im, sk, fr, g); res = []
         if not fr.ok:
             res = [("cell", False, "an empty cell")]
@@ -80,7 +106,7 @@ def audit(cls: str, repo: Path) -> dict:
             at = (g["x"], g["y"])
             if sk.get("group") in C.NO_FIST and not g.get("drop"):      # a hovering rod's grip is a point of the rod: judged by its middle
                 L, frac = dims[sk["group"]]; u = K.direction(g.get("angle", 90.0)); at = (at[0] + u[0] * (0.5 - frac) * L, at[1] + u[1] * (0.5 - frac) * L)
-            res = V.judge(sk, fr, at, g.get("angle"), False, hm, dropped=bool(g.get("drop")))
+            res = V.judge(sk, fr, at, g.get("angle"), False, hm, dropped=bool(g.get("drop")), both=V.two_hands(c, key, sk.get("group"), sk))
             info[key] = res[-1][1]; res = res[:-1]
             if sk["arm"] == "far" and g.get("z") == "front" and not g.get("drop") and sk.get("group") not in C.NO_FIST:
                 yy, xx = np.mgrid[0:ch, 0:cw]; cov = float((a[..., 3] > 128)[(xx - g["x"]) ** 2 + (yy - g["y"]) ** 2 <= OVER_R ** 2].mean())
@@ -96,8 +122,13 @@ def audit(cls: str, repo: Path) -> dict:
                 res.append(("second rod", False, "the pose model gives the other hand a second rod, the atlas records none"))
         first = next((s for s, ks in seqs.items() if key in ks), None)
         rows += [(first, key, n, ok, t) for n, ok, t in res]
+    asked = K.DATA.get("one_arm") or []
     for s, ks in seqs.items():                            # one arm's side per sequence, over the game's own frame lists
+        if s in STOCK and s not in asked:                 # separate poses against READY: the hand may differ (ACCEPTANCE.md N1),
+            continue                                      # as in the render check (skelcheck.sequence_check)
         got = {k: info[k] for k in ks if info.get(k)}
+        if any(k in cells and V.two_hands(c, k, cells[k][1].get("group"), cells[k][1]) for k in ks):
+            continue                                      # both hands hold the rod: one recorded fist does not tell the arm (skelcheck.py)
         if len(got) >= 2:
             ok = len(set(got.values())) == 1
             rows.append((s, "(all)", "sequence", ok, f"the weapon is on the {next(iter(got.values()))} arm's side in all {len(got)} frames told" if ok
@@ -126,7 +157,7 @@ def audit(cls: str, repo: Path) -> dict:
             d.rectangle([ox, 0, ox + cw * S, 13], fill=(150, 0, 0) if k in bad else (30, 30, 30))
             d.text((ox + 3, 1), k + ("  FAIL" if k in bad else ""), fill=(255, 255, 255))
         p = out / f"audit_{cls}_{s}.png"; im.save(p); sheets.append(str(p))
-    return {"rows": rows, "seqs": seqs, "sheets": sheets}
+    return {"rows": rows, "seqs": seqs, "sheets": sheets, "notes": notes}
 
 
 def run(classes: list[str], repo: Path, md: bool) -> bool:
@@ -137,6 +168,7 @@ def run(classes: list[str], repo: Path, md: bool) -> bool:
     for cls in classes:
         r = audit(cls, repo); bad = [x for x in r["rows"] if x[3] is False]; look = [x for x in r["rows"] if x[3] is None]; good &= not bad
         print(f"== {cls}: {len(r['rows'])} checks, {len(bad)} FAIL, {len(look)} LOOK")
+        print("\n".join(r["notes"]), end="\n" if r["notes"] else "")
         for s, k, n, ok, t in r["rows"]:
             print(f"{'LOOK' if ok is None else 'PASS' if ok else 'FAIL'} {cls} {s or '-'} {k} {n}: {t}")
         doc += [f"## {cls}", "", f"{len(r['rows'])} checks, {len(bad)} fail, {len(look)} to look at. Sequences: {', '.join(f'{s} ({len(ks)})' for s, ks in r['seqs'].items() if ks)}.", ""]
@@ -217,6 +249,71 @@ def selftest() -> bool:
              and dlay["heights"][k3] == hts[seed.lower()] >= K.LOW * hts["ready"])
     good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest guide size: an upright key on a crouched cell is {'noted, and its guide_keys cell sizes the figure' if right else 'NOT handled'} ({k3}: {seed}, {dlay['heights'][k3]} px)")
+    # dull rods (a fix drawing's: about 100,175,85) are read as the importer reads them; the plain tolerance finds none
+    import checks as X
+    a, b = synth(card, cls, lay, sks, None, key); dull = a.copy()
+    g, cy = C.rod_masks(a); dull[g] = (100, 175, 85); dull[cy] = (95, 180, 190)
+    Image.fromarray(dull).save(tmp / "dull.png"); Image.fromarray(b).save(tmp / "b.png")
+    plain = X.Sheet(None, lay, dull.copy(), False); buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        ok = X.rods(str(tmp / "dull.png"), str(tmp / "layout_T.json"), None, None, str(tmp / "b.png"))
+        blind = X.rods(str(tmp / "dull.png"), str(tmp / "layout_T.json"), None, None)      # 154 off pure green: past the unguarded tolerance
+    right = ok and not blind and not plain.rod.any() and "NOTE dull rod colours" in buf.getvalue() and "no bare copy given (--bare)" in buf.getvalue(); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest dull rods: {'read with the bare copy as the guard; without it the rods are not read whole and the NOTE asks for --bare' if right else 'NOT handled'}")
+    # a rod in both hands (a long gun's firing row): the fist read may be either hand's, so no arm line and no sequence line fails
+    cls2, key2 = "arquebusier", "MV_FIRE_K2"; card2, _ = C.load_card(cls2); _, lay2, _ = G.compose(cls2, "C")
+    sks2 = {k: K.pose(card2, cls2, k) for k in lay2["keys"]}
+    (tmp / "layout_U.json").write_text(json.dumps(lay2)); (tmp / "sticks_U.json").write_text(json.dumps({"skeletons": sks2}))
+    a, b = synth(card2, cls2, lay2, sks2, "swap", key2); Image.fromarray(a).save(tmp / "a.png"); Image.fromarray(b).save(tmp / "b.png")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        V.render(str(tmp / "a.png"), str(tmp / "layout_U.json"), str(tmp / "b.png"))
+    out = buf.getvalue().splitlines(); fails = [ln for ln in out if ln.startswith("FAIL") and (" arm:" in ln or "sequence" in ln)]
+    right = V.two_hands(card2["classes"][cls2], key2, sks2[key2]["group"]) and not fails and any(ln.startswith("NOTE sequence fire") for ln in out); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest two hands: the other fist of a two-hand row is {'not failed on the arm or the sequence (a NOTE)' if right else 'FAILED: ' + '; '.join(ln[5:90] for ln in fails[:3])}")
+    import types
+    import checks as X                                    # a tip cap longer than a fifth of a short rod is still at the tip; cyan in the rod's middle is not
+    sh = types.SimpleNamespace(ks=4.0, newclass=True); dims = C.rod_dims(); t = np.arange(0.0, dims["knife"][0] * 4.0, 0.5)
+    rod = lambda a, b: {"len": float(t.max() - t.min()), "t": t, "cyan_t": t[(t >= a * 4) & (t <= b * 4)], "off": [], "rms": 0.0}   # noqa: E731
+    cases = (("a 6 px cap at the end", rod(0, 6), True), ("a 6 px cap that starts 3 px in", rod(3, 9), False), ("a cap past the middle", rod(0, 12), False), ("cyan in the middle", rod(8, 12), False))
+    for name, r, want in cases:
+        ok, text = X.measure(sh, r, "knife", dims); right = ok == want and ("off the tip" in text) != want; good &= right
+        print(f"{'PASS' if right else 'FAIL'} selftest tip cap: {name} on a {dims['knife'][0]:.0f} px knife rod reads '{text.rsplit('; ', 1)[1]}'")
+    right = [V.px(v, 16) for v in (16.4, 16.0, 15.6, 12.0, 17.6)] == ["16.4", "16", "15.6", "12", "18"]; good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest display: a value just past its limit is printed with a decimal (16.4 against 16), not as the limit")
+    right = all(s in STOCK and s not in (K.DATA.get("one_arm") or []) for s in ("stand", "cast", "action")) and set(K.DATA["one_arm"]) == {"walk", "victory"}; good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest audit sequences: READY against separate poses (stand, cast, action) is not asked one arm; the walk and the victory pair are")
+    # both hands on the rod of a separate pose the card poses itself (the arquebusier's READY); never on a one-arm sequence's key
+    ac, _ = C.load_card("arquebusier"); a_c = ac["classes"]["arquebusier"]; rdy = K.pose(ac, "arquebusier", "READY")
+    mv = copy.deepcopy(rdy); wk = K.pose(ac, "arquebusier", "WALK_A"); wk2 = dict(copy.deepcopy(rdy), key="WALK_A")
+    off = copy.deepcopy(rdy); off["j"][f"hand_{K.other(off['arm'])[0]}"] = [K.off_hand(rdy)[0], K.off_hand(rdy)[1] + 6]
+    right = (V.two_hands(a_c, "READY", "longgun", rdy) and not V.two_hands(a_c, "READY", "longgun", off) and not V.two_hands(a_c, "READY", "longgun")
+             and not V.two_hands(a_c, "WALK_A", "longgun", wk2) and not V.two_hands(a_c, "MV_CUT_K1", "knife", mv) and not V.two_hands(a_c, "WALK_A", "longgun", wk)); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest hands on the rod: the card's READY with its other hand on the rod's line is {'two-handed; a hand 6 px off the line, a walk key and a move key are not' if right else 'NOT handled'}")
+    # a render is judged against the skeleton its sheet was drawn from (the pack's sticks file), the card's where it states the key otherwise now
+    was = {k: K.pose(card, cls, k) for k in ("CAST", "KNEEL")}; was["CAST"]["rod"] = 200.0; (tmp / "sticks_S.json").write_text(json.dumps({"skeletons": was}))
+    got = V.as_drawn(card, cls, ["CAST", "KNEEL"], str(tmp / "sticks_S.json")); stated = copy.deepcopy(card)
+    stated["classes"][cls].setdefault("skeleton_keys", {})["CAST"] = {"main": [30, 50], "other": [47, 8], "rod": 300}
+    got2 = V.as_drawn(stated, cls, ["CAST", "KNEEL"], str(tmp / "sticks_S.json"))
+    right = (got is not None and got[0]["CAST"]["rod"] == 200.0 and not got[1] and got2[0]["CAST"]["rod"] == 300.0 and len(got2[1]) == 1
+             and V.as_drawn(card, cls, ["CAST"], str(tmp / "sticks_none.json")) is None); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest as drawn: a key is judged against {'its sheet\'s sticks file, and against the card where the card states it otherwise now (a NOTE)' if right else 'the WRONG skeleton'}")
+    # a figure the game takes from an accepted fix is not counted on its old sheet; every other key still fails
+    X.REPLACED.clear(); X.REPLACED.update({"CHANT_B": "fix.png"}); buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        r1, r2, r3 = X.say(False, "CHANT_B", "x"), X.say(False, "ITEM", "x"), X.say(True, "CHANT_B", "x")
+    X.REPLACED.clear(); lines = buf.getvalue().splitlines()
+    right = (r1, r2, r3) == (True, False, True) and lines[0].startswith("NOTE CHANT_B") and lines[1].startswith("FAIL ITEM") and lines[2].startswith("PASS CHANT_B")
+    right = right and X.replaced({"class": cls, "keys": ["CHANT_B"], "fix": {"sheet": "D"}}) == {} and X.replaced({"keys": ["CHANT_B"]}) == {} and X.replaced({"class": "no_such_class", "keys": ["CHANT_B"]}) == {}
+    try:
+        rec = yaml.safe_load((C.GEN / "hero_hw.yaml").read_text()); fx = [(n, r) for n, v in rec.items() for r in (v or {}).get("renders") or [] if r.get("fixes")]
+    except OSError:
+        fx = []
+    if fx:                                                # a recipe row with a fix in this checkout: its keys are the replaced ones
+        n, r = fx[0]; want = {k for f in r["fixes"] for k in f["keys"]}
+        right = right and set(X.replaced({"class": n, "keys": list(r["layout"]["keys"])})) == want
+    good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest replaced figure: a failing line of a figure an accepted fix replaces is {'a NOTE; another key still fails' if right else 'NOT handled'}" + (f" ({fx[0][0]}: {', '.join(sorted(want))})" if fx else " (no recipe with a fix in this checkout)"))
     import fix as F                                       # ACCEPTANCE.md N1: a fix of separate poses for READY's hand only is refused
     for keys, why, want in ((["CAST"], "the rod is in the other hand than in READY", True), (["CHANT_B", "ITEM"], "the weapon changed hands when the hero cast", True),
                             (["CAST"], "the rod leans on the hip with no fist on it", False), (["ITEM"], "a third hand", False), (["MV_CUT_K1"], "the rod is in the other arm than on K2", False),
