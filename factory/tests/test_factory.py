@@ -1,8 +1,10 @@
 """The factory's tests: the transitions of PLAN.md 3.2 against a real `bd` in a temporary git repo, with a fake
 `claude`.   python3 -I -m unittest discover -s factory/tests -t factory   (or: python3 -I factory/tests/test_factory.py)
 """
+import atexit
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -16,6 +18,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import dispatch    # noqa: E402
 import fconfig     # noqa: E402
+import fhouse      # noqa: E402
 import fintake     # noqa: E402
 import fpage       # noqa: E402
 import fqueue      # noqa: E402
@@ -33,22 +36,44 @@ def git(repo, *args):
     subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
 
 
-class FactoryCase(unittest.TestCase):
+_TEMPLATE = os.environ.get("FACTORY_TEST_TEMPLATE", "")
+
+
+def template():
+    """A directory holding the empty game repo (with its `bd` queue) and the empty tools repo, built once per run
+    and copied by every setUp: `bd init` is 5 s, a copy is 0.05 s, and the queue stores no absolute path. A
+    parallel run builds it in the parent and hands it to its shards in FACTORY_TEST_TEMPLATE."""
+    global _TEMPLATE
+    if _TEMPLATE:
+        return _TEMPLATE
+    root = os.path.realpath(tempfile.mkdtemp(prefix="sf-template-"))
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
+    repo = os.path.join(root, "game")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "mainline")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+    env = dict(os.environ, BD_NON_INTERACTIVE="1", BEADS_ACTOR="factory")
+    subprocess.run(["bd", "init", "--stealth", "--skip-agents", "--skip-hooks", "--non-interactive", "-p", "tf"],
+                   cwd=repo, env=env, check=True, capture_output=True)
+    with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
+        f.write(".claude/\n")
+    tools = os.path.join(root, "tools")
+    os.makedirs(tools)
+    git(tools, "init", "-q", "-b", "main")
+    git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+    _TEMPLATE = root
+    return root
+
+
+class FactoryBase(unittest.TestCase):
+    """The fixture and its helpers. It holds no test: every case class inherits from it, so each test runs once."""
+
     def setUp(self):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="sf-test-"))
         repo = os.path.join(self.tmp, "game")
-        os.makedirs(repo)
-        git(repo, "init", "-q", "-b", "mainline")
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
-        env = dict(os.environ, BD_NON_INTERACTIVE="1", BEADS_ACTOR="factory")
-        subprocess.run(["bd", "init", "--stealth", "--skip-agents", "--skip-hooks", "--non-interactive", "-p", "tf"],
-                       cwd=repo, env=env, check=True, capture_output=True)
-        with open(os.path.join(repo, ".git", "info", "exclude"), "a") as f:       # as the game repo ignores its worktrees
-            f.write(".claude/\n")
         tools = os.path.join(self.tmp, "tools")
-        os.makedirs(tools)
-        git(tools, "init", "-q", "-b", "main")
-        git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+        shutil.copytree(os.path.join(template(), "game"), repo, symlinks=True)
+        shutil.copytree(os.path.join(template(), "tools"), tools, symlinks=True)
         self.fake = os.path.join(self.tmp, "fake")
         os.makedirs(self.fake)
         os.environ["FAKE_CLAUDE_DIR"] = self.fake
@@ -126,6 +151,8 @@ class FactoryCase(unittest.TestCase):
     def ready_ids(self):
         return [b["id"] for b in self.q.ready()]
 
+
+class FactoryCase(FactoryBase):
     # the transitions
     def test_done_goes_to_review_and_stays(self):
         bid = self.add()
@@ -263,7 +290,7 @@ class FactoryCase(unittest.TestCase):
         self.assertIn(self.cfg["repo"] + "/.beads", s["sandbox"]["filesystem"]["allowWrite"])
 
 
-class F2Case(FactoryCase):
+class F2Case(FactoryBase):
     def main_files(self):
         return os.listdir(self.cfg["repo"])
 
@@ -310,6 +337,41 @@ class F2Case(FactoryCase):
         self.settle()
         self.assertTrue(self.closed(bid))
         self.assertEqual(len(self.calls()), 2)                                       # no third run
+
+    def test_the_users_answers_reach_every_later_run_and_an_answered_question_is_not_asked_again(self):
+        bid = self.add()
+        ask = {"structured": {"status": "needs-user", "summary": "s", "question": {"text": "Red or blue?"}, "gate": {"play": "not-run"}}}
+        self.plan([ask, DONE, FINDINGS, ask, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "waiting-user"))
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(fqueue.gates(self.bead(bid), "open")[0]["id"], "blue, always")
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=24))
+        calls = self.calls()
+        self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # asked once, though the worker asked twice
+        self.assertIn("blue, always", calls[2]["argv"][1])                           # the reviewer saw the ruling
+        self.assertIn("blue, always", calls[3]["argv"][1])                           # and the run after the findings
+        self.assertIn("already answered", calls[4]["argv"][1])                       # the repeat question came back with the answer
+
+    def test_a_blocked_worker_waits_on_the_bead_it_names_and_goes_on_when_it_closes(self):
+        self.cfg["code_slots"] = 1
+        first = self.add("first", areas=("ui",))
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"], priority=1)
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}},
+                   DONE, APPROVE, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
+        self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
+
+    def test_a_bead_returns_to_another_slot_than_the_one_that_holds_its_branch(self):
+        import frun_child
+        repo = self.cfg["repo"]
+        wt = os.path.join(repo, ".claude", "worktrees")
+        git(repo, "branch", "f/x", self.cfg["mainline"])
+        git(repo, "worktree", "add", "-q", os.path.join(wt, "f-slot-2"), "f/x")       # its earlier run was in slot 2
+        job = {"repo": repo, "kind": "worker", "worktree": "f-slot-1", "mainline": self.cfg["mainline"], "branch": "f/x", "npm_ci": False}
+        slot = frun_child.prepare_slot(job)
+        head = subprocess.run(["git", "-C", slot, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(head, "f/x")
 
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
@@ -429,7 +491,7 @@ ART = {"structured": {"status": "done", "summary": "drawn", "attempts": [{"file"
 BLOCKED_ON_ART = {"structured": {"status": "blocked", "summary": "needs a render", "gate": {"play": "not-run"}}, "commit": True}
 
 
-class F3Case(FactoryCase):
+class F3Case(FactoryBase):
     def pack(self):
         d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
         os.makedirs(d, exist_ok=True)
@@ -468,7 +530,7 @@ class F3Case(FactoryCase):
         import fart
         a, b = self.request(), self.request()
         fart.take(self.cfg, "me")
-        self.plan([dict(ART, sleep=15), ART])
+        self.plan([dict(ART, sleep=25), ART])          # outlasts the two ticks below, also in a parallel run
         self.tick()
         self.assertEqual(self.calls(), [])
         fart.release(self.cfg)
@@ -503,7 +565,7 @@ class F3Case(FactoryCase):
         self.assertEqual(self.calls(), [])
 
 
-class NightlyQuietCase(FactoryCase):
+class NightlyQuietCase(FactoryBase):
     """PLAN.md 4, "Quiet while the nightly runs": with the nightly's lock held a tick starts no child."""
 
     def request(self):
@@ -573,7 +635,7 @@ class NightlyQuietCase(FactoryCase):
         self.assertIn(bid, self.tick())
 
 
-class F4Case(FactoryCase):
+class F4Case(FactoryBase):
     def red(self, check="tests"):
         d = os.path.join(self.cfg["wip"], "verify", "2026-01-01T0230-abc")
         os.makedirs(d, exist_ok=True)
@@ -698,7 +760,7 @@ class F4Case(FactoryCase):
         self.assertTrue(self.closed(bid))
 
 
-class F5Case(FactoryCase):
+class F5Case(FactoryBase):
     def setUp(self):
         super().setUp()
         self.cfg["code_slots"] = 2
@@ -719,7 +781,7 @@ class F5Case(FactoryCase):
         c = self.add("c", areas=("docs",))
         claim = self.q.create("Claimed by the user: docs", "x", "", ["user-claim", "area:docs"])
         self.q.hold(claim)
-        self.plan([dict(DONE, sleep=6), DONE, DONE])
+        self.plan([dict(DONE, sleep=15), DONE, DONE])  # outlasts the two ticks below, also in a parallel run
         self.tick()
         self.tick()
         self.assertEqual(len(self.wait_calls(1)), 1)                                   # b waits for a's area; c is claimed
@@ -728,7 +790,7 @@ class F5Case(FactoryCase):
         self.assertTrue(self.run_until(lambda: len(self.calls()) >= 3))
 
 
-class ToolsCase(FactoryCase):
+class ToolsCase(FactoryBase):
     def test_a_tools_only_change_is_reviewed_and_merged_into_the_tools_repo(self):
         bid = self.add(areas=("tools",))
         done = {"structured": DONE["structured"], "tools_write": {"hw/new.py": "x = 1\n"}}
@@ -754,10 +816,180 @@ class ToolsCase(FactoryCase):
         self.assertIn("changes factory/", self.page())
 
 
-for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase):                       # the later cases reuse the fixture, not the first case's tests
+class HouseCase(FactoryCase):
+    """PLAN.md 22: an approved removal of merged worktrees and branches is the dispatcher's, not the worker's."""
+    def old(self, name="old", repo=None):
+        repo = repo or self.cfg["repo"]
+        wt = os.path.join(repo, ".claude", "worktrees", name)
+        git(repo, "worktree", "add", "-q", "-b", name + "-work", wt)
+        return wt
+
+    def ask(self, wt, name="old", **kw):
+        return {"structured": {"status": "needs-user", "summary": "s", "gate": {"play": "not-run"},
+                               "question": {"text": "Remove the merged worktree?", "options": ["1A remove", "1B keep"]},
+                               "housekeeping": dict({"remove": [{"repo": "game", "worktree": wt, "branch": name + "-work"}]}, **kw)}}
+
+    def answer(self, bid, text):
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], text)
+        return gate
+
+    def listed(self, repo=None):
+        return subprocess.run(["git", "-C", repo or self.cfg["repo"], "worktree", "list"], capture_output=True, text=True).stdout
+
+    def branches(self):
+        return subprocess.run(["git", "-C", self.cfg["repo"], "branch"], capture_output=True, text=True).stdout
+
+    def test_an_approved_removal_is_carried_out_by_the_dispatcher_and_closes_the_bead(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True)])
+        self.tick()
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "waiting-user")
+        self.assertIn(wt, self.listed())                                             # nothing before the answer
+        gate = self.answer(bid, "answered: 1A\n- 1. The worktree: A (remove)")
+        self.assertIn("the dispatcher itself removes: worktree " + wt, gate["description"])
+        self.tick()
+        self.assertTrue(self.closed(bid))
+        self.assertNotIn(wt, self.listed())
+        self.assertFalse(os.path.exists(wt))
+        self.assertNotIn("old-work", self.branches())
+        self.assertEqual(len(self.calls()), 1)                                       # no second run
+
+    def test_without_close_the_worker_is_run_again_and_told_what_was_removed(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt), DONE])
+        self.tick()
+        self.settle()
+        self.answer(bid, "yes")
+        self.tick()
+        self.assertNotIn(wt, self.listed())
+        self.assertIn("- removed worktree " + wt, self.wait_calls(2)[1]["argv"][1])
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "review")
+        self.assertFalse(self.bead(bid)["metadata"].get("housekeeping_result"))
+
+    def test_another_answer_removes_nothing(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True), DONE])
+        self.tick()
+        self.settle()
+        self.answer(bid, "answered: 1B\n- 1. The worktree: B (keep)")
+        self.tick()
+        self.assertIn(wt, self.listed())
+        self.assertIn("old-work", self.branches())
+        self.assertFalse(self.closed(bid))
+        self.assertIn("the dispatcher removed nothing", self.wait_calls(2)[1]["argv"][1])
+
+    def test_a_dirty_worktree_or_an_unmerged_branch_is_refused_before_the_user_is_asked(self):
+        wt, bid = self.old(), self.add()
+        with open(os.path.join(wt, "left.txt"), "w") as f:
+            f.write("unsaved\n")
+        self.plan([self.ask(wt)])
+        self.tick()
+        self.settle()
+        b = self.bead(bid)
+        self.assertIn("it is not clean: 1 changed or untracked file(s)", b["metadata"]["failure"])
+        self.assertEqual(fqueue.gates(b, "open"), [])
+        git(wt, "add", "left.txt")
+        git(wt, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "unmerged")
+        item = {"repo": "game", "worktree": wt, "branch": "old-work"}
+        self.assertIn("is not merged into mainline", fhouse.refusal(self.cfg, item))
+        self.assertIn("branch old-work is refused: it is not merged into mainline",
+                      fhouse.refusal(self.cfg, {"repo": "game", "branch": "old-work"}))
+        self.assertEqual(fhouse.carry(self.cfg, item)[0], False)
+        self.assertIn(wt, self.listed())
+
+    def test_a_worktree_dirtied_after_the_question_is_refused_at_the_answer_and_the_worker_is_told(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True), DONE])
+        self.tick()
+        self.settle()
+        with open(os.path.join(wt, "late.txt"), "w") as f:
+            f.write("new work\n")
+        self.answer(bid, "approve")
+        self.tick()
+        self.assertIn(wt, self.listed())
+        self.assertIn("old-work", self.branches())                                   # all of a removal or none of it
+        self.assertFalse(self.closed(bid))
+        prompt = self.wait_calls(2)[1]["argv"][1]
+        self.assertIn("- REFUSED: worktree " + wt + " is refused: it is not clean", prompt)
+
+    def test_the_main_checkout_the_factory_s_worktrees_and_the_mainline_are_never_removed(self):
+        repo, tools = self.cfg["repo"], self.cfg["tools_repo"]
+        slot = self.old("f-slot-9")
+        self.assertIn("main checkout", fhouse.refusal(self.cfg, {"repo": "game", "worktree": repo}))
+        self.assertIn("factory's own", fhouse.refusal(self.cfg, {"repo": "game", "worktree": slot}))
+        self.assertIn("not a worktree", fhouse.refusal(self.cfg, {"repo": "game", "worktree": self.tmp}))
+        self.assertIn("not a worktree", fhouse.refusal(self.cfg, {"repo": "tools", "worktree": slot}))
+        self.assertIn("mainline", fhouse.refusal(self.cfg, {"repo": "game", "branch": "mainline"}))
+        self.assertIn("mainline", fhouse.refusal(self.cfg, {"repo": "tools", "branch": "main"}))
+        self.assertIn("not a branch name", fhouse.refusal(self.cfg, {"repo": "game", "branch": "-D"}))
+        self.assertIn("checked out in", fhouse.refusal(self.cfg, {"repo": "game", "branch": "f-slot-9-work"}))
+        other = self.old("spare", tools)                                             # the tools repo is the same route
+        self.assertEqual(fhouse.carry(self.cfg, {"repo": "tools", "worktree": other, "branch": "spare-work"})[0], True)
+        self.assertNotIn(other, self.listed(tools))
+
+    def test_housekeeping_outside_a_question_or_badly_written_is_a_failure(self):
+        wt, bid = self.old(), self.add()
+        self.plan([dict(DONE, structured=dict(DONE["structured"], housekeeping={"remove": [{"repo": "game", "worktree": wt}]}))])
+        self.tick()
+        self.settle()
+        self.assertIn("only on the user's approval", self.bead(bid)["metadata"]["failure"])
+        self.assertIn(wt, self.listed())
+        self.assertTrue(fhouse.shape({"remove": [{"repo": "game"}]}))
+        self.assertTrue(fhouse.shape({"remove": [{"repo": "other", "branch": "x"}]}))
+        self.assertTrue(fhouse.shape({"remove": []}))
+        for no in ("answered: 1A 2B", "1B", "approve the first only", "changes requested: 1A", "reject", ""):
+            self.assertIsNone(fhouse.YES.match(no), no)
+        for yes in ("answered: 1A", "approve: 1A 2A", "1A", "yes", "Approve.", "ok"):
+            self.assertIsNotNone(fhouse.YES.match(yes), yes)
+
+
+for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase, HouseCase):                       # the later cases reuse the fixture, not the first case's tests
     for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
         setattr(_case, _name, None)
 
 
+def test_ids():
+    """Every test of this file as `Case.test_name`, each once."""
+    loader = unittest.TestLoader()
+    cases = [c for c in globals().values() if isinstance(c, type) and issubclass(c, unittest.TestCase)]
+    cases.sort(key=lambda c: c.__name__)
+    return [f"{c.__name__}.{n}" for c in cases for n in loader.getTestCaseNames(c)]
+
+
+def run_parallel(jobs):
+    """The whole file over `jobs` processes, each a plain `test_factory.py Case.test ...` run of its share. Every
+    test has its own temporary repos, queue and FAKE_CLAUDE_DIR, so shards share nothing but the read-only
+    template. The time of a test is `bd` processes started by the dispatcher (about 0.5 s each, a dozen a tick),
+    which do not speed up; they do run side by side. Returns the exit code: 0 only if every shard passed and the
+    shards together ran each test once."""
+    ids = test_ids()
+    shards = [ids[i::jobs] for i in range(jobs)]
+    env = dict(os.environ, FACTORY_TEST_TEMPLATE=template(), FACTORY_TEST_JOBS="1")
+    start = time.time()
+    procs = [subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "-v", *shard], env=env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for shard in shards if shard]
+    ran, bad = 0, 0
+    for n, (p, shard) in enumerate(zip(procs, [x for x in shards if x]), 1):
+        out = p.communicate()[0]
+        m = re.search(r"^Ran (\d+) tests? in ", out, re.M)
+        count = int(m.group(1)) if m else 0
+        ran += count
+        if p.returncode != 0 or count != len(shard):          # a shard runs exactly the tests it was given
+            bad += 1
+            print(f"---- shard {n} of {len(procs)}: exit {p.returncode}, ran {count} of {len(shard)} ----\n{out}", flush=True)
+        else:
+            print(f"shard {n} of {len(procs)}: {count} tests ok", flush=True)
+    print(f"{'FAILED' if bad else 'OK'}: ran {ran} of {len(ids)} tests in {time.time() - start:.0f} s over {len(procs)} processes")
+    return 1 if bad or ran != len(ids) else 0
+
+
 if __name__ == "__main__":
+    # A bare run is split over processes (FACTORY_TEST_JOBS, default 6; 1 is the plain serial run). A run that
+    # names cases or tests, or passes any option, is unittest's own.
+    JOBS = int(os.environ.get("FACTORY_TEST_JOBS", "6"))
+    if len(sys.argv) == 1 and JOBS > 1:
+        sys.exit(run_parallel(JOBS))
     unittest.main()
