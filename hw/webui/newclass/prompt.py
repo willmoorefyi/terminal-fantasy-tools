@@ -329,7 +329,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         lay = json.loads((pk / f"layout_{name}.json").read_text())      # the layout the accepted drawing was made from
     else:
         lay = G.build(cls, sheet, name, force)    # from the card as it is now (and a promoted class's from its base's newest drawing)
-    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
+    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear(); send.WAITS.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]
     if only:
         if not (done and attach):
@@ -352,7 +352,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     src = "the attached image" if attach else "the image you just drew"
     pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
     b = bare(lay, src); (pk / f"PROMPT_{name}_bare.md").write_text(b)
-    ok &= copy_sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
+    ok &= copy_sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach, done)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
     groups = kept_groups(c, lay, sheet, copies)          # the user's ruling of 2026-12-21: no weapon-group copies by default
     for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):      # (an accepted sheet's files stay)
@@ -360,7 +360,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
             old.unlink(); print(f"  removed {old.name} (not a copy this run writes)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
-        ok &= copy_sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
+        ok &= copy_sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach, done)
     print(f"  group copies of this sheet: {', '.join(groups) or 'none'}" + ("" if copies or groups == copy_groups(lay) else f" (not written, placed by rule in the game: {', '.join(g for g in copy_groups(lay) if g not in groups)}; --copies writes them)") + f"")
     figs = lay["newclass"]["figures"]
     bkeys = C.key_sheet(C.sheet_plan(card["classes"][base]))
@@ -375,7 +375,10 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
               + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("-bare.png") and "/out/A" in p for p in need) else ""))
     else:
-        print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
+        if send.WAITS:                                   # the attach form before its drawing is accepted: only the drawing is sent now
+            print(f"  send the drawing only; file the accepted render as out/{name}.png, then run this command again (without --force) for the copy senders: {', '.join(send.WAITS)}")
+        else:
+            print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
     return ok
 
 
