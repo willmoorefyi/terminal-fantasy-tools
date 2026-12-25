@@ -54,7 +54,10 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
     """A further hold group (spec 0.3, plan 5.3): the same hand and angle, only the rod changes; on an attack sheet
     only in the rows whose move serves the group. `hold`: how the rod is held in this copy, in place of the group's
     usual words; the rod then keeps its line, its angle and its fist whatever the group (a fix of a pose of the
-    card's own: a long gun trailing from a limp arm is not raised to the shoulder)."""
+    card's own: a long gun trailing from a limp arm is not raised to the shoulder).
+    A fix sheet's copy to a longer rod (the layout's `fix`) states the new length in pixels of the image and against
+    the figure that holds it: the standing hero the percentage speaks of is not on a fix sheet, and the pole copies of
+    the legionnaire's fixes came back about twice the stated length (RA-I-316)."""
     import skel as K
     dims = C.rod_dims(); L, frac = dims[g]; figs = lay["newclass"]["figures"]
     holders = [k for k in lay["keys"] if figs[k].get("rod")]
@@ -71,22 +74,36 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
         which, every = f"In each of those figures", f"Every changed rod is the same length."
     else:
         scope, kept, which, every = "every green rod", "", "In every figure that holds a rod", "Every green rod in the image is the same length."
+    carried = False
     if g == "longgun" and not hold and not any(C.is_move_key(k) and "longgun" in C.lst(C.move_of(c, k).get("groups"), C.GROUPS) for k in change):
         # no firing figure on this sheet (A, W, D, a stock key's fix): the long gun is carried, never shouldered
+        carried = True
         hold = grip_words(g, frac, carried=True) + (" The pose does not change: an arm that is raised stays raised, an open hand stays open and empty, and a hand that holds a bottle keeps it; "
                                                     "NO second hand is put on the rod, and the rod is not lifted to the shoulder or levelled at the enemy.")
     px = round(L * C.S); short = len(was) == 1 and L / dims[was[0]][0] < 0.6
     much = (f" That is MUCH SHORTER than the drawn rod: in an image the size of the drawing the new rod is only about {px} pixels long from end to end, about {round(100 * L / std)} % of the standing hero's height: "
             "measure it against the figure. Most of the old rod is erased; only a short piece on each side of the fist stays." if short else "")
+    longer = ""
+    if lay.get("fix") and len(was) == 1 and L > dims[was[0]][0]:
+        tall = min((lay.get("model_heights") or lay.get("heights") or {}).get(k, std) for k in change)
+        # the "ground to above the head" warning only where the rod is shorter than its figure (the legionnaire's poles):
+        # for a rod as long as its figure that reach IS the right length (the ranger's and the hunter's KNEEL copies)
+        against = ("it is SHORTER than the figure that holds it is tall. Measure it against that figure and do not draw it longer: "
+                   "a rod that reaches from the ground to above the head is about twice too long." if L < tall else
+                   "it is about as long as the figure that holds it is tall: measure it against that figure, it reaches no farther than the figure's own height.")
+        longer = (f" In this image the new rod is about {px} pixels long from end to end, about {round(100 * px / lay['canvas'][0])} % of the image's width, and {against}")
     if g in ("longgun", "bow", "float", "mount", "object") and not hold:
         how = (f"{which}, the green rod is redrawn to stand for {C.group_name(c, g)}: about {round(100 * L / std)} % of the standing hero's height. {grip_words(g, frac)} "
                "Move only the rod and, where the new hold needs it, the forearms and hands that hold it; the head, the body, the legs, the feet and the outfit do not change.")
         one = "the rod and how it is held"
     else:
         how = (f"{which}, redraw the rod along the same line, at the same angle, through the same fist, which does not move. Its new length is {ratio}about {round(100 * L / std)} % of the standing hero's height. "
-               f"{hold or grip_words(g, frac)}{much} The cyan tip stays on the side where it already is.")
+               f"{hold or grip_words(g, frac)}{much}{longer} The cyan tip stays on the side where it already is.")
         one = "the length of the rod" if keep else "the length of every rod"
-    same = "The rod stays in exactly the same hand or hands in each figure."
+    # "or hands" only where two hands are on the rod in this copy (a heavy rod, a shouldered long gun): on a one-hand
+    # copy the words made ChatGPT stop and ask which hands (RA-I-306)
+    both = g in C.TWO_HANDS and not carried and not hold
+    same = f"The rod stays in exactly the same hand{' or hands' if both else ''} in each figure."
     held2 = lambda k: figs[k]["rod"] in C.TWO_HANDS and (figs[k]["rod"] != "longgun" or firing(c, k))      # noqa: E731  (a carried long gun is in one hand)
     if g not in C.TWO_HANDS and any(held2(k) for k in change) and not hold:
         # the weapon hand of a two-hand row is the hand of READY's arm: the lead (far) arm's is the FRONT fist, the support
@@ -100,8 +117,11 @@ def group_copy(c: dict, lay: dict, g: str, src: str, std: float, hold: str | Non
                 f"This sentence settles which fist keeps the rod: do not ask.")
         same = ("In every other figure the rod stays in exactly the same hand." if len(two) < len(change) or keep else "")
     second = f" The {second_names(lay)[0]} rod with the {second_names(lay)[1]} tip, in the other hand, is NOT changed in any figure." if any(figs[k].get("rod2") for k in holders) else ""
+    stands = C.group_name(c, g)
+    if carried or hold:                                   # a long gun off its firing rows is carried: the intro does not say "at the shoulder"
+        stands = stands.replace(" held at the shoulder", "")
     note = (c.get("copy_notes") or {}).get(g); note = f"\n\n{note.rstrip('.')}." if note else ""
-    return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {C.group_name(c, g)}. The change applies to {scope}.{kept}{second}
+    return f"""Make a copy of {src} with ONE change only: {one}. This copy is a placeholder for my game: a weapon will be drawn over each rod later by code, and this copy's rod stands for {stands}. The change applies to {scope}.{kept}{second}
 
 {how} The rod stays perfectly straight, flat pure green (#00FF00), about 3 pixels thick, with no outline, shading or highlight; ONLY the last 3 pixels at its TIP end are pure cyan (#00FFFF). {every}
 

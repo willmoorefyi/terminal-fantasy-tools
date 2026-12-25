@@ -157,7 +157,7 @@ classes:
     skeleton_keys:
       READY: {main: [22, 42], other: [48, 50], rod: 45, rod2: 330}
       VICTORY: {main: [22, 12], other: [48, 50], rod: 90, rod2: 315}
-      KNEEL: {main: [32, 64], other: [50, 64], rod: 185, rod2: 185}
+      KNEEL: {main: [46, 64], other: [26, 62], rod: 190, rod2: 340}
       READY_GAUGE: {main: [20, 28], other: [48, 42], rod: 60, rod2: 0}
       VICTORY_B: {main: [22, 44], other: [54, 44], rod: 70, rod2: 110}
       DEFEND: {main: [22, 40], other: [48, 40], rod: 100, rod2: 80}
@@ -242,6 +242,7 @@ classes:
     - {hex: '#F4C672', px: 83, hue: orange / skin}
     - {hex: '#FF9143', px: 49, hue: red}
     - {hex: '#D55A29', px: 23, hue: red}
+    long_garment: {name: the coat, reaches: "to the knee", legs: "the legs show below its hem, from the knee down, and between its front edges"}
     personality:
       READY: He stands square and tall, the chin up, the green rod forward and the yellow rod low at the other side.
       walk: A firm, upright stride, the coat's skirt swept back, the wings still.
@@ -263,7 +264,7 @@ classes:
     pose_overrides:
       READY: battle stance, the knees bent, the weight forward, the eyes on the enemy to the left; the green rod is held forward in the weapon hand at waist height, pointing up and forward; the yellow rod is held low in the other hand, its fist beside its own hip, pointing forward and down. Each rod is in its own fist
       VICTORY: 'standing tall in triumph: the green rod raised high in its own hand, pointing up; the yellow rod held low in the other hand beside its own hip, pointing down and forward'
-      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain; both arms hang limp and straight down, one at each side, each fist low beside its own hip, just above the ground; the green rod lies low and almost level behind its fist and the yellow rod low and almost level behind its own fist, both tips trailing back toward the RIGHT edge of the image, apart from each other, nothing below the feet. Not aiming, not leaning on a rod: nothing is held up in front of the body'
+      KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain. TWO rods, one in each fist, and the two fists are far apart: one behind the body, one in front of it. The green-rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, where image 2''s figure has its rod fist: the green rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, toward the RIGHT edge of the image. The other arm hangs forward, its fist low in front of the front knee, on the enemy side of the body, holding the yellow rod loosely: the short yellow rod slopes forward and down from that fist, its blue tip toward the LEFT edge of the image, just above the ground. The two rods point opposite ways, the whole body between their fists; no hand is pressed to the ribs or empty, and nothing is below the feet. Not aiming, not leaning on a rod: nothing is held up in front of the chest or the face'
       READY_GAUGE: 'stepping forward, eager, ready to act: the green rod raised in its own hand, pointing up and forward; the yellow rod in the other hand at waist height on its own side, pointing forward'
       VICTORY_B: 'relaxed and upright, the second beat of the victory pose: both arms lowered and held a little out from the body, both fists at waist height, well clear of the face, the green rod and the yellow rod each pointing up and outward on its own side'
       DEFEND: 'crouched low, guarding: both rods held up in front of the body as a guard, the green rod in the same fist and on the same side of the body as in READY and the yellow rod in the other fist on its own side, both pointing up and a little inward without touching each other; the two fists do not cross. The face stays fully drawn'

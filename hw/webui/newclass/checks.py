@@ -4,7 +4,7 @@ on any FAIL.
   checks.py layout <render> <layout.json>
       the planned number of figures; each figure inside its box; its feet within 6 render px of the row line
       (the layout's planned line, else the median of its row's figures)
-  checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>]
+  checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>] [--bare <bare copy>]
       one rod per rod-holding figure; none on the keys that must have none; green #00FF00 / cyan #00FFFF nowhere
       else; each rod straight; its length within 15 % of the stated length (the key's own hold group in the layout,
       else --base); a rod whose butt ends inside the fist is measured against the stated length less its butt stub.
@@ -14,6 +14,12 @@ on any FAIL.
       A `place: dual` class: the figures the layout gives a second rod must hold exactly one more rod in the second
       marker pair (the layout's `second_rod` colours, orange #FF8000 with a blue #0000FF tip unless the card says
       otherwise), counted and measured the same way; no other figure may show those colours
+      Dull rods (a fix drawing and its same-chat copies: about 100,175,85 in place of pure green) are read as the
+      importer reads them (common.marker_tol: a wider colour tolerance, 115 to 190, when the plain 90 misses a
+      large share of the marker px; it is printed). --bare <bare copy> is the importer's guard (no px of the bare
+      copy within the tolerance plus 15); without it the tolerance stops at 140. `skeleton` and `bare` read the
+      rods the same way. A piece of a rod that touches no figure (a tip past its box, cut off by a dull join)
+      belongs to the rod whose line it lies on
   checks.py bare <rod drawing> <bare copy> <layout.json>
       the copy scaled to the drawing by nearest when the sizes differ; at most 2 % of a figure's px changed outside
       its rod band and fist boxes; no marker colour left (either rod of a dual class); the figure's box within 2 px
@@ -29,6 +35,8 @@ on any FAIL.
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
 A render on another canvas than the layout's is measured with the layout scaled to it.
+A figure that an accepted fix replaces in the game's recipe (hero_hw.yaml `fixes`) is not counted on its old sheet: its
+failing lines are printed as NOTE (`replaced`).
 """
 from __future__ import annotations
 
@@ -50,12 +58,19 @@ OFFLINE = 2.5         # native px off the line: not part of this rod (PIECE_SPRE
 MIN_PIECE = 2.0       # native px^2: smaller green / cyan is render noise
 BAND, FIST = 5.0, 9.0  # native px: the band round a rod, and the half side of a fist box, left out of the bare diff
 FIST_HALF = 2.0       # native px: half a fist along the rod (the importer's FIST_HALF)
+CAP_START, CAP_MAX = 1.5, 9.0   # native px: a tip cap starts this close to the rod's end and is at most this long (measured 3.3 to 7.3 on the accepted sheets)
 OWN = 8.0             # native px: a rod piece this close to a figure is that figure's (OWN_DROP)
+JOIN = 8.0            # native px: a piece that touches no figure and lies on a rod's line this near its end is that rod's
 
 
 class Sheet:
-    def __init__(self, path, lay: dict, rgb: np.ndarray | None = None):
+    def __init__(self, path, lay: dict, rgb: np.ndarray | None = None, bare=None):
+        """`bare`: the bare copy's px (the guard of a wider marker tolerance), None (no guard: up to C.TOL_BLIND), or
+        False (the plain tolerance only: a bare copy itself)."""
         self.rgb = C.rgb_of(path) if rgb is None else rgb
+        self.tol = None if bare is False else C.marker_tol(self.rgb, bare)
+        if self.tol:                                      # dull rods: read as the importer reads them
+            self.rgb = C.snap(self.rgb, self.tol)
         self.lay = lay; h, w = self.rgb.shape[:2]; self.newclass = "newclass" in lay
         self.boxes, self.k = C.scaled_boxes(lay, (w, h))
         self.ks = float(lay.get("scale", 4.0)) * self.k           # render px per native px
@@ -102,6 +117,20 @@ def rows(lay: dict) -> list[list[str]]:
     return out
 
 
+def bare_rgb(path, like: np.ndarray) -> np.ndarray:
+    """A bare copy's px, scaled by nearest to the drawing's size."""
+    b = C.rgb_of(path)
+    if b.shape != like.shape:
+        b = np.asarray(Image.fromarray(b).resize((like.shape[1], like.shape[0]), Image.NEAREST))
+    return b
+
+
+def tol_note(s: Sheet, guarded: bool) -> None:
+    if s.tol:
+        print(f"NOTE dull rod colours: read with the marker tolerance {s.tol:.0f} in place of {C.TOL:.0f}, as the importer does (its `marker_tol`); "
+              + ("the bare copy has no px near it" if guarded else f"no bare copy given (--bare): the tolerance stops at {C.TOL_BLIND:.0f}"))
+
+
 def no_rod_keys(lay: dict) -> set[str]:
     figs = lay.get("newclass", {}).get("figures")
     if figs:
@@ -109,12 +138,40 @@ def no_rod_keys(lay: dict) -> set[str]:
     return {k for k, g in lay.get("grips", {}).items() if g in ("none", "fist")}
 
 
+REPLACED: dict[str, str] = {}     # per key of the sheet being checked: the accepted fix render that replaces its figure in the game
+
+
+def replaced(lay: dict) -> dict[str, str]:
+    """{key: the fix's file} for the figures of this sheet that the game does not import: the class's recipe row of
+    this sheet (hero_hw.yaml, the row with the same keys) lists `fixes`, each an accepted render of some of its keys
+    (the legionnaire's CHANT_B and OFFHAND of sheet D, WALK_C of sheet W). {} for a fix's own layout, a class with no
+    recipe yet, or a layout with no class."""
+    if lay.get("fix") or not lay.get("class"):
+        return {}
+    try:
+        rec = yaml.safe_load((C.GEN / "hero_hw.yaml").read_text()).get(lay["class"]) or {}
+    except OSError:
+        return {}
+    for row in rec.get("renders") or []:
+        if sorted((row.get("layout") or {}).get("keys") or []) == sorted(lay["keys"]):
+            return {k: os.path.basename(f["file"]) for f in row.get("fixes") or [] for k in f.get("keys") or []}
+    return {}
+
+
+def note_replaced(lay: dict) -> None:
+    REPLACED.clear(); REPLACED.update(replaced(lay))
+    for k, f in REPLACED.items():
+        print(f"NOTE {k}: the game takes this figure from the accepted fix {f} (hero_hw.yaml), not from this sheet: its lines are printed, a failing one as a NOTE, and do not fail the sheet. Check the fix render with its own layout")
+
+
 def say(ok: bool, key: str, text: str) -> bool:
+    if not ok and key in REPLACED:
+        print(f"NOTE {key}: (replaced by {REPLACED[key]}, not counted) {text}"); return True
     print(f"{'PASS' if ok else 'FAIL'} {key}: {text}"); return ok
 
 
 def layout(render, layp) -> bool:
-    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True; note_replaced(lay)
     good &= say(len(s.figs) == len(lay["keys"]), "sheet", f"{len(s.figs)} figures, {len(lay['keys'])} planned ({s.rgb.shape[1]} x {s.rgb.shape[0]}, layout x{s.k:.3f})")
     planned = lay.get("newclass", {}).get("feet", {}); ky = s.rgb.shape[0] / lay["canvas"][1]
     for row in rows(lay):
@@ -137,15 +194,28 @@ def rod_lines(s: Sheet, second: bool = False) -> dict[str, dict]:
     rod, tip = (s.rod2, s.tip2) if second else (s.rod1, s.cyan)
     lab, n = C.label8(rod); sz = np.bincount(lab.ravel(), minlength=n + 1)
     near = {k: C.grow(s.figmask & box_mask(s, k), int(round(OWN * s.ks))) for k in s.boxes}
-    own: dict[str, list[int]] = {k: [] for k in s.boxes}
+    own: dict[str, list[int]] = {k: [] for k in s.boxes}; loose = []
     for i in range(1, n + 1):
         if sz[i] < MIN_PIECE * s.ks ** 2:
             continue
         m = lab == i
         touch = {k: int((m & near[k]).sum()) for k in s.boxes}
-        ys, xs = np.nonzero(m)
-        k = max(touch, key=touch.get) if max(touch.values()) else s.key_at(xs.mean(), ys.mean())
-        own[k].append(i)
+        (own[max(touch, key=touch.get)] if max(touch.values()) else loose).append(i)
+    for i in loose:
+        # a piece that touches no figure (a tip past its figure's box, cut from the shaft by a dull join): it is the
+        # rod's whose line it lies on and whose end it continues; else the nearest box's
+        ys, xs = np.nonzero(lab == i); q = np.array([xs.mean(), ys.mean()]); best = None
+        for k, ids in own.items():
+            if not ids:
+                continue
+            yy, xx = np.nonzero(lab == max(ids, key=lambda j: sz[j])); p = np.stack([xx, yy], 1).astype(float); c = p.mean(0)
+            if len(p) < 3:
+                continue
+            d = np.linalg.svd(p - c, full_matrices=False)[2][0]; t = (p - c) @ d; v = q - c
+            along = float(v @ d); gap = max(float(t.min()) - along, along - float(t.max()), 0.0)
+            if abs(v[0] * d[1] - v[1] * d[0]) <= OFFLINE * s.ks and gap <= JOIN * s.ks and (best is None or gap < best[0]):
+                best = (gap, k)
+        own[best[1] if best else s.key_at(q[0], q[1])].append(i)
     out = {}
     for k, ids in own.items():
         if not ids:
@@ -179,6 +249,15 @@ def box_mask(s: Sheet, key: str) -> np.ndarray:
     return m
 
 
+def cap_at_end(ct: np.ndarray, lo: float, hi: float, ks: float) -> bool:
+    """The tip colour is one unbroken cap that starts at an end of the rod. A drawn cap is 4 to 7 native px long
+    whatever the rod's length, so on a short rod (a knife, a sword whose butt ends in the fist) it is longer than the
+    fifth of the rod the plain reading allows: the accepted knife copies and the ronin's sheet A read 'off the tip'
+    with the cap exactly at the tip. The cap may reach CAP_MAX native px, never past the rod's middle."""
+    d = np.sort(hi - ct if abs(ct.mean() - lo) > abs(ct.mean() - hi) else ct - lo)      # from the end the cap is nearer
+    return bool(d[0] <= CAP_START * ks and d[-1] <= min(CAP_MAX * ks, 0.5 * (hi - lo)) and (np.diff(d) <= CAP_START * ks).all())
+
+
 def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tuple[bool, str]:
     """One rod against its group's stated length: straight, alone on its line, the length, the tip."""
     full = dims[t][0] * s.ks; hid = (dims[t][0] * (1 - dims[t][1]) - FIST_HALF) * s.ks     # the butt may end inside the fist
@@ -187,7 +266,7 @@ def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tup
     want, how = min(cands, key=lambda w: abs(r["len"] / w[0] - 1))
     dev = r["len"] / want - 1; L = max(r["len"], 1.0); end = max(0.2 * L, 4.0 * s.ks)
     lo, hi = float(r["t"].min()), float(r["t"].max()); ct = r["cyan_t"]
-    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() \
+    tip = f"no {tipname} tip" if not ct.size else f"{tipname} at one end" if ((ct - lo) <= end).all() or ((hi - ct) <= end).all() or cap_at_end(ct, lo, hi, s.ks) \
         else f"{tipname} at both ends (logged, spec 6.5)" if (((ct - lo) <= end) | ((hi - ct) <= end)).all() else f"{tipname} off the tip"
     ok = (not r["off"] and r["rms"] <= RESIDUAL * s.ks and abs(dev) <= LEN_TOL and tip.startswith(f"{tipname} at"))
     return ok, (f"{1 + len(r['off'])} rod{'s' if r['off'] else ''}{' (marker colour off its line: ' + str([a for _, a in r['off']]) + ' px)' if r['off'] else ''}; "
@@ -195,8 +274,9 @@ def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tup
                 f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
 
 
-def rods(render, layp, base: str | None, typ: str | None) -> bool:
-    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+def rods(render, layp, base: str | None, typ: str | None, barep: str | None = None) -> bool:
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(render); note_replaced(lay)
+    s = Sheet(None, lay, raw, bare_rgb(barep, raw) if barep else None); good = True; tol_note(s, bool(barep))
     dims = C.rod_dims(); nc = lay.get("newclass", {}); figs = nc.get("figures", {}); none = no_rod_keys(lay)
     base = base or nc.get("base_group") or nc.get("base_rod") or "sword"
     if typ and typ not in dims:
@@ -207,7 +287,7 @@ def rods(render, layp, base: str | None, typ: str | None) -> bool:
         if k in none:
             good &= say(r is None and r2 is None, k, "no rod, as planned" if r is None and r2 is None else f"{(r or r2)['px']} px of a marker colour on a key that holds no rod"); continue
         if r is None:
-            good &= say(False, k, "no rod found"); continue
+            good &= say(False, k, "no rod found" + ("" if barep or s.tol else f" (dull rod colours? give --bare <bare copy>: with its guard the marker tolerance goes to {C.TOLS[-1]:.0f}, as in the importer; without it, to {C.TOL_BLIND:.0f})")); continue
         t = (typ if typ and (not figs or typ in (f.get("copies") or [])) else None) or f.get("rod") or base
         ok, text = measure(s, r, t, dims)
         good &= say(ok, k, text + (" (unchanged by this copy)" if typ and t != typ else ""))
@@ -222,12 +302,11 @@ def rods(render, layp, base: str | None, typ: str | None) -> bool:
 
 
 def bare(drawing, copy, layp) -> bool:
-    lay = json.loads(open(layp).read()); a = Sheet(drawing, lay); good = True
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(drawing); good = True; note_replaced(lay)
     bi = Image.open(copy); size0 = bi.size
-    brgb = C.rgb_of(copy)
-    if brgb.shape != a.rgb.shape:
-        brgb = np.asarray(Image.fromarray(brgb).resize((a.rgb.shape[1], a.rgb.shape[0]), Image.NEAREST))
-    b = Sheet(None, lay, brgb)
+    brgb = bare_rgb(copy, raw)
+    a = Sheet(None, lay, raw, brgb); tol_note(a, True)
+    b = Sheet(None, lay, brgb, False)
     print(f"drawing {a.rgb.shape[1]} x {a.rgb.shape[0]}, copy {size0[0]} x {size0[1]}" + (f" (scaled by nearest x{a.rgb.shape[1] / size0[0]:.3f})" if size0 != (a.rgb.shape[1], a.rgb.shape[0]) else ""))
     skip = C.grow(a.rod, int(round(BAND * a.ks))); half = int(round(FIST * a.ks))
     lines = list(rod_lines(a).values()) + (list(rod_lines(a, True).values()) if a.pair2 else [])
@@ -264,9 +343,10 @@ if __name__ == "__main__":
             i = a.index(name); v = a[i + 1]; del a[i:i + 2]; return v
         return None
     base, typ = opt("--base"), opt("--group") or opt("--type")
+    barep = opt("--bare")
     if a and a[0].startswith("skeleton"):
         import skelaudit, skelcheck
-        barep, gamep = opt("--bare"), opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
+        gamep = opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
         if a[0] == "skeleton" and len(a) == 3:
             ok = skelcheck.render(a[1], a[2], barep)
         elif a[0] == "skeleton-atlas" and len(a) >= 2:
@@ -278,7 +358,7 @@ if __name__ == "__main__":
     elif len(a) == 3 and a[0] == "layout":
         ok = layout(a[1], a[2])
     elif len(a) == 3 and a[0] == "rods":
-        ok = rods(a[1], a[2], base, typ)
+        ok = rods(a[1], a[2], base, typ, barep)
     elif len(a) == 4 and a[0] == "bare":
         ok = bare(a[1], a[2], a[3])
     elif len(a) == 4 and a[0] == "recipe-layout":
