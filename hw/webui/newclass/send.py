@@ -132,6 +132,36 @@ def kept(pk, name: str) -> None:
 VIA = "chatgpt"          # prompt.py / fix.py --via gemini set this: every sender is then written as <name>.gem.js
 
 
+def attach_form(flags: set[str]) -> bool:
+    """Whether the copy senders take the attach form (a new chat with the accepted drawing pasted). On Gemini it is the
+    default: a follow-up in the drawing's own chat fails there ("unavailable in this turn", RA-I-307), so --same-chat
+    asks for the follow-up form (REFUSALS.md: a class whose drawn figure is refused as an attachment). On ChatGPT the
+    follow-up form is the default and --attach asks for the attach form."""
+    if "--attach" in flags and "--same-chat" in flags:
+        raise SystemExit("--attach and --same-chat are two forms of the same senders: give one")
+    return "--attach" in flags or (VIA == "gemini" and "--same-chat" not in flags)
+
+
+WAITS: list[str] = []    # the copy senders of this run that wait for their drawing (copy_sender); the callers report them
+
+
+def copy_sender(out, name: str, text: str, pick: list[tuple[str, str]], attach: bool, done: bool = True) -> bool:
+    """A copy's sender. The attach form is written only for an accepted drawing (`done`: out/<name>.png is filed and
+    this run does not write the drawing again). Before the drawing is filed, or when the drawing's prompt and sender
+    are being rewritten (--force over a filed drawing: the file in out/ is then the OLD drawing and must not be the
+    one attached), the sender waits: it is not written, an older one is removed, and that is not a failure of the run."""
+    if attach and not (done and all(os.path.exists(p) for _, p in pick)):
+        stale = out.with_name(out.stem + ".gem.js") if VIA == "gemini" else out
+        if stale.exists():
+            stale.unlink()
+        old = [n for n, p in pick if os.path.exists(p)]
+        why = (f"the drawing is being written again, and the {', '.join(old)} in out/ is the old drawing" if old else f"it attaches {', '.join(n for n, _ in pick)}")
+        print(f"  sender {stale.name} waits: {why}; file the accepted drawing in out/, then run this command again")
+        WAITS.append(stale.name)
+        return True
+    return sender(out, name, text, pick, attach)
+
+
 def sender(out, name: str, text: str, files: list[tuple[str, str]], new_chat: bool) -> bool:
     if VIA == "gemini":
         return gem_sender(out.with_name(out.stem + ".gem.js"), name, text, files, new_chat)

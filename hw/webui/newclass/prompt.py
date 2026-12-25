@@ -1,4 +1,4 @@
-"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini] [--copies]   the prompts and playwright senders of one sheet
+"""prompt.py <class> <sheet> [--attach | --same-chat] [--as <name>] [--force] [--via gemini] [--copies]   the prompts and playwright senders of one sheet
 (A | W | C | D | E) of a new class.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
@@ -18,7 +18,11 @@ Reads the pair's card and the sheet's layout (guide.py is run first) and writes 
 A sender is written only when every image it attaches exists; sheets W, C, D and E attach sheet A's accepted bare copy
 (out/A-bare.png), and without it the prompts are written, the drawing's sender is not, and the exit code is 1.
 --attach: the copy senders open a new chat with out/<sheet>.png pasted ("the attached image"), for a drawing that was
-picked or fixed after its own chat (spec 0.4).
+picked or fixed after its own chat (spec 0.4). With --via gemini this form is the DEFAULT, no flag needed: a follow-up
+in the drawing's own chat fails on Gemini ("unavailable in this turn", RA-I-307). Before out/<sheet>.png is filed the
+copy prompts are written and the copy senders wait (run the command again once the drawing is accepted).
+--same-chat (with --via gemini): the copy senders as follow-ups in the drawing's own chat, for a class whose drawn
+figure Gemini refuses as an attachment (REFUSALS.md).
 --as <name>: every file is named <name> in place of the sheet's letter (PROMPT_<name>.md, js/<name>_draw.js; the
 renders are filed as out/<name>.png, out/<name>-bare.png), for a second version of a sheet whose first render is
 accepted: the first version's guide, layout, prompts and renders stay as they are.
@@ -52,7 +56,7 @@ import poses as P   # noqa: E402
 import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
-from send import kept, sender  # noqa: E402
+from send import copy_sender, kept, sender  # noqa: E402
 from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, one_rod_a_fist, shield_of, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
 
 
@@ -325,7 +329,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         lay = json.loads((pk / f"layout_{name}.json").read_text())      # the layout the accepted drawing was made from
     else:
         lay = G.build(cls, sheet, name, force)    # from the card as it is now (and a promoted class's from its base's newest drawing)
-    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
+    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear(); send.WAITS.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]
     if only:
         if not (done and attach):
@@ -348,7 +352,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     src = "the attached image" if attach else "the image you just drew"
     pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
     b = bare(lay, src); (pk / f"PROMPT_{name}_bare.md").write_text(b)
-    ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
+    ok &= copy_sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach, done)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
     groups = kept_groups(c, lay, sheet, copies)          # the user's ruling of 2026-12-21: no weapon-group copies by default
     for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):      # (an accepted sheet's files stay)
@@ -356,7 +360,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
             old.unlink(); print(f"  removed {old.name} (not a copy this run writes)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
-        ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
+        ok &= copy_sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach, done)
     print(f"  group copies of this sheet: {', '.join(groups) or 'none'}" + ("" if copies or groups == copy_groups(lay) else f" (not written, placed by rule in the game: {', '.join(g for g in copy_groups(lay) if g not in groups)}; --copies writes them)") + f"")
     figs = lay["newclass"]["figures"]
     bkeys = C.key_sheet(C.sheet_plan(card["classes"][base]))
@@ -371,7 +375,10 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
               + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("-bare.png") and "/out/A" in p for p in need) else ""))
     else:
-        print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
+        if send.WAITS:                                   # the attach form before its drawing is accepted: only the drawing is sent now
+            print(f"  send the drawing only; file the accepted render as out/{name}.png, then run this command again (without --force) for the copy senders: {', '.join(send.WAITS)}")
+        else:
+            print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
     return ok
 
 
@@ -381,4 +388,4 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
     VIEW = opt.get("--view")
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], send.attach_form(flags), opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)
