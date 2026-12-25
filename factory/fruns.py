@@ -139,6 +139,12 @@ def prompt(cfg, bead, context):
         "leaves the sandbox, where a browser cannot start). Steps run in order: `--size WxH` first, then any of "
         "`--wait MS`, `--press KEY`, `--click X,Y`, `--shot FILE` (shots go under the wip folder or /tmp). The "
         "server ends with your run.",
+        "- You cannot remove a worktree or a branch (your sandbox and permissions refuse it). When the task is to "
+        "remove merged ones, report `needs-user` with `housekeeping`: `{\"remove\": [{\"repo\": \"game\" or \"tools\", "
+        "\"worktree\": absolute path, \"branch\": name}], \"close\": true when the bead is nothing else}`, and a "
+        "reference whose option A of every decision is to remove them. On the user's approval the dispatcher runs "
+        "`git worktree remove` and `git branch -d` itself; it refuses a worktree that is not clean, a branch not "
+        f"merged into `{cfg['mainline']}`, the main checkout and the factory's `f-*` worktrees, and tells you why.",
         "- Balance guardrails are re-baselined with a note and listed in `guardrails`, never asked.",
         "- If the task is already satisfied on mainline (a duplicate, or another bead did it), change nothing and "
         "report `already-done`: say in `summary` which commit or file shows each acceptance point (the gate may be "
