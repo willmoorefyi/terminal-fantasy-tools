@@ -2,8 +2,8 @@
 # Installs, removes or shows the nightly verify job (the game repo's docs/TEST_SPEED_PLAN_2.md 6.4): a launchd user
 # agent `dev.terminalfantasy.verify` that runs nightly/nightly-verify.sh of this repo at 02:30 every night (launchd starts a
 # missed run at the next wake). The job itself skips on battery, keeps the Mac awake and works in its own worktree
-# of the game repo. The label is the one the game repo's old scripts/nightly-install.sh used, so `install` replaces
-# that agent.
+# of the game repo. The label was renamed in pass RN (2026-12-25): `install` does not replace an agent loaded under
+# the older label, which is booted out by hand first (launchctl bootout "gui/$(id -u)/<old label>", then its plist removed).
 #
 #   nightly/nightly-install.sh install       write ~/Library/LaunchAgents/dev.terminalfantasy.verify.plist and load it
 #   nightly/nightly-install.sh uninstall     unload it and remove the plist (turns the nightly off)
