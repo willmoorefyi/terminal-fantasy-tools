@@ -213,6 +213,10 @@ def check(base: str, strict: bool = False) -> int:
         for k in ["READY", "walk"]:
             if k not in (c.get("personality") or {}):
                 e(f"personality: no line for {k}")
+        if not c.get("long_garment"):                   # a robe or long coat drawn hip-length on the walk (RA-I-304)
+            for ln in c.get("outfit") or []:
+                if isinstance(ln, str) and re.match(r"[^:]*\b(coat|robe)\b[^:]*:", ln, re.I) and re.search(r"\b(knees?|cal(f|ves)|shins?|ankles?|ground|floor)\b", ln, re.I):
+                    info.append(f"{cid}: the outfit's '{ln.split(':')[0]}' reaches below the hip and the card has no `long_garment`: sheet W will ask for a hem above the hip join")
         for k in list(c.get("pose_overrides") or {}) + list(c["signature_weapon"].get("keep_on") or []) + list(c.get("own_pose") or []):
             if k not in keys:
                 e(f"{k}: not a drawn key")

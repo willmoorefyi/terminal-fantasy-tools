@@ -234,6 +234,7 @@ classes:
     - {hex: '#8B817A', px: 563, hue: grey}
     - {hex: '#E9BC8B', px: 409, hue: orange / skin}
     - {hex: '#5B5458', px: 320, hue: grey}
+    long_garment: {name: the pelt robe, reaches: "from the waist to the shins, its hem torn into strips", legs: "the legs show only between its strips and below its hem, from the shin down"}
     personality:
       READY: He stands taller and stiller than before promotion, the free hand open and a little raised.
       walk: A slow heavy tread, upright, the robe swaying.

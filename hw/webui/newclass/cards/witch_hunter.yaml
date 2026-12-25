@@ -132,6 +132,7 @@ classes:
     - {hex: '#86BACE', px: 165, hue: cyan}
     - {hex: '#F4C6A5', px: 151, hue: orange / skin}
     - {hex: '#F5EEE4', px: 107, hue: white}
+    long_garment: {name: the coat, reaches: "to the calf, open at the front", legs: "the breeches and the riding boots show between its open front edges and below its hem"}
     personality:
       READY: He stands lean and still, the weight forward, the hat brim low but the eyes showing.
       walk: A long, purposeful stride, upright, the coat tails swinging behind.
