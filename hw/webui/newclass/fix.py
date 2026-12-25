@@ -1,4 +1,4 @@
-"""fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach [--only <copy> [--redo <s>]]] [--force] [--via gemini]   a fix pack: one figure, or two side by side, of an accepted sheet.
+"""fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach | --same-chat [--only <copy> [--redo <s>]]] [--force] [--via gemini]   a fix pack: one figure, or two side by side, of an accepted sheet.
 
 A sheet is not rendered again for one or two wrong figures (terminal-fantasy docs/REMIX_ATTACK_PLAN.md, the first feedback
 round, 3.3). This writes a small sheet that holds only the named keys, in the class's own pack, under names of its
@@ -36,7 +36,9 @@ REFUSED: that is not a defect (rule N1; first ruling 2026-12-16, restated 2026-1
 --via gemini: the senders are written for the Gemini web UI as js/<tag>_draw.gem.js etc. (prompt.py, send.py).
 The drawing also attaches sticks_<tag>.png, the stick-figure diagram of its figures (skeleton.py), as image 4.
 --attach: the copy senders open a new chat with out/<tag>.png pasted. An accepted fix drawing (out/<tag>.png) is not
-written over without --force.
+written over without --force. With --via gemini the attach form is the default (a follow-up in the drawing's own chat
+fails there, RA-I-307): the copy senders wait until out/<tag>.png is filed, and also when --force writes the drawing again over a filed one
+(the file in out/ is then the old drawing); --same-chat asks for the follow-up form.
 """
 from __future__ import annotations
 
@@ -149,7 +151,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
         print(f"{cls} {name}: {pk / f'guide_{name}.png'} {CANVAS[0]} x {CANVAS[1]}, {len(keys)} figure{'s' if len(keys) > 1 else ''}; {pk / f'layout_{name}.json'}")
         for n in note:
             print("  NOTE", n)
-    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
+    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear(); send.WAITS.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]; figs = lay["newclass"]["figures"]
     files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png")), (f"sheet{sheet}.png" if drawn else f"sheet{sheet}_bare.png", str(sheet_bare)),
              (f"sticks_{name}.png", str(pk / f"sticks_{name}.png"))]
@@ -167,7 +169,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     src = "the attached image" if attach else "the image you just drew"
     pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
     b = bare(lay, src, T.bare_extras(c, lay)); (pk / f"PROMPT_{name}_bare.md").write_text(b)
-    ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
+    ok &= send.copy_sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach, done)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the one with the green rod)"
     groups = kept_groups(c, lay, sheet, copies)          # no weapon-group copies by default (ACCEPTANCE.md J4)
     for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):
@@ -175,7 +177,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
             old.unlink(); print(f"  removed {old.name} (not a copy of this card)")
     for g in groups:
         r = group_copy(c, lay, g, src, std, hold_of(g)); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
-        ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
+        ok &= send.copy_sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach, done)
     for m in dict.fromkeys(MISSING):
         print(f"  TODO in the card -> placeholder {{{m}}}")
     if not attach:                                       # no drawing chat: its follow-ups cannot be sent
@@ -185,9 +187,14 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
               + (f" A fix attaches the sheet's accepted {'drawing' if drawn else 'bare copy'}: file it as {sheet_bare}, then run this command again." if str(sheet_bare) in need else ""))
         return False
-    run = [f"js/{name}_draw.js", f"js/{name}_bare.js"] + [f"js/{name}_rod_{g}.js" for g in groups]
-    print(f"  {len(run)} requests, in this order, one chat: {', '.join(run)}")
-    print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
+    ext = ".gem.js" if send.VIA == "gemini" else ".js"
+    if send.WAITS:                                       # the attach form before its drawing is accepted: only the drawing is sent now
+        print(f"  1 request now: js/{name}_draw{ext}; the render is filed as out/{name}.png")
+        print(f"  the copies follow: file the accepted drawing as out/{name}.png, then run this command again (without --force) for {', '.join('js/' + w for w in send.WAITS)}")
+        return True
+    run = ([] if done else [f"js/{name}_draw{ext}"]) + [f"js/{name}_bare{ext}"] + [f"js/{name}_rod_{g}{ext}" for g in groups]
+    print(f"  {len(run)} request{'s' if len(run) > 1 else ''}, in this order, " + ("each copy in a new chat with the accepted drawing attached" if attach else "one chat") + f": {', '.join(run)}")
+    print(f"  renders are filed as " + ", ".join(([] if done else [f"out/{name}.png"]) + [f"out/{name}-bare.png"] + [f"out/{name}-rod_{g}.png" for g in groups]))
     return True
 
 
@@ -196,4 +203,4 @@ if __name__ == "__main__":
     if not 3 <= len(pos) <= 4 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    sys.exit(0 if build(pos[0], pos[1], pos[2:], "--attach" in flags, "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo"), opt.get("--reason"), "--copies" in flags) else 1)
+    sys.exit(0 if build(pos[0], pos[1], pos[2:], send.attach_form(flags), "--force" in flags, opt.get("--tag"), "--drawing" in flags, opt.get("--only"), opt.get("--redo"), opt.get("--reason"), "--copies" in flags) else 1)

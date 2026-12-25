@@ -142,7 +142,7 @@ classes:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #E9B286, shade #CE9A6E) with both eyes drawn as they are there. Never a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hair #694B33, #4D3425; the shirt #F4DEC0; the waistcoat and breeches #3D5036, shade #203627; the apron #875F3F, #694B33, shade #4D3425; the boots #694B33, #4D3425. Do not lighten any part.'
     corrections:
-      WALK_C: 'an earlier drawing repeated CONTACT 1''s legs here, so the two contacts were the same. In this figure the legs are in the OPPOSITE places: the leg that is forward in CONTACT 1 is the one stretched back here, and the leg that is back there is the one stepped forward here'
+      WALK_C: 'two earlier drawings of this figure both put the LIT near leg forward again, exactly as in CONTACT 1, so in the walk animation the legs never changed places. Do not do that. The hero has two legs: the NEAR leg (on the viewer''s side of the body, its thigh drawn whole, in FRONT of the other thigh at the hips, the lit one) and the FAR leg (on the far side of the body, its thigh partly HIDDEN behind the near thigh at the hips, the one in shadow). In CONTACT 1 the NEAR leg is the one stepped forward to the left and the FAR leg trails back to the right. This figure is the opposite step. The FAR leg is the one stepped FORWARD, toward the LEFT edge, straight, its heel just touching the ground: its thigh starts BEHIND the near thigh at the hips and comes out from behind it toward the left, and its breeches and boot are in the darker tones (breeches mostly the shade #203627, boot #4D3425 with the shade #332722). The NEAR leg is the one stretched BACK, toward the RIGHT edge, only its toe on the ground, the heel lifted: its thigh is drawn whole, OVER the far thigh at the hips, angled back and down to the right, in the lighter tones (breeches #3D5036 with the light #647452, boot #694B33). So, reading the feet from left to right: the LEFT (front) boot belongs to the dark, partly hidden FAR leg, and the RIGHT (rear) boot belongs to the lit, fully drawn NEAR leg; in CONTACT 1 it is the other way round. This is what the stick figure of this figure shows: the TEAL (far) leg forward to the left, the BROWN (near) leg back to the right. The line where the two thighs cross at the hips must be drawn and easy to follow: the near thigh''s outline runs unbroken from the hip back to the right knee, and it cuts across the top of the far thigh. Before you finish, look at the forward (left) leg: if its thigh is drawn whole and in front of the other thigh at the hips, it is WRONG; the forward leg''s thigh must disappear BEHIND the other thigh at the hips, and the forward leg must be the darker of the two'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
   plague_doctor:
@@ -198,6 +198,7 @@ classes:
       place: held
       groups: [pole]
       guide_from: slash
+      guide_keys: [null, null, READY]      # key 3 is 'upright again', the fist low by the hip: the red wizard's SLASH_FOLLOW crouches (62 px against READY's 70)
       k1: 'standing upright and stiff, the rod raised: its fist beside the hat brim on its own side, the rod pointing up and back; the free hand is behind the back. The rod stays in the same fist.'
       k2: 'a sharp downward rap: a short step onto the front foot while the rod arm comes down and forward from its own shoulder to chest height, the rod level and pointing at the enemy; the body leans forward only a little, the free hand still behind the back. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the rod arm has swung through and stays on its own side: its fist low beside its own hip, the rod pointing forward and down with the cyan tip near the ground ahead; the body upright again, the free hand still behind the back. The rod stays in the same fist.'
@@ -224,7 +225,7 @@ classes:
     outfit:
     - 'Head: a wide-brimmed black leather hat with a tall flat crown (#272426, light #373239, #504B4D) and a brown band (#49362A); under it a leather hood (#49362A) and the beak mask.'
     - 'Mask: a long, curved cream beak (#E1C69B, light #F6E8CD) pointing forward and down, and above it a round glass eye lens (#64775D, glint #B6DFC6) set in a brass ring (#A16B30, #D2A052). The lenses are the hero''s eyes: one is drawn in every side view and both where the head is turned toward the viewer. No skin shows anywhere.'
-    - 'Coat: a long black waxed coat (#272426, #373239, shade #49362A) from the high collar to the ankles, with a row of small brass buttons (#D2A052, #A16B30) down the front.'
+    - 'Coat: a long black waxed coat (#272426, #373239, shade #49362A) from the high collar to just below the knee, where it meets the top of the boots, with a row of small brass buttons (#D2A052, #A16B30) down the front.'
     - 'Chest and waist: a brown leather bandolier and belt (#775130, #49362A) holding a row of small glass vials (#898038, #55532A, #64775D) with brass caps (#C5A64B).'
     - 'Hands: black leather gloves (#272426, #373239). Feet: black boots (#272426, #49362A).'
     - 'Never: none of image 1''s cane, censer, chain, smoke, fog or sparkles; no bare face, no hair; no pure green or cyan in the outfit (the lenses and vials are the dull colours given above).'
@@ -245,6 +246,7 @@ classes:
     - {hex: '#6F6867', px: 75, hue: grey}
     - {hex: '#C5A64B', px: 41, hue: brown}
     - {hex: '#B6DFC6', px: 9, hue: green}
+    long_garment: {name: the coat, reaches: "just below the knee, to the top of the boots", legs: "the thighs and the knees are hidden inside it and only the black boots show under the hem"}
     personality:
       READY: He stands upright and quite still, the beak turned toward the enemy, the free hand behind the back.
       walk: A slow, stiff, measured tread, upright, the long coat swaying.

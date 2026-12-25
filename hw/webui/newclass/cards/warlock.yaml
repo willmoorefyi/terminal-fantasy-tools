@@ -80,6 +80,7 @@ classes:
       place: held
       groups: [knife]
       guide_from: slash
+      guide_keys: [null, null, READY]      # key 3 is 'upright again', the fist low in front of the hip: the black mage's SLASH_FOLLOW crouches (61 px against READY's 70). The necromancer's accepted sheet C was drawn before this, from the crouched cell
       k1: 'the rod raised overhand on the rod arm''s own side: its fist above and ahead of the forehead, on the enemy side of the head, the rod pointing down and forward with the cyan tip lowest; the free hand is NOT held forward; it is drawn back to the chest on its own side, open and empty; the weight on the back foot. The rod stays in the same fist.'
       k2: 'a step onto the bent front knee and the rod arm driven forward and down from its own shoulder: its fist at chest height at arm''s length, the rod pointing down and toward the enemy; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: the rod fist drawn back low in FRONT of the front hip, the rod pointing forward and down; the body upright again, the free hand open at the chest. The rod arm has stayed on its own side. The rod stays in the same fist.

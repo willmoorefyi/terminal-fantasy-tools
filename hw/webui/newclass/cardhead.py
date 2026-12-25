@@ -22,6 +22,10 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
 #     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
 #                     guide figure; default 1, 2, 3, 3, 3, 3
+#     guide_keys      (optional) per key, null or a cell of the model (READY, VICTORY...) that stands in the guide in
+#                     place of the profile's cell: for a key this card poses upright where the profile's frame
+#                     crouches. The figure takes that cell's size in the guide and the layout (`card.py check` notes
+#                     such a key; a crouched guide figure is drawn smaller than sheet A's standing figures)
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
 #     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)

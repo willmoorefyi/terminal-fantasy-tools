@@ -1,4 +1,4 @@
-"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini] [--copies]   the prompts and playwright senders of one sheet
+"""prompt.py <class> <sheet> [--attach | --same-chat] [--as <name>] [--force] [--via gemini] [--copies] [--both]   the prompts and playwright senders of one sheet
 (A | W | C | D | E) of a new class.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
@@ -18,7 +18,11 @@ Reads the pair's card and the sheet's layout (guide.py is run first) and writes 
 A sender is written only when every image it attaches exists; sheets W, C, D and E attach sheet A's accepted bare copy
 (out/A-bare.png), and without it the prompts are written, the drawing's sender is not, and the exit code is 1.
 --attach: the copy senders open a new chat with out/<sheet>.png pasted ("the attached image"), for a drawing that was
-picked or fixed after its own chat (spec 0.4).
+picked or fixed after its own chat (spec 0.4). With --via gemini this form is the DEFAULT, no flag needed: a follow-up
+in the drawing's own chat fails on Gemini ("unavailable in this turn", RA-I-307). Before out/<sheet>.png is filed the
+copy prompts are written and the copy senders wait (run the command again once the drawing is accepted).
+--same-chat (with --via gemini): the copy senders as follow-ups in the drawing's own chat, for a class whose drawn
+figure Gemini refuses as an attachment (REFUSALS.md).
 --as <name>: every file is named <name> in place of the sheet's letter (PROMPT_<name>.md, js/<name>_draw.js; the
 renders are filed as out/<name>.png, out/<name>-bare.png), for a second version of a sheet whose first render is
 accepted: the first version's guide, layout, prompts and renders stay as they are.
@@ -30,6 +34,9 @@ render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files sta
 --view <name>: sheets W, C, D and E attach out/<name>-bare.png as "my hero in this view" in place of sheet A's (a
 redrawn sheet A, e.g. --view A2; else the card's `live` name of sheet A).
 --look none | <file>: a second drawing sender without look.png, or with another file of the pack in its place (altlook.py).
+--both: ONE request for the rod drawing and its bare copy on a double-width canvas (both.py; an option for a four-figure sheet, README.md "One image
+for both"): PROMPT_<name>_both.md, guide_<name>_both.png and js/<name>_both.js are written beside the guide and layout; the
+render is filed as out/<name>_both.png and `both.py <class> <name>` splits it into out/<name>.png and out/<name>-bare.png.
 --via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
 js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside the ChatGPT ones, which are not touched;
 they save ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message (send.py). The prompts
@@ -52,8 +59,8 @@ import poses as P   # noqa: E402
 import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
-from send import kept, sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
+from send import copy_sender, kept, sender  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, one_rod_a_fist, shield_of, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -101,7 +108,9 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."
         if key == "READY" and c.get("personality", {}).get("READY"):
             t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
-        return t + carried(c, key, t) + corr(c, key)
+        if m and f.get("rod") and shield_of(c) and not f.get("rod2") and f.get("rod") not in C.NO_FIST and m.get("place") not in ("float", "mount") and not both_hands(m):
+            t += arm_words(c, lay, key)         # a shield class: every key of a one-hand attack names the rod arm and the shield arm, on a redraw too
+        return t + one_rod_a_fist(lay, f, key, False) + carried(c, key, t) + corr(c, key)
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
     if m:
         body = val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words").rstrip(". ")
@@ -137,14 +146,13 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
             t += " Exactly ONE green rod in this figure, held in a closed fist: where image 2's rod and this description differ, draw the described rod only, never both, and no loose piece of rod anywhere."
     if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m) and not m:
         t += f" The other hand holds the {second_names(lay)[0]} rod."
+    t += one_rod_a_fist(lay, f, key, bool(over))
     if key == "READY" and not over:
         t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
     keep = c["signature_weapon"].get("keep_on") or []
     if key in keep:
         t += f" In this figure the hero also carries the painted {val(c['signature_weapon']['what'], 'signature_weapon.what')} of image 1 as a prop, away from the rod hand."
-    lg = c.get("long_garment")
-    if lg and key in P.WALK:        # the garment's length in every walk figure's own paragraph
-        t += P.WALK_LONG_FIG.format(Name=lg["name"][0].upper() + lg["name"][1:], reaches=lg["reaches"], legs_lc=lg["legs"].rstrip("."))
+    t += walk_long_fig(c, key)      # the garment's length in every walk figure's own paragraph
     return t + carried(c, key, t) + corr(c, key)
 
 
@@ -241,8 +249,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
                  else prop["walk"] if prop else "The other hand holds nothing: a closed fist that swings opposite to the legs.")
         arms = P.WALK_ARMS_MOUNT if mount else P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
         check = P.WALK_CHECK_MOUNT if mount else P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
-        lg = c.get("long_garment")
-        hem = P.WALK_LONG.format(NAME=lg["name"].upper(), name=lg["name"], reaches=lg["reaches"], legs=lg["legs"][0].upper() + lg["legs"][1:].rstrip(".")) if lg else P.WALK_HEM
+        hem = walk_hem(c)
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
                    + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
@@ -312,7 +319,7 @@ BACKGROUND AND OUTPUT
     return t, files
 
 
-def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None) -> bool:
+def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None, both: bool = False) -> bool:
     name = name or sheet
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls, mkdir=True)
     if not C.classes()[cls].get("copyOf"):
@@ -325,13 +332,23 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         lay = json.loads((pk / f"layout_{name}.json").read_text())      # the layout the accepted drawing was made from
     else:
         lay = G.build(cls, sheet, name, force)    # from the card as it is now (and a promoted class's from its base's newest drawing)
-    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear()
+    (pk / "js").mkdir(exist_ok=True); (pk / "out").mkdir(exist_ok=True); MISSING.clear(); send.WAITS.clear()
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]
     if only:
         if not (done and attach):
             raise SystemExit("--only <copy>: one copy of an accepted drawing, made again in its own chat: give --attach, and out/<name>.png must be there")
         return one_copy(pk, cls, c, lay, name, std, only, redo)
     text, files = drawing(card, cls, sheet, lay, name)
+    if both:                                             # one request for the drawing and its bare copy (both.py; RA-I-404)
+        import both as B
+        if done or not any(f.get("rod") for f in lay["newclass"]["figures"].values()):
+            raise SystemExit("--both: a sheet that is not drawn yet (--as <name> for another version of an accepted one) and that holds a rod")
+        g2 = B.guide2(pk, name)
+        t2 = B.text(text, bare(lay, "the LEFT half, drawn again on the RIGHT half of the same image,"), lay, name, what(lay, sheet))
+        (pk / f"PROMPT_{name}_both.md").write_text(t2)
+        print(f"{cls} {name}: {pk / f'PROMPT_{name}_both.md'} ({len(t2.split())} words, {len(files)} images): ONE request for the rod drawing and the bare copy; "
+              f"the render is filed as out/{name}_both.png and split by `both.py {cls} {name}` into out/{name}.png and out/{name}-bare.png")
+        return sender(pk / "js" / f"{name}_both.js", f"{cls} {name} both", t2, [(g2, str(pk / g2)) if n == f"guide_{name}.png" else (n, p) for n, p in files], True)
     if look:                                             # a second form of the drawing for a refused attachment (altlook.py)
         import altlook
         tag = "nolook" if look == "none" else os.path.splitext(look)[0]
@@ -348,7 +365,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     src = "the attached image" if attach else "the image you just drew"
     pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
     b = bare(lay, src); (pk / f"PROMPT_{name}_bare.md").write_text(b)
-    ok &= sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach)
+    ok &= copy_sender(pk / "js" / f"{name}_bare.js", f"{cls} {name} bare", b, pick, attach, done)
     src = "the attached image" if attach else "the FIRST image you drew in this chat (the sheet with the green rods)"
     groups = kept_groups(c, lay, sheet, copies)          # the user's ruling of 2026-12-21: no weapon-group copies by default
     for old in ([] if done else list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_rod_*.js"))):      # (an accepted sheet's files stay)
@@ -356,7 +373,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
             old.unlink(); print(f"  removed {old.name} (not a copy this run writes)")
     for g in groups:
         r = group_copy(c, lay, g, src, std); (pk / f"PROMPT_{name}_rod_{g}.md").write_text(r)
-        ok &= sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach)
+        ok &= copy_sender(pk / "js" / f"{name}_rod_{g}.js", f"{cls} {name} rod {g}", r, pick, attach, done)
     print(f"  group copies of this sheet: {', '.join(groups) or 'none'}" + ("" if copies or groups == copy_groups(lay) else f" (not written, placed by rule in the game: {', '.join(g for g in copy_groups(lay) if g not in groups)}; --copies writes them)") + f"")
     figs = lay["newclass"]["figures"]
     bkeys = C.key_sheet(C.sheet_plan(card["classes"][base]))
@@ -371,7 +388,10 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
               + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("-bare.png") and "/out/A" in p for p in need) else ""))
     else:
-        print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
+        if send.WAITS:                                   # the attach form before its drawing is accepted: only the drawing is sent now
+            print(f"  send the drawing only; file the accepted render as out/{name}.png, then run this command again (without --force) for the copy senders: {', '.join(send.WAITS)}")
+        else:
+            print(f"  renders are filed as out/{name}.png, out/{name}-bare.png" + "".join(f", out/{name}-rod_{g}.png" for g in groups))
     return ok
 
 
@@ -381,4 +401,4 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
     VIEW = opt.get("--view")
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], send.attach_form(flags), opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look"), "--both" in flags) else 1)

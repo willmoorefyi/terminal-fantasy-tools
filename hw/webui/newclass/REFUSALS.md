@@ -20,7 +20,9 @@ Results of 2026-12-23 (the ladder run): dark_fighter_hero A drew at g1; chronoma
 
 What did NOT carry (dark_fighter_hero, 2026-12-23): with sheet A accepted from g1, a request that ATTACHES the drawn figure in a new chat is refused with the third-party message: the attach-form A bare (new chat, `out/A.png` pasted) and `W_draw-nolook` (new chat, `out/A-bare.png` as the view). The bare copy passed only as the standard same-chat sender in the drawing's own chat (reopened by its URL). So `--look none` alone does not finish the class: sheets W, D, C attach the picture of the figure itself, and that picture is what is refused. Stopped after sheet A and its bare; death_knight_hero not started.
 
-Note on chats: the bare and kept copies of a ladder drawing go in the drawing's own chat (same-chat senders); the attach forms (a new chat with the drawing pasted) are what Gemini refuses for these figures.
+Note on chats: the bare and kept copies of a ladder drawing go in the drawing's own chat (same-chat senders); the attach forms (a new chat with the drawing pasted) are what Gemini refuses for these figures. The attach form is the default of `--via gemini` (follow-ups in a drawing's own chat usually fail with "unavailable in this turn", README.md "Gemini senders"), so the "standard same-chat sender" named in this file is written with `prompt.py <class> <sheet> --via gemini --same-chat`. When such a follow-up answers "no remaining image generation calls ... in this turn", it is not a content refusal: send it once more.
+
+Refusals are one of six known behaviours of Gemini; the others (a follow-up that fails, a rod hand placed by words against the guide, loose and long rods, an extra rod stub, a green flask in a bare copy) and their remedies are in README.md, "Known behaviours of Gemini". Three kept pole copies stay refused (warlock A and W, chronomancer D; below): their staff is placed by the shared-rod rule until they are drawn on ChatGPT.
 
 ## Drawings
 

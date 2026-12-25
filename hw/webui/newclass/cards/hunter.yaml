@@ -204,7 +204,7 @@ classes:
       groups: [pole]
       guide_from: null
       no_rod: [k3]
-      k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY, in FRONT of the head: its fist at brow height ahead of its own shoulder, on the enemy side, the elbow bent and high, the rod level over that shoulder with its cyan tip toward the enemy; the free arm does NOT aim and is not stretched forward: it is tucked back on its own side, its empty closed fist at the chest'
+      k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY, in FRONT of the head: its fist at brow height ahead of its own shoulder, on the enemy side, the elbow bent and high, the rod level over that shoulder with its cyan tip toward the enemy; the free arm does NOT aim and is not stretched forward: it is tucked back on its own side, its empty closed fist at the chest. The rod stays in the same fist in every figure of this attack'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist, the free arm swept back'
       k3: 'the follow-through: the throwing arm swung down across the body, its hand open and empty, the body bent forward over the front knee, the eyes following the throw'
     fallback: cut

@@ -97,6 +97,7 @@ classes:
       place: held
       groups: [sword, knife]
       guide_from: slash
+      guide_keys: [null, null, READY]      # key 3 finishes high and open, the weight back on the rear foot: the monk's SLASH_FOLLOW squats (61 px against READY's 71)
       k1: a quick step in, the body turned a little away from the enemy; the rod arm is folded in front of the chest, its fist in front of the far shoulder, the rod pointing up and back over that shoulder; the free hand low at its own side
       k2: 'the backhand cut: the rod arm unfolds and sweeps out toward the enemy at chest height, nearly straight, the rod level with its cyan tip toward the enemy; the front knee bent, the free hand back on its own side, the coat swinging. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
       k3: 'the cut finished high and open: the rod fist out on the enemy side at shoulder height, the rod pointing up and forward; the rod arm stays on that side and does not swing on behind the body; the weight settling back onto the rear foot. The rod stays in the same fist'
@@ -131,6 +132,7 @@ classes:
     - {hex: '#86BACE', px: 165, hue: cyan}
     - {hex: '#F4C6A5', px: 151, hue: orange / skin}
     - {hex: '#F5EEE4', px: 107, hue: white}
+    long_garment: {name: the coat, reaches: "to the calf, open at the front", legs: "the breeches and the riding boots show between its open front edges and below its hem"}
     personality:
       READY: He stands lean and still, the weight forward, the hat brim low but the eyes showing.
       walk: A long, purposeful stride, upright, the coat tails swinging behind.
