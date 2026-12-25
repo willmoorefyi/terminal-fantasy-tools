@@ -1,5 +1,5 @@
 #!/bin/bash
-# The review site's launchd agent `dev.ffgame.factory-site`: the loopback server of factory/site, kept alive.
+# The review site's launchd agent `dev.terminalfantasy.factory-site`: the loopback server of factory/site, kept alive.
 #
 #   factory/site/install.sh install | uninstall | status
 #
@@ -8,7 +8,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../config.sh"
-LABEL=dev.ffgame.factory-site
+LABEL=dev.terminalfantasy.factory-site
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 OUT="$TF_WIP_DIR/factory"
 PORT="${FACTORY_SITE_PORT:-4747}"
