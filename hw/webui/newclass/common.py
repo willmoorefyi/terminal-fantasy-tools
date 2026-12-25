@@ -340,7 +340,7 @@ def rod_masks(rgb: np.ndarray, tol: float = 90.0, pair=(GREEN, CYAN)) -> tuple[n
     return (dg <= tol) & (dg < dc), (dc <= tol) & (dc <= dg)
 
 
-# A dull marker: the importer's rule (ff-game assets-src/gen/hero_hw_newcopy.py `marker_tol`, `snap`), kept the same here
+# A dull marker: the importer's rule (the game repo's assets-src/gen/hero_hw_newcopy.py `marker_tol`, `snap`), kept the same here
 # so that a check reads the rods the importer will read. Fix drawings and their same-chat copies come back with rods
 # of about (100, 175, 85), 155 to 175 off pure green.
 TOL = 90.0                                            # hero_grip_rod.TOL: the plain reading
