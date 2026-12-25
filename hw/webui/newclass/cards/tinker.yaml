@@ -216,6 +216,7 @@ classes:
     - {hex: '#63825A', px: 75, hue: green}
     - {hex: '#F2CB78', px: 70, hue: orange / skin}
     - {hex: '#F5D5A4', px: 58, hue: orange / skin}
+    long_garment: {name: the work coat, reaches: "to the knee", legs: "the legs and their brass struts show below its hem, from the knee down"}
     personality:
       READY: He stands braced and square, heavier than before promotion, the free hand out in front.
       walk: A firm, even tread, the frame's struts moving with the legs.

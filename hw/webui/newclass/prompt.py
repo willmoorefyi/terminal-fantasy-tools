@@ -53,7 +53,7 @@ import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import kept, sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, one_rod_a_fist, shield_of, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -101,7 +101,9 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."
         if key == "READY" and c.get("personality", {}).get("READY"):
             t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
-        return t + carried(c, key, t) + corr(c, key)
+        if m and f.get("rod") and shield_of(c) and not f.get("rod2") and f.get("rod") not in C.NO_FIST and m.get("place") not in ("float", "mount") and not both_hands(m):
+            t += arm_words(c, lay, key)         # a shield class: every key of a one-hand attack names the rod arm and the shield arm, on a redraw too
+        return t + one_rod_a_fist(lay, f, key, False) + carried(c, key, t) + corr(c, key)
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
     if m:
         body = val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words").rstrip(". ")
@@ -137,14 +139,13 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
             t += " Exactly ONE green rod in this figure, held in a closed fist: where image 2's rod and this description differ, draw the described rod only, never both, and no loose piece of rod anywhere."
     if f.get("rod2") and key not in P.WALK and f["grip"] != "drop" and not (over and not m) and not m:
         t += f" The other hand holds the {second_names(lay)[0]} rod."
+    t += one_rod_a_fist(lay, f, key, bool(over))
     if key == "READY" and not over:
         t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
     keep = c["signature_weapon"].get("keep_on") or []
     if key in keep:
         t += f" In this figure the hero also carries the painted {val(c['signature_weapon']['what'], 'signature_weapon.what')} of image 1 as a prop, away from the rod hand."
-    lg = c.get("long_garment")
-    if lg and key in P.WALK:        # the garment's length in every walk figure's own paragraph
-        t += P.WALK_LONG_FIG.format(Name=lg["name"][0].upper() + lg["name"][1:], reaches=lg["reaches"], legs_lc=lg["legs"].rstrip("."))
+    t += walk_long_fig(c, key)      # the garment's length in every walk figure's own paragraph
     return t + carried(c, key, t) + corr(c, key)
 
 
@@ -241,8 +242,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
                  else prop["walk"] if prop else "The other hand holds nothing: a closed fist that swings opposite to the legs.")
         arms = P.WALK_ARMS_MOUNT if mount else P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
         check = P.WALK_CHECK_MOUNT if mount else P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
-        lg = c.get("long_garment")
-        hem = P.WALK_LONG.format(NAME=lg["name"].upper(), name=lg["name"], reaches=lg["reaches"], legs=lg["legs"][0].upper() + lg["legs"][1:].rstrip(".")) if lg else P.WALK_HEM
+        hem = walk_hem(c)
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
                    + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else

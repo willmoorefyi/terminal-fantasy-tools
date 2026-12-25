@@ -225,7 +225,7 @@ classes:
     outfit:
     - 'Head: a wide-brimmed black leather hat with a tall flat crown (#272426, light #373239, #504B4D) and a brown band (#49362A); under it a leather hood (#49362A) and the beak mask.'
     - 'Mask: a long, curved cream beak (#E1C69B, light #F6E8CD) pointing forward and down, and above it a round glass eye lens (#64775D, glint #B6DFC6) set in a brass ring (#A16B30, #D2A052). The lenses are the hero''s eyes: one is drawn in every side view and both where the head is turned toward the viewer. No skin shows anywhere.'
-    - 'Coat: a long black waxed coat (#272426, #373239, shade #49362A) from the high collar to the ankles, with a row of small brass buttons (#D2A052, #A16B30) down the front.'
+    - 'Coat: a long black waxed coat (#272426, #373239, shade #49362A) from the high collar to just below the knee, where it meets the top of the boots, with a row of small brass buttons (#D2A052, #A16B30) down the front.'
     - 'Chest and waist: a brown leather bandolier and belt (#775130, #49362A) holding a row of small glass vials (#898038, #55532A, #64775D) with brass caps (#C5A64B).'
     - 'Hands: black leather gloves (#272426, #373239). Feet: black boots (#272426, #49362A).'
     - 'Never: none of image 1''s cane, censer, chain, smoke, fog or sparkles; no bare face, no hair; no pure green or cyan in the outfit (the lenses and vials are the dull colours given above).'
@@ -246,6 +246,7 @@ classes:
     - {hex: '#6F6867', px: 75, hue: grey}
     - {hex: '#C5A64B', px: 41, hue: brown}
     - {hex: '#B6DFC6', px: 9, hue: green}
+    long_garment: {name: the coat, reaches: "just below the knee, to the top of the boots", legs: "the thighs and the knees are hidden inside it and only the black boots show under the hem"}
     personality:
       READY: He stands upright and quite still, the beak turned toward the enemy, the free hand behind the back.
       walk: A slow, stiff, measured tread, upright, the long coat swaying.

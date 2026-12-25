@@ -153,9 +153,35 @@ def lead_words(c: dict, lay: dict, row: list[str]) -> str:
     """The header sentence of a one-hand attack: the weapon arm by its shoulder, the same in every figure."""
     import skel as K
     arm = K.key_arm(c, row[0]); s, col, wh = ARM[arm]; s2, col2, _ = ARM[K.other(arm)]
+    sh = shield_of(c)
     return (f" THE WEAPON ARM of this attack is the arm of the {s}-side shoulder ({wh}; {col} in the stick figures), in all {COUNT[len(row)]} figures: the wind-up is made by that arm, lifting or folding back from its own shoulder, "
-            f"and the same arm strikes and follows through. The arm of the {s2}-side shoulder ({col2}) {other_arm_holds(c, lay, lay['newclass']['figures'][row[0]])} at every moment; the two arms never exchange the rod, "
-            "also where a fist is drawn back behind the head or beside the hip.")
+            f"and the same arm strikes and follows through. At every moment the arm of the {s2}-side shoulder ({col2}) {other_arm_holds(c, lay, lay['newclass']['figures'][row[0]])}; the two arms never exchange the rod, "
+            "also where a fist is drawn back behind the head or beside the hip"
+            + (f", and {sh} never passes to the rod arm, also where the body turns or the rod arm reaches past it." if sh and not lay["newclass"]["figures"][row[0]].get("rod2") else "."))
+
+
+def shield_of(c: dict) -> str | None:
+    """The name of the prop the other arm carries (a shield: `model_shield` or `walk`), or None."""
+    p = next((p for p in c.get("props_painted") or [] if p.get("model_shield") or p.get("walk")), None)
+    return p.get("name", "the prop") if p else None
+
+
+TWO_ROD_KEYS = ("KNEEL", "DEFEND")      # (RA-I-303: KNEEL trailed both rods from one fist; DEFEND drew two green rods in one fist)
+
+
+def one_rod_a_fist(lay: dict, f: dict, key: str, differs: bool) -> str:
+    """A two-rod figure of KNEEL or DEFEND: one rod to a fist, counted. `differs`: the card poses the figure itself, so
+    image 2's figure there (one rod, one rod fist) is not where the two fists go."""
+    if not f.get("rod2") or key not in TWO_ROD_KEYS:
+        return ""
+    n1, n2 = second_names(lay)
+    t = (f" ONE ROD A FIST: this figure has exactly TWO rods, one green rod with a cyan tip and one {n1} rod with a {n2} tip, and TWO closed fists, each round ONE rod: "
+         f"the green rod alone in its fist and the {n1} rod alone in the other fist. No fist holds two rods, no rod is drawn twice (never two green rods), neither fist is empty, "
+         "and the two rods never start from the same fist or cross inside one.")
+    if differs:
+        t += (" Image 2's figure in this place shows ONE rod in ONE fist: do not put both rods in that fist or beside it. "
+              "The second fist is apart from it, where the stick figure of this place shows the other hand, and its rod starts there.")
+    return t
 
 
 def second_names(lay: dict) -> tuple[str, str]:
@@ -258,3 +284,22 @@ def sticks(c: dict, lay: dict, n: int, name: str) -> tuple[str, str]:
            "Image 2 and the descriptions give the pose; the stick figure settles which arm is which, which hand holds the rod and which way the rod's tip points. "
            "Do not draw the stick figure, its colours, its lines, its frames or its labels: none of it is part of the picture, and the hero's arms and legs keep their own colours.")
     return img, sec
+
+
+def walk_hem(c: dict, ref: str | None = None) -> str:
+    """Sheet W's hem rule: a card's `long_garment` at its stated length (RA-I-304), else the hem above the hip join.
+    `ref`: the image a fix attaches in place of `sheetA_bare.png`, in the prompt's words."""
+    lg = c.get("long_garment")
+    if not lg:
+        return P.WALK_HEM
+    t = P.WALK_LONG.format(NAME=lg["name"].upper(), name=lg["name"], reaches=lg["reaches"], legs=lg["legs"][0].upper() + lg["legs"][1:].rstrip("."))
+    return t.replace("`sheetA_bare.png` (my hero in this view)", ref) if ref else t
+
+
+def walk_long_fig(c: dict, key: str, ref: str | None = None) -> str:
+    """The garment's length again in a walk figure's own paragraph, or nothing."""
+    lg = c.get("long_garment")
+    if not lg or key not in P.WALK:
+        return ""
+    t = P.WALK_LONG_FIG.format(Name=lg["name"][0].upper() + lg["name"][1:], reaches=lg["reaches"], legs_lc=lg["legs"].rstrip("."))
+    return t.replace("`sheetA_bare.png`", ref) if ref else t
