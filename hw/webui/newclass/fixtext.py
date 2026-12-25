@@ -7,7 +7,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import poses as P   # noqa: E402
-from words import BACKGROUND, STYLE, sticks, character, corr, rod_words, second_names, sheet_notes, val  # noqa: E402
+from words import BACKGROUND, STYLE, sticks, character, corr, one_rod_a_fist, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
+
+_REF = "the other figures of image 3 (the sheet already drawn)"      # where a fix shows the hero's garment at its length (a sheet's prompt names sheetA_bare.png)
 
 # how a group's rod is held on a key of the card's own pose, where the group's usual hold (upright in front, at the
 # shoulder) is exactly what the pose must not show; the description says where the rod lies
@@ -49,7 +51,8 @@ def contact(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     else:
         t += (" The rod is in the same fist as in that figure, at the same height and the same angle. The free arm is at the other end of its swing: if its empty fist is in front of the body in that figure it is behind the hip here, "
               "and if it is behind the hip there it is in front of the stomach here. Exactly two arms.")
-    return t + corr(c, key) + f"\n- The hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n- {P.WALK_HEM}"
+    t += walk_long_fig(c, key, _REF)
+    return t + corr(c, key) + f"\n- The hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n- {walk_hem(c, _REF)}"
 
 
 def _arm(c: dict, lay: dict, key: str, m: dict) -> str:
@@ -66,7 +69,7 @@ def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
     if key in ("WALK_A", "WALK_C") and not over:
         return contact(c, lay, key, head, plan)
     if key in P.WALK and not over:
-        return f"- {head}{P.WALK_NAMES[key]} of the walk cycle: {P.WALK[key][0]}. The rod and the arms are as image 2 shows." + corr(c, key)
+        return f"- {head}{P.WALK_NAMES[key]} of the walk cycle: {P.WALK[key][0]}. The rod and the arms are as image 2 shows." + walk_long_fig(c, key, _REF) + corr(c, key)
     body = (val(C.move_paras(m)[C.key_no(key) - 1], f"moves.{m['id']}.k{C.key_no(key)}: the pose in words") if m else over or P.BODY[key]).rstrip(". ")
     t = f"- {head}{key.replace('_', ' ')}: {body}."
     if not f.get("rod"):
@@ -87,7 +90,7 @@ def figure(c: dict, lay: dict, key: str, head: str, plan: dict) -> str:
         t += (f" The rod fist is {f['fist']}" if c.get("hand_rule") else f" The rod is in the {f['hand']}-side hand, the fist {f['fist']}") + f"; the rod points {f['points']}, as image 2."
     if f.get("rod2") and f["grip"] != "drop":
         t += f" The other hand holds the {second_names(lay)[0]} rod."
-    return t + corr(c, key)
+    return t + one_rod_a_fist(lay, f, key, bool(over)) + corr(c, key)
 
 
 def drawing(card: dict, cls: str, sheet: str, lay: dict) -> str:

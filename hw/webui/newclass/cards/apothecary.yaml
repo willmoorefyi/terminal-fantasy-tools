@@ -246,6 +246,7 @@ classes:
     - {hex: '#6F6867', px: 75, hue: grey}
     - {hex: '#C5A64B', px: 41, hue: brown}
     - {hex: '#B6DFC6', px: 9, hue: green}
+    long_garment: {name: the coat, reaches: "below the knee, to the top of the boots", legs: "the thighs and the knees are hidden inside it and only the shins and the black boots show under the hem"}
     personality:
       READY: He stands upright and quite still, the beak turned toward the enemy, the free hand behind the back.
       walk: A slow, stiff, measured tread, upright, the long coat swaying.
