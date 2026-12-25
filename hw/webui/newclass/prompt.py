@@ -1,4 +1,4 @@
-"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini] [--copies]   the prompts and playwright senders of one sheet
+"""prompt.py <class> <sheet> [--attach] [--as <name>] [--force] [--via gemini] [--copies] [--both]   the prompts and playwright senders of one sheet
 (A | W | C | D | E) of a new class.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
@@ -30,6 +30,9 @@ render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files sta
 --view <name>: sheets W, C, D and E attach out/<name>-bare.png as "my hero in this view" in place of sheet A's (a
 redrawn sheet A, e.g. --view A2; else the card's `live` name of sheet A).
 --look none | <file>: a second drawing sender without look.png, or with another file of the pack in its place (altlook.py).
+--both: ONE request for the rod drawing and its bare copy on a double-width canvas (both.py; a trial, README.md "One image
+for both"): PROMPT_<name>_both.md, guide_<name>_both.png and js/<name>_both.js are written beside the guide and layout; the
+render is filed as out/<name>_both.png and `both.py <class> <name>` splits it into out/<name>.png and out/<name>-bare.png.
 --via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
 js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside the ChatGPT ones, which are not touched;
 they save ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message (send.py). The prompts
@@ -312,7 +315,7 @@ BACKGROUND AND OUTPUT
     return t, files
 
 
-def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None) -> bool:
+def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None, both: bool = False) -> bool:
     name = name or sheet
     card, base = C.load_card(cls); c = card["classes"][cls]; pk = C.pack(cls, mkdir=True)
     if not C.classes()[cls].get("copyOf"):
@@ -332,6 +335,16 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
             raise SystemExit("--only <copy>: one copy of an accepted drawing, made again in its own chat: give --attach, and out/<name>.png must be there")
         return one_copy(pk, cls, c, lay, name, std, only, redo)
     text, files = drawing(card, cls, sheet, lay, name)
+    if both:                                             # one request for the drawing and its bare copy (both.py; RA-I-404)
+        import both as B
+        if done or not any(f.get("rod") for f in lay["newclass"]["figures"].values()):
+            raise SystemExit("--both: a sheet that is not drawn yet (--as <name> for another version of an accepted one) and that holds a rod")
+        g2 = B.guide2(pk, name)
+        t2 = B.text(text, bare(lay, "the LEFT half, drawn again on the RIGHT half of the same image,"), lay, name, what(lay, sheet))
+        (pk / f"PROMPT_{name}_both.md").write_text(t2)
+        print(f"{cls} {name}: {pk / f'PROMPT_{name}_both.md'} ({len(t2.split())} words, {len(files)} images): ONE request for the rod drawing and the bare copy; "
+              f"the render is filed as out/{name}_both.png and split by `both.py {cls} {name}` into out/{name}.png and out/{name}-bare.png")
+        return sender(pk / "js" / f"{name}_both.js", f"{cls} {name} both", t2, [(g2, str(pk / g2)) if n == f"guide_{name}.png" else (n, p) for n, p in files], True)
     if look:                                             # a second form of the drawing for a refused attachment (altlook.py)
         import altlook
         tag = "nolook" if look == "none" else os.path.splitext(look)[0]
@@ -381,4 +394,4 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
     VIEW = opt.get("--view")
-    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look")) else 1)
+    sys.exit(0 if build(pos[0], pos[1], "--attach" in flags, opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look"), "--both" in flags) else 1)
