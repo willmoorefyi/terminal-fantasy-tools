@@ -373,6 +373,56 @@ class F2Case(FactoryBase):
         head = subprocess.run(["git", "-C", slot, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
         self.assertEqual(head, "f/x")
 
+    def slot_job(self, branch):
+        return {"repo": self.cfg["repo"], "kind": "worker", "worktree": "f-slot-1", "mainline": self.cfg["mainline"],
+                "branch": branch, "npm_ci": False, "cmd": ["claude", "-p", "the task", "--model", "m"]}
+
+    def commit(self, wt, name, text):
+        os.makedirs(os.path.dirname(os.path.join(wt, name)), exist_ok=True)
+        with open(os.path.join(wt, name), "w") as f:
+            f.write(text)
+        git(wt, "add", "-f", name)
+        git(wt, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", name)
+
+    def test_a_slot_cut_before_a_mainline_change_under_claude_starts_at_mainline_s_content_and_clean(self):
+        import frun_child
+        repo, agent = self.cfg["repo"], os.path.join(".claude", "agents", "reviewer.md")
+        self.commit(repo, agent, "old name\n")
+        slot = frun_child.prepare_slot(self.slot_job("f/x"))              # the bead's first run: the branch is cut here
+        self.commit(slot, "work.txt", "work\n")
+        self.commit(repo, agent, "new name\n")                            # mainline renames while the bead waits
+        job = self.slot_job("f/x")
+        slot = frun_child.prepare_slot(job)                               # the re-entry: the dispatcher's side merges
+        with open(os.path.join(slot, agent)) as f:
+            self.assertEqual(f.read(), "new name\n")
+        out = lambda *a: subprocess.run(["git", "-C", slot, *a], capture_output=True, text=True)      # noqa: E731
+        self.assertEqual(out("status", "--porcelain").stdout, "")
+        self.assertEqual(out("merge-base", "--is-ancestor", self.cfg["mainline"], "HEAD").returncode, 0)
+        self.assertTrue(os.path.exists(os.path.join(slot, "work.txt")))  # the worker's commit is kept
+        self.assertEqual(job["cmd"][2], "the task")                       # nothing to tell the worker
+        # a slot left with a stale tracked file (a merge that stopped halfway) is put right by the next start
+        with open(os.path.join(slot, agent), "w") as f:
+            f.write("stale\n")
+        slot = frun_child.prepare_slot(self.slot_job("f/y"))
+        with open(os.path.join(slot, agent)) as f:
+            self.assertEqual(f.read(), "new name\n")
+        self.assertEqual(out("status", "--porcelain").stdout, "")
+
+    def test_a_branch_that_conflicts_with_mainline_is_left_unmerged_and_the_worker_is_told(self):
+        import frun_child
+        repo = self.cfg["repo"]
+        slot = frun_child.prepare_slot(self.slot_job("f/x"))
+        self.commit(slot, "same.txt", "one\n")
+        self.commit(repo, "same.txt", "two\n")
+        job = self.slot_job("f/x")
+        slot = frun_child.prepare_slot(job)
+        out = lambda *a: subprocess.run(["git", "-C", slot, *a], capture_output=True, text=True)      # noqa: E731
+        self.assertEqual(out("status", "--porcelain").stdout, "")         # the merge was aborted
+        self.assertNotEqual(out("merge-base", "--is-ancestor", self.cfg["mainline"], "HEAD").returncode, 0)
+        self.assertIn("merge conflict in: same.txt", job["cmd"][2])
+        self.assertTrue(job["cmd"][2].startswith("the task"))
+        self.assertEqual(job["cmd"][3:], ["--model", "m"])
+
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
         self.plan([DONE, FINDINGS, DONE, FINDINGS])
