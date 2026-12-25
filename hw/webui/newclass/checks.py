@@ -35,6 +35,8 @@ on any FAIL.
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
 A render on another canvas than the layout's is measured with the layout scaled to it.
+A figure that an accepted fix replaces in the game's recipe (hero_hw.yaml `fixes`) is not counted on its old sheet: its
+failing lines are printed as NOTE (`replaced`).
 """
 from __future__ import annotations
 
@@ -136,12 +138,40 @@ def no_rod_keys(lay: dict) -> set[str]:
     return {k for k, g in lay.get("grips", {}).items() if g in ("none", "fist")}
 
 
+REPLACED: dict[str, str] = {}     # per key of the sheet being checked: the accepted fix render that replaces its figure in the game
+
+
+def replaced(lay: dict) -> dict[str, str]:
+    """{key: the fix's file} for the figures of this sheet that the game does not import: the class's recipe row of
+    this sheet (hero_hw.yaml, the row with the same keys) lists `fixes`, each an accepted render of some of its keys
+    (the legionnaire's CHANT_B and OFFHAND of sheet D, WALK_C of sheet W). {} for a fix's own layout, a class with no
+    recipe yet, or a layout with no class."""
+    if lay.get("fix") or not lay.get("class"):
+        return {}
+    try:
+        rec = yaml.safe_load((C.GEN / "hero_hw.yaml").read_text()).get(lay["class"]) or {}
+    except OSError:
+        return {}
+    for row in rec.get("renders") or []:
+        if sorted((row.get("layout") or {}).get("keys") or []) == sorted(lay["keys"]):
+            return {k: os.path.basename(f["file"]) for f in row.get("fixes") or [] for k in f.get("keys") or []}
+    return {}
+
+
+def note_replaced(lay: dict) -> None:
+    REPLACED.clear(); REPLACED.update(replaced(lay))
+    for k, f in REPLACED.items():
+        print(f"NOTE {k}: the game takes this figure from the accepted fix {f} (hero_hw.yaml), not from this sheet: its lines are printed, a failing one as a NOTE, and do not fail the sheet. Check the fix render with its own layout")
+
+
 def say(ok: bool, key: str, text: str) -> bool:
+    if not ok and key in REPLACED:
+        print(f"NOTE {key}: (replaced by {REPLACED[key]}, not counted) {text}"); return True
     print(f"{'PASS' if ok else 'FAIL'} {key}: {text}"); return ok
 
 
 def layout(render, layp) -> bool:
-    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True; note_replaced(lay)
     good &= say(len(s.figs) == len(lay["keys"]), "sheet", f"{len(s.figs)} figures, {len(lay['keys'])} planned ({s.rgb.shape[1]} x {s.rgb.shape[0]}, layout x{s.k:.3f})")
     planned = lay.get("newclass", {}).get("feet", {}); ky = s.rgb.shape[0] / lay["canvas"][1]
     for row in rows(lay):
@@ -245,7 +275,7 @@ def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tup
 
 
 def rods(render, layp, base: str | None, typ: str | None, barep: str | None = None) -> bool:
-    lay = json.loads(open(layp).read()); raw = C.rgb_of(render)
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(render); note_replaced(lay)
     s = Sheet(None, lay, raw, bare_rgb(barep, raw) if barep else None); good = True; tol_note(s, bool(barep))
     dims = C.rod_dims(); nc = lay.get("newclass", {}); figs = nc.get("figures", {}); none = no_rod_keys(lay)
     base = base or nc.get("base_group") or nc.get("base_rod") or "sword"
@@ -272,7 +302,7 @@ def rods(render, layp, base: str | None, typ: str | None, barep: str | None = No
 
 
 def bare(drawing, copy, layp) -> bool:
-    lay = json.loads(open(layp).read()); raw = C.rgb_of(drawing); good = True
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(drawing); good = True; note_replaced(lay)
     bi = Image.open(copy); size0 = bi.size
     brgb = bare_rgb(copy, raw)
     a = Sheet(None, lay, raw, brgb); tol_note(a, True)

@@ -109,10 +109,30 @@ class Frame:
         return [(p[0] - self.mid) * self.k * self.ks + self.cx, (p[1] - K.bottom(self.sk)) * self.k * self.ks + self.bot]
 
 
-def two_hands(c: dict, key: str, group: str | None) -> bool:
-    """The rod of this key is held in both hands: a heavy rod, a long gun on a firing key (copies.py's rule)."""
+ON_ROD = 2.0           # the card's other hand this near the rod's line, HANDS_APART or more from the rod fist toward the tip: it holds the rod too
+
+
+def two_hands(c: dict, key: str, group: str | None, sk: dict | None = None) -> bool:
+    """The rod of this key is held in both hands: a heavy rod, a long gun on a firing key (copies.py's rule); or the
+    card's own skeleton of a separate pose (`sk`, src card) puts its other hand ON the rod's line, between the rod fist
+    and the tip (the arquebusier's READY: the long rod across the body, 'the free hand rests under the rod'). The second
+    rule never holds for a key of a sequence that is asked one arm (the walk, the victory pair, a move's keys): the
+    hand change inside a sequence (ACCEPTANCE.md D1) is always asked."""
     from words import firing
-    return group in C.TWO_HANDS and (group != "longgun" or firing(c, key))
+    if group in C.TWO_HANDS and (group != "longgun" or firing(c, key)):
+        return True
+    if not sk or sk.get("src") != "card" or sk.get("rod") is None or sk.get("group2") or group in C.NO_FIST or one_arm_key(c, key):
+        return False
+    m, o = K.main_hand(sk), K.off_hand(sk); u = K.direction(sk["rod"]); v = (o[0] - m[0], o[1] - m[1])
+    along, perp = v[0] * u[0] + v[1] * u[1], abs(v[0] * u[1] - v[1] * u[0])
+    L, frac = C.rod_dims().get(group, (0.0, 0.0))
+    return perp <= ON_ROD and HANDS_APART <= along <= (1 - frac) * L
+
+
+def one_arm_key(c: dict, key: str) -> bool:
+    """The key is in a sequence that is asked one arm: a move's own keys, the walk, the victory pair."""
+    stock = K.DATA["sequences"]; asked = K.DATA.get("one_arm") or []
+    return any(key in ks and (s not in stock or s in asked) for s, ks in K.sequences(c).items())
 
 
 def px(v: float, lim: float) -> str:
@@ -200,21 +220,38 @@ def rod_of(s, r: dict, group: str, dims: dict) -> tuple[list[float], float, list
     return P(t), angle_of(P(butt), P(tip)), P((lo + hi) / 2)
 
 
+def differs(now: dict, was: dict) -> bool:
+    far = max(math.dist(K.main_hand(now), K.main_hand(was)), math.dist(K.off_hand(now), K.off_hand(was)))
+    return now["arm"] != was["arm"] or far > 1.0 or (now["rod"] is None) != (was["rod"] is None) or (now["rod"] is not None and turn(now["rod"], was["rod"]) > 1.0)
+
+
+def as_drawn(card: dict, cls: str, keys: list[str], side: str) -> tuple[dict, list[str]] | None:
+    """The skeletons a sheet was drawn against: the sticks json written with its guide (`side`), except a key the card
+    states now, and otherwise than the file (the card's is then used, with a note). None when there is no such file.
+    The file matters where the tool has changed how it poses a key since: CAST, CHANT_B and ITEM of a class whose model
+    moves its weapon to the other hand (skel.swapped) were drawn from the model's own cell at first, then with the rod
+    placed in words (the stock pose), and are a READY stand-in now; a render is judged against the one it was drawn from."""
+    import json
+    if not os.path.exists(side):
+        return None
+    c = card["classes"][cls]; sks = json.loads(open(side).read())["skeletons"]; notes = []
+    for k in keys:
+        if K.entry(c, k)[1] and k in sks:
+            now = K.pose(card, cls, k)
+            if differs(now, sks[k]):
+                notes.append(f"NOTE {k}: the card states this key's skeleton otherwise than {os.path.basename(side)} (written when the sheet was drawn): the card's is used")
+                sks[k] = now
+    return sks, notes
+
+
 def skeletons(layp: str, lay: dict) -> tuple[dict, dict, dict]:
     """(the card, the class dict, the skeletons per key): the sticks json beside the layout, else from the card."""
-    import json
     card, _ = C.load_card(lay["class"]); c = card["classes"][lay["class"]]
     side = os.path.join(os.path.dirname(layp), os.path.basename(layp).replace("layout_", "sticks_"))
-    if os.path.exists(side) and side != layp:
-        sks = json.loads(open(side).read())["skeletons"]
-        for k in lay["keys"]:                             # the card states this key now, and otherwise than the file
-            if K.entry(c, k)[1] and k in sks:
-                now = K.pose(card, lay["class"], k); was = sks[k]
-                far = max(math.dist(K.main_hand(now), K.main_hand(was)), math.dist(K.off_hand(now), K.off_hand(was)))
-                if now["arm"] != was["arm"] or far > 1.0 or (now["rod"] is None) != (was["rod"] is None) or (now["rod"] is not None and turn(now["rod"], was["rod"]) > 1.0):
-                    print(f"NOTE {k}: the card states this key's skeleton otherwise than {os.path.basename(side)} (written when the sheet was drawn): the card's is used")
-                    sks[k] = now
-        return card, c, sks
+    got = as_drawn(card, lay["class"], lay["keys"], side) if side != layp else None
+    if got:
+        print("\n".join(got[1]), end="\n" if got[1] else "")
+        return card, c, got[0]
     print("no sticks json beside the layout: the skeletons are built from the card as it is now")
     return card, c, {k: K.pose(card, lay["class"], k) for k in lay["keys"]}
 
@@ -222,7 +259,7 @@ def skeletons(layp: str, lay: dict) -> tuple[dict, dict, dict]:
 def render(path: str, layp: str, bare: str | None) -> bool:
     import json
     import checks as X
-    lay = json.loads(open(layp).read()); raw = C.rgb_of(path); b = X.bare_rgb(bare, raw) if bare else None
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(path); b = X.bare_rgb(bare, raw) if bare else None; X.note_replaced(lay)
     s = X.Sheet(None, lay, raw, b); X.tol_note(s, bool(bare)); card, c, sks = skeletons(layp, lay); dims = C.rod_dims()
     hands = None
     if bare:
@@ -254,8 +291,8 @@ def render(path: str, layp: str, bare: str | None) -> bool:
             fist, ang, mid = rod_of(s, r, g, dims)
             d = r["d"]; w = 2.0 * s.ks                           # a drawing's own fist: the fist point is not exact: a little way along the rod too
             along = [[fist[0] + v * d[0], fist[1] + v * d[1]] for v in (-w, -w / 2, 0.0, w / 2, w)] if fist_r != FIST_R else None
-            res = judge(sk, fr, mid if g in C.NO_FIST and not second else fist, ang, second, hands, dropped=bool(sk.get("drop_rod")) and sk["rod"] is None and not second, fist_r=fist_r, along=along, either=True, pose_key=k in POSE_KEYS, both=two_hands(c, k, g))
-            if not second and two_hands(c, k, g):
+            res = judge(sk, fr, mid if g in C.NO_FIST and not second else fist, ang, second, hands, dropped=bool(sk.get("drop_rod")) and sk["rod"] is None and not second, fist_r=fist_r, along=along, either=True, pose_key=k in POSE_KEYS, both=two_hands(c, k, g, sk))
+            if not second and two_hands(c, k, g, sk):
                 both.add(k)
             for name2, ok, text in res[:-1]:
                 good &= X.say(ok, k, f"{name}{name2}: {text}")
