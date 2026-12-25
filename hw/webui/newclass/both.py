@@ -1,4 +1,4 @@
-"""One request for a sheet's rod drawing AND its bare copy (the trial of RA-I-404; README.md, "One image for both").
+"""One request for a sheet's rod drawing AND its bare copy (RA-I-404, an option for a four-figure sheet; README.md, "One image for both").
 
   prompt.py <class> <sheet> --both [--as <name>]    PROMPT_<name>_both.md, guide_<name>_both.png, js/<name>_both.js
   both.py <class> <name> [--from <file>] [--force]  the splitter: out/<name>_both.png -> out/<name>.png, out/<name>-bare.png

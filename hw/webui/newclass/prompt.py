@@ -30,7 +30,7 @@ render is filed as out/<name>-<copy>-<suffix>.png: the accepted copy's files sta
 --view <name>: sheets W, C, D and E attach out/<name>-bare.png as "my hero in this view" in place of sheet A's (a
 redrawn sheet A, e.g. --view A2; else the card's `live` name of sheet A).
 --look none | <file>: a second drawing sender without look.png, or with another file of the pack in its place (altlook.py).
---both: ONE request for the rod drawing and its bare copy on a double-width canvas (both.py; a trial, README.md "One image
+--both: ONE request for the rod drawing and its bare copy on a double-width canvas (both.py; an option for a four-figure sheet, README.md "One image
 for both"): PROMPT_<name>_both.md, guide_<name>_both.png and js/<name>_both.js are written beside the guide and layout; the
 render is filed as out/<name>_both.png and `both.py <class> <name>` splits it into out/<name>.png and out/<name>-bare.png.
 --via gemini: the senders are written for the Gemini web UI, as js/<name>_draw.gem.js, js/<name>_bare.gem.js,
