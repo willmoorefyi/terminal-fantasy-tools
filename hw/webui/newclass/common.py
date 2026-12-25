@@ -340,6 +340,44 @@ def rod_masks(rgb: np.ndarray, tol: float = 90.0, pair=(GREEN, CYAN)) -> tuple[n
     return (dg <= tol) & (dg < dc), (dc <= tol) & (dc <= dg)
 
 
+# A dull marker: the importer's rule (ff-game assets-src/gen/hero_hw_newcopy.py `marker_tol`, `snap`), kept the same here
+# so that a check reads the rods the importer will read. Fix drawings and their same-chat copies come back with rods
+# of about (100, 175, 85), 155 to 175 off pure green.
+TOL = 90.0                                            # hero_grip_rod.TOL: the plain reading
+TOLS = (115.0, 125.0, 140.0, 160.0, 175.0, 190.0)     # the wider tolerances tried, smallest first
+TOL_GAIN, TOL_FULL, TOL_GUARD = 1.3, 0.92, 15.0       # px within 125 over px within TOL; the share of the widest; the bare copy's margin
+TOL_BLIND = 140.0                                     # the widest tolerance taken when no bare copy guards it
+
+
+def marker_dist(rgb: np.ndarray) -> np.ndarray:
+    c = rgb[..., :3].astype(np.float32)
+    return np.minimum(np.sqrt(((c - GREEN) ** 2).sum(-1)), np.sqrt(((c - CYAN) ** 2).sum(-1)))
+
+
+def marker_tol(rgb: np.ndarray, bare: np.ndarray | None = None) -> float | None:
+    """The tolerance a drawing's rod colours need, or None (TOL reads them, or no wider one is safe): the smallest safe
+    one that holds TOL_FULL of the px within the widest safe one. Dull: 125 reads TOL_GAIN times the px TOL reads
+    (the importer's test), or TOL reads under half of what the widest safe tolerance reads. Safe: the bare copy has no px within it plus
+    TOL_GUARD; with no bare copy, up to TOL_BLIND (the bare copies of the arquebusier, ronin and legionnaire packs have
+    nothing within 171 of a marker colour, which leaves 140 safe on every one of them)."""
+    d = marker_dist(rgb); n = {t: int((d <= t).sum()) for t in (TOL, *TOLS)}
+    near = float(marker_dist(bare).min()) - TOL_GUARD if bare is not None else TOL_BLIND + 0.5
+    safe = [t for t in TOLS if t < near]
+    if not safe or (n[125.0] <= TOL_GAIN * max(1, n[TOL]) and n[TOL] >= 0.5 * n[safe[-1]]):
+        return None                                   # (the second test: rods so evenly dull that 125 gains nothing on TOL)
+    return next(t for t in safe if n[t] >= TOL_FULL * n[safe[-1]])
+
+
+def snap(rgb: np.ndarray, tol: float) -> np.ndarray:
+    """The drawing with every px within `tol` of a marker colour made that colour (the nearer of the two)."""
+    c = rgb[..., :3].astype(np.float32)
+    dg, dc = np.sqrt(((c - GREEN) ** 2).sum(-1)), np.sqrt(((c - CYAN) ** 2).sum(-1))
+    out = rgb.copy()
+    out[(dg <= tol) & (dg < dc)] = GREEN
+    out[(dc <= tol) & (dc <= dg)] = CYAN
+    return out
+
+
 def fg_mask(rgb: np.ndarray, tol: float = 110.0) -> np.ndarray:
     return np.sqrt(((rgb.astype(np.float32) - MAG) ** 2).sum(-1)) > tol
 
