@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.expanduser("~")
 
 DEFAULTS = {
-    "repo": os.environ.get("FF_REPO") or os.environ.get("TF_GAME_REPO") or HOME + "/personal/ff-game",
+    "repo": os.environ.get("TF_GAME_REPO") or HOME + "/personal/ff-game",
     "wip": os.environ.get("TF_WIP_DIR") or HOME + "/personal/terminal-fantasy-wip",
     "mainline": "mainline",
     "bd_version": "1.4",
