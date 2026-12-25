@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fapply      # noqa: E402
 import fart        # noqa: E402
 import fconfig     # noqa: E402
+import fhouse      # noqa: E402
 import fintake     # noqa: E402
 import fintegrate  # noqa: E402
 import fpage      # noqa: E402
@@ -162,7 +163,7 @@ def tick(cfg, dry=False):
             asked = q.open_gates()
             for b in q.listing("--status", "open"):
                 if fqueue.phase(b) == "waiting-user" and (asked is None or b["id"] not in asked):
-                    line = fapply.rejected(q, b)
+                    line = fapply.rejected(q, b) or fhouse.answered(q, cfg, b)
                     if line:
                         fstate.log(cfg, line)
             in_progress = q.listing("--status", "in_progress")       # fresh if a sign-off or a rejection wrote above

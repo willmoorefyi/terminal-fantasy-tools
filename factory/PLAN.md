@@ -482,3 +482,14 @@ A worker has no browser tool and its sandbox blocks Chrome's Mach services, so "
 - *A duplicate.* `already-done`, checked by the reviewer. *A rejected question* closes the bead.
 Still asked, on purpose: a run that fails `max_fails` times, a reviewer that fails, the review limit, a real question.
 
+
+## 22. Approved housekeeping: worktrees and branches (2026-12-25)
+
+A bead asked the user whether to remove two merged worktrees; the user said yes, and the worker run again still could not do it: its sandbox keeps `.git/worktrees` read-only apart from its own slot, and `Bash(git worktree:*)` is denied (5.1). The user had to type the commands. The dispatcher runs outside the sandbox, so it carries out such an approved removal itself.
+
+- **The result field.** A worker reports `needs-user` with `housekeeping`: `{"remove": [{"repo": "game" | "tools", "worktree": absolute path, "branch": name}], "close": bool}`. A removal names a worktree, a branch or both. With any other status the field is a failed run.
+- **Before the question** (`fhouse.ask_refusal`, from `fapply.worker`): the shape and every removal are checked, nothing is changed. A removal that would be refused fails the run with the reason, so the user is never asked for something the factory will not do. The gate's text gets the dispatcher's own list of what a yes removes, and the request is stored in `metadata.housekeeping` with that gate's id: only that gate's answer can approve it.
+- **At the answer** (`fhouse.answered`, in the tick's pass over answered `waiting-user` beads, before slots are filled): the first line of the answer must be `approve`, `yes`, `ok` or option A of every decision (`answered: 1A`, `approve: 1A 2A`); so option A of the reference is "remove". Each removal is checked again and carried out whole or not at all: `git worktree remove PATH`, then `git branch -d NAME`. Never `--force`, never `-D`.
+- **Refused, with the reason:** a path that is not a registered worktree of the configured repo, the main checkout, a factory worktree (`f-*`), a worktree with a changed or untracked file, a worktree or branch whose commits are not all on the repo's mainline, a branch checked out in another worktree, the mainline itself, a name git does not take as a branch name.
+- **Afterwards.** `metadata.housekeeping_result` holds one line per removal (`removed ...` or `REFUSED: ...`) and is added to the re-entry's context. With `close` and every removal done the bead is closed and no run starts; otherwise the worker is run again. Any other answer removes nothing and reaches the worker as an answer does; `reject...` closes the bead as before.
+- **Tests.** `HouseCase` (7): approved and closed; approved and run again; another answer; dirty and unmerged refused before the question; dirtied after the question and refused at the answer; the main checkout, `f-*`, the mainline and a bad name; the field outside a question.

@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 import dispatch    # noqa: E402
 import fconfig     # noqa: E402
+import fhouse      # noqa: E402
 import fintake     # noqa: E402
 import fpage       # noqa: E402
 import fqueue      # noqa: E402
@@ -813,6 +814,141 @@ class ToolsCase(FactoryBase):
         self.assertIn(f"f/{bid}", subprocess.run(["git", "-C", tools, "branch"], capture_output=True, text=True).stdout)
         self.settle()
         self.assertIn("changes factory/", self.page())
+
+
+class HouseCase(FactoryCase):
+    """PLAN.md 22: an approved removal of merged worktrees and branches is the dispatcher's, not the worker's."""
+    def old(self, name="old", repo=None):
+        repo = repo or self.cfg["repo"]
+        wt = os.path.join(repo, ".claude", "worktrees", name)
+        git(repo, "worktree", "add", "-q", "-b", name + "-work", wt)
+        return wt
+
+    def ask(self, wt, name="old", **kw):
+        return {"structured": {"status": "needs-user", "summary": "s", "gate": {"play": "not-run"},
+                               "question": {"text": "Remove the merged worktree?", "options": ["1A remove", "1B keep"]},
+                               "housekeeping": dict({"remove": [{"repo": "game", "worktree": wt, "branch": name + "-work"}]}, **kw)}}
+
+    def answer(self, bid, text):
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], text)
+        return gate
+
+    def listed(self, repo=None):
+        return subprocess.run(["git", "-C", repo or self.cfg["repo"], "worktree", "list"], capture_output=True, text=True).stdout
+
+    def branches(self):
+        return subprocess.run(["git", "-C", self.cfg["repo"], "branch"], capture_output=True, text=True).stdout
+
+    def test_an_approved_removal_is_carried_out_by_the_dispatcher_and_closes_the_bead(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True)])
+        self.tick()
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "waiting-user")
+        self.assertIn(wt, self.listed())                                             # nothing before the answer
+        gate = self.answer(bid, "answered: 1A\n- 1. The worktree: A (remove)")
+        self.assertIn("the dispatcher itself removes: worktree " + wt, gate["description"])
+        self.tick()
+        self.assertTrue(self.closed(bid))
+        self.assertNotIn(wt, self.listed())
+        self.assertFalse(os.path.exists(wt))
+        self.assertNotIn("old-work", self.branches())
+        self.assertEqual(len(self.calls()), 1)                                       # no second run
+
+    def test_without_close_the_worker_is_run_again_and_told_what_was_removed(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt), DONE])
+        self.tick()
+        self.settle()
+        self.answer(bid, "yes")
+        self.tick()
+        self.assertNotIn(wt, self.listed())
+        self.assertIn("- removed worktree " + wt, self.wait_calls(2)[1]["argv"][1])
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "review")
+        self.assertFalse(self.bead(bid)["metadata"].get("housekeeping_result"))
+
+    def test_another_answer_removes_nothing(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True), DONE])
+        self.tick()
+        self.settle()
+        self.answer(bid, "answered: 1B\n- 1. The worktree: B (keep)")
+        self.tick()
+        self.assertIn(wt, self.listed())
+        self.assertIn("old-work", self.branches())
+        self.assertFalse(self.closed(bid))
+        self.assertIn("the dispatcher removed nothing", self.wait_calls(2)[1]["argv"][1])
+
+    def test_a_dirty_worktree_or_an_unmerged_branch_is_refused_before_the_user_is_asked(self):
+        wt, bid = self.old(), self.add()
+        with open(os.path.join(wt, "left.txt"), "w") as f:
+            f.write("unsaved\n")
+        self.plan([self.ask(wt)])
+        self.tick()
+        self.settle()
+        b = self.bead(bid)
+        self.assertIn("it is not clean: 1 changed or untracked file(s)", b["metadata"]["failure"])
+        self.assertEqual(fqueue.gates(b, "open"), [])
+        git(wt, "add", "left.txt")
+        git(wt, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "unmerged")
+        item = {"repo": "game", "worktree": wt, "branch": "old-work"}
+        self.assertIn("is not merged into mainline", fhouse.refusal(self.cfg, item))
+        self.assertIn("branch old-work is refused: it is not merged into mainline",
+                      fhouse.refusal(self.cfg, {"repo": "game", "branch": "old-work"}))
+        self.assertEqual(fhouse.carry(self.cfg, item)[0], False)
+        self.assertIn(wt, self.listed())
+
+    def test_a_worktree_dirtied_after_the_question_is_refused_at_the_answer_and_the_worker_is_told(self):
+        wt, bid = self.old(), self.add()
+        self.plan([self.ask(wt, close=True), DONE])
+        self.tick()
+        self.settle()
+        with open(os.path.join(wt, "late.txt"), "w") as f:
+            f.write("new work\n")
+        self.answer(bid, "approve")
+        self.tick()
+        self.assertIn(wt, self.listed())
+        self.assertIn("old-work", self.branches())                                   # all of a removal or none of it
+        self.assertFalse(self.closed(bid))
+        prompt = self.wait_calls(2)[1]["argv"][1]
+        self.assertIn("- REFUSED: worktree " + wt + " is refused: it is not clean", prompt)
+
+    def test_the_main_checkout_the_factory_s_worktrees_and_the_mainline_are_never_removed(self):
+        repo, tools = self.cfg["repo"], self.cfg["tools_repo"]
+        slot = self.old("f-slot-9")
+        self.assertIn("main checkout", fhouse.refusal(self.cfg, {"repo": "game", "worktree": repo}))
+        self.assertIn("factory's own", fhouse.refusal(self.cfg, {"repo": "game", "worktree": slot}))
+        self.assertIn("not a worktree", fhouse.refusal(self.cfg, {"repo": "game", "worktree": self.tmp}))
+        self.assertIn("not a worktree", fhouse.refusal(self.cfg, {"repo": "tools", "worktree": slot}))
+        self.assertIn("mainline", fhouse.refusal(self.cfg, {"repo": "game", "branch": "mainline"}))
+        self.assertIn("mainline", fhouse.refusal(self.cfg, {"repo": "tools", "branch": "main"}))
+        self.assertIn("not a branch name", fhouse.refusal(self.cfg, {"repo": "game", "branch": "-D"}))
+        self.assertIn("checked out in", fhouse.refusal(self.cfg, {"repo": "game", "branch": "f-slot-9-work"}))
+        other = self.old("spare", tools)                                             # the tools repo is the same route
+        self.assertEqual(fhouse.carry(self.cfg, {"repo": "tools", "worktree": other, "branch": "spare-work"})[0], True)
+        self.assertNotIn(other, self.listed(tools))
+
+    def test_housekeeping_outside_a_question_or_badly_written_is_a_failure(self):
+        wt, bid = self.old(), self.add()
+        self.plan([dict(DONE, structured=dict(DONE["structured"], housekeeping={"remove": [{"repo": "game", "worktree": wt}]}))])
+        self.tick()
+        self.settle()
+        self.assertIn("only on the user's approval", self.bead(bid)["metadata"]["failure"])
+        self.assertIn(wt, self.listed())
+        self.assertTrue(fhouse.shape({"remove": [{"repo": "game"}]}))
+        self.assertTrue(fhouse.shape({"remove": [{"repo": "other", "branch": "x"}]}))
+        self.assertTrue(fhouse.shape({"remove": []}))
+        for no in ("answered: 1A 2B", "1B", "approve the first only", "changes requested: 1A", "reject", ""):
+            self.assertIsNone(fhouse.YES.match(no), no)
+        for yes in ("answered: 1A", "approve: 1A 2A", "1A", "yes", "Approve.", "ok"):
+            self.assertIsNotNone(fhouse.YES.match(yes), yes)
+
+
+for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase, HouseCase):                       # the later cases reuse the fixture, not the first case's tests
+    for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
+        setattr(_case, _name, None)
 
 
 def test_ids():

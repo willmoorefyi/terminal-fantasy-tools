@@ -3,6 +3,7 @@ import re
 
 import fart
 import fconfig
+import fhouse
 import fpage
 import fqueue
 
@@ -104,6 +105,8 @@ def worker(q, cfg, bead, res, child):
     if not fail and wants_ref and not fpage.has_ref(cfg, bid):
         fail = ("the user's reference is missing: a question or a sign-off bead needs "
                 f"{fpage.ref_dir(cfg, bid)}/ref.md (standing rules, 'When the user must decide')")
+    if not fail and s.get("housekeeping"):       # refused before the user is asked (PLAN.md 22)
+        fail = fhouse.ask_refusal(cfg, s)
     free = res.get("exit") == 144 or child.get("stopped")      # the Mac slept, or `factory stop`: not counted
     if free:
         q.meta(bid, {"failure": "the run was interrupted (sleep or stop); start again"})
@@ -122,7 +125,8 @@ def worker(q, cfg, bead, res, child):
         q.reopen(bid)
         q.set_phase(bid, "waiting-user", "run limit")
         return f"{bid}: failed {fails} times -> waiting-user"
-    q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or []})
+    q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or [],
+                 "housekeeping": "", "housekeeping_result": ""})
     blockers = _file_new(q, cfg, bead, s.get("new_beads") or [], s.get("art_requests") or [])
     if s["status"] == "needs-user":
         qn = s.get("question") or {"text": s.get("summary", "the worker needs a decision")}
@@ -134,7 +138,13 @@ def worker(q, cfg, bead, res, child):
             q.reopen(bid)
             q.set_phase(bid, "rework", "question already answered")
             return f"{bid}: asked an answered question -> rework with the answer"
-        q.gate(bid, qn["text"] + opts)
+        hk = s.get("housekeeping")
+        if hk:                                   # the dispatcher says what a yes removes, in its own words
+            opts += (" On your approval (approve, yes, or option A of every decision) the dispatcher itself "
+                     "removes: " + fhouse.describe(hk) + ".")
+        gid = q.gate(bid, qn["text"] + opts)
+        if hk:                                   # tied to this gate: only its answer can approve the removals
+            q.meta(bid, {"housekeeping": {"remove": hk["remove"], "close": bool(hk.get("close")), "gate": gid}})
         q.reopen(bid)
         q.set_phase(bid, "waiting-user", "question")
         return f"{bid}: question -> waiting-user"
@@ -174,7 +184,8 @@ def context(q, bead):
             return "The user's gate was resolved without an answer."
         g = closed[-1]
         ask = (g.get("description") or "").split("Reason:", 1)[-1].strip()
-        return f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
+        return (f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
+                + ("\n" + meta["housekeeping_result"] if meta.get("housekeeping_result") else ""))
     if ph == "blocked":
         lines = ["The beads that blocked you are closed. Continue."]
         for d in q.show(bead["id"]).get("dependencies") or []:

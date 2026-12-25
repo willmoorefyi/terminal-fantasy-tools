@@ -122,6 +122,41 @@
    "items": {
     "type": "string"
    }
+  },
+  "housekeeping": {
+   "type": "object",
+   "properties": {
+    "remove": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "repo": {
+        "type": "string",
+        "enum": [
+         "game",
+         "tools"
+        ]
+       },
+       "worktree": {
+        "type": "string"
+       },
+       "branch": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "repo"
+      ]
+     }
+    },
+    "close": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "remove"
+   ]
   }
  },
  "required": [
