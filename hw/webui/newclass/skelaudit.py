@@ -80,7 +80,7 @@ def audit(cls: str, repo: Path) -> dict:
             at = (g["x"], g["y"])
             if sk.get("group") in C.NO_FIST and not g.get("drop"):      # a hovering rod's grip is a point of the rod: judged by its middle
                 L, frac = dims[sk["group"]]; u = K.direction(g.get("angle", 90.0)); at = (at[0] + u[0] * (0.5 - frac) * L, at[1] + u[1] * (0.5 - frac) * L)
-            res = V.judge(sk, fr, at, g.get("angle"), False, hm, dropped=bool(g.get("drop")))
+            res = V.judge(sk, fr, at, g.get("angle"), False, hm, dropped=bool(g.get("drop")), both=V.two_hands(c, key, sk.get("group")))
             info[key] = res[-1][1]; res = res[:-1]
             if sk["arm"] == "far" and g.get("z") == "front" and not g.get("drop") and sk.get("group") not in C.NO_FIST:
                 yy, xx = np.mgrid[0:ch, 0:cw]; cov = float((a[..., 3] > 128)[(xx - g["x"]) ** 2 + (yy - g["y"]) ** 2 <= OVER_R ** 2].mean())
@@ -98,6 +98,8 @@ def audit(cls: str, repo: Path) -> dict:
         rows += [(first, key, n, ok, t) for n, ok, t in res]
     for s, ks in seqs.items():                            # one arm's side per sequence, over the game's own frame lists
         got = {k: info[k] for k in ks if info.get(k)}
+        if any(k in cells and V.two_hands(c, k, cells[k][1].get("group")) for k in ks):
+            continue                                      # both hands hold the rod: one recorded fist does not tell the arm (skelcheck.py)
         if len(got) >= 2:
             ok = len(set(got.values())) == 1
             rows.append((s, "(all)", "sequence", ok, f"the weapon is on the {next(iter(got.values()))} arm's side in all {len(got)} frames told" if ok
@@ -217,6 +219,28 @@ def selftest() -> bool:
              and dlay["heights"][k3] == hts[seed.lower()] >= K.LOW * hts["ready"])
     good &= right
     print(f"{'PASS' if right else 'FAIL'} selftest guide size: an upright key on a crouched cell is {'noted, and its guide_keys cell sizes the figure' if right else 'NOT handled'} ({k3}: {seed}, {dlay['heights'][k3]} px)")
+    # dull rods (a fix drawing's: about 100,175,85) are read as the importer reads them; the plain tolerance finds none
+    import checks as X
+    a, b = synth(card, cls, lay, sks, None, key); dull = a.copy()
+    g, cy = C.rod_masks(a); dull[g] = (100, 175, 85); dull[cy] = (95, 180, 190)
+    Image.fromarray(dull).save(tmp / "dull.png"); Image.fromarray(b).save(tmp / "b.png")
+    plain = X.Sheet(None, lay, dull.copy(), False); buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        ok = X.rods(str(tmp / "dull.png"), str(tmp / "layout_T.json"), None, None, str(tmp / "b.png"))
+        blind = X.rods(str(tmp / "dull.png"), str(tmp / "layout_T.json"), None, None)      # 154 off pure green: past the unguarded tolerance
+    right = ok and not blind and not plain.rod.any() and "NOTE dull rod colours" in buf.getvalue() and "no bare copy given (--bare)" in buf.getvalue(); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest dull rods: {'read with the bare copy as the guard; without it the rods are not read whole and the NOTE asks for --bare' if right else 'NOT handled'}")
+    # a rod in both hands (a long gun's firing row): the fist read may be either hand's, so no arm line and no sequence line fails
+    cls2, key2 = "arquebusier", "MV_FIRE_K2"; card2, _ = C.load_card(cls2); _, lay2, _ = G.compose(cls2, "C")
+    sks2 = {k: K.pose(card2, cls2, k) for k in lay2["keys"]}
+    (tmp / "layout_U.json").write_text(json.dumps(lay2)); (tmp / "sticks_U.json").write_text(json.dumps({"skeletons": sks2}))
+    a, b = synth(card2, cls2, lay2, sks2, "swap", key2); Image.fromarray(a).save(tmp / "a.png"); Image.fromarray(b).save(tmp / "b.png")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        V.render(str(tmp / "a.png"), str(tmp / "layout_U.json"), str(tmp / "b.png"))
+    out = buf.getvalue().splitlines(); fails = [ln for ln in out if ln.startswith("FAIL") and (" arm:" in ln or "sequence" in ln)]
+    right = V.two_hands(card2["classes"][cls2], key2, sks2[key2]["group"]) and not fails and any(ln.startswith("NOTE sequence fire") for ln in out); good &= right
+    print(f"{'PASS' if right else 'FAIL'} selftest two hands: the other fist of a two-hand row is {'not failed on the arm or the sequence (a NOTE)' if right else 'FAILED: ' + '; '.join(ln[5:90] for ln in fails[:3])}")
     import fix as F                                       # ACCEPTANCE.md N1: a fix of separate poses for READY's hand only is refused
     for keys, why, want in ((["CAST"], "the rod is in the other hand than in READY", True), (["CHANT_B", "ITEM"], "the weapon changed hands when the hero cast", True),
                             (["CAST"], "the rod leans on the hip with no fist on it", False), (["ITEM"], "a third hand", False), (["MV_CUT_K1"], "the rod is in the other arm than on K2", False),

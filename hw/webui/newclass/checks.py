@@ -4,7 +4,7 @@ on any FAIL.
   checks.py layout <render> <layout.json>
       the planned number of figures; each figure inside its box; its feet within 6 render px of the row line
       (the layout's planned line, else the median of its row's figures)
-  checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>]
+  checks.py rods <rod drawing> <layout.json> [--base <group>] [--group <group>] [--bare <bare copy>]
       one rod per rod-holding figure; none on the keys that must have none; green #00FF00 / cyan #00FFFF nowhere
       else; each rod straight; its length within 15 % of the stated length (the key's own hold group in the layout,
       else --base); a rod whose butt ends inside the fist is measured against the stated length less its butt stub.
@@ -14,6 +14,12 @@ on any FAIL.
       A `place: dual` class: the figures the layout gives a second rod must hold exactly one more rod in the second
       marker pair (the layout's `second_rod` colours, orange #FF8000 with a blue #0000FF tip unless the card says
       otherwise), counted and measured the same way; no other figure may show those colours
+      Dull rods (a fix drawing and its same-chat copies: about 100,175,85 in place of pure green) are read as the
+      importer reads them (common.marker_tol: a wider colour tolerance, 115 to 190, when the plain 90 misses a
+      large share of the marker px; it is printed). --bare <bare copy> is the importer's guard (no px of the bare
+      copy within the tolerance plus 15); without it the tolerance stops at 140. `skeleton` and `bare` read the
+      rods the same way. A piece of a rod that touches no figure (a tip past its box, cut off by a dull join)
+      belongs to the rod whose line it lies on
   checks.py bare <rod drawing> <bare copy> <layout.json>
       the copy scaled to the drawing by nearest when the sizes differ; at most 2 % of a figure's px changed outside
       its rod band and fist boxes; no marker colour left (either rod of a dual class); the figure's box within 2 px
@@ -51,11 +57,17 @@ MIN_PIECE = 2.0       # native px^2: smaller green / cyan is render noise
 BAND, FIST = 5.0, 9.0  # native px: the band round a rod, and the half side of a fist box, left out of the bare diff
 FIST_HALF = 2.0       # native px: half a fist along the rod (the importer's FIST_HALF)
 OWN = 8.0             # native px: a rod piece this close to a figure is that figure's (OWN_DROP)
+JOIN = 8.0            # native px: a piece that touches no figure and lies on a rod's line this near its end is that rod's
 
 
 class Sheet:
-    def __init__(self, path, lay: dict, rgb: np.ndarray | None = None):
+    def __init__(self, path, lay: dict, rgb: np.ndarray | None = None, bare=None):
+        """`bare`: the bare copy's px (the guard of a wider marker tolerance), None (no guard: up to C.TOL_BLIND), or
+        False (the plain tolerance only: a bare copy itself)."""
         self.rgb = C.rgb_of(path) if rgb is None else rgb
+        self.tol = None if bare is False else C.marker_tol(self.rgb, bare)
+        if self.tol:                                      # dull rods: read as the importer reads them
+            self.rgb = C.snap(self.rgb, self.tol)
         self.lay = lay; h, w = self.rgb.shape[:2]; self.newclass = "newclass" in lay
         self.boxes, self.k = C.scaled_boxes(lay, (w, h))
         self.ks = float(lay.get("scale", 4.0)) * self.k           # render px per native px
@@ -102,6 +114,20 @@ def rows(lay: dict) -> list[list[str]]:
     return out
 
 
+def bare_rgb(path, like: np.ndarray) -> np.ndarray:
+    """A bare copy's px, scaled by nearest to the drawing's size."""
+    b = C.rgb_of(path)
+    if b.shape != like.shape:
+        b = np.asarray(Image.fromarray(b).resize((like.shape[1], like.shape[0]), Image.NEAREST))
+    return b
+
+
+def tol_note(s: Sheet, guarded: bool) -> None:
+    if s.tol:
+        print(f"NOTE dull rod colours: read with the marker tolerance {s.tol:.0f} in place of {C.TOL:.0f}, as the importer does (its `marker_tol`); "
+              + ("the bare copy has no px near it" if guarded else f"no bare copy given (--bare): the tolerance stops at {C.TOL_BLIND:.0f}"))
+
+
 def no_rod_keys(lay: dict) -> set[str]:
     figs = lay.get("newclass", {}).get("figures")
     if figs:
@@ -137,15 +163,28 @@ def rod_lines(s: Sheet, second: bool = False) -> dict[str, dict]:
     rod, tip = (s.rod2, s.tip2) if second else (s.rod1, s.cyan)
     lab, n = C.label8(rod); sz = np.bincount(lab.ravel(), minlength=n + 1)
     near = {k: C.grow(s.figmask & box_mask(s, k), int(round(OWN * s.ks))) for k in s.boxes}
-    own: dict[str, list[int]] = {k: [] for k in s.boxes}
+    own: dict[str, list[int]] = {k: [] for k in s.boxes}; loose = []
     for i in range(1, n + 1):
         if sz[i] < MIN_PIECE * s.ks ** 2:
             continue
         m = lab == i
         touch = {k: int((m & near[k]).sum()) for k in s.boxes}
-        ys, xs = np.nonzero(m)
-        k = max(touch, key=touch.get) if max(touch.values()) else s.key_at(xs.mean(), ys.mean())
-        own[k].append(i)
+        (own[max(touch, key=touch.get)] if max(touch.values()) else loose).append(i)
+    for i in loose:
+        # a piece that touches no figure (a tip past its figure's box, cut from the shaft by a dull join): it is the
+        # rod's whose line it lies on and whose end it continues; else the nearest box's
+        ys, xs = np.nonzero(lab == i); q = np.array([xs.mean(), ys.mean()]); best = None
+        for k, ids in own.items():
+            if not ids:
+                continue
+            yy, xx = np.nonzero(lab == max(ids, key=lambda j: sz[j])); p = np.stack([xx, yy], 1).astype(float); c = p.mean(0)
+            if len(p) < 3:
+                continue
+            d = np.linalg.svd(p - c, full_matrices=False)[2][0]; t = (p - c) @ d; v = q - c
+            along = float(v @ d); gap = max(float(t.min()) - along, along - float(t.max()), 0.0)
+            if abs(v[0] * d[1] - v[1] * d[0]) <= OFFLINE * s.ks and gap <= JOIN * s.ks and (best is None or gap < best[0]):
+                best = (gap, k)
+        own[best[1] if best else s.key_at(q[0], q[1])].append(i)
     out = {}
     for k, ids in own.items():
         if not ids:
@@ -195,8 +234,9 @@ def measure(s: Sheet, r: dict, t: str, dims: dict, tipname: str = "cyan") -> tup
                 f"stated {t} {want:.0f} px{how} ({dev:+.0%}, limit {LEN_TOL:.0%}); {tip}")
 
 
-def rods(render, layp, base: str | None, typ: str | None) -> bool:
-    lay = json.loads(open(layp).read()); s = Sheet(render, lay); good = True
+def rods(render, layp, base: str | None, typ: str | None, barep: str | None = None) -> bool:
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(render)
+    s = Sheet(None, lay, raw, bare_rgb(barep, raw) if barep else None); good = True; tol_note(s, bool(barep))
     dims = C.rod_dims(); nc = lay.get("newclass", {}); figs = nc.get("figures", {}); none = no_rod_keys(lay)
     base = base or nc.get("base_group") or nc.get("base_rod") or "sword"
     if typ and typ not in dims:
@@ -207,7 +247,7 @@ def rods(render, layp, base: str | None, typ: str | None) -> bool:
         if k in none:
             good &= say(r is None and r2 is None, k, "no rod, as planned" if r is None and r2 is None else f"{(r or r2)['px']} px of a marker colour on a key that holds no rod"); continue
         if r is None:
-            good &= say(False, k, "no rod found"); continue
+            good &= say(False, k, "no rod found" + ("" if barep or s.tol else f" (dull rod colours? give --bare <bare copy>: with its guard the marker tolerance goes to {C.TOLS[-1]:.0f}, as in the importer; without it, to {C.TOL_BLIND:.0f})")); continue
         t = (typ if typ and (not figs or typ in (f.get("copies") or [])) else None) or f.get("rod") or base
         ok, text = measure(s, r, t, dims)
         good &= say(ok, k, text + (" (unchanged by this copy)" if typ and t != typ else ""))
@@ -222,12 +262,11 @@ def rods(render, layp, base: str | None, typ: str | None) -> bool:
 
 
 def bare(drawing, copy, layp) -> bool:
-    lay = json.loads(open(layp).read()); a = Sheet(drawing, lay); good = True
+    lay = json.loads(open(layp).read()); raw = C.rgb_of(drawing); good = True
     bi = Image.open(copy); size0 = bi.size
-    brgb = C.rgb_of(copy)
-    if brgb.shape != a.rgb.shape:
-        brgb = np.asarray(Image.fromarray(brgb).resize((a.rgb.shape[1], a.rgb.shape[0]), Image.NEAREST))
-    b = Sheet(None, lay, brgb)
+    brgb = bare_rgb(copy, raw)
+    a = Sheet(None, lay, raw, brgb); tol_note(a, True)
+    b = Sheet(None, lay, brgb, False)
     print(f"drawing {a.rgb.shape[1]} x {a.rgb.shape[0]}, copy {size0[0]} x {size0[1]}" + (f" (scaled by nearest x{a.rgb.shape[1] / size0[0]:.3f})" if size0 != (a.rgb.shape[1], a.rgb.shape[0]) else ""))
     skip = C.grow(a.rod, int(round(BAND * a.ks))); half = int(round(FIST * a.ks))
     lines = list(rod_lines(a).values()) + (list(rod_lines(a, True).values()) if a.pair2 else [])
@@ -264,9 +303,10 @@ if __name__ == "__main__":
             i = a.index(name); v = a[i + 1]; del a[i:i + 2]; return v
         return None
     base, typ = opt("--base"), opt("--group") or opt("--type")
+    barep = opt("--bare")
     if a and a[0].startswith("skeleton"):
         import skelaudit, skelcheck
-        barep, gamep = opt("--bare"), opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
+        gamep = opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
         if a[0] == "skeleton" and len(a) == 3:
             ok = skelcheck.render(a[1], a[2], barep)
         elif a[0] == "skeleton-atlas" and len(a) >= 2:
@@ -278,7 +318,7 @@ if __name__ == "__main__":
     elif len(a) == 3 and a[0] == "layout":
         ok = layout(a[1], a[2])
     elif len(a) == 3 and a[0] == "rods":
-        ok = rods(a[1], a[2], base, typ)
+        ok = rods(a[1], a[2], base, typ, barep)
     elif len(a) == 4 and a[0] == "bare":
         ok = bare(a[1], a[2], a[3])
     elif len(a) == 4 and a[0] == "recipe-layout":
