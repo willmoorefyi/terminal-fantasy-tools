@@ -1,8 +1,8 @@
 # terminal-fantasy-tools
 
-The tooling round the game repo (`ff-game`, to be renamed `terminal-fantasy`): the tools that request art from the
+The tooling round the game repo (`terminal-fantasy`): the tools that request art from the
 owner's ChatGPT assistant and bring the renders back, the nightly verify scheduler, the measuring scripts behind the
-FF1 fact files, and the art specs. It was split out of the scratch folder `~/temp/ff-game` on 2026-12-13.
+original's fact files (the game repo's `docs/orig-facts/`), and the art specs. It was split out of the scratch folder `~/temp/ff-game` on 2026-12-13.
 
 The split:
 
@@ -25,10 +25,11 @@ The split:
 | `hw/handoff/` | Pass HW designs and the rulings R1-R25 (`hw/handoff/README.md`) |
 | `items/` | Pass IA (item art) pack tools: sheet guides, prompts and the render checks of the item card's pictures (`items/README.md`) |
 | `factory/` | Pass SF, the software factory: the queue's dispatcher, workers, reviewer, integrate step, art director, intake and the review site (`factory/PLAN.md`; the game repo's `docs/agents/factory.md`) |
-| `nightly/` | `nightly-verify.sh` and `nightly-install.sh` (the launchd agent `dev.ffgame.verify`) |
+| `nightly/` | `nightly-verify.sh` and `nightly-install.sh` (the launchd agent `dev.terminalfantasy.verify`) |
 | `specs/` | The art framework, pack READMEs and prompt templates (`specs/README.md`) |
-| `research/steps/` | The scripts that measured FF1's steps and this game's against them (pass S1) |
+| `research/steps/` | The scripts that measured the original's steps and this game's against them (pass S1) |
 | `deprecated/` | Scripts of finished passes, not maintained (`deprecated/README.md`) |
+| `rename_guard.py` | Pass RN's guard: lists every line and name of the live tools (outside `deprecated/`) that still carries the game's old name, and exits 1 on one (`python3 -I rename_guard.py`, `--selftest`) |
 | `import-sources.sha256` | The checksum of every source file at the import, for the cutover check below |
 
 ## Prerequisites
@@ -46,11 +47,11 @@ The split:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `TF_GAME_REPO` | `$HOME/personal/ff-game` | The game checkout the tools read and import into |
+| `TF_GAME_REPO` | `$HOME/personal/terminal-fantasy` | The game checkout the tools read and import into |
 | `TF_WIP_DIR` | `$HOME/personal/terminal-fantasy-wip` | Scratch and output root |
 
 - `TF_GAME_REPO=<worktree> <tool>` points one command at a worktree. `msr_variants.py`, `msr_kneel_fit.py` and
-  `msr_smooth.py` read `MSR_REPO` before that.
+  `msr_smooth.py` read `MSR_REPO` before that. The older name of the variable is gone (pass RN, 2026-12-24).
 - The `msr/msr_*.sh` scripts change the checkout they work in (record, retire, approve). Point `TF_GAME_REPO` at a
   worktree of the game repo rather than at the main checkout.
 - Tools that took the repo as their first argument still do: pass `"$TF_GAME_REPO"`.
@@ -123,20 +124,20 @@ The castle tools keep their job folders, each with its fetched render in `result
 ## The nightly
 
 `nightly/nightly-verify.sh` runs the game repo's `scripts/verify.sh` on `mainline` at 02:30 through the launchd user
-agent `dev.ffgame.verify`. It skips on battery, runs under `caffeinate`, holds a lock, works in its own worktree
+agent `dev.terminalfantasy.verify`. It skips on battery, runs under `caffeinate`, holds a lock, works in its own worktree
 `.claude/worktrees/nightly` of the game repo (detached at `mainline`, reset each night, own `node_modules`, `npm ci`
 when `package-lock.json` changes), skips a `mainline` that is already green, retries once on exit 144, and posts a
 macOS notification. It exports `TF_WIP_DIR` to `verify.sh`. Each night it also removes every untracked and ignored
 file under the worktree's `assets-src`, so the checks read only what a clean checkout of `mainline` has. A
 `TF_GAME_REPO` that is not a git checkout is logged to `nightly.log` and notified as RED.
 
-Before `verify` starts, and with its lock already held, it waits up to 30 minutes (`FF_NIGHTLY_BATCH_WAIT`, seconds)
+Before `verify` starts, and with its lock already held, it waits up to 30 minutes (`TF_NIGHTLY_BATCH_WAIT`, seconds)
 for a factory batch that is live (the `batch` record of `$TF_WIP_DIR/factory/state.json`), so that the batch's play
 gate does not run beside the suite; past the bound it starts anyway and logs it. The factory's side of this (no new
 run while the lock is held) is `factory/PLAN.md` section 4.
 
 ```sh
-nightly/nightly-install.sh install       # write ~/Library/LaunchAgents/dev.ffgame.verify.plist and load it
+nightly/nightly-install.sh install       # write ~/Library/LaunchAgents/dev.terminalfantasy.verify.plist and load it
 nightly/nightly-install.sh uninstall     # unload it and remove the plist
 nightly/nightly-install.sh status        # loaded or not, the last results
 nightly/nightly-install.sh run           # start it now
@@ -200,7 +201,8 @@ the old nightly is dead from the merge until `install` (step 6). Every command r
    `steps/scripts/` to `research/steps/`.
    A new HW tool or notes file made after the import is not in the checksum list: compare the folders with
    `ls ~/temp/ff-game/hw/p2/tools ~/temp/ff-game/hw/v3-art`.
-6. Install the agent of this repo. It replaces the old launchd agent (same label). Then check it:
+6. Install the agent of this repo. It replaces the old launchd agent (same label at the time; pass RN renamed the
+   label on 2026-12-24, so an agent installed before that is unloaded under its old label first). Then check it:
    ```sh
    nightly/nightly-install.sh install
    nightly/nightly-install.sh status

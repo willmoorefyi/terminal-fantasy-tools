@@ -1,13 +1,13 @@
 # Classic-class render helpers (thief / ninja round, 2026-12-17)
 
-Used with `../prompts/cg_classes.py <class> ...` (writes the prompts into `$TF_WIP_DIR/packs/chatgpt-<class>/` and the senders into `ff-game/.playwright-mcp/cl/`). Process and checks: `specs/chatgpt_hero_sprites.md` (rev 3.1; next steps in its section 10). Run the `.js` files with the playwright-chrome MCP's `browser_run_code_unsafe` (`filename:`), from the game's main checkout.
+Used with `../prompts/cg_classes.py <class> ...` (writes the prompts into `$TF_WIP_DIR/packs/chatgpt-<class>/` and the senders into `terminal-fantasy/.playwright-mcp/cl/`). Process and checks: `specs/chatgpt_hero_sprites.md` (rev 3.1; next steps in its section 10). Run the `.js` files with the playwright-chrome MCP's `browser_run_code_unsafe` (`filename:`), from the game's main checkout.
 
 | File | What it does |
 |---|---|
 | `js/waitimg.js` | polls the ChatGPT tab until an image is finished and no Stop button shows; stops on a usage-limit message |
 | `js/save_imgs.js` | saves every generated variant of the last reply as `~/Downloads/cgimg_<N>.png` (fetch + anchor download; the viewer has no Download button now) |
 | `js/fix.js` | the last fix message written by `mkfix.py` |
-| `mkfix.py "<text>" [--new] [images ...]` | writes `ff-game/.playwright-mcp/cl/fix.js`: pastes the images and sends the text, in this chat or (`--new`) a new one |
+| `mkfix.py "<text>" [--new] [images ...]` | writes `terminal-fantasy/.playwright-mcp/cl/fix.js`: pastes the images and sends the text, in this chat or (`--new`) a new one |
 | `mkrod.sh <class> <sheet> <image>` | a new chat with the picked drawing pasted and the rod prompt reworded to "the attached image" |
 | `mkgoto.py` | a snippet that reopens a chat by URL |
 | `take.sh` / `take2.sh <class> <name>` | move `cgimg_*` out of Downloads into `out/<name>[_a|_b].png` and crop the figures (`figs.py`) |

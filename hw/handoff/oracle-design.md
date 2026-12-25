@@ -1,6 +1,6 @@
 # Oracle design: sword-only hold pipeline (grip record, angle solver, fist mask), 2026-12-13
 
-Read-only design. `W` = `/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-p2-wrap` (HEAD 08776499); repo paths are relative to `W`.
+Read-only design. `W` = `/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-p2-wrap` (HEAD 08776499); repo paths are relative to `W`.
 Angles: 0 = screen-left, 90 = up, 180 = right, 270 = down. Coordinates: native px in the 80 x 80 cell, origin top-left, x right, y
 down, continuous, a px centre at +0.5 (as `assets-src/gen/hero_hand.py:85`). "Computed" = my read-only one-liners over the committed
 files with the repo's own twin (`HoldAtlas.placement`); "guess" is marked. Scope: families `sword` and `katana`, the slash set.

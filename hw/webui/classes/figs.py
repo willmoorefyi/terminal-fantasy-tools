@@ -1,7 +1,7 @@
 """figs.py <render> <out.png> [h]: each figure cropped by its bbox, scaled to height h (nearest), side by side on magenta."""
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("TF_GAME_REPO") or "~/personal/ff-game"), "assets-src"))   # the main checkout
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("TF_GAME_REPO") or "~/personal/terminal-fantasy"), "assets-src"))   # the main checkout
 import numpy as np
 from PIL import Image, ImageDraw
 from gen import monster_sheet_cut as C

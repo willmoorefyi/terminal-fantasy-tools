@@ -2,7 +2,7 @@
 
 The goal: list every state a battler can be in under an Active Time Battle system and the frames each state needs,
 so the image generation for the remix mode can be planned. Model: the SNES / Pixel Remaster side-view ATB games
-(FF4, FF5, FF6; FF9's poses as a reference for the idea, not the format).
+(the 16-bit sequels of the original; a later 3D sequel's poses as a reference for the idea, not the format).
 
 **Scope of rev 2 (user, 2026-12-08):** art only, no engine changes now. The first use is the monster regeneration:
 most of today's AI monster sheets are to be redrawn, and each new sheet must already carry every frame the remix
@@ -14,12 +14,12 @@ battle engine will need, so no monster is drawn twice.
 | R1 | Kneel frames | **Only for status effects** (sleep, stun, paralysis and the like), never for low HP | user ruling 2026-12-08 |
 | R2 | Cast and special | Every monster that casts gets a distinct **cast** pose; every monster with a special attack (breath, gaze, dazzle ...) a distinct **special** pose | user ruling 2026-12-08 |
 | R3 | Engine | No engine work now; the art is drawn to the state model below so the engine can be built on it later | user ruling 2026-12-08 |
-| Q1 | Which ATB model | FF6 style: a gauge per hero, a ready pose; limits an optional Tier 2 add-on | recommended |
+| Q1 | Which ATB model | The 16-bit sequels' style: a gauge per hero, a ready pose; limits an optional Tier 2 add-on | recommended |
 | Q2 | Back attacks | Mirror both sides (heroes and monsters); the light from the top right is accepted; no right-facing keys | recommended |
 | Q3 | Defend command | Yes (one hero key); it matters more when the player reacts in real time | recommended |
 | Q4 | Copy classes' commands | Their own commands, else a copy plays exactly like its source class; this sizes Tier 2 | recommended |
 
-## 1. Why ATB needs more art than FF1's turn system
+## 1. Why ATB needs more art than the original's turn system
 - **Time never stops.** Heroes stand idle while their gauge fills, wait in a ready stance, hold a chant or a charge.
   Every one of those is a visible state with a loop.
 - **Actions overlap.** One battler can be hit while another casts, so a hurt reaction must be able to interrupt any

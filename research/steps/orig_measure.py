@@ -1,11 +1,11 @@
-"""FF1 dungeons: reachable floor, story traverse (entrance -> boss), full clear (every chest + every stair per
+"""The original's dungeons: reachable floor, story traverse (entrance -> boss), full clear (every chest + every stair per
 section), and the encounter expectation, from the decoded ROM data (scratch only)."""
 import json, sys
 from collections import deque
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder: the sibling modules (python3 -I leaves it off sys.path)
 from stepsenv import WORK   # the work folder under $TF_WIP_DIR (was a fixed folder under /tmp), the game repo's files
-from ff1_sm import analyse, NAMES, NORM, ENTR, props, tileset, sm
+from orig_sm import analyse, NAMES, NORM, ENTR, props, tileset, sm
 from tour import tour
 
 A = {mid: analyse(mid) for mid in range(61)}
@@ -246,4 +246,4 @@ if __name__ == '__main__':
               f"({(o['story_battles'] or 0):.2f} btl)  clear {o['clear_steps']} ({o['clear_battles']:.2f} btl)")
         for f in floors:
             print(f"     {f['map']:16} r{f['rate']:2} cells {f['cells']:4} btlcells {f['battle_cells']:4} chests {f['chests']:2} clear {f['clear_steps']:4} ({f['clear_battles']:.2f})")
-    json.dump(out, open(WORK + 'ff1_dungeons.json', 'w'), indent=1)
+    json.dump(out, open(WORK + 'orig_dungeons.json', 'w'), indent=1)

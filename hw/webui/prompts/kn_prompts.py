@@ -1,5 +1,5 @@
 import os
-D='/Users/wlmmoor/personal/ff-game/.playwright-mcp/'
+D='/Users/wlmmoor/personal/terminal-fantasy/.playwright-mcp/'
 LOOK=("full silver plate armour with gold edging; a round steel helm with a tall white plume, the face showing under the brim (blond hair, blue eyes); "
 "a blue scarf at the neck; a long blue cape hanging behind him; a blue tabard at the waist; brown leather gloves; brown boots")
 RULES=lambda n:f"""

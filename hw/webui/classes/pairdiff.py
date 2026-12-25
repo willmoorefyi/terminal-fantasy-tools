@@ -1,6 +1,6 @@
 """pairdiff.py sheet: mean colour difference of each figure pair (the 2x2 cells, aligned by bbox bottom-centre)."""
 import sys
-sys.path.insert(0, "/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw/assets-src")
+sys.path.insert(0, "/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw/assets-src")
 import numpy as np
 from PIL import Image
 from gen import monster_sheet_cut as C

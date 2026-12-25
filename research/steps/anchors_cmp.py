@@ -10,20 +10,20 @@ name_map = {'cornelia': 'cornelia', 'temple': 'temple', 'matoya': 'matoya', 'pra
             'giant': 'giant_east', 'sarda': 'sarda', 'crescent': 'crescent', 'volcano': 'volcano', 'ice': 'ice',
             'citadel': 'citadel', 'bahamut': 'bahamut', 'onrac': 'onrac', 'waterfall': 'waterfall', 'caravan': 'caravan',
             'gaia': 'gaia', 'mirage': 'mirage', 'lufenia': 'lufenia'}
-fc = P['cornelia']['ff1']; gc = P['cornelia']['game']
+fc = P['cornelia']['orig']; gc = P['cornelia']['game']
 def wrapd(a, b):
     d = (b - a) % 256
     return d - 256 if d > 128 else d
 out = []
-print('| anchor | yaml ref | FF1 real offset | game offset | FF1 dist | game dist | game/FF1 |')
+print('| anchor | yaml ref | orig real offset | game offset | orig dist | game dist | game/orig |')
 print('|---|---|---|---|---|---|---|')
 for a in A['anchors']:
     k = name_map.get(a['name'])
     if not k:
         continue
-    f = P[k]['ff1']; g = P[k]['game']
+    f = P[k]['orig']; g = P[k]['game']
     fo = (wrapd(fc[0], f[0]), wrapd(fc[1], f[1])); go = (wrapd(gc[0], g[0]), wrapd(gc[1], g[1]))
     fd = math.hypot(*fo); gd = math.hypot(*go)
     print(f"| {a['name']} | {tuple(a['ref'])} | {fo} | {go} | {fd:.0f} | {gd:.0f} | {gd / fd if fd else 0:.2f} |")
-    out.append({'anchor': a['name'], 'ref': a['ref'], 'ff1_offset': fo, 'game_offset': go, 'ff1_dist': fd, 'game_dist': gd})
+    out.append({'anchor': a['name'], 'ref': a['ref'], 'orig_offset': fo, 'game_offset': go, 'orig_dist': fd, 'game_dist': gd})
 json.dump(out, open(WORK + 'anchors_cmp.json', 'w'), indent=1)

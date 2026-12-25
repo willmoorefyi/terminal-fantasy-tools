@@ -1,9 +1,9 @@
 """Gemini packs for black_wizard, warrior, knight: hero ref, weapon refs, pose models."""
 import json, os
 from PIL import Image, ImageDraw, ImageFont
-MAIN = "/Users/wlmmoor/personal/ff-game/assets-src/gen/approved/"
-HW = "/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-fam/assets-src/gen/approved/"
-WA = "/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-fam/assets/sprites/"
+MAIN = "/Users/wlmmoor/personal/terminal-fantasy/assets-src/gen/approved/"
+HW = "/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-fam/assets-src/gen/approved/"
+WA = "/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-fam/assets/sprites/"
 WIP = os.path.expanduser("~/personal/terminal-fantasy-wip/packs/")
 F = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 big, mid, sm = ImageFont.truetype(F, 20), ImageFont.truetype(F, 16), ImageFont.truetype(F, 13)
