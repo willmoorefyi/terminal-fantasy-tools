@@ -14,19 +14,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from frun_child import npm_ci, sh, worktree     # noqa: E402
+from frun_child import merge, npm_ci, sh, worktree     # noqa: E402
 
 WORLD_PATHS = re.compile(r"^(assets-src/tools/layouts/|assets-src/maps/|assets/maps/|assets/data/world-anchors\.yaml$)")
-
-
-def merge(wt, branch):
-    """Merge a branch into the checked-out int branch; returns '' or the conflict text (the merge is aborted)."""
-    p = subprocess.run(["git", "merge", "--no-ff", "--no-edit", "-q", branch], cwd=wt, capture_output=True, text=True)
-    if p.returncode == 0:
-        return ""
-    files = sh(["git", "diff", "--name-only", "--diff-filter=U"], wt, check=False)
-    sh(["git", "merge", "--abort"], wt, check=False)
-    return f"merge conflict in: {files or (p.stdout + p.stderr).strip()[-300:]}"
 
 
 def build(job, wt, beads):

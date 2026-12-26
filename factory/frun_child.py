@@ -34,33 +34,13 @@ def worktree(repo, name, mainline):
 
 
 def unpin(wt):
-    """Clear the index's assume-unchanged and skip-worktree marks: a worker that could not write a protected
-    `.claude` file may have left one, and `git reset --hard` leaves a marked file as it is on disk."""
+    """Clear the index's assume-unchanged and skip-worktree marks (PLAN.md 23): a worker that could not write a
+    protected `.claude` file may have left one, and `git reset --hard` leaves a marked file as it is on disk."""
     out = subprocess.run(["git", "ls-files", "-v", "-z"], cwd=wt, capture_output=True, text=True).stdout
     marked = [e[2:] for e in out.split("\0") if e and (e[0].islower() or e[0] == "S")]
     for i in range(0, len(marked), 200):
         for flag in ("--no-assume-unchanged", "--no-skip-worktree"):       # one flag a call: together only one is applied
             sh(["git", "update-index", flag, "--"] + marked[i:i + 200], wt)
-
-
-def merge_mainline(slot, job):
-    """Bring a returning bead's branch level with the mainline here, outside the sandbox (PLAN.md 23): a worker
-    cannot write the protected `.claude` files of its slot, so its own merge of a mainline that changed one stops
-    half way and leaves the old file on disk. A branch with no commit of its own is fast-forwarded. A conflict is
-    left in progress for the worker (the files that merge cleanly, the protected ones among them, are written)."""
-    if subprocess.run(["git", "merge-base", "--is-ancestor", job["mainline"], "HEAD"], cwd=slot).returncode == 0:
-        return "level"
-    msg = f"{job.get('bead', job['branch'])}: merge {job['mainline']} (the dispatcher's, before the run)"
-    p = subprocess.run(["git", "merge", "-q", "--no-edit", "-m", msg, job["mainline"]], cwd=slot,
-                       capture_output=True, text=True)
-    if p.returncode == 0:
-        print(f"merged {job['mainline']} into {job['branch']}", flush=True)
-        return "merged"
-    if subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], cwd=slot, capture_output=True).returncode != 0:
-        raise RuntimeError(f"git merge {job['mainline']} into {job['branch']} failed with no merge in progress: "
-                           + (p.stdout + p.stderr).strip()[-300:])
-    print(f"the merge of {job['mainline']} into {job['branch']} conflicts: left in progress for the worker", flush=True)
-    return "conflict"
 
 
 def npm_ci(wt):
@@ -117,6 +97,31 @@ def free_branch(repo, branch, keep):
             sh(["git", "checkout", "-q", "--detach"], path)
 
 
+def merge(wt, branch, ff=False):
+    """Merge a branch into the worktree's checkout; returns '' or the conflict text (the merge is aborted)."""
+    p = subprocess.run(["git", "merge", *([] if ff else ["--no-ff"]), "--no-edit", "-q", branch],
+                       cwd=wt, capture_output=True, text=True)
+    if p.returncode == 0:
+        return ""
+    files = sh(["git", "diff", "--name-only", "--diff-filter=U"], wt, check=False)
+    sh(["git", "merge", "--abort"], wt, check=False)
+    return f"merge conflict in: {files or (p.stdout + p.stderr).strip()[-300:]}"
+
+
+def catch_up(job, wt, mainline, what):
+    """Bring a worker's branch up to mainline here, outside the sandbox (PLAN.md 23): the sandbox keeps parts of
+    the slot's `.claude/` read-only, so the worker's own merge of a mainline change there stops halfway. A
+    conflict is left to the worker, as a batch leaves it: the merge is aborted and the run's prompt says so."""
+    text = merge(wt, mainline, ff=True)
+    if text:
+        at = job["cmd"].index("-p") + 1
+        job["cmd"][at] += (
+            f"\n\n## `{mainline}` does not merge into your branch ({what})\nThe dispatcher tried before this run: "
+            f"{text}. Your first step is `git merge {mainline}` in that worktree and the resolution of the conflict. "
+            "If the merge stops on a file under `.claude/` (\"Operation not permitted\": your sandbox keeps it "
+            "read-only), run `git merge --abort` and report `failed` naming the file.")
+
+
 def prepare_slot(job):
     """The run's worktree: a worker's slot on the bead's branch, or the reviewer's detached checkout of it."""
     repo = job["repo"]
@@ -131,7 +136,7 @@ def prepare_slot(job):
     if exists:
         free_branch(repo, job["branch"], slot)
         sh(["git", "checkout", "-q", job["branch"]], slot)
-        merge_mainline(slot, job)
+        catch_up(job, slot, job["mainline"], "the game repo")
     else:
         sh(["git", "checkout", "-q", "-b", job["branch"], job["mainline"]], slot)
     if job["npm_ci"]:
@@ -155,6 +160,7 @@ def prepare_tools(job):
     elif exists:
         free_branch(repo, branch, wt)
         sh(["git", "checkout", "-q", branch], wt)
+        catch_up(job, wt, job["tools_mainline"], f"the tools repo, `{wt}`")
     else:
         sh(["git", "checkout", "-q", "-b", branch, job["tools_mainline"]], wt)
     return wt
