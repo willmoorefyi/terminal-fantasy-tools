@@ -511,6 +511,19 @@ class F2Case(FactoryBase):
         with open(os.path.join(self.cfg["wip"], "review", "factory", "refs", bid, "index.html")) as f:
             self.assertIn("<table>", f.read())
 
+    def test_a_plan_without_a_momus_review_is_refused(self):
+        bid = self.add()
+        plan = dict(DONE, write={"NEW_PLAN.md": "# plan\n"})
+        self.plan([plan, dict(DONE, write={"NEW_PLAN.md": "# plan, reviewed\n"}), APPROVE])
+        self.tick()
+        self.settle()
+        self.assertIn("no Momus review", self.bead(bid)["metadata"]["failure"])
+        ref = os.path.join(self.cfg["wip"], "review", "factory", "refs", bid)
+        os.makedirs(ref, exist_ok=True)
+        with open(os.path.join(ref, "momus.md"), "w") as f:
+            f.write("OKAY\n")
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=20))
+
     def test_the_audit_names_a_foreign_writer(self):
         bid = self.add()
         self.tick()

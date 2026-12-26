@@ -82,6 +82,11 @@ def review_prompt(cfg, bead):
         "say it is unverified in `summary`; that alone is not a finding.",
         "- You cannot edit, commit or run the gate (the integrate step runs it). You may run a single test file "
         "or a read-only command to check a claim.",
+        "- If the change writes or substantially rewrites a plan (a design, proposal or spec of work to be built), "
+        f"read `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'momus.md')}`: it must exist, be "
+        "about this version of the plan, and every finding in it must be fixed in the plan or declined with a reason. "
+        "A missing review or an unanswered finding is a finding of yours (the user's rule: Momus reviews a plan "
+        "before the user does).",
         "- `approve` when a careful maintainer would merge it as it is; otherwise `findings`.",
     ] if not meta.get("already") else [
         f"You are the factory's reviewer for bead {bead['id']}: {bead['title']}",
@@ -142,6 +147,14 @@ def prompt(cfg, bead, context):
         "option the user picks for that decision (a plain `approve` picks every A) when the answer arrives. Give such "
         "a decision no other purpose, so an answer of letters alone merges without coming back to you. Never tell the "
         "user that someone must file beads by hand.",
+        "- A plan is reviewed by Momus before the user sees it (the user's rule of 2026-12-26). When you write or "
+        "substantially rewrite a plan (a `*_PLAN.md`, a design, a proposal or spec of work to be built, whatever its "
+        "file name), run the `Oh-my-kiro-cli-all:momus` subagent on the finished plan alone (give it the file, not "
+        "your reasoning; if that agent type is missing, a fresh general-purpose agent told to review the plan for "
+        "clarity, verifiability and completeness as a strict critic), fix what it finds and run it again until it "
+        "passes or only points you reject with a reason remain (three rounds at most), then write "
+        f"`{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'momus.md')}`: the final verdict, each "
+        "finding and what you did about it. Link it from `ref.md`. A plan reported without it is refused.",
         "- When the user must decide (status `needs-user`, or any bead labelled `signoff`), first write the "
         f"user's reference: `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'ref.md')}` with "
         "its pictures beside it (standing rules, 'When the user must decide'). A run without it is refused.",

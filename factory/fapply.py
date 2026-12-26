@@ -1,5 +1,7 @@
 """Applying a finished run to its bead: the transitions of PLAN.md 3.2. Only the dispatcher calls this."""
+import os
 import re
+import subprocess
 
 import fart
 import fconfig
@@ -94,6 +96,36 @@ def _file_new(q, cfg, bead, items, art=()):
     return blockers
 
 
+PLAN_FILE = re.compile(r"(?i)plan[^/]*\.md$")
+PLAN_LINES = 40
+
+
+def plans_written(cfg, bid):
+    """The plan documents a bead's branch writes: a new `*PLAN*.md`, or one that gains PLAN_LINES lines or more
+    (a result note appended to an old plan is not a new plan). Both repos."""
+    out = []
+    for repo, main in ((cfg["repo"], cfg["mainline"]), (cfg.get("tools_repo"), cfg.get("tools_mainline"))):
+        if not repo:
+            continue
+        p = subprocess.run(["git", "-C", repo, "diff", "--numstat", f"{main}...f/{bid}"], capture_output=True, text=True)
+        for line in p.stdout.splitlines() if p.returncode == 0 else []:
+            added, _, path = line.split("\t", 2)
+            if PLAN_FILE.search(path) and added.isdigit():
+                new = subprocess.run(["git", "-C", repo, "cat-file", "-e", f"{main}:{path}"], capture_output=True).returncode != 0
+                if new or int(added) >= PLAN_LINES:
+                    out.append(path)
+    return out
+
+
+def momus_refusal(cfg, bid):
+    """The user's rule of 2026-12-26: a plan is reviewed by Momus before the user sees it. '' when it holds."""
+    plans = plans_written(cfg, bid)
+    if not plans or os.path.exists(os.path.join(fpage.ref_dir(cfg, bid), "momus.md")):
+        return ""
+    return (f"the plan {', '.join(plans)} has no Momus review: have Momus review it, fix what it finds, and write its "
+            f"verdict to {fpage.ref_dir(cfg, bid)}/momus.md (standing rules, 'Plans')")
+
+
 def worker(q, cfg, bead, res, child):
     """Apply a worker's result; returns one line for the log."""
     bid = bead["id"]
@@ -105,6 +137,8 @@ def worker(q, cfg, bead, res, child):
     if not fail and wants_ref and not fpage.has_ref(cfg, bid):
         fail = ("the user's reference is missing: a question or a sign-off bead needs "
                 f"{fpage.ref_dir(cfg, bid)}/ref.md (standing rules, 'When the user must decide')")
+    if not fail and s.get("status") in ("done", "needs-user"):
+        fail = momus_refusal(cfg, bid)
     if not fail and s.get("housekeeping"):       # refused before the user is asked (PLAN.md 22)
         fail = fhouse.ask_refusal(cfg, s)
     free = res.get("exit") == 144 or child.get("stopped")      # the Mac slept, or `factory stop`: not counted

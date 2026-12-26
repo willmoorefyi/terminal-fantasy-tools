@@ -28,6 +28,16 @@ A digest of the user's standing rulings that apply to unattended work, appended 
 - Landmarks keep or match their neighbours' footprints; every specific landmark or vehicle gets its own art. Do not shrink one without asking.
 - New hero classes copy an existing class's stats and gear; a base class is a young adult, a promoted one about thirty.
 
+## Plans
+
+The user's rule of 2026-12-26: any plan a bead or worker writes is reviewed by Momus before it is sent to the user.
+
+- A plan is any document that proposes work to be built: a `*_PLAN.md`, a design, a proposal, a spec, a task breakdown, whatever its file name and whichever repo holds it.
+- When the plan is finished, run the `Oh-my-kiro-cli-all:momus` subagent on the plan alone (the file, not your reasoning). Fix what it finds and run it again, three rounds at most. A finding you do not take is declined with a reason, never dropped.
+- Write `$TF_WIP_DIR/review/factory/refs/{bead id}/momus.md`: the final verdict, each finding, and what you did about it. Link it from `ref.md` so the user can read it beside the plan.
+- The dispatcher refuses a run whose branch writes a plan document with no `momus.md`, and the reviewer checks that the review is of this version and that every finding is answered. Only then does the plan reach the user.
+- A result note appended to an existing plan is not a new plan.
+
 ## When the user must decide
 
 The user's rule of 2026-12-23: every request for the user's input comes with a reference to review, linked from the factory page, so that the decision is quick. It is a rendered markdown file or a visual comparison.
