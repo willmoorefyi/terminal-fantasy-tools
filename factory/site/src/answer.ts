@@ -61,6 +61,13 @@ export function compose(s: Submission, doc: RefDoc, kind: string): string {
 }
 
 /** The new-task form, checked: a title, optional description and acceptance, areas from the factory's list. */
+/** A priority change from the queue or a review page. */
+export function parsePriority(body: unknown): number {
+  const n = Number((body as Record<string, unknown> | null)?.priority);
+  if (!Number.isInteger(n) || n < 0 || n > 4) throw new Error('priority is 0 to 4');
+  return n;
+}
+
 export function parseNewTask(body: unknown, known: string[]): { title: string; desc: string; acceptance: string; areas: string[]; priority: number; signoff: boolean } {
   if (typeof body !== 'object' || body === null) throw new Error('the form is not an object');
   const b = body as Record<string, unknown>;
@@ -70,7 +77,7 @@ export function parseNewTask(body: unknown, known: string[]): { title: string; d
   const areas = Array.isArray(b.areas) ? b.areas.map(a => String(a)) : [];
   const bad = areas.filter(a => !known.includes(a));
   if (bad.length) throw new Error(`unknown area ${bad.join(', ')}`);
-  const priority = Number(b.priority ?? 2);
+  const priority = Number(b.priority ?? 4);
   if (!Number.isInteger(priority) || priority < 0 || priority > 4) throw new Error('priority is 0 to 4');
   return { title, desc: text(b.desc ?? '', 'the description'), acceptance: text(b.acceptance ?? '', 'the acceptance'), areas, priority, signoff: b.signoff === true };
 }
@@ -96,7 +103,7 @@ export function parseDraft(body: unknown, known: string[]): DraftForm {
   if (action === 'revise' && !note) throw new Error('say what the agent should change');
   const form: DraftForm = { action, gate: String(b.gate ?? ''), note, title: text(b.title ?? '', 'the title').replace(/\n/g, ' '),
     desc: text(b.desc ?? '', 'the description'), acceptance: text(b.acceptance ?? '', 'the acceptance'),
-    areas: Array.isArray(b.areas) ? b.areas.map(a => String(a)) : [], priority: Number(b.priority ?? 2), signoff: b.signoff === true };
+    areas: Array.isArray(b.areas) ? b.areas.map(a => String(a)) : [], priority: Number(b.priority ?? 4), signoff: b.signoff === true };
   if (action === 'approve') {
     if (!form.title || !form.desc || !form.acceptance) throw new Error('a task needs a title, a description and an acceptance');
     if (form.title.length > 160) throw new Error('the title is longer than 160 characters');

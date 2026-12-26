@@ -109,7 +109,7 @@ class Queue:
     def meta(self, bead_id, values):
         self.bd("update", bead_id, "--metadata", json.dumps(values))
 
-    def create(self, title, description, acceptance="", labels=(), priority=2, deps=(), metadata=None, kind="task"):
+    def create(self, title, description, acceptance="", labels=(), priority=4, deps=(), metadata=None, kind="task"):
         args = ["create", title, "-d", description or title, "-t", kind, "-p", str(priority), "--silent"]
         if acceptance:
             args += ["--acceptance", acceptance]

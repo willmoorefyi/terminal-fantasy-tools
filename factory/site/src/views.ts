@@ -13,13 +13,18 @@ function page(title: string, body: string, script = ''): string {
 <main>${body}</main></body></html>`;
 }
 
+const PRIOS = ['0 broken play', '1 urgent', '2 high', '3 medium', '4 low (default)'];
+const prioOptions = (now: number) => PRIOS.map((p, i) => `<option value="${i}"${i === now ? ' selected' : ''}>${p}</option>`).join('');
+/** A box that changes a task's priority at once (public/prio.ts). */
+const prioBox = (id: string, now: number) => `<select class="prio" data-id="${e(id)}" aria-label="Priority of ${e(id)}">${PRIOS.map((p, i) => `<option value="${i}"${i === now ? ' selected' : ''}>P${i}</option>`).join('')}</select>`;
+
 const kindLabel = (k: string) => (k === 'signoff' ? 'Sign-off' : k === 'draft' ? 'Draft task' : 'Question');
 
 export function home(d: Data): string {
   const cards = d.items.map(i => `<a class="card ${e(i.kind)}" href="/review/${e(i.id)}">
 <span class="tag">${kindLabel(i.kind)}</span><span class="id">${e(i.id)} &middot; P${e(i.priority)}</span>
 <h3>${e(i.title)}</h3><p>${e(i.ask.slice(0, 260))}</p><span class="go">Review and answer &rarr;</span></a>`).join('');
-  const flight = d.flight.map(r => `<tr><td><span class="ph ph-${e(r.phase)}">${e(r.phase)}</span></td><td class="id">${e(r.id)}</td><td>${e(r.title)}</td><td>${e(r.run)}</td></tr>`).join('');
+  const flight = d.flight.map(r => `<tr><td><span class="ph ph-${e(r.phase)}">${e(r.phase)}</span></td><td>${prioBox(r.id, r.priority)}</td><td class="id">${e(r.id)}</td><td>${e(r.title)}</td><td>${e(r.run)}</td></tr>`).join('');
   const merged = d.merged.map(m => `<tr><td>${e(m.merged_at)}</td><td>${e(m.beads.join(', '))}</td><td>${m.returned?.length ? 'returned: ' + e(m.returned.join(', ')) : ''}</td></tr>`).join('');
   return page('Factory review', `
 <p class="status">${d.paused ? '<b class="warn">Paused</b>' : '<b class="ok">Running</b>'} &middot; ${e(d.now)} &middot; ${d.ready.length} ready${d.batch ? ` &middot; batch ${e(d.batch.id)}: ${e(d.batch.state)}` : ''}</p>
@@ -30,10 +35,11 @@ ${cards ? `<div class="cards">${cards}</div>` : '<p class="empty">Nothing is wai
 }
 
 export function queue(d: Data): string {
-  const rows = d.ready.map(r => `<tr><td>P${e(r.priority)}</td><td class="id">${e(r.id)}</td><td>${e(r.title)}</td><td>${e((r.lane ?? '').replace('lane:', ''))}</td></tr>`).join('');
+  const rows = d.ready.map(r => `<tr><td>${prioBox(r.id, r.priority)}</td><td class="id">${e(r.id)}</td><td>${e(r.title)}</td><td>${e((r.lane ?? '').replace('lane:', ''))}</td></tr>`).join('');
   return page('Factory queue', `<h2>Ready and not started <span class="count">${d.ready.length}</span></h2>
 <p class="hint">Only the <b>code</b> lane is taken by workers today; <b>art</b> waits for the art director, <b>tools</b> and <b>triage</b> for their lanes.</p>
-<table class="rows">${rows}</table>`);
+<p class="hint">Every new task starts at P4. Raise the ones you want sooner: workers take the highest priority first, then the oldest. A change is saved as you pick it.</p>
+<table class="rows">${rows}</table>`, '/static/prio.ts');
 }
 
 function editor(name: string, placeholder: string): string {
@@ -58,7 +64,7 @@ ${editor(`note-${dec.id}`, 'Optional note on this decision')}</section>`).join('
   const diff = item.branch ? `<p class="hint">Branch <code>${e(item.branch)}</code> &middot; <code>git -C ${e(d.repo)} diff ${e(d.mainline)}...${e(item.branch)}</code></p>` : '';
   return page(`${item.id}: ${item.title}`, `
 <form id="review" data-bead="${e(item.id)}" data-gate="${e(item.gate)}" data-kind="${e(item.kind)}">
-<div class="head"><span class="tag ${e(item.kind)}">${kindLabel(item.kind)}</span><span class="id">${e(item.id)}</span>
+<div class="head"><span class="tag ${e(item.kind)}">${kindLabel(item.kind)}</span><span class="id">${e(item.id)}</span> <label class="prio-label">Priority ${prioBox(item.id, item.priority)}</label>
 <h1>${e(doc.title || item.title)}</h1><p class="ask">${e(item.ask)}</p>${diff}</div>
 ${doc.introMd.trim() ? `<div class="md intro">${renderMd(doc.introMd, base)}</div>` : ''}
 ${doc.decisions.length > 1 ? '<p><button type="button" id="take-all" class="ghost">Select every recommendation</button></p>' : ''}
@@ -88,7 +94,6 @@ export function newRequest(): string {
 }
 
 export function draft(item: Item, dr: Draft, d: Data): string {
-  const prios = ['0 broken play', '1 playtest finding', '2 default', '3 later', '4 someday'];
   return page(`${item.id}: draft`, `<form id="draft" data-bead="${e(item.id)}" data-gate="${e(item.gate)}">
 <div class="head"><span class="tag draft">Draft task</span><span class="id">${e(item.id)}</span><h1>Is this the task you meant?</h1>
 <p class="hint">The agent wrote this from your request. Edit anything and approve it into the queue, or tell the agent what to change and it writes a new draft.</p></div>
@@ -98,7 +103,7 @@ export function draft(item: Item, dr: Draft, d: Data): string {
 <label class="field">What and why<textarea name="desc" class="big" rows="12">${e(dr.description)}</textarea></label>
 <label class="field">Acceptance <span class="hint">(how a worker and the reviewer tell it is done)</span><textarea name="acceptance" class="big" rows="6">${e(dr.acceptance)}</textarea></label>
 <fieldset><legend>Areas</legend><div class="chips">${d.areas.map(a => `<label><input type="checkbox" name="area" value="${e(a)}"${dr.areas.includes(a) ? ' checked' : ''}>${e(a)}</label>`).join('')}</div></fieldset>
-<div class="row"><label class="field">Priority <select name="priority">${prios.map((p, i) => `<option value="${i}"${i === dr.priority ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+<div class="row"><label class="field">Priority <select name="priority">${prioOptions(dr.priority)}</select></label>
 <label class="check"><input type="checkbox" name="signoff"${dr.signoff ? ' checked' : ''}> I must approve the result before it merges (art, a look, a design call)</label></div>
 <h2>Or tell the agent</h2>
 <textarea name="note" class="big" rows="4" placeholder="What to change in the draft: narrower, another approach, something it missed. Needed for Revise; optional for Reject."></textarea>
@@ -117,7 +122,7 @@ export function newTask(d: Data): string {
 <label class="field">What and why</label>${editor('desc', 'What should change, where, and why. File paths and scenario ids help.')}
 <label class="field">Acceptance <span class="hint">(optional: how to tell it is done)</span></label>${editor('acceptance', 'Commands and what they print, what the screen shows')}
 <fieldset><legend>Areas <span class="hint">(optional)</span></legend><div class="chips">${d.areas.map(a => `<label><input type="checkbox" name="area" value="${e(a)}">${e(a)}</label>`).join('')}</div></fieldset>
-<div class="row"><label class="field">Priority <select name="priority"><option value="0">0 broken play</option><option value="1">1 playtest finding</option><option value="2" selected>2 default</option><option value="3">3 later</option><option value="4">4 someday</option></select></label>
+<div class="row"><label class="field">Priority <select name="priority">${prioOptions(4)}</select></label>
 <label class="check"><input type="checkbox" name="signoff"> I must approve it before it merges (art, a look, a design call)</label></div>
 <p id="error" class="error" role="alert"></p><div class="actions"><button type="submit" class="approve">File the task</button></div></section></form>
 <section id="done" hidden><h1>Filed</h1><p id="sent"></p><p><a href="/new">Another</a> &middot; <a href="/queue">The queue</a></p></section>`, '/static/newtask.ts');

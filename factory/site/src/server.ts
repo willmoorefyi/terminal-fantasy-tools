@@ -6,7 +6,7 @@ import { readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compose, parseDraft, parseNewTask, parseNote, parseSubmission } from './answer.ts';
+import { compose, parseDraft, parseNewTask, parseNote, parsePriority, parseSubmission } from './answer.ts';
 import * as factory from './factory.ts';
 import { parseRef } from './refdoc.ts';
 import * as views from './views.ts';
@@ -75,6 +75,24 @@ app.get('/history', async c => {
     }
   }
   return c.html(views.history(rows.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 100)));
+});
+
+app.post('/api/prio/:id', async c => {
+  const id = c.req.param('id');
+  if (!BEAD.test(id)) return c.notFound();
+  let n: number;
+  try {
+    n = parsePriority(await c.req.json());
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 400);
+  }
+  try {
+    await factory.prio(id, n);
+    return c.json({ ok: true, priority: n });
+  } catch (err) {
+    console.error('prio failed', err);
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 502);
+  }
 });
 
 app.post('/api/add', async c => {

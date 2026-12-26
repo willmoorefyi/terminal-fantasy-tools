@@ -1,3 +1,4 @@
+import './prio.ts';
 // The review list reloads itself when what waits on the user changes.
 let last: string | null = null;
 async function poll(): Promise<void> {

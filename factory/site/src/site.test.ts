@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { compose, parseDraft, parseNewTask, parseNote, parseSubmission } from './answer.ts';
+import { compose, parseDraft, parseNewTask, parseNote, parsePriority, parseSubmission } from './answer.ts';
 import { parseRef, renderMd } from './refdoc.ts';
 
 const MD = `# tf-x: two calls
@@ -134,10 +134,17 @@ test('an answer is refused from another origin, with a stale gate, or malformed;
   assert.match(readFileSync(path.join(refs, 'tf-x', 'answer-g1.json'), 'utf8'), /"verdict": "approve"/);
 });
 
+test('a priority change is a whole number from 0 to 4, and the pages carry the boxes', () => {
+  assert.equal(parsePriority({ priority: 3 }), 3);
+  assert.throws(() => parsePriority({ priority: 5 }), /0 to 4/);
+  assert.throws(() => parsePriority({}), /0 to 4/);
+  assert.throws(() => parsePriority(null), /0 to 4/);
+});
+
 test('a new task needs a title, a known area and a priority from 0 to 4', () => {
   const t = parseNewTask({ title: ' Fix\nit ', desc: 'd', acceptance: 'a', areas: ['ui'], priority: 1, signoff: true }, ['battle', 'ui']);
   assert.deepEqual(t, { title: 'Fix it', desc: 'd', acceptance: 'a', areas: ['ui'], priority: 1, signoff: true });
-  assert.equal(parseNewTask({ title: 'note' }, []).priority, 2);
+  assert.equal(parseNewTask({ title: 'note' }, []).priority, 4);
   assert.throws(() => parseNewTask({ title: '' }, []), /needs a title/);
   assert.throws(() => parseNewTask({ title: 'x'.repeat(161) }, []), /160/);
   assert.throws(() => parseNewTask({ title: 't', areas: ['nope'] }, ['ui']), /unknown area nope/);

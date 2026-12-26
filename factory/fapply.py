@@ -84,7 +84,7 @@ def _file_new(q, cfg, bead, items, art=()):
         ready = bool(nb.get("acceptance") and areas and len(areas) == len(nb.get("areas", [])))
         labs = ["lane:code" if ready else "lane:triage"] + [f"area:{a}" for a in areas]
         new = q.create(nb["title"], nb["description"], nb.get("acceptance", ""), labs,
-                       deps=[f"discovered-from:{bead['id']}"], metadata={"parent": bead["id"]})
+                       priority=bead.get("priority", 4) if nb.get("blocks_me") else 4, deps=[f"discovered-from:{bead['id']}"], metadata={"parent": bead["id"]})
         if nb.get("blocks_me"):
             blockers.append(new)
     for ar in art:

@@ -1,3 +1,4 @@
+import './prio.ts';
 // The review form: rich-text notes (kept as markdown), option choices, and the submit.
 import { noteOf, wireEditors } from './editor.ts';
 

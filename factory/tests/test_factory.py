@@ -93,7 +93,7 @@ class FactoryBase(unittest.TestCase):
         for child in fstate.load(self.cfg)["children"].values():
             try:
                 os.killpg(child["pid"], signal.SIGKILL)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):   # gone, or a finished group macOS will not signal
                 pass
         shutil.rmtree(self.tmp, ignore_errors=True)
 

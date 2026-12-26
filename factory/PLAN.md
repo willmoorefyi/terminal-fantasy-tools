@@ -501,3 +501,7 @@ Any bead files follow-up work through its result, never by a queue write. `new_b
 ### Plans are reviewed by Momus first (2026-12-26)
 
 The user's rule: a plan a bead writes is reviewed by Momus before the user sees it (STANDING_RULES.md "Plans"). Three places hold it: the worker's prompt (run Momus on the finished plan, fix, write `refs/{bead}/momus.md`), `fapply.momus_refusal` (a `done` or `needs-user` result whose branch adds a `*PLAN*.md`, or adds 40 lines or more to one, with no `momus.md`, is a failed run), and the reviewer's prompt (the review is of this version and every finding is answered; this also covers plans under other file names, which the dispatcher cannot tell).
+
+### Priorities are the user's (2026-12-26)
+
+Every new task starts at priority 4, the lowest: `factory add`, a request drafted by triage, a worker's `new_beads` and `on_answer` beads. Only a nightly red check (0) and a follow-up that blocks its parent (the parent's priority) differ. The user raises a task from the review site: a priority box on each row of the queue and of "In flight", and on a review page (`POST /api/prio/:id` -> `factory prio`). Workers take the highest priority first, then re-entries, then the oldest. Priority 1 is the user's for urgent work; agents never set 1 to 3.

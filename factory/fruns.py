@@ -141,6 +141,8 @@ def prompt(cfg, bead, context):
         "Commit your work so far, report `blocked`, and you are run again with the render's path when it is drawn.",
         "- A `new_beads` entry needs a description an agent with no context can work from, an acceptance, and "
         f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}.",
+        "- A new bead starts at the lowest priority (4); only the user raises one (the review site's priority box). "
+        "Do not ask for a priority and do not say a task is urgent to get it run sooner.",
         "- Any bead may file follow-up work. Work that should exist whatever the user says goes in `new_beads`. "
         "Work that depends on the user's pick at a sign-off goes in `on_answer`: one entry per follow-up, "
         "`{\"decision\": N, \"option\": \"A\", \"bead\": {a `new_beads` entry}}`; the factory files the entries whose "

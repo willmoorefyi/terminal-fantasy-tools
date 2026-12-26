@@ -57,6 +57,12 @@ export async function add(task: NewTask | { title: string; desc: string; draft: 
   return out.trim().split('\n').at(-1) ?? '';
 }
 
+/** The user's priority for a task (0 highest, 4 lowest). */
+export async function prio(bead: string, n: number): Promise<void> {
+  await run(['prio', bead, String(n)]);
+  good = null;
+}
+
 /** The user's word on a drafted task (approve as edited, revise with a remark, reject). */
 export async function draft(bead: string, form: object): Promise<string> {
   const out = await run(['draft', bead, '-'], JSON.stringify(form));

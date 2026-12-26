@@ -101,8 +101,8 @@ def prompt(cfg, beads):
         "functions involved as you found them, the scenario id or command that shows the problem), `acceptance` "
         "(commands and what they must show; always ends with `npm run play` passes), `areas` from this list only: "
         f"{', '.join(areas)} (the areas whose files the change touches; `tools` if it changes the tools repo), "
-        "`priority` (keep the note's unless it is clearly wrong: 0 broken play, 1 a playtest finding, 2 default, "
-        "3-4 later), `signoff` true when the user must see the result before it merges (art, a look, a design "
+        "`priority` (keep the note's: a new task starts at 4, the lowest, and the user raises it; give 0 only "
+        "for broken play and never 1 to 3 on your own), `signoff` true when the user must see the result before it merges (art, a look, a design "
         "call), and `guide` (the `docs/agents/*.md` file of the area, from AGENTS.md's table) when one fits.",
         "- `ask`: the note cannot be written up without the user: it is ambiguous in a way the code does not "
         "settle, or it is larger than about a day's work and needs a plan first. Give `question`: what you need "
@@ -166,7 +166,7 @@ def apply(q, cfg, bead, res, child):
         elif (e["action"] == "ready" and e.get("acceptance") and e.get("areas") and all(a in known for a in e["areas"])
               and "draft" in fqueue.labels(full)):          # filed for review: the user approves or edits the write-up first
             draft = {"title": (e.get("title") or full["title"])[:120], "description": e.get("description") or full.get("description", ""),
-                     "acceptance": e["acceptance"], "areas": e["areas"], "priority": min(4, max(0, int(e.get("priority", 2)))),
+                     "acceptance": e["acceptance"], "areas": e["areas"], "priority": min(4, max(0, int(e.get("priority", 4)))),
                      "signoff": bool(e.get("signoff")), "guide": e.get("guide", "")}
             q.meta(bid, {"draft": draft, "fails": 0})
             q.gate(bid, f"{DRAFT_ASK} {draft['title']}")
@@ -175,7 +175,7 @@ def apply(q, cfg, bead, res, child):
             done.append(f"{bid} drafted")
         elif e["action"] == "ready" and e.get("acceptance") and e.get("areas") and all(a in known for a in e["areas"]):
             args = ["update", bid, "-d", e.get("description") or bead.get("description", ""), "--acceptance", e["acceptance"],
-                    "--remove-label", "lane:triage", "--add-label", "lane:code", "-p", str(min(4, max(0, int(e.get("priority", 2)))))]
+                    "--remove-label", "lane:triage", "--add-label", "lane:code", "-p", str(min(4, max(0, int(e.get("priority", 4)))))]
             for a in e["areas"]:
                 args += ["--add-label", f"area:{a}"]
             if e.get("signoff"):
@@ -225,7 +225,7 @@ def draft_answer(q, bid, form):
     known = fconfig.areas()["areas"]
     title, desc, acc = (str(form.get(k) or "").strip() for k in ("title", "desc", "acceptance"))
     areas = [str(a) for a in form.get("areas") or []]
-    prio = int(form.get("priority", meta["draft"].get("priority", 2)))
+    prio = int(form.get("priority", meta["draft"].get("priority", 4)))
     if not title or not desc or not acc:
         raise ValueError("a task needs a title, a description and an acceptance")
     if not areas or any(a not in known for a in areas):

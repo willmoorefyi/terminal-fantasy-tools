@@ -57,7 +57,7 @@ def cmd_add(cfg, q, a):
     if a.title == "-":                           # the site's form: one JSON object on stdin
         f = json.load(sys.stdin)
         a.title, a.desc, a.acceptance = f["title"].strip(), f.get("desc", "").strip(), f.get("acceptance", "").strip()
-        a.area, a.priority, a.signoff = ",".join(f.get("areas") or []), int(f.get("priority", 2)), bool(f.get("signoff"))
+        a.area, a.priority, a.signoff = ",".join(f.get("areas") or []), int(f.get("priority", 4)), bool(f.get("signoff"))
         if f.get("draft"):                       # a request in the user's words: triage drafts it, the user reviews the draft
             print(q.create(a.title[:120], a.desc or a.title, "", ["lane:triage", "draft"], a.priority, kind=a.type))
             return
@@ -207,7 +207,7 @@ def main():
     p.add_argument("--acceptance")
     p.add_argument("--area")
     p.add_argument("--guide")
-    p.add_argument("--priority", type=int, default=2)
+    p.add_argument("--priority", type=int, default=4)
     p.add_argument("--type", default="task", choices=["task", "bug"])
     p.add_argument("--signoff", action="store_true")
     p.add_argument("--ask", action="store_true")
@@ -231,7 +231,7 @@ def main():
     p.add_argument("--route")
     p.add_argument("--for", dest="blocks")
     p.add_argument("--title")
-    p.add_argument("--priority", type=int, default=2)
+    p.add_argument("--priority", type=int, default=4)
     p = sub.add_parser("browser")
     p.add_argument("action", choices=["take", "release", "status"])
     p.add_argument("who", nargs="?")
