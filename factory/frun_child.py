@@ -27,9 +27,40 @@ def worktree(repo, name, mainline):
     if not os.path.isfile(os.path.join(wt, ".git")):
         # a plain directory of that name would send the reset below to the main checkout
         raise RuntimeError(f"{wt} is not a linked git worktree (no .git file)")
+    unpin(wt)
     sh(["git", "reset", "-q", "--hard"], wt)
     sh(["git", "clean", "-qfd"], wt)
     return wt
+
+
+def unpin(wt):
+    """Clear the index's assume-unchanged and skip-worktree marks: a worker that could not write a protected
+    `.claude` file may have left one, and `git reset --hard` leaves a marked file as it is on disk."""
+    out = subprocess.run(["git", "ls-files", "-v", "-z"], cwd=wt, capture_output=True, text=True).stdout
+    marked = [e[2:] for e in out.split("\0") if e and (e[0].islower() or e[0] == "S")]
+    for i in range(0, len(marked), 200):
+        for flag in ("--no-assume-unchanged", "--no-skip-worktree"):       # one flag a call: together only one is applied
+            sh(["git", "update-index", flag, "--"] + marked[i:i + 200], wt)
+
+
+def merge_mainline(slot, job):
+    """Bring a returning bead's branch level with the mainline here, outside the sandbox (PLAN.md 23): a worker
+    cannot write the protected `.claude` files of its slot, so its own merge of a mainline that changed one stops
+    half way and leaves the old file on disk. A branch with no commit of its own is fast-forwarded. A conflict is
+    left in progress for the worker (the files that merge cleanly, the protected ones among them, are written)."""
+    if subprocess.run(["git", "merge-base", "--is-ancestor", job["mainline"], "HEAD"], cwd=slot).returncode == 0:
+        return "level"
+    msg = f"{job.get('bead', job['branch'])}: merge {job['mainline']} (the dispatcher's, before the run)"
+    p = subprocess.run(["git", "merge", "-q", "--no-edit", "-m", msg, job["mainline"]], cwd=slot,
+                       capture_output=True, text=True)
+    if p.returncode == 0:
+        print(f"merged {job['mainline']} into {job['branch']}", flush=True)
+        return "merged"
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], cwd=slot, capture_output=True).returncode != 0:
+        raise RuntimeError(f"git merge {job['mainline']} into {job['branch']} failed with no merge in progress: "
+                           + (p.stdout + p.stderr).strip()[-300:])
+    print(f"the merge of {job['mainline']} into {job['branch']} conflicts: left in progress for the worker", flush=True)
+    return "conflict"
 
 
 def npm_ci(wt):
@@ -100,6 +131,7 @@ def prepare_slot(job):
     if exists:
         free_branch(repo, job["branch"], slot)
         sh(["git", "checkout", "-q", job["branch"]], slot)
+        merge_mainline(slot, job)
     else:
         sh(["git", "checkout", "-q", "-b", job["branch"], job["mainline"]], slot)
     if job["npm_ci"]:

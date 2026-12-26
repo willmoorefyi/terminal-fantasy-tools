@@ -389,6 +389,59 @@ class F2Case(FactoryBase):
         head = subprocess.run(["git", "-C", slot, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
         self.assertEqual(head, "f/x")
 
+    def _slot_job(self, branch="f/x"):
+        return {"repo": self.cfg["repo"], "kind": "worker", "worktree": "f-slot-1", "mainline": self.cfg["mainline"],
+                "branch": branch, "npm_ci": False, "bead": "tf-x"}
+
+    def _commit(self, cwd, path, text, msg):
+        os.makedirs(os.path.dirname(os.path.join(cwd, path)) or cwd, exist_ok=True)
+        with open(os.path.join(cwd, path), "w") as f:
+            f.write(text)
+        git(cwd, "add", "-f", path)
+        git(cwd, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", msg)
+
+    def _out(self, cwd, *args):
+        return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True).stdout.strip()
+
+    def test_the_dispatcher_merges_the_mainline_so_a_protected_file_is_never_the_workers_to_update(self):
+        import frun_child
+        repo, main = self.cfg["repo"], self.cfg["mainline"]
+        agent = os.path.join(".claude", "agents", "a.md")
+        self._commit(repo, agent, "old\n", "an agent file")
+        slot = frun_child.prepare_slot(self._slot_job())                    # the bead's first run: a new branch
+        self._commit(slot, "work.txt", "w\n", "the worker's commit")
+        # the stale state of 2026-12-26: the old content on disk, hidden from git by an index mark
+        git(slot, "update-index", "--skip-worktree", agent)
+        self._commit(slot, "b.md", "b\n", "another file")
+        git(slot, "update-index", "--assume-unchanged", "b.md")
+        with open(os.path.join(slot, agent), "w") as f:
+            f.write("stale\n")
+        self._commit(repo, agent, "new\n", "the mainline renames something in the agent file")
+        slot = frun_child.prepare_slot(self._slot_job())                    # the re-entry
+        self.assertEqual(open(os.path.join(slot, agent)).read(), "new\n")
+        self.assertEqual(self._out(slot, "status", "--porcelain"), "")
+        self.assertEqual(self._out(slot, "rev-list", "--count", f"HEAD..{main}"), "0")      # level with the mainline
+        self.assertTrue(os.path.isfile(os.path.join(slot, "work.txt")))
+        self.assertEqual(self._out(slot, "ls-files", "-v", agent, "b.md"), f"H {agent}\nH b.md")   # the marks are gone
+
+    def test_a_branch_with_no_commit_of_its_own_is_fast_forwarded_and_a_conflict_is_left_for_the_worker(self):
+        import frun_child
+        repo, main = self.cfg["repo"], self.cfg["mainline"]
+        self._commit(repo, "a.txt", "base\n", "a file")
+        slot = frun_child.prepare_slot(self._slot_job())
+        self._commit(repo, os.path.join(".claude", "agents", "a.md"), "new\n", "the mainline moves")
+        slot = frun_child.prepare_slot(self._slot_job())
+        self.assertEqual(self._out(slot, "rev-list", "--count", f"{main}..HEAD"), "0")      # no commit ahead: `done` still needs work
+        self.assertEqual(self._out(slot, "rev-parse", "HEAD"), self._out(repo, "rev-parse", main))
+        self._commit(slot, "a.txt", "the worker's\n", "the worker's commit")
+        self._commit(repo, "a.txt", "the mainline's\n", "the mainline changes the same line")
+        self._commit(repo, os.path.join(".claude", "agents", "a.md"), "newer\n", "and the agent file")
+        slot = frun_child.prepare_slot(self._slot_job())
+        self.assertIn("UU a.txt", self._out(slot, "status", "--porcelain"))                  # in progress, for the worker
+        self.assertEqual(open(os.path.join(slot, ".claude", "agents", "a.md")).read(), "newer\n")
+        slot = frun_child.prepare_slot(self._slot_job())                    # an unresolved one is started again, not lost
+        self.assertIn("UU a.txt", self._out(slot, "status", "--porcelain"))
+
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
         self.plan([DONE, FINDINGS, DONE, FINDINGS])
