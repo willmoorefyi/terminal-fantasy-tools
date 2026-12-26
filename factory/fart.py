@@ -50,6 +50,12 @@ def release(cfg):
     shutil.rmtree(_lock(cfg), ignore_errors=True)
 
 
+def cleared_file(cfg):
+    """A line the user (or an interactive session on their word) leaves for the art director: a quota lifted, a
+    plan upgraded. It joins the prompt as written."""
+    return os.path.join(cfg["factory_dir"], "art", "quota-cleared.txt")
+
+
 def pause_file(cfg):
     return os.path.join(cfg["factory_dir"], "PAUSE.art")
 
@@ -119,11 +125,15 @@ def prompt(cfg, bead):
         "- Normalise a render to the guide's size before the check; never reject for size alone. On a failed "
         "check, re-render with a targeted prompt that names the fault.",
         "- Never call a paid image API. Do not edit tracked files of either repo, and run no git or `bd` write.",
+        *(["- " + open(cleared_file(cfg)).read().strip()] if os.path.exists(cleared_file(cfg)) else []),
         "", "## Result",
         "- `done`: `best` is the passing render's path, `attempts` lists every attempt.",
         "- `failed`: no attempt passed within the limit; say what each fault was.",
-        "- `deferred`: the provider refused for quota; give `provider` and `defer_until` (local time, "
-        "`YYYY-MM-DD HH:MM`) and try the fallback route first if the request allows it.",
+        "- `deferred`: the provider refused for quota in this run; give `provider` and `defer_until` (local time, "
+        "`YYYY-MM-DD HH:MM`) and try the fallback route first if the request allows it. A refusal recorded "
+        "earlier (a ledger line, a pack note, a README's date, an older deferral) is history, not the present: the "
+        "user's plan and quota change. Never defer without sending this request in the browser now and reading "
+        "the provider's own refusal; quote its words in `summary`.",
         "- `needs-user`: a sign-in prompt, a CAPTCHA, Chrome not running or the extension not connected; say "
         "which in `question`. Do not try to get round any of these.",
     ])
