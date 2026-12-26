@@ -423,6 +423,32 @@ class F2Case(FactoryBase):
         self.assertTrue(job["cmd"][2].startswith("the task"))
         self.assertEqual(job["cmd"][3:], ["--model", "m"])
 
+    def test_a_blocked_bead_with_no_commit_is_run_again_on_a_branch_that_has_mainline_s_claude_change(self):
+        """The case of 2026-12-25 (tf-op0, then tf-auzb), through the dispatcher and in both repos: a worker reported
+        `blocked` with nothing committed, mainline then changed a file under `.claude/`, and the bead was run again.
+        The worker's own merge cannot write there (its sandbox), so the run must start with it done."""
+        self.cfg["code_slots"] = 1
+        repo, tools, agent = self.cfg["repo"], self.cfg["tools_repo"], os.path.join(".claude", "agents", "reviewer.md")
+        for r in (repo, tools):
+            self.commit(r, agent, "old name\n")
+        first = self.add("first", areas=("ui",))
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui", "area:tools"], priority=1)
+        probe = {"file": agent, "game": self.cfg["mainline"], "tools": self.cfg["tools_mainline"]}
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}},
+                    "litter": {agent: "half a merge\n", "left-over.txt": "x\n"}},     # what a merge that stopped leaves
+                   DONE, APPROVE, dict(DONE, probe=probe), APPROVE])
+        self.tick()
+        self.wait_calls(1)
+        for r in (repo, tools):                                           # mainline renames while the bead waits
+            self.commit(r, agent, "new name\n")
+        self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
+        again = [c for c in self.calls() if c["actor"] == "worker-1" and f"bead {second}" in c["argv"][1]][1]
+        for side in ("game", "tools"):
+            self.assertEqual(again["found"][side], {"status": "", "behind": "0", "branch": f"f/{second}", "file": "new name\n"}, side)
+        self.assertIn("This is a re-entry", again["argv"][1])
+        self.assertIn(f"The dispatcher merged `{self.cfg['mainline']}` into it before this run", again["argv"][1])
+        self.assertNotIn("merge it into the branch first", again["argv"][1])
+
     def test_findings_return_to_the_worker_then_to_the_user(self):
         bid = self.add()
         self.plan([DONE, FINDINGS, DONE, FINDINGS])
