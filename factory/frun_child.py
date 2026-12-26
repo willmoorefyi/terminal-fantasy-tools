@@ -8,6 +8,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 
 def sh(args, cwd, check=True):
@@ -43,6 +44,33 @@ def npm_ci(wt):
         sh(["npm", "ci", "--no-audit", "--no-fund"], wt)
         with open(mark, "w") as f:
             f.write(sha)
+
+
+def sweep(slot):
+    """End every process still working in a factory worktree: a worker's dev server (`npm exec vite`, started for
+    a capture) runs in a process group of its own and outlives the run, holding its port and the folder. Called
+    when a run ends and before the next one takes the slot. Returns how many were ended."""
+    real = os.path.realpath(slot)
+    if os.sep + os.path.join(".claude", "worktrees", "f-") not in real + os.sep:
+        return 0                                # never the main checkout (art and triage runs work there)
+    out = subprocess.run(["lsof", "-a", "-d", "cwd", "-Fpn"], capture_output=True, text=True).stdout
+    pid, found = 0, []
+    for line in out.splitlines():
+        if line.startswith("p"):
+            pid = int(line[1:])
+        elif line.startswith("n") and (line[1:] == real or line[1:].startswith(real + os.sep)) and pid != os.getpid():
+            found.append(pid)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in found:
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass                             # gone already
+        if sig == signal.SIGTERM and found:
+            time.sleep(2)
+    if found:
+        print(f"swept {len(found)} leftover process(es) in {slot}", flush=True)
+    return len(found)
 
 
 def free_branch(repo, branch, keep):
@@ -140,6 +168,9 @@ def main(rundir):
         job = json.load(f)
     result = {"bead": job["bead"], "kind": job["kind"]}
     try:
+        slot = ""
+        if job["kind"] not in ("art", "triage"):
+            sweep(os.path.join(job["repo"], ".claude", "worktrees", job["worktree"]))   # what an earlier run left
         slot = prepare_slot(job)
         tools = prepare_tools(job) if job.get("tools_repo") else None
         code, timed_out = run_claude(job, slot)
@@ -153,6 +184,11 @@ def main(rundir):
     except Exception as e:                      # every failure becomes a result the dispatcher can apply
         print("child failed:", repr(e), flush=True)
         result.update(exit=result.get("exit", -1), error=f"{type(e).__name__}: {e}")
+    try:
+        if job["kind"] not in ("art", "triage") and slot:
+            sweep(slot)                           # the run is over: its dev servers go with it
+    except Exception as e:
+        print("sweep failed:", repr(e), flush=True)
     tmp = os.path.join(rundir, "result.json.tmp")
     with open(tmp, "w") as f:
         json.dump(result, f, indent=1)

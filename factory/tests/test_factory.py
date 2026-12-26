@@ -362,6 +362,22 @@ class F2Case(FactoryBase):
         self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
         self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
 
+    def test_a_process_left_in_a_slot_is_ended_and_the_main_checkout_is_never_swept(self):
+        import frun_child
+        repo = self.cfg["repo"]
+        slot = os.path.join(repo, ".claude", "worktrees", "f-slot-9")
+        os.makedirs(slot)
+        left = subprocess.Popen(["sleep", "300"], cwd=slot, start_new_session=True)      # a dev server in its own group
+        mine = subprocess.Popen(["sleep", "300"], cwd=repo, start_new_session=True)
+        try:
+            self.assertEqual(frun_child.sweep(repo), 0)
+            self.assertEqual(frun_child.sweep(slot), 1)
+            self.assertIsNotNone(left.wait(timeout=10))
+            self.assertIsNone(mine.poll())
+        finally:
+            for p in (left, mine):
+                p.kill()
+
     def test_a_bead_returns_to_another_slot_than_the_one_that_holds_its_branch(self):
         import frun_child
         repo = self.cfg["repo"]
