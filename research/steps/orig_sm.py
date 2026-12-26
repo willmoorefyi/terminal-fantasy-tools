@@ -1,11 +1,11 @@
-"""Decode FF1 (NES) standard maps from Disch's disassembly banks (scratch analysis only, nothing is committed)."""
+"""Decode the NES original's standard maps from Disch's disassembly banks (scratch analysis only, nothing is committed)."""
 import json, sys
 from collections import deque
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder: the sibling modules (python3 -I leaves it off sys.path)
 from stepsenv import WORK   # the work folder under $TF_WIP_DIR (was a fixed folder under /tmp), the game repo's files
-from ff1_ow import decompress
-SRC = WORK + 'ff1src/'
+from orig_ow import decompress
+SRC = WORK + 'origsrc/'
 B0 = open(SRC + 'bank_00.dat', 'rb').read()
 SMB = b''.join(open(SRC + f'bank_0{i}.dat', 'rb').read() for i in (4, 5, 6, 7))
 RATES = open(SRC + '0B_8C00_mapencounterrates.bin', 'rb').read()

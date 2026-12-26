@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
-GAME = Path(os.environ.get("TF_GAME_REPO", Path.home() / "personal/ff-game"))
+GAME = Path(os.environ.get("TF_GAME_REPO", Path.home() / "personal/terminal-fantasy"))
 GEN = GAME / "assets-src/gen"
 TOP, X0, BOX_W = 30, 40, 560
 

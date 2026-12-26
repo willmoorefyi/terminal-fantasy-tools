@@ -1,15 +1,15 @@
-"""Overworld legs in FF1 (decoded ROM map) and in this game (compiled overworld): shortest steps by mode, expected
+"""Overworld legs in the original (decoded ROM map) and in this game (compiled overworld): shortest steps by mode, expected
 random battles per leg, landing-to-site hikes and the walkable area. Scratch only."""
 import json, sys, heapq, yaml
 from collections import deque
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder: the sibling modules (python3 -I leaves it off sys.path)
 from stepsenv import WORK, MAPS   # the work folder under $TF_WIP_DIR (was a fixed folder under /tmp), the game repo's files
-OW = json.load(open(WORK + 'ff1_ow.json'))
+OW = json.load(open(WORK + 'orig_ow.json'))
 FR, FP = OW['rows'], OW['props']
 BRIDGE, CANAL = (152, 152), (102, 164)
 
-# ---------------- FF1 ----------------
+# ---------------- orig ----------------
 def f_tile(x, y):
     return FR[y % 256][x % 256]
 
@@ -37,7 +37,7 @@ def f_step_chance(mode, x, y):
         return 0.0
     return (3 if mode == 'ship' else 10) / 256
 
-def ff1_route(start, goal, modes, canal=True):
+def orig_route(start, goal, modes, canal=True):
     """Dijkstra on steps (all 1) over (x, y, mode). Entrance tiles end a walk (only the goal is entered)."""
     s = (start[0], start[1], 'walking')
     dist = {s: 0}; par = {s: None}; q = deque([s])
@@ -87,7 +87,7 @@ def f_landable(x, y):
     p0 = f_p(x, y)[0]
     return not (p0 & 0x08) and not (p0 & 0x01) and not f_entrance(x, y)
 
-def ff1_hike(goal, canoe=False):
+def orig_hike(goal, canoe=False):
     """Fewest foot (+canoe) steps from any landable tile to the goal entrance (reverse BFS)."""
     dist = {goal: 0}; q = deque([goal])
     while q:
@@ -216,13 +216,13 @@ def door(target, entrance=None):
         if t['targetMap'] == target and (entrance is None or t.get('targetEntrance') == entrance):
             return (x, y)
 
-FF1 = json.load(open(WORK + 'ff1r/default.json'))['OverworldCoordinates']
+ORIG = json.load(open(WORK + 'origr/default.json'))['OverworldCoordinates']
 def fc(name):
-    v = FF1[name]; return (v['X'], v['Y'])
-# the FF1 caravan tile (OWTP_SPEC_CARAVAN)
+    v = ORIG[name]; return (v['X'], v['Y'])
+# the orig caravan tile (OWTP_SPEC_CARAVAN)
 CARAVAN = next((x, y) for y in range(256) for x in range(256) if (FP[FR[y][x]][0] & 0xC0) == 0x80)
 
-PLACES = {   # name: (FF1 entrance tile, game door cell)
+PLACES = {   # name: (orig entrance tile, game door cell)
     'cornelia': (fc('Coneria'), door('cornelia', 'south_gate')),
     'temple': (fc('TempleOfFiends1'), door('temple-of-fiends')),
     'matoya': (fc('MatoyasCave'), door('matoya-cave')),
@@ -271,11 +271,11 @@ HIKES = [('citadel', False), ('onrac', False), ('waterfall', True), ('caravan', 
          ('mirage', False), ('lufenia', False), ('bahamut', False), ('crescent', False), ('volcano', True), ('ice', True)]
 
 if __name__ == '__main__':
-    out = {'legs': [], 'hikes': [], 'places': {k: {'ff1': v[0], 'game': v[1]} for k, v in PLACES.items()}}
-    print('caravan FF1 tile', CARAVAN)
-    print(f"{'leg':24} {'modes':22} {'FF1 steps':>9} {'game':>6} {'ratio':>6} | {'FF1 btl':>7} {'game btl':>8} {'ratio':>6} | FF1 by mode / game by mode")
+    out = {'legs': [], 'hikes': [], 'places': {k: {'orig': v[0], 'game': v[1]} for k, v in PLACES.items()}}
+    print('caravan orig tile', CARAVAN)
+    print(f"{'leg':24} {'modes':22} {'orig step':>9} {'game':>6} {'ratio':>6} | {'orig b.':>7} {'game btl':>8} {'ratio':>6} | orig by mode / game by mode")
     for a, b, modes in LEGS:
-        fp = ff1_route(PLACES[a][0], PLACES[b][0], modes)
+        fp = orig_route(PLACES[a][0], PLACES[b][0], modes)
         gp = game_route(PLACES[a][1], PLACES[b][1], modes)
         fe, fby = f_battles(fp) if fp else (None, {})
         ge, gby, gz = g_battles(gp) if gp else (None, {}, {})
@@ -284,15 +284,15 @@ if __name__ == '__main__':
         rb = ge / fe if fe and ge else None
         print(f"{a + '->' + b:24} {'+'.join(sorted(modes)):22} {fs!s:>9} {gs!s:>6} {rs and round(rs, 2)!s:>6} | "
               f"{fe and round(fe, 2)!s:>7} {ge and round(ge, 2)!s:>8} {rb and round(rb, 2)!s:>6} | {fby} / {gby} {gz}")
-        out['legs'].append({'from': a, 'to': b, 'modes': sorted(modes), 'ff1_steps': fs, 'game_steps': gs,
-                            'ff1_by_mode': fby, 'game_by_mode': gby, 'ff1_battles': fe, 'game_battles': ge,
+        out['legs'].append({'from': a, 'to': b, 'modes': sorted(modes), 'orig_steps': fs, 'game_steps': gs,
+                            'orig_by_mode': fby, 'game_by_mode': gby, 'orig_battles': fe, 'game_battles': ge,
                             'game_zones': gz})
     print('\nairship hikes (nearest landing -> site, foot (+canoe))')
     for name, canoe in HIKES:
-        fd, fl = ff1_hike(PLACES[name][0], True)
+        fd, fl = orig_hike(PLACES[name][0], True)
         gd, gl = game_hike(PLACES[name][1], True)
-        print(f"  {name:12} FF1 {fd} (from {fl})  game {gd} (from {gl})")
-        out['hikes'].append({'site': name, 'canoe': canoe, 'ff1': fd, 'game': gd})
+        print(f"  {name:12} orig {fd} (from {fl})  game {gd} (from {gl})")
+        out['hikes'].append({'site': name, 'canoe': canoe, 'orig': fd, 'game': gd})
     # walkable area
     f_walk = sum(1 for y in range(256) for x in range(256) if f_allows('walking', x, y) and not f_entrance(x, y))
     f_fight = sum(1 for y in range(256) for x in range(256) if f_allows('walking', x, y) and f_p(x, y)[1] & 0x40)
@@ -301,7 +301,7 @@ if __name__ == '__main__':
     g_walk = sum(1 for i, t in enumerate(COL) if t in WALK)
     g_river = sum(1 for t in COL if t in (7, 11))
     g_sea = sum(1 for t in COL if t == 2)
-    out['area'] = {'ff1_walk': f_walk, 'ff1_walk_fight': f_fight, 'ff1_river': f_river, 'ff1_sea': f_sea,
+    out['area'] = {'orig_walk': f_walk, 'orig_walk_fight': f_fight, 'orig_river': f_river, 'orig_sea': f_sea,
                    'game_walk': g_walk, 'game_river': g_river, 'game_sea': g_sea}
     print('\narea', out['area'])
     json.dump(out, open(WORK + 'world_pairs.json', 'w'), indent=1)

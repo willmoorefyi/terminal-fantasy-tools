@@ -1,6 +1,6 @@
 """rodcheck.py drawing rod out: share of changed px outside a 20 px band round the rod and the old weapon.
 A copy on another canvas is scaled to the drawing by nearest first. No game code is imported (rodcheck2.py and figs.py
-read the cutter from the main checkout, TF_GAME_REPO, default ~/personal/ff-game). The new-class route's copy check is
+read the cutter from the main checkout, TF_GAME_REPO, default ~/personal/terminal-fantasy). The new-class route's copy check is
 ../newclass/checks.py bare."""
 import sys
 import numpy as np

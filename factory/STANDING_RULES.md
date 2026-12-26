@@ -13,7 +13,7 @@ A digest of the user's standing rulings that apply to unattended work, appended 
 - No git commit hashes in code, tests, data or documents: name the pass, the decision or the date.
 - Scratch code stays out of the repo (`/tmp/{name}/`); review output goes under `$TF_WIP_DIR/review/{pipeline}/`, never the Desktop or the home directory.
 - Run Python tools as `python3 -I`. Browser previews always carry `?mute=1`.
-- This is a personal, non-redistributed game: classic FF names and lines are not defects.
+- This is a personal, non-redistributed game: the classic names and lines of the original are not defects.
 
 ## Art
 

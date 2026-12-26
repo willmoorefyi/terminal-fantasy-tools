@@ -1,6 +1,6 @@
 #!/bin/bash
 # The nightly `npm run verify` (the game repo's docs/TEST_SPEED_PLAN_2.md 6.4), started by the launchd agent
-# dev.ffgame.verify (nightly/nightly-install.sh). It runs only on AC power, under caffeinate, in its own worktree
+# dev.terminalfantasy.verify (nightly/nightly-install.sh). It runs only on AC power, under caffeinate, in its own worktree
 # `.claude/worktrees/nightly` of the game repo, detached at mainline, with its own node_modules; it never touches the
 # main checkout, its node_modules/.vite or port 5173 (the verify suite starts no dev server; `--walk` is not used
 # here). Results: $TF_WIP_DIR/verify/ (report.md per run, latest.txt, nightly.log) and a macOS notification.
@@ -16,7 +16,7 @@ set -u
 ROOT="$TF_WIP_DIR/verify"
 mkdir -p "$ROOT"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$ROOT/nightly.log"; }
-notify() { osascript -e "display notification \"$2\" with title \"ff-game verify\" subtitle \"$1\"" 2>> "$ROOT/nightly.log" || log "notify failed"; }
+notify() { osascript -e "display notification \"$2\" with title \"Terminal Fantasy verify\" subtitle \"$1\"" 2>> "$ROOT/nightly.log" || log "notify failed"; }
 # the main checkout, also when TF_GAME_REPO names one of its worktrees
 REPO=$(cd "$TF_GAME_REPO" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')
 if [ -z "$REPO" ] || [ ! -d "$REPO" ]; then
@@ -27,11 +27,11 @@ if [ -z "$REPO" ] || [ ! -d "$REPO" ]; then
 fi
 WT="$REPO/.claude/worktrees/nightly"
 
-if [ "${1:-}" != "--now" ] && [ -z "${FF_NIGHTLY_AWAKE:-}" ]; then
+if [ "${1:-}" != "--now" ] && [ -z "${TF_NIGHTLY_AWAKE:-}" ]; then
   pmset -g ps | grep -q "AC Power" || { log "skip: on battery"; exit 0; }
 fi
-if [ -z "${FF_NIGHTLY_AWAKE:-}" ]; then
-  export FF_NIGHTLY_AWAKE=1
+if [ -z "${TF_NIGHTLY_AWAKE:-}" ]; then
+  export TF_NIGHTLY_AWAKE=1
   exec caffeinate -i -s "$0" "$@"
 fi
 
@@ -46,7 +46,7 @@ trap 'rm -rf "$LOCK"' EXIT
 
 # A quiet machine (the red nightly of 2026-12-24 was load: a factory batch gate, two workers and reviews ran beside
 # it). With the lock above held the factory starts no new batch; one that started just before is given up to
-# FF_NIGHTLY_BATCH_WAIT seconds (30 minutes) to end, then the nightly runs anyway and says so. The batch is the `batch`
+# TF_NIGHTLY_BATCH_WAIT seconds (30 minutes) to end, then the nightly runs anyway and says so. The batch is the `batch`
 # record of the factory's state.json (its pid); no factory, or no live batch, is no wait.
 batch_pid() {
   python3 -I -c 'import json, sys
@@ -58,9 +58,9 @@ print(b.get("pid") or "" if b.get("status", "running") == "running" else "")' "$
 }
 waited=0
 while bp=$(batch_pid) && [ -n "$bp" ] && kill -0 "$bp" 2> /dev/null; do
-  if [ "$waited" -ge "${FF_NIGHTLY_BATCH_WAIT:-1800}" ]; then log "factory batch $bp still live after ${waited}s: starting beside it"; break; fi
-  [ "$waited" -eq 0 ] && log "waiting for the factory's batch $bp (up to ${FF_NIGHTLY_BATCH_WAIT:-1800}s)"
-  sleep "${FF_NIGHTLY_BATCH_POLL:-30}"; waited=$((waited + ${FF_NIGHTLY_BATCH_POLL:-30}))
+  if [ "$waited" -ge "${TF_NIGHTLY_BATCH_WAIT:-1800}" ]; then log "factory batch $bp still live after ${waited}s: starting beside it"; break; fi
+  [ "$waited" -eq 0 ] && log "waiting for the factory's batch $bp (up to ${TF_NIGHTLY_BATCH_WAIT:-1800}s)"
+  sleep "${TF_NIGHTLY_BATCH_POLL:-30}"; waited=$((waited + ${TF_NIGHTLY_BATCH_POLL:-30}))
 done
 [ "$waited" -gt 0 ] && log "waited ${waited}s for the factory's batch"
 

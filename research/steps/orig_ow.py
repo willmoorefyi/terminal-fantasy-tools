@@ -1,9 +1,9 @@
-"""Decode FF1 (NES) overworld map + tile properties from Disch's disassembly (scratch analysis only)."""
+"""Decode the NES original's overworld map + tile properties from Disch's disassembly (scratch analysis only)."""
 import re, json, sys
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder: the sibling modules (python3 -I leaves it off sys.path)
 from stepsenv import WORK   # the work folder under $TF_WIP_DIR (was a fixed folder under /tmp), the game repo's files
-SRC = WORK + 'ff1src/'
+SRC = WORK + 'origsrc/'
 
 def bank01():
     data = bytearray(open(SRC + 'bank_01_data.bin', 'rb').read())
@@ -51,7 +51,7 @@ def ow_props():
 if __name__ == '__main__':
     rows = ow_map()
     props = ow_props()
-    json.dump({'rows': rows, 'props': props}, open(WORK + 'ff1_ow.json', 'w'))
+    json.dump({'rows': rows, 'props': props}, open(WORK + 'orig_ow.json', 'w'))
     from collections import Counter
     c = Counter(t for r in rows for t in r)
     for t, n in sorted(c.items()):
