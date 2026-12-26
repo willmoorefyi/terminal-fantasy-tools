@@ -124,6 +124,9 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): the dark slit under the helm''s brim with the two small lime eye lights (#AFFB08, #83BF01) drawn in it, and the green veil below. Never a slit without its eye lights.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the bronze #D9B052, #BF8635, #936327, shade #7E501E, highlight #F6E894; the dark joints #583516, #2D1A0B; the cloth #4C4D1F, shade #131E0D. Do not lighten any part.'
+    corrections:
+      WALK_C: 'An earlier render drew CONTACT 2 with the legs of CONTACT 1 again (the leg that is drawn whole, in front, stepped forward a second time) and changed only the free arm, so the walk never changed feet. Here the leg that is drawn WHOLE, in front of the other at the hips (the NEAR leg), is the one stretched BACK to the right on its toe; the leg stepped FORWARD to the left is the FAR leg, and the top of its thigh is hidden behind the near thigh and the hip plate. Laid over CONTACT 1, the two legs have changed places.'
+    live: {A: A2, W: W3, C: C2, D: D2}      # the held redraw of 2026-12-26 (tf-g4x): the mount sheets A, W, C, D stay in the pack; W2 put the same leg forward in both contacts and is not used
   android:
     role: promoted
     row: 1
@@ -194,3 +197,4 @@ classes:
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hood and cape #3D6326, shade #203D19, #162C16; the body #FBFAF5, #CDCB8F, shade #7B8159; the joints #373330, #1A1B17; the lime #A6EA01, #C6F939. Do not lighten any part.'
     changes: 'a whole new body: smooth white panels over graphite joints with lime seam lines in place of the engraved bronze, a calm white face with lime eyes inside a forest-green hood in place of the helm and veil, a green cape to the knees, and no wind-up key. On sheets drawn from the automaton''s the poses do not change.'
     own_pose: []
+    live: {A: A2, W: W3, C: C2, D: D2}      # the held redraw (tf-g4x)
