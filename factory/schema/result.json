@@ -157,6 +157,53 @@
    "required": [
     "remove"
    ]
+  },
+  "on_answer": {
+   "type": "array",
+   "description": "Follow-up beads filed only if the user picks that option of that decision at sign-off",
+   "items": {
+    "type": "object",
+    "properties": {
+     "decision": {
+      "type": "integer"
+     },
+     "option": {
+      "type": "string"
+     },
+     "bead": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "acceptance": {
+        "type": "string"
+       },
+       "areas": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "blocks_me": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "title",
+       "description"
+      ]
+     }
+    },
+    "required": [
+     "decision",
+     "option",
+     "bead"
+    ]
+   }
   }
  },
  "required": [

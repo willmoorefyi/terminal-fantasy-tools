@@ -422,6 +422,22 @@ class F2Case(FactoryBase):
         self.assertEqual(len(self.calls()), 4)                                       # it did go back and round again
         self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # and the user was asked once
 
+    def test_signoff_picks_file_the_follow_ups_and_merge(self):
+        bid = self.q.create("proposals", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        nb = lambda t: {"title": t, "description": "d", "acceptance": "a", "areas": ["ui"]}
+        offers = [{"decision": 2, "option": "A", "bead": nb("map screen")},
+                  {"decision": 3, "option": "A", "bead": nb("auto battle")}]
+        self.plan([dict(DONE, structured=dict(DONE["structured"], on_answer=offers)), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved"))
+        gate = fqueue.gates(self.bead(bid), "open")[0]
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "1A 2A 3B")
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))                    # merged, not sent back
+        titles = [b["title"] for b in self.q.listing("--all")]
+        self.assertIn("map screen", titles)
+        self.assertNotIn("auto battle", titles)
+        self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # the user was asked once
+
     def test_signoff_fix_request_returns_to_the_worker(self):
         bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
         self.plan([DONE, APPROVE, DONE])

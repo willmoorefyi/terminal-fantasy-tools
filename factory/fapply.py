@@ -128,6 +128,8 @@ def worker(q, cfg, bead, res, child):
     q.meta(bid, {"fails": 0, "failure": "", "summary": s.get("summary", "")[:2000], "guardrails": s.get("guardrails") or [],
                  "housekeeping": "", "housekeeping_result": ""})
     blockers = _file_new(q, cfg, bead, s.get("new_beads") or [], s.get("art_requests") or [])
+    if s.get("on_answer") is not None and s["status"] == "done":
+        q.meta(bid, {"on_answer": s["on_answer"]})      # filed by signoff() from the user's picks
     if s["status"] == "needs-user":
         qn = s.get("question") or {"text": s.get("summary", "the worker needs a decision")}
         opts = " Options: " + " | ".join(qn["options"]) if qn.get("options") else ""
@@ -260,6 +262,27 @@ def rejected(q, bead):
 APPROVES = re.compile(r"(?i)(approve|(accept|yes|ok|lgtm)[\s.!]*$|(\d+\s*A\b[\s,;]*)+$)")
 
 
+PICKS = re.compile(r"\b(\d+)\s*([A-Za-z])\b")
+ONLY_PICKS = re.compile(r"(?i)(\d+\s*[A-Z]\b[\s,;]*)+$")
+
+
+def _followups(q, full, answer):
+    """File the worker's `on_answer` beads the user's sign-off answer picks (once); returns (filed, picks_only):
+    picks_only is True when the answer is letters alone and every letter that is not A sits on a decision that only
+    chooses follow-ups, so nothing is left for a worker to change and the user is not asked again."""
+    offered = (full.get("metadata") or {}).get("on_answer") or []
+    if not offered:
+        return 0, False
+    picks = {int(n): c.upper() for n, c in PICKS.findall(answer)}
+    plain = bool(APPROVES.match(answer)) and not picks
+    chosen = [o["bead"] for o in offered
+              if (plain and o["option"].upper() == "A") or picks.get(o["decision"]) == o["option"].upper()]
+    _file_new(q, None, full, chosen)
+    q.meta(full["id"], {"on_answer": []})
+    own = {o["decision"] for o in offered}
+    return len(chosen), bool(ONLY_PICKS.match(answer)) and all(c == "A" or n in own for n, c in picks.items())
+
+
 def signoff(q, bead):
     """An approved sign-off bead whose gate the user has resolved (PLAN.md 7.4): 'approve...' leaves it for the
     next batch, 'reject...' drops it, anything else is a fix request. Returns a log line or ''."""
@@ -274,13 +297,15 @@ def signoff(q, bead):
     if meta.get("signoff_seen") == closed[-1]["id"]:
         return ""
     q.meta(full["id"], {"signoff_seen": closed[-1]["id"], "answer": answer})
-    if APPROVES.match(answer.strip()):
-        q.meta(full["id"], {"signed": True})
-        return f"{full['id']}: sign-off approved"
     if answer.lower().startswith("reject"):
         q.bd("close", full["id"], "--reason", "rejected at sign-off: " + answer, "--force")
         return f"{full['id']}: rejected at sign-off, closed (branch {meta.get('branch')} kept)"
+    filed, picks_only = _followups(q, full, answer.strip())
+    note = f" ({filed} follow-up bead(s) filed from the picks)" if filed else ""
+    if APPROVES.match(answer.strip()) or picks_only:
+        q.meta(full["id"], {"signed": True})
+        return f"{full['id']}: sign-off approved" + note
     q.meta(full["id"], {"findings": "The user's sign-off answer asks for a change: " + answer, "signed": False})
     q.reopen(full["id"])
     q.set_phase(full["id"], "rework", "sign-off fix")
-    return f"{full['id']}: sign-off asks for a fix -> rework"
+    return f"{full['id']}: sign-off asks for a fix -> rework" + note

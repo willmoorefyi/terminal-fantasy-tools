@@ -136,6 +136,12 @@ def prompt(cfg, bead, context):
         "Commit your work so far, report `blocked`, and you are run again with the render's path when it is drawn.",
         "- A `new_beads` entry needs a description an agent with no context can work from, an acceptance, and "
         f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}.",
+        "- Any bead may file follow-up work. Work that should exist whatever the user says goes in `new_beads`. "
+        "Work that depends on the user's pick at a sign-off goes in `on_answer`: one entry per follow-up, "
+        "`{\"decision\": N, \"option\": \"A\", \"bead\": {a `new_beads` entry}}`; the factory files the entries whose "
+        "option the user picks for that decision (a plain `approve` picks every A) when the answer arrives. Give such "
+        "a decision no other purpose, so an answer of letters alone merges without coming back to you. Never tell the "
+        "user that someone must file beads by hand.",
         "- When the user must decide (status `needs-user`, or any bead labelled `signoff`), first write the "
         f"user's reference: `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'ref.md')}` with "
         "its pictures beside it (standing rules, 'When the user must decide'). A run without it is refused.",
