@@ -2,7 +2,7 @@
 import hashlib, os, shutil, sys
 cls, sheets = sys.argv[1], sys.argv[2:]
 W = os.path.expanduser("~/personal/terminal-fantasy-wip/packs/chatgpt-%s/" % cls)
-G = os.path.expanduser("~/personal/ff-game/.claude/worktrees/hw/assets-src/gen/")
+G = os.path.expanduser("~/personal/terminal-fantasy/.claude/worktrees/hw/assets-src/gen/")
 dst = G + "user_art/%s/hwc/" % cls; os.makedirs(dst + "pack", exist_ok=True)
 for f in os.listdir(W):
     if f.endswith((".png", ".md", ".json")) and os.path.isfile(W + f): shutil.copy(W + f, dst + "pack/" + f)

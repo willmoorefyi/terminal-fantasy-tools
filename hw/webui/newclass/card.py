@@ -3,7 +3,7 @@
 
 A card is agreed with the user before the pair's renders. What the game knows is filled in (the model class, the
 sheets' palette); the lines only a person can write start with TODO: the class's families, hold groups and moves
-(ff-game docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1), the outfit, the personality.
+(terminal-fantasy docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1), the outfit, the personality.
 """
 from __future__ import annotations
 

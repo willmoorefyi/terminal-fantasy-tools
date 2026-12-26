@@ -1,6 +1,6 @@
 # Explorer briefing: pass HW weapon system, for a sword-only pipeline (read-only inventory, 2026-12-13)
 
-Worktree `W` = `/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-p2-wrap` (branch `hw-p2-wrap`, HEAD `08776499`, clean before and
+Worktree `W` = `/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-p2-wrap` (branch `hw-p2-wrap`, HEAD `08776499`, clean before and
 after). Repo paths below are relative to `W`. The only file written is this one. "Computed" = a read-only `python3 -I -B` one-liner
 over the committed files. Angles: 0 = screen-left, 90 = up, 180 = right, 270 = down; heroes face screen-left.
 

@@ -9,8 +9,8 @@ import { attachLate, loadLateData } from '../src/progression/questLateData.js';
 import { curveOf } from '../src/progression/questCurve.js';
 
 const root = resolve(process.cwd());
-// the work folder of the step-measuring scripts (stepsenv.py: $TF_WIP_DIR/research/steps-ff1; was a fixed folder under /tmp)
-const work = join(process.env.TF_WIP_DIR || join(homedir(), 'personal', 'terminal-fantasy-wip'), 'research', 'steps-ff1');
+// the work folder of the step-measuring scripts (stepsenv.py: $TF_WIP_DIR/research/steps-orig; was a fixed folder under /tmp)
+const work = join(process.env.TF_WIP_DIR || join(homedir(), 'personal', 'terminal-fantasy-wip'), 'research', 'steps-orig');
 mkdirSync(work, { recursive: true });
 const world = loadQuestWorld({ root });
 const ctx = attachLate(createQuestContext(world, { strict: true }), loadLateData(root, {}));

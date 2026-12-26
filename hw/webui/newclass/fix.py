@@ -1,6 +1,6 @@
 """fix.py <class> <sheet> <KEY> [<KEY>] [--tag <t>] [--drawing] [--attach | --same-chat [--only <copy> [--redo <s>]]] [--force] [--via gemini]   a fix pack: one figure, or two side by side, of an accepted sheet.
 
-A sheet is not rendered again for one or two wrong figures (ff-game docs/REMIX_ATTACK_PLAN.md, the first feedback
+A sheet is not rendered again for one or two wrong figures (terminal-fantasy docs/REMIX_ATTACK_PLAN.md, the first feedback
 round, 3.3). This writes a small sheet that holds only the named keys, in the class's own pack, under names of its
 own: nothing of the accepted sheet (its guide, layout, prompts, senders and renders) is read for writing or changed.
 With <tag> = <sheet>-fix_<key>[-<key>] (keys in lower case, in the order given = left to right):

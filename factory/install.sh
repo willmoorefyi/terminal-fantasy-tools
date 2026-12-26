@@ -1,5 +1,5 @@
 #!/bin/bash
-# The factory's launchd agent `dev.ffgame.factory`: one dispatcher tick every 2 minutes (PLAN.md 4).
+# The factory's launchd agent `dev.terminalfantasy.factory`: one dispatcher tick every 2 minutes (PLAN.md 4).
 #
 #   factory/install.sh install | uninstall | status
 #
@@ -13,7 +13,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../config.sh"
-LABEL=dev.ffgame.factory
+LABEL=dev.terminalfantasy.factory
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 OUT="$TF_WIP_DIR/factory"
 PY="$(command -v python3)"

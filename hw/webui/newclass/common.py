@@ -1,5 +1,5 @@
 """Shared by card.py, guide.py, prompt.py and checks.py: locations, the game data read (never written), the sheet plan
-of a new class from its card's moves, the hold groups and the pixel masks. Plans: ff-game/docs/REMIX_ATTACK_PLAN.md
+of a new class from its card's moves, the hold groups and the pixel masks. Plans: terminal-fantasy/docs/REMIX_ATTACK_PLAN.md
 (sections 3, 5.1, 5.3) over docs/HERO_NEW_CLASS_ART_PLAN.md (its section 0)."""
 from __future__ import annotations
 
@@ -340,7 +340,7 @@ def rod_masks(rgb: np.ndarray, tol: float = 90.0, pair=(GREEN, CYAN)) -> tuple[n
     return (dg <= tol) & (dg < dc), (dc <= tol) & (dc <= dg)
 
 
-# A dull marker: the importer's rule (ff-game assets-src/gen/hero_hw_newcopy.py `marker_tol`, `snap`), kept the same here
+# A dull marker: the importer's rule (the game repo's assets-src/gen/hero_hw_newcopy.py `marker_tol`, `snap`), kept the same here
 # so that a check reads the rods the importer will read. Fix drawings and their same-chat copies come back with rods
 # of about (100, 175, 85), 155 to 175 off pure green.
 TOL = 90.0                                            # hero_grip_rod.TOL: the plain reading

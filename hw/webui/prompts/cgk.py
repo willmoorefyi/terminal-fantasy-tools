@@ -1,7 +1,7 @@
 import base64, json, os
 K=os.path.expanduser('~/personal/terminal-fantasy-wip/packs/gemini-knight')
 OUT=os.path.expanduser('~/personal/terminal-fantasy-wip/packs/chatgpt-knight')
-PM='/Users/wlmmoor/personal/ff-game/.playwright-mcp'
+PM='/Users/wlmmoor/personal/terminal-fantasy/.playwright-mcp'
 LOOK = """THE CHARACTER, WHICH MUST NOT CHANGE
 
 Draw my KNIGHT exactly as in image 1, in every figure. Check each item:

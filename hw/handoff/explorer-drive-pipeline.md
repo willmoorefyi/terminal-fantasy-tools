@@ -1,6 +1,6 @@
 # Explorer briefing: Drive image pipeline and three hero art defects (read-only, 2026-12-13)
 
-Worktree inspected: `/Users/wlmmoor/personal/ff-game/.claude/worktrees/hw-p2-wrap` (HEAD 08776499, clean) = `$W`.
+Worktree inspected: `/Users/wlmmoor/personal/terminal-fantasy/.claude/worktrees/hw-p2-wrap` (HEAD 08776499, clean) = `$W`.
 Scratch tools live outside the repo: `~/temp/ff-game/tools/` = `$T`, `~/temp/ff-game/hw/` = `$HW`.
 Nothing was submitted, edited or built. My scratch files: `/tmp/sword-explorer-drive/` (`fr.py`, PNG crops, `hist/`).
 Frame coordinates are native px in the 80x80 cell, (x, y), origin top-left.

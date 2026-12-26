@@ -1,5 +1,5 @@
-"""Rough feasibility: per stage, the grind that keeps today's modelled fights once routes reach FF1's length and the
-rates are FF1's (geometry scaled by the measured ratios; a first estimate, not the re-fit)."""
+"""Rough feasibility: per stage, the grind that keeps today's modelled fights once routes reach the original's length and the
+rates are the original's (geometry scaled by the measured ratios; a first estimate, not the re-fit)."""
 import json
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # this folder: the sibling modules (python3 -I leaves it off sys.path)
@@ -7,7 +7,7 @@ from stepsenv import WORK   # the work folder under $TF_WIP_DIR (was a fixed fol
 d = json.load(open(WORK + 'curve.json'))
 gm = json.load(open(WORK + 'game_maps.json'))
 P = {'walking': 10 / 256, 'canoe': 10 / 256, 'ship': 3 / 256, 'airship': 0}
-WS, MS, CS = 1 / 0.73, 1 / 0.61, 1 / 0.60       # world steps, dungeon steps, dungeon cells (measured game/FF1)
+WS, MS, CS = 1 / 0.73, 1 / 0.61, 1 / 0.60       # world steps, dungeon steps, dungeon cells (measured game/orig)
 NO_BATTLE = {'western-keep-1f', 'western-keep-2f'}
 st = {}
 for s in d['segs']:
