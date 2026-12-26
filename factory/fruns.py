@@ -121,7 +121,8 @@ def prompt(cfg, bead, context):
                   "question must say what is new since them."]
     if context:
         lines += ["", "## This is a re-entry: what happened before", context,
-                  f"Your earlier work is on this branch. If `{cfg['mainline']}` has moved, merge it into the branch first."]
+                  f"Your earlier work is on this branch. The dispatcher merged `{cfg['mainline']}` into it before this "
+                  "run (a section at the end of this prompt says so if that merge conflicted)."]
     lines += [
         "", "## Rules of a factory run",
         f"- You are in a worktree slot on branch `f/{bead['id']}`. Commit your work on it. Never merge to "
