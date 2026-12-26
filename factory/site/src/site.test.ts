@@ -72,6 +72,14 @@ test('a sign-off with another option is a change request, never an approval', ()
   assert.match(text, /^changes requested: 1A 2B/);
 });
 
+test('one button: the choices decide a sign-off, a follow-up pick keeps the approval, a question is answered', () => {
+  const allA = { decisions: [{ id: '1', choice: 'A', note: '' }, { id: '2', choice: 'A', note: '' }] };
+  assert.match(compose(parseSubmission(sub({ ...allA, verdict: 'changes' }), doc), doc, 'signoff'), /^approve: 1A 2A/);
+  assert.match(compose(parseSubmission(sub({}), doc), doc, 'signoff', ['2']), /^approve: 1A 2B/);
+  assert.match(compose(parseSubmission(sub({ decisions: [{ id: '1', choice: 'other', note: 'red roof' }, { id: '2', choice: 'A', note: '' }] }), doc), doc, 'signoff', ['2']), /^changes requested: 1: other 2A/);
+  assert.match(compose(parseSubmission(sub({ verdict: 'changes' }), doc), doc, 'question'), /^answered: 1A 2B/);
+});
+
 test('a question is answered, a rejection needs a reason, other needs a note', () => {
   assert.match(compose(parseSubmission(sub({}), doc), doc, 'question'), /^answered: 1A 2B/);
   assert.throws(() => parseSubmission(sub({ verdict: 'reject' }), doc), /says why/);

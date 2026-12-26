@@ -32,19 +32,22 @@ export function parseSubmission(body: unknown, doc: RefDoc): Submission {
   }
   const note = text(b.note ?? '', 'the note');
   if (b.verdict === 'reject' && !note) throw new Error('a rejection needs a note that says why');
-  if (b.verdict === 'changes' && !note && !decisions.some(d => d.note || d.choice === OTHER)) throw new Error('say what to change, in a note');
   return { gate: text(b.gate ?? '', 'the gate'), verdict: b.verdict, note, decisions };
 }
 
-/** A sign-off is "as built" only when every decision took its first option; anything else is a change request. */
-export function effectiveVerdict(s: Submission, doc: RefDoc, kind: string): Verdict {
-  if (kind === 'signoff' && s.verdict === 'approve'
-    && s.decisions.some(d => d.choice !== doc.decisions.find(x => x.id === d.id)!.options[0].key)) return 'changes';
-  return s.verdict;
+/** What the one submit button means. A sign-off is approved "as built" only when every decision took its first
+ *  option; any other choice is a change request, whatever the form sent (a note alone does not change it). A decision
+ *  in `free` only picks follow-up tasks, so any of its options keeps the approval. A question is simply answered. */
+export function effectiveVerdict(s: Submission, doc: RefDoc, kind: string, free: string[] = []): Verdict {
+  if (s.verdict === 'reject') return 'reject';
+  if (kind !== 'signoff') return 'approve';
+  const asBuilt = s.decisions.every(d => d.choice !== OTHER
+    && (free.includes(d.id) || d.choice === doc.decisions.find(x => x.id === d.id)!.options[0].key));
+  return asBuilt ? 'approve' : 'changes';
 }
 
-export function compose(s: Submission, doc: RefDoc, kind: string): string {
-  const verdict = effectiveVerdict(s, doc, kind);
+export function compose(s: Submission, doc: RefDoc, kind: string, free: string[] = []): string {
+  const verdict = effectiveVerdict(s, doc, kind, free);
   const picks = s.decisions.filter(d => d.choice).map(d => (d.choice === OTHER ? `${d.id}: other` : `${d.id}${d.choice}`)).join(' ');
   const head = verdict === 'approve' ? (kind === 'signoff' ? 'approve' : 'answered')
     : verdict === 'reject' ? 'reject' : 'changes requested';

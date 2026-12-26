@@ -63,7 +63,7 @@ ${dec.recommendMd ? `<div class="why md">${renderMd(dec.recommendMd, base)}</div
 ${editor(`note-${dec.id}`, 'Optional note on this decision')}</section>`).join('');
   const diff = item.branch ? `<p class="hint">Branch <code>${e(item.branch)}</code> &middot; <code>git -C ${e(d.repo)} diff ${e(d.mainline)}...${e(item.branch)}</code></p>` : '';
   return page(`${item.id}: ${item.title}`, `
-<form id="review" data-bead="${e(item.id)}" data-gate="${e(item.gate)}" data-kind="${e(item.kind)}">
+<form id="review" data-bead="${e(item.id)}" data-gate="${e(item.gate)}" data-kind="${e(item.kind)}" data-free="${e((item.free ?? []).join(' '))}">
 <div class="head"><span class="tag ${e(item.kind)}">${kindLabel(item.kind)}</span><span class="id">${e(item.id)}</span> <label class="prio-label">Priority ${prioBox(item.id, item.priority)}</label>
 <h1>${e(doc.title || item.title)}</h1><p class="ask">${e(item.ask)}</p>${diff}</div>
 ${doc.introMd.trim() ? `<div class="md intro">${renderMd(doc.introMd, base)}</div>` : ''}
@@ -75,11 +75,10 @@ ${editor('note', item.kind === 'signoff' ? 'What to change, or why you reject it
 <p id="error" class="error" role="alert"></p>
 <div class="actions">
 <button type="submit" data-verdict="approve" class="approve">${item.kind === 'signoff' ? 'Approve' : 'Submit answers'}</button>
-<button type="submit" data-verdict="changes" class="changes">Request changes</button>
 <button type="submit" data-verdict="reject" class="reject">Reject the whole request</button></div>
 <p class="hint">${item.kind === 'signoff'
-    ? 'Approve merges the work as built. Choosing any option but the first, or Request changes, sends it back to a worker with your notes. Reject closes the task and keeps its branch.'
-    : 'Submit sends your choices to the next worker run. Request changes sends it back with your notes; Reject tells the worker to drop the request.'}</p>
+    ? 'The button follows your choices. With every decision on its first option (the work as built) it reads <b>Approve</b> and merges the work. Any other option turns it into <b>Request changes</b> and sends the work back to a worker with what you chose and wrote. A note alone does not send it back: to ask for a change no option covers, pick "None of these" and say it in the note. Decisions that only pick follow-up tasks never change it. Reject closes the task and keeps its branch.'
+    : 'Submit sends your choices and notes to the next worker run, whichever options you pick. Reject tells the worker to drop the request.'}</p>
 </section></form>
 <section id="done" hidden><h1>Sent</h1><p>The factory has your answer and is acting on it.</p><pre id="sent"></pre><p><a href="/">Back to review</a></p></section>`, '/static/client.ts');
 }

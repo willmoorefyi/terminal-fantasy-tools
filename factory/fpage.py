@@ -98,6 +98,7 @@ def data(cfg, q, state):
         items.append({"id": b["id"], "title": b["title"], "draft": draft,
                       "kind": "draft" if draft else "signoff" if fqueue.phase(b) == "approved" else "question",
                       "ask": _ask(g), "gate": g["id"], "asked_at": g.get("created_at", ""), "priority": b.get("priority", 2),
+                      "free": sorted({str(o["decision"]) for o in meta.get("on_answer") or []}),
                       "branch": meta.get("branch", ""), "summary": meta.get("summary", ""),
                       "description": b.get("description", ""), "acceptance": b.get("acceptance_criteria", "")})
     flight = []

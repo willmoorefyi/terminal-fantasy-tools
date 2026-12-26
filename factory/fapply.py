@@ -307,7 +307,7 @@ def _followups(q, full, answer):
     offered = (full.get("metadata") or {}).get("on_answer") or []
     if not offered:
         return 0, False
-    picks = {int(n): c.upper() for n, c in PICKS.findall(answer)}
+    picks = {int(n): c.upper() for n, c in PICKS.findall(answer.split("\n", 1)[0])}   # the site adds detail lines
     plain = bool(APPROVES.match(answer)) and not picks
     chosen = [o["bead"] for o in offered
               if (plain and o["option"].upper() == "A") or picks.get(o["decision"]) == o["option"].upper()]

@@ -158,7 +158,7 @@ app.post('/api/answer/:id', async c => {
   try {
     const sub = parseSubmission(await c.req.json(), doc);
     if (sub.gate !== item.gate) return c.json({ error: 'this page is out of date: the question changed. Reload it.' }, 409);
-    text = compose(sub, doc, item.kind);
+    text = compose(sub, doc, item.kind, item.free ?? []);
     const dir = await inside(d.refs, id);
     if (dir) await writeFile(path.join(dir, `answer-${item.gate}.json`), JSON.stringify({ at: new Date().toISOString(), ...sub, text }, null, 1));
   } catch (err) {

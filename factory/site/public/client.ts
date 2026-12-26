@@ -16,16 +16,20 @@ document.querySelector('#take-all')?.addEventListener('click', () => {
   refresh();
 });
 
-/** On a sign-off, any choice but the first option is a change request: say so on the button before the click. */
+/** A sign-off's one button says what the submit will do (the server decides the same way, src/answer.ts): Approve
+ *  while every decision is on its first option, Request changes otherwise. */
 function refresh(): void {
-  const approve = form.querySelector<HTMLButtonElement>('button.approve')!;
+  const approve = form.querySelector<HTMLButtonElement>('button[data-verdict="approve"]')!;
   if (form.dataset.kind !== 'signoff') return;
+  const free = (form.dataset.free ?? '').split(' ').filter(Boolean);
   const changed = Array.from(document.querySelectorAll<HTMLElement>('.decision')).some(d => {
     const picked = d.querySelector<HTMLInputElement>('input:checked');
-    return picked && picked.value !== d.dataset.first;
+    if (!picked) return false;
+    return picked.value === 'other' || (!free.includes(d.dataset.id!) && picked.value !== d.dataset.first);
   });
-  approve.textContent = changed ? 'Send back with these choices' : 'Approve';
+  approve.textContent = changed ? 'Request changes' : 'Approve';
   approve.classList.toggle('changes', changed);
+  approve.classList.toggle('approve', !changed);
 }
 form.addEventListener('change', refresh);
 

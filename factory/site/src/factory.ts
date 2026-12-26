@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const CLI = process.env.FACTORY_CLI ?? fileURLToPath(new URL('../../factory', import.meta.url));
 
 export interface Draft { title: string; description: string; acceptance: string; areas: string[]; priority: number; signoff: boolean }
-export interface Item { draft?: Draft | null; id: string; title: string; kind: string; ask: string; gate: string; asked_at: string; priority: number; branch: string; summary: string; description: string; acceptance: string }
+export interface Item { free?: string[]; draft?: Draft | null; id: string; title: string; kind: string; ask: string; gate: string; asked_at: string; priority: number; branch: string; summary: string; description: string; acceptance: string }
 export interface Row { id: string; title: string; phase?: string; priority: number; run?: string; lane?: string }
 export interface Merged { batch: string; beads: string[]; merged_at: string; seconds?: number; returned?: string[] }
 export interface Data { paused: boolean; now: string; items: Item[]; flight: Row[]; ready: Row[]; batch: { id: string; beads: string[]; state: string } | null; merged: Merged[]; repo: string; mainline: string; refs: string; areas: string[] }
