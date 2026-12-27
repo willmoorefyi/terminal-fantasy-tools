@@ -144,6 +144,7 @@ classes:
     groups: [sword, heavy]
     base_group: sword
     main_arm: far
+    hand_hexes: ['#1C1F30', '#262B42', '#131421', '#343C57', '#465172']      # plate gauntlets in the armour's own black plate and its highlights (read off the fists of sheet C2's bare copy at 4x): the outfit names no hex after 'gauntlets', so the fist line of checks.py skeleton had no colour to look for (tf-1234). A weak line on this class: the whole armour is these colours
     skeleton_keys:
       KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
