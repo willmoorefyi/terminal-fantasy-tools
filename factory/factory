@@ -30,6 +30,9 @@ import fstate      # noqa: E402
 def cmd_status(cfg, q, _):
     state = fstate.load(cfg)
     print("factory:", "PAUSED" if fstate.paused(cfg) else "running", "| bd", q.version())
+    held = fstate.auth_held(cfg)
+    if held:
+        print(fstate.held_line(held))
     rows = q.listing("--status", "open") + q.listing("--status", "in_progress")
     ready = {b["id"] for b in q.ready()}
     groups = {}
@@ -162,6 +165,23 @@ def cmd_prio(cfg, q, a):
     q.bd("update", a.id, "-p", str(a.n))
 
 
+def cmd_auth(cfg, q, a):
+    """factory auth [clear]: the sign-in hold and the probe's last result; `clear` lifts the hold by hand."""
+    if a.action == "clear":
+        print("the hold is lifted" if fstate.auth_clear(cfg) else "there is no hold")
+        return
+    held = fstate.auth_held(cfg)
+    print(fstate.held_line(held) + " Cause: " + held["line"] if held else "not held")
+    auth = fstate.load(cfg).get("auth")
+    if not cfg.get("auth_probe"):
+        print("probe: none configured")
+    elif auth:
+        print(f"probe: {'passes' if auth['ok'] else 'fails'} at {time.strftime('%H:%M:%S', time.localtime(auth['at']))}"
+              + (f" ({auth['out']})" if auth.get("out") else ""))
+    else:
+        print("probe: not run yet")
+
+
 def cmd_drop(cfg, q, a):
     q.close(a.id, "dropped by the user: " + a.why)
 
@@ -241,6 +261,8 @@ def main():
     p = sub.add_parser("drop")
     p.add_argument("id")
     p.add_argument("why")
+    p = sub.add_parser("auth")
+    p.add_argument("action", nargs="?", choices=["clear"])
     p = sub.add_parser("pause")
     p.add_argument("why", nargs="?", default="the user's pause")
     p = sub.add_parser("resume")

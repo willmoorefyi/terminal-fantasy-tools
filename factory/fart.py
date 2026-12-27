@@ -166,9 +166,10 @@ def maybe_start(cfg, q, state):
                  f"art_checks.json, or its pack `{meta['pack']}` is missing.", "bad request")
             return f"{bead['id']}: bad render request -> waiting-user"
         os.makedirs(render_dir(cfg, bead), exist_ok=True)
+        before = {bead["id"]: {"phase": fqueue.phase(bead) or "", "status": bead.get("status", "open")}}
         q.hold(bead["id"])
         q.set_phase(bead["id"], "running", "art director")
-        child = fruns.start(cfg, bead, "art", "", kind="art")
+        child = dict(fruns.start(cfg, bead, "art", "", kind="art"), before=before)
         take(cfg, f"art director on {bead['id']}", child["pid"])
         state["children"][bead["id"]] = child
         fstate.save(cfg, state)

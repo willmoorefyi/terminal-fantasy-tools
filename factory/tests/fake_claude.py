@@ -1,7 +1,7 @@
 """A stand-in for `claude -p` in the factory's tests. It pops the next step from $FAKE_CLAUDE_DIR/plan.json,
 records its argv in calls.jsonl, optionally commits a file in the cwd (the slot), and prints a result object.
 
-A step: {"structured": {...}, "commit": true, "write": {"name": "text"}, "exit": 0, "sleep": 0, "raw": "text"}
+A step: {"structured": {...}, "commit": true, "write": {"name": "text"}, "exit": 0, "sleep": 0, "raw": "text", "stderr": "text"}
 """
 import json
 import os
@@ -48,6 +48,8 @@ if step.get("commit"):
             f.write(text)
     subprocess.run(["git", "add", *files], check=True)
     subprocess.run(["git", "-c", "user.name=worker", "-c", "user.email=w@example.invalid", "commit", "-q", "-m", "work"], check=True)
+if step.get("stderr"):
+    print(step["stderr"], file=sys.stderr)
 if "raw" in step:
     print(step["raw"])
 else:

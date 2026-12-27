@@ -1,6 +1,6 @@
 # Factory: an expired sign-in stops the factory quietly (plan)
 
-- **Status.** Draft 4 for the user's review, 2026-12-26. Momus rejected draft 1 (22 findings) and draft 2 (14), and passed draft 3 (OKAY, on one condition and seven optional points, all taken in this draft). The lists and their answers are in section 9. Nothing is built.
+- **Status.** Draft 4 for the user's review, 2026-12-26. Momus rejected draft 1 (22 findings) and draft 2 (14), and passed draft 3 (OKAY, on one condition and seven optional points, all taken in this draft). The lists and their answers are in section 9. **Built 2026-12-27** on the user's go-ahead ("build it, don't auto-commit": a cut-off run's uncommitted files are not committed for it); what was built and where it differs from this text is section 11.
 - **Owner of the change.** An interactive session (it changes `factory/`, which the factory itself runs from).
 
 ## 1. What happened (2026-12-26)
@@ -268,3 +268,17 @@ What it shows:
 - **Default probe: `[["ada", "credentials", "print", "--profile=wlmmoor"]]`** with its output discarded, `auth_probe_every: 0`. It is the same command the launcher depends on, it is free, and it makes no network call of its own when the cache is warm. The cookie check is not part of the probe (it would hold the factory up to an hour early); `fmidway.py` is not built.
 - Not measured: `ada`'s exit code once its cache has run out with no valid session (that needs the cookie away for up to an hour, which would break the user's other tools). The launcher's message makes a non-zero exit the expected behaviour. If it turned out otherwise, the hold would still be set by the first failed run (4.2) and the loop guard (test 13) would surface it after three; the probe is then switched to the launcher command by config.
 - Cost of the launcher as a probe, for the record: 0.41 USD for the first call (it writes the prompt cache) and 0.010 USD for each later one. Not used.
+
+## 11. Built (2026-12-27)
+
+Built as designed, with these differences from the text above:
+
+- **`before` is attached by the caller.** Each starter (`dispatch.fill`, `dispatch.review`, `fart.maybe_start`, `fintake.maybe_start`) adds `before` to the child record that `fruns.start` returns; `fruns.start` takes no new argument.
+- **`auth_fails` is reset in one place.** `dispatch.reap` sets it to 0 before any ordinary result is applied, for every bead of the run; the four apply functions are unchanged.
+- **`fpage._send(cfg, key, text)`** takes `cfg` (it needs the site's port).
+- **The site's banner is on the home page** (`views.home`), tested through the view: the server caches `factory data` for five seconds, so a test through the route would wait on the cache.
+- **Test 6 uses an answered sign-off** made by two real runs before the hold; the review, approved, render and note beads beside it are put in their phases by hand.
+- **Test 15 has no time assertion.** It takes 78 s alone and 135 s beside five other shards in the parallel suite, so a wall-clock bound would fail on load, not on behaviour; the count of runs started (2) is what it asserts.
+- **Tests 7 and 8 are one test**; test 13 is two (the guard, and the reset by a result between failures).
+
+Results: the full suite passes (80 tests, 1225 s over 6 processes; its one failure in that run was test 15's time bound, since removed, and the test passes alone); the site's 16 tests and `tsc` pass; `tests/test_fqueue.py` passes. Live, the probe passes and no hold is set. Test 17 (by hand, with the user) is still owed. `ada`'s exit code once its cached credentials have run out is still unmeasured (section 10): if it stays 0, the first failed run sets the hold instead of the probe, at the cost of at most one run per kind.

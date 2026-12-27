@@ -82,6 +82,7 @@ class FactoryBase(unittest.TestCase):
                         claude_cmd=[sys.executable, "-I", os.path.join(HERE, "fake_claude.py")], wrap=[],
                         npm_ci=False, user_settings=os.path.join(self.tmp, "none.json"), code_slots=1,
                         limits={"worker": 60, "reviewer": 60, "batch": 120, "art": 60}, notify=False, backup_dir="",
+                        auth_probe=[],               # no test depends on the live sign-in
                         play_gate=["sh", "-c", "test ! -f FAIL"], batch_min=1, batch_wait=0,
                         tools_repo=tools, tools_mainline="main",
                         browser_mcp=os.path.join(self.fake, "plan.json"),          # any file that exists
@@ -1026,6 +1027,263 @@ class HouseCase(FactoryCase):
 for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase, HouseCase):                       # the later cases reuse the fixture, not the first case's tests
     for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
         setattr(_case, _name, None)
+
+
+AUTH = {"stderr": "Midway session expired", "raw": "", "exit": 1}      # a run that ended on the sign-in
+NOTE = "was cut off at"                                              # of the auth_note a worker's next run is given
+
+
+def cli():
+    """The `factory` script as a module (it has no .py suffix), loaded once."""
+    if "factory_cli" not in sys.modules:
+        import importlib.machinery
+        import importlib.util
+        loader = importlib.machinery.SourceFileLoader("factory_cli", os.path.join(os.path.dirname(HERE), "factory"))
+        mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_cli", loader))
+        loader.exec_module(mod)
+        sys.modules["factory_cli"] = mod
+    return sys.modules["factory_cli"]
+
+
+class AuthCase(FactoryBase):
+    """AUTH_EXPIRY_PLAN.md 6: a run that ends on the sign-in is not a failed run, and the factory holds itself."""
+
+    def held(self):
+        return fstate.auth_held(self.cfg)
+
+    def out(self, name, **kw):
+        import argparse
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            getattr(cli(), "cmd_" + name)(self.cfg, self.q, argparse.Namespace(**kw))
+        return buf.getvalue()
+
+    def untouched(self, bid, phase="", status="open"):
+        b = self.bead(bid)
+        self.assertEqual((b["status"], fqueue.phase(b)), (status, phase))
+        self.assertEqual(fqueue.gates(b, "open") + fqueue.gates(b, "closed"), [])
+        return b
+
+    def test_01_a_worker_s_run_from_a_ready_bead_goes_back_ready_and_the_next_run_is_told_once(self):
+        bid = self.add()
+        self.plan([AUTH, DONE, DONE])
+        self.tick()
+        self.assertIn("held", self.settle())
+        b = self.untouched(bid)
+        self.assertFalse(b.get("assignee"))
+        self.assertFalse(b["metadata"].get("fails"))
+        self.assertEqual(b["metadata"]["auth_fails"], 1)
+        self.assertIn("Midway session expired", self.held()["line"])
+        with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
+            self.assertIn(f"{bid}: the sign-in expired; not counted", f.read())
+        self.assertEqual(self.tick().count("held"), 1)                               # held: nothing starts
+        self.assertEqual(len(self.calls()), 1)
+        self.assertTrue(fstate.auth_clear(self.cfg))
+        self.assertIn(bid, self.tick())
+        self.assertEqual(self.wait_calls(2)[1]["argv"][1].count(NOTE), 1)
+        self.assertFalse(self.bead(bid)["metadata"].get("auth_note"))
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "review")
+        self.assertEqual(self.bead(bid)["metadata"]["auth_fails"], 0)
+
+    def test_02_a_worker_s_run_from_rework_goes_back_to_rework(self):
+        bid = self.add()
+        self.plan([FAILED, AUTH, DONE])
+        self.tick()
+        self.settle()                                                                # the failure, and the retry starts
+        self.assertTrue(self.run_until(self.held))
+        b = self.bead(bid)
+        self.assertEqual((b["status"], fqueue.phase(b), b["metadata"]["fails"]), ("open", "rework", 1))
+        self.assertIn("could not", b["metadata"]["failure"])
+        self.assertEqual(fqueue.gates(b, "open"), [])
+        fstate.auth_clear(self.cfg)
+        self.tick()
+        prompt = self.wait_calls(3)[2]["argv"][1]
+        self.assertEqual(prompt.count(NOTE), 1)
+        self.assertIn("could not", prompt)
+
+    def test_03_a_reviewer_s_run_goes_back_to_review(self):
+        bid = self.add()
+        self.plan([DONE, AUTH])
+        self.tick()
+        self.assertTrue(self.run_until(self.held))
+        self.assertEqual(len(self.calls()), 2)
+        b = self.untouched(bid, "review", "in_progress")
+        self.assertFalse(b["metadata"].get("review_fails"))
+        self.assertFalse(b["metadata"].get("auth_note"))                             # the note is a worker's only
+
+    def test_04_an_art_run_goes_back_open_and_frees_the_browser(self):
+        import fart
+        d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
+        os.makedirs(d)
+        rid = self.q.create("Render: item-art pi1", "d", "acc", ["lane:art"],
+                            metadata={"pack": d, "pipeline": "item-art", "check": "good"})
+        self.plan([AUTH])
+        self.tick()
+        self.assertTrue(self.run_until(self.held))
+        b = self.untouched(rid)
+        self.assertFalse(b["metadata"].get("fails"))
+        self.assertFalse(b.get("defer_until"))
+        self.assertIsNone(fart.holder(self.cfg))
+
+    def test_05_a_triage_run_puts_every_note_back(self):
+        ids = [self.q.create(t, t, "", ["lane:triage"]) for t in ("one", "two", "three")]
+        self.plan([AUTH])
+        self.tick()
+        self.assertTrue(self.run_until(self.held))
+        self.assertEqual(len(self.calls()), 1)
+        for bid in ids:
+            self.assertFalse(self.untouched(bid)["metadata"].get("fails"))
+
+    def test_06_while_held_nothing_starts_and_an_answer_is_still_applied(self):
+        asked = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.gates(self.bead(asked), "open")))
+        gate = fqueue.gates(self.bead(asked), "open")[0]
+        fstate.auth_set(self.cfg, "by the test")
+        self.add("ready", areas=("ui",))
+        rev, app = self.add("rev", areas=("a",)), self.add("app", areas=("b",))
+        for bid, ph in ((rev, "review"), (app, "approved")):
+            self.q.hold(bid)
+            self.q.set_phase(bid, ph)
+        d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
+        os.makedirs(d)
+        self.q.create("Render: item-art pi1", "d", "acc", ["lane:art"], metadata={"pack": d, "pipeline": "item-art", "check": "good"})
+        self.q.create("a note", "a note", "", ["lane:triage"])
+        fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "approve")
+        self.assertIn("held: the sign-in expired", self.tick())
+        self.tick()
+        self.assertEqual(len(self.calls()), 2)                                       # the two runs before the hold only
+        state = fstate.load(self.cfg)
+        self.assertEqual((state["children"], state.get("batch")), ({}, None))
+        self.assertTrue(self.bead(asked)["metadata"]["signed"])                      # the answer was taken
+        self.assertFalse(self.closed(asked))                                         # and no batch merged it
+        self.assertIn("held: the sign-in expired", self.out("status"))
+        self.assertIn("held: the sign-in expired", self.page())
+        self.assertIn("held: the sign-in expired", dispatch.tick(self.cfg, dry=True))
+
+    def test_07_08_a_failing_probe_holds_before_any_run_and_a_passing_one_lifts_it(self):
+        bid = self.add()
+        self.cfg["auth_probe"] = [["false"]]
+        self.assertIn("held", self.tick())
+        self.assertTrue(self.held()["line"].startswith("probe: false: exit 1"))
+        self.assertEqual(self.calls(), [])
+        self.assertFalse(os.path.exists(os.path.join(self.cfg["factory_dir"], "runs")))
+        self.assertEqual(self.bead(bid)["status"], "open")
+        self.cfg["auth_probe"] = [["true"]]
+        self.assertIn(bid, self.tick())
+        self.assertIsNone(self.held())
+        self.assertEqual(fqueue.phase(self.bead(bid)), "running")
+
+    def test_09_one_notification_when_held_and_one_when_running_again(self):
+        from unittest import mock
+        self.cfg.update(notify=True, auth_probe=[["false"]])
+        with mock.patch.object(fpage, "_send") as send:
+            for _ in range(4):
+                self.tick()
+            self.cfg["auth_probe"] = [["true"]]
+            self.tick()
+            self.tick()
+            fstate.auth_set(self.cfg, "x")
+            self.out("auth", action="clear")
+        texts = [c.args[2] for c in send.call_args_list]
+        self.assertEqual(len([t for t in texts if t.startswith("Factory held")]), 1)
+        self.assertEqual(len([t for t in texts if t.startswith("Factory running again")]), 1)
+        self.assertEqual(len(texts), 2)
+
+    def test_10_a_finished_run_is_applied_whatever_its_tools_printed(self):
+        bid = self.add()
+        self.plan([dict(DONE, stderr="ExpiredToken: the security token included in the request is expired")])
+        self.tick()
+        self.settle()
+        self.assertEqual(fqueue.phase(self.bead(bid)), "review")
+        self.assertIsNone(self.held())
+
+    def test_11_a_run_that_dies_without_a_sign_in_line_is_counted(self):
+        bid = self.add()
+        self.plan([{"stderr": "boom", "raw": "", "exit": 1}, DONE])
+        self.tick()
+        self.settle()
+        self.assertEqual(self.bead(bid)["metadata"]["fails"], 1)
+        self.assertIsNone(self.held())
+
+    def test_12_a_stopped_run_that_ended_on_the_sign_in_is_a_sign_in_failure(self):
+        bid = self.add()
+        self.plan([dict(AUTH, sleep=1)])
+        self.tick()
+        state = fstate.load(self.cfg)
+        state["children"][bid]["stopped"] = True
+        fstate.save(self.cfg, state)
+        self.settle()
+        b = self.untouched(bid)
+        self.assertEqual((b["metadata"]["auth_fails"], b["metadata"].get("fails") or 0), (1, 0))
+        self.assertTrue(self.held())
+
+    def test_13_three_sign_in_failures_while_the_probe_passes_are_counted_as_a_failure(self):
+        self.cfg["auth_probe"] = [["true"]]
+        bid = self.add()
+        self.plan([AUTH, AUTH, AUTH, DONE])
+        self.tick()
+        self.settle()
+        self.settle()
+        self.assertEqual(self.bead(bid)["metadata"]["auth_fails"], 2)
+        self.assertFalse(self.bead(bid)["metadata"].get("fails"))
+        self.settle()
+        m = self.bead(bid)["metadata"]
+        self.assertEqual((m["fails"], m["auth_fails"]), (1, 0))
+        self.assertIn("Midway session expired", m["failure"])
+        self.assertIn("sign-in", m["failure"])
+
+    def test_13b_a_result_between_sign_in_failures_resets_their_count(self):
+        self.cfg["auth_probe"] = [["true"]]
+        bid = self.add()
+        self.plan([AUTH, AUTH, DONE])
+        self.tick()
+        self.settle()
+        self.settle()
+        self.assertEqual(self.bead(bid)["metadata"]["auth_fails"], 2)
+        self.settle()
+        b = self.bead(bid)
+        self.assertEqual((fqueue.phase(b), b["metadata"]["auth_fails"]), ("review", 0))
+
+    def test_14_the_user_s_pause_and_the_hold_are_separate(self):
+        fstate.auth_set(self.cfg, "x")
+        self.out("pause", why="mine")
+        self.cfg["auth_probe"] = [["true"]]
+        self.tick()
+        self.assertIsNone(self.held())
+        self.assertTrue(fstate.paused(self.cfg))                                     # the lift did not resume it
+        self.cfg["auth_probe"] = []
+        fstate.auth_set(self.cfg, "x")
+        self.out("resume", ignore_nightly=False)
+        self.assertFalse(fstate.paused(self.cfg))
+        self.assertTrue(self.held())                                                 # the resume did not lift it
+        self.assertIn("Cause: x", self.out("auth", action=None))
+        self.assertIn("lifted", self.out("auth", action="clear"))
+        self.assertIsNone(self.held())
+        self.assertIn("not held", self.out("auth", action=None))
+
+    def test_15_an_expired_sign_in_costs_two_runs_and_no_question(self):
+        self.cfg["code_slots"] = 2
+        ids = [self.add(f"t{n}", areas=(f"a{n}",)) for n in range(10)]
+        self.plan([AUTH] * 10)
+        self.tick()                                                                  # 15a: no probe; two runs start
+        for _ in range(8):
+            self.settle()
+        self.assertEqual(len(self.calls()), 2)
+        self.assertFalse(self.q.open_gates())
+        for bid in ids:
+            b = self.bead(bid)
+            self.assertEqual((b["status"], fqueue.phase(b), (b.get("metadata") or {}).get("fails") or 0), ("open", "", 0))
+        fstate.auth_clear(self.cfg)                                                  # 15b: the probe holds before any run
+        self.cfg["auth_probe"] = [["false"]]
+        for _ in range(3):
+            self.tick()
+        self.assertEqual(len(self.calls()), 2)
+        self.assertFalse(self.q.open_gates())
 
 
 def test_ids():

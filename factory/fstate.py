@@ -1,6 +1,7 @@
 """State that is not in beads: the live children, the tick lock, the pause file (PLAN.md 4). Disposable."""
 import json
 import os
+import subprocess
 import time
 
 
@@ -112,3 +113,110 @@ def log(cfg, text):
     os.makedirs(cfg["factory_dir"], exist_ok=True)
     with open(os.path.join(cfg["factory_dir"], "factory.log"), "a") as f:
         f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+
+
+# ---- the sign-in (AUTH_EXPIRY_PLAN.md): a hold the factory sets and lifts by itself, separate from the user's pause
+
+def _auth_path(cfg):
+    return os.path.join(cfg["factory_dir"], "AUTH")
+
+
+def auth_held(cfg):
+    """The hold: {"since": epoch seconds, "line": cause, "alerted": bool}, or None."""
+    try:
+        with open(_auth_path(cfg)) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def _auth_write(cfg, held):
+    os.makedirs(cfg["factory_dir"], exist_ok=True)
+    with open(_auth_path(cfg), "w") as f:
+        json.dump(held, f)
+
+
+def auth_set(cfg, line):
+    """Set the hold unless it is set (a second cause in the same hold changes nothing: its time is fixed)."""
+    if auth_held(cfg):
+        return False
+    _auth_write(cfg, {"since": time.time(), "line": line[:400], "alerted": False})
+    log(cfg, f"held: the sign-in expired ({line[:200]}); no run starts until it is back")
+    return True
+
+
+def auth_clear(cfg):
+    if os.path.exists(_auth_path(cfg)):
+        os.remove(_auth_path(cfg))
+        return True
+    return False
+
+
+def held_line(held):
+    return (f"held: the sign-in expired at {time.strftime('%H:%M', time.localtime(held['since']))}. "
+            "Run mwinit; the factory goes on by itself.")
+
+
+def auth_probe(cfg):
+    """Would a run start now? Every command of cfg["auth_probe"] must exit 0. Returns (ok, what failed)."""
+    for cmd in cfg.get("auth_probe") or []:
+        try:
+            p = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                               text=True, timeout=20)
+            if p.returncode != 0:
+                return False, f"{' '.join(cmd)}: exit {p.returncode}: {p.stderr.strip()[-300:]}"
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return False, f"{' '.join(cmd)}: {type(e).__name__}: {e}"
+    return True, ""
+
+
+def auth_step(cfg, state):
+    """The tick's probe step: lift the hold when the sign-in is back, set it when it is gone. Returns (the hold or
+    None, alerts to notify once)."""
+    alerts = []
+    auth = state.get("auth") or {"ok": False, "at": 0, "out": ""}
+    if cfg.get("auth_probe") and time.time() - auth["at"] >= cfg.get("auth_probe_every", 0):
+        ok, out = auth_probe(cfg)
+        state["auth"] = {"ok": ok, "at": time.time(), "out": out}
+        held = auth_held(cfg)
+        if held and ok:
+            auth_clear(cfg)
+            log(cfg, f"the sign-in is back after {int((time.time() - held['since']) / 60)} min; runs start again")
+            if held.get("alerted"):
+                alerts.append("Factory running again: the sign-in is back.")
+        elif not held and not ok:
+            auth_set(cfg, "probe: " + out)
+    held = auth_held(cfg)
+    if held:
+        alerts.append(f"Factory held: the sign-in expired at {time.strftime('%H:%M', time.localtime(held['since']))}. Run mwinit.")
+        if not held.get("alerted"):
+            _auth_write(cfg, dict(held, alerted=True))
+    return held, alerts
+
+
+def auth_failed(cfg, q, bid, child, res):
+    """A run that ended on the sign-in: every bead it held goes back where it was, nothing is counted, nobody is
+    asked, and the hold is set. Returns the log line."""
+    when = time.strftime("%H:%M")
+    for b, was in child["before"].items():
+        full = q.show(b)
+        n = ((full.get("metadata") or {}).get("auth_fails") or 0) + 1
+        meta = {"auth_fails": n, "run": child["rundir"]}
+        if child["kind"] == "worker":
+            meta["auth_note"] = (f"The last run was cut off at {when} because the sign-in expired. Its commits on the "
+                                 "branch are kept; anything it had not committed is gone. Go on from the branch.")
+        q.meta(b, meta)
+        if was["status"] == "open":
+            q.reopen(b)
+        if was["phase"]:
+            if was["phase"] not in [lab.split(":", 1)[1] for lab in (full.get("labels") or []) if lab.startswith("phase:")]:
+                q.set_phase(b, was["phase"], "the sign-in expired")
+        else:
+            for lab in full.get("labels") or []:
+                if lab.startswith("phase:"):
+                    q.bd("update", b, "--remove-label", lab)
+    if child["kind"] == "art":
+        import fart                              # here, not at the top: fart imports this module
+        fart.release(cfg)
+    auth_set(cfg, res.get("auth_line") or "a run ended on the sign-in")
+    return f"{', '.join(child['before'])}: the sign-in expired; not counted"

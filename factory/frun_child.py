@@ -219,8 +219,29 @@ def parse(rundir):
             structured = json.loads(d["result"])
         except json.JSONDecodeError:
             structured = None
-    return {"structured": structured, "cost": d.get("total_cost_usd"), "is_error": d.get("is_error"),
-            "session": d.get("session_id"), "turns": d.get("num_turns")}
+    out = {"structured": structured, "cost": d.get("total_cost_usd"), "is_error": d.get("is_error"),
+           "session": d.get("session_id"), "turns": d.get("num_turns")}
+    if d.get("is_error") and isinstance(d.get("result"), str):
+        out["error_text"] = d["result"][-4000:]
+    return out
+
+
+def auth_line(rundir, result, patterns):
+    """The line that shows the run ended on the sign-in (AUTH_EXPIRY_PLAN.md 4.1), or ''. Only for a run with no
+    structured result: a run that finished its work is never thrown away for a line some tool printed."""
+    if result.get("structured") is not None or not patterns:
+        return ""
+    text = result.get("error_text") or ""
+    try:
+        with open(os.path.join(rundir, "err.log"), "rb") as f:
+            f.seek(max(0, os.path.getsize(os.path.join(rundir, "err.log")) - 16384))
+            text += "\n" + f.read().decode("utf-8", "replace")
+    except OSError:
+        pass
+    for line in text.splitlines():
+        if any(p.lower() in line.lower() for p in patterns):
+            return line.strip()[:300]
+    return ""
 
 
 def main(rundir):
@@ -244,6 +265,9 @@ def main(rundir):
     except Exception as e:                      # every failure becomes a result the dispatcher can apply
         print("child failed:", repr(e), flush=True)
         result.update(exit=result.get("exit", -1), error=f"{type(e).__name__}: {e}")
+    line = auth_line(rundir, result, job.get("auth_patterns") or [])
+    if line:
+        result.update(auth=True, auth_line=line)
     try:
         if job["kind"] not in ("art", "triage") and slot:
             sweep(slot)                           # the run is over: its dev servers go with it

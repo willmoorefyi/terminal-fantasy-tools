@@ -505,3 +505,7 @@ The user's rule: a plan a bead writes is reviewed by Momus before the user sees 
 ### Priorities are the user's (2026-12-26)
 
 Every new task starts at priority 4, the lowest: `factory add`, a request drafted by triage, a worker's `new_beads` and `on_answer` beads. Only a nightly red check (0) and a follow-up that blocks its parent (the parent's priority) differ. The user raises a task from the review site: a priority box on each row of the queue and of "In flight", and on a review page (`POST /api/prio/:id` -> `factory prio`). Workers take the highest priority first, then re-entries, then the oldest. Priority 1 is the user's for urgent work; agents never set 1 to 3.
+
+### An expired sign-in holds the factory (2026-12-27)
+
+A run that ends with no result and a sign-in line on stderr (`auth_patterns`) is not a failed run: its beads go back where they were, nothing is counted, nobody is asked, and the factory sets a hold (`$TF_WIP_DIR/factory/AUTH`) that skips the same five starts as the nightly's quiet time. Each tick probes the sign-in (`auth_probe`, default `ada credentials print --profile=wlmmoor`); a failing probe sets the hold before any run starts, a passing one lifts it. The hold is separate from the user's pause, is shown by `factory status`, `factory auth`, the page and the site, and is notified once when set and once when lifted. `factory auth clear` lifts it by hand. Three sign-in failures in a row for one bead while the probe passes are counted as an ordinary failure. Design, tests and the trial: `AUTH_EXPIRY_PLAN.md`.

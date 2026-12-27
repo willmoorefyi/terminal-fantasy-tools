@@ -119,12 +119,14 @@ def maybe_start(cfg, q, state):
     beads = [b for b in notes(q) if b["id"] not in state["children"]][:BATCH]
     if not beads:
         return ""
+    before = {b["id"]: {"phase": fqueue.phase(b) or "", "status": b.get("status", "open")} for b in beads}
     for b in beads:
         q.hold(b["id"])
         q.set_phase(b["id"], "running", "triage")
     lead = dict(beads[0], triage_prompt=prompt(cfg, beads))
     child = fruns.start(cfg, lead, "triage", "", kind="triage")
     child["beads"] = [b["id"] for b in beads]
+    child["before"] = before
     state["children"][beads[0]["id"]] = child
     fstate.save(cfg, state)
     return f"triage started on {', '.join(child['beads'])}"

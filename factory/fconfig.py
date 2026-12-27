@@ -29,6 +29,12 @@ DEFAULTS = {
     "max_reviews": 2,                 # review rounds before the bead waits for the user
     "backup_dir": HOME + "/.local/share/tf-factory/beads-backup",
     "notify": True,
+    # AUTH_EXPIRY_PLAN.md: a run that ends with no result and one of these lines is a sign-in failure, not a failed run
+    "auth_patterns": ["Midway session expired", "is not valid or has no credentials", "ExpiredToken",
+                      "security token included in the request is expired", "Unable to locate credentials"],
+    # the probe: every command must exit 0 for "a run would start now" ([] = no probe); measured in the plan's section 10
+    "auth_probe": [["ada", "credentials", "print", "--profile=wlmmoor"]],
+    "auth_probe_every": 0,            # seconds between probes (0 = every tick)
     "browser_mcp": os.path.expanduser("~/.config/tf-factory/playwright-chrome.json"),
     "tools_repo": os.path.dirname(HERE), "tools_mainline": "main",
     "verify_gate": ["npm", "run", "verify", "--", "--only"],

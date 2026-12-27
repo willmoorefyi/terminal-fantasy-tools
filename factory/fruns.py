@@ -226,7 +226,7 @@ def start(cfg, bead, slot, context, kind="worker"):
     mcp = ["--mcp-config", cfg["browser_mcp"], "--strict-mcp-config"] if kind == "art" else ["--strict-mcp-config", "--no-chrome"]
     job = {
         "bead": bead["id"], "kind": kind, "rundir": rundir, "repo": cfg["repo"], "mainline": cfg["mainline"],
-        "worktree": wt_name,
+        "worktree": wt_name, "auth_patterns": cfg.get("auth_patterns") or [],
         "tools_repo": cfg["tools_repo"] if tools else "", "tools_mainline": cfg["tools_mainline"],
         "branch": (bead.get("metadata") or {}).get("branch") or f"f/{bead['id']}",
         "npm_ci": cfg["npm_ci"] and kind == "worker", "limit": cfg["limits"]["reviewer" if kind == "triage" else kind], "wrap": cfg["wrap"],

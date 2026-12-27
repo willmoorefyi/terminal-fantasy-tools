@@ -203,3 +203,12 @@ test('a draft is shown filled in; approving sends the edited fields, revising ne
   assert.throws(() => parseDraft({ action: 'approve', title: 't', desc: 'd', acceptance: '', areas: ['ui'] }, ['ui']), /needs a title/);
   assert.equal(parseNote({ note: 'x'.repeat(150) }).title.length, 100);
 });
+
+test('the sign-in hold is shown as a banner on the home page, and only while it is set', async () => {
+  const { home } = await import('./views.ts');
+  const data = JSON.parse(readFileSync(path.join(dir, 'data.json'), 'utf8'));
+  assert.doesNotMatch(home(data), /the sign-in expired/);
+  const html = home({ ...data, held: { since: '18:36', line: 'Midway <session> expired' } });
+  assert.match(html, /Held: the sign-in expired at 18:36/);
+  assert.match(html, /Midway &#60;session&#62; expired/);
+});

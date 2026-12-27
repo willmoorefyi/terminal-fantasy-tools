@@ -28,6 +28,7 @@ export function home(d: Data): string {
   const merged = d.merged.map(m => `<tr><td>${e(m.merged_at)}</td><td>${e(m.beads.join(', '))}</td><td>${m.returned?.length ? 'returned: ' + e(m.returned.join(', ')) : ''}</td></tr>`).join('');
   return page('Factory review', `
 <p class="status">${d.paused ? '<b class="warn">Paused</b>' : '<b class="ok">Running</b>'} &middot; ${e(d.now)} &middot; ${d.ready.length} ready${d.batch ? ` &middot; batch ${e(d.batch.id)}: ${e(d.batch.state)}` : ''}</p>
+${d.held ? `<p class="held"><b>Held: the sign-in expired at ${e(d.held.since)}.</b> Run <code>mwinit</code>; the factory goes on by itself. <span class="hint">${e(d.held.line)}</span></p>` : ''}
 <h2>Needs you <span class="count">${d.items.length}</span></h2>
 ${cards ? `<div class="cards">${cards}</div>` : '<p class="empty">Nothing is waiting on you.</p>'}
 <h2>In flight</h2>${flight ? `<table class="rows">${flight}</table>` : '<p class="empty">Nothing in flight.</p>'}

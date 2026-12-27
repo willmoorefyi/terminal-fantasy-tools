@@ -228,7 +228,7 @@ def worker(q, cfg, bead, res, child):
     return f"{bid}: {s['status']} -> review"
 
 
-def context(q, bead):
+def _context(q, bead):
     """What a re-entry's prompt adds (PLAN.md 3.2 "Re-entry"); '' for a new bead."""
     ph = fqueue.phase(bead)
     meta = bead.get("metadata") or {}
@@ -251,6 +251,18 @@ def context(q, bead):
                              "and ledger.jsonl are beside it). Import it.")
         return "\n".join(lines)
     return ""
+
+
+
+def context(q, bead):
+    """The re-entry text, plus the note of a run cut off by the sign-in (AUTH_EXPIRY_PLAN.md 4.2), which is given
+    once, for every phase (a ready bead included), and cleared here."""
+    text = _context(q, bead)
+    note = (bead.get("metadata") or {}).get("auth_note")
+    if note:
+        q.meta(bead["id"], {"auth_note": ""})
+        text = (text + "\n" + note).strip()
+    return text
 
 
 def reviewer(q, cfg, bead, res, child):

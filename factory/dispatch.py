@@ -55,7 +55,22 @@ def reap(cfg, q, state):
             continue
         apply = {"reviewer": fapply.reviewer, "art": fart.apply, "triage": fintake.apply}.get(child["kind"], fapply.worker)
         try:
-            line = apply(q, cfg, q.show(bid), res, child)
+            bead = q.show(bid)
+            fails = (bead.get("metadata") or {}).get("auth_fails") or 0
+            if res.get("auth") and child.get("before"):
+                # the loop guard: the probe says the sign-in is fine, yet this bead's runs keep ending on it
+                if fails + 1 >= 3 and (state.get("auth") or {}).get("ok"):
+                    res = dict(res, auth=False, error="3 runs in a row ended on a sign-in error while the sign-in "
+                               "probe passes: " + res.get("auth_line", ""))
+                else:
+                    fstate.log(cfg, fstate.auth_failed(cfg, q, bid, child, res))
+                    del state["children"][bid]
+                    fstate.save(cfg, state)
+                    continue
+            if fails:                            # any other result ends the run of sign-in failures
+                for b in child.get("before") or {bid: 0}:
+                    q.meta(b, {"auth_fails": 0})
+            line = apply(q, cfg, bead, res, child)
         except Exception as e:                   # the bead stays held; the next tick tries again
             fstate.log(cfg, f"apply failed for {bid}: {type(e).__name__}: {e}")
             continue
@@ -73,7 +88,8 @@ def review(cfg, q, state, in_progress):
         return
     bead = sorted(waiting, key=lambda b: (b.get("priority", 2), b.get("updated_at", "")))[0]
     bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
-    state["children"][bead["id"]] = fruns.start(cfg, bead, "review", "", kind="reviewer")
+    state["children"][bead["id"]] = dict(fruns.start(cfg, bead, "review", "", kind="reviewer"),
+                                         before={bead["id"]: {"phase": "review", "status": bead.get("status", "in_progress")}})
     fstate.save(cfg, state)
     fstate.log(cfg, f"{bead['id']}: review started")
 
@@ -112,6 +128,7 @@ def fill(cfg, q, state, dry):
         if dry:
             continue
         ctx = fapply.context(q, bead)
+        before = {bead["id"]: {"phase": fqueue.phase(bead) or "", "status": bead.get("status", "open")}}
         bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
         base = subprocess.run(["git", "-C", cfg["repo"], "rev-parse", cfg["mainline"]],
                               capture_output=True, text=True).stdout.strip()
@@ -121,7 +138,7 @@ def fill(cfg, q, state, dry):
         if not (bead.get("metadata") or {}).get("base"):
             meta["base"] = base
         q.meta(bead["id"], meta)
-        state["children"][bead["id"]] = fruns.start(cfg, bead, slot, ctx)
+        state["children"][bead["id"]] = dict(fruns.start(cfg, bead, slot, ctx), before=before)
         fstate.save(cfg, state)
         fstate.log(cfg, f"{bead['id']}: started in slot {slot}" + (" (re-entry)" if ctx else ""))
     return started
@@ -137,8 +154,12 @@ def tick(cfg, dry=False):
         if dry:
             if not why and fstate.nightly_running(cfg):
                 return QUIET
+            held = fstate.auth_held(cfg)     # the file only: a dry run probes nothing
+            if held:
+                return "; ".join(x for x in (why, fstate.held_line(held)) if x)
             return why or "would start: " + (", ".join(f"{b} in slot {s}" for b, s in fill(cfg, q, state, True)) or "nothing")
         reap(cfg, q, state)                      # finished runs are applied even while paused
+        held, alerts = fstate.auth_step(cfg, state)      # also while paused: the hold is noticed and lifted whatever else is on
         for line in fintegrate.finish(cfg, q, state):
             fstate.log(cfg, line)
         notices = fpage.audit(cfg, q, state)
@@ -170,7 +191,8 @@ def tick(cfg, dry=False):
             quiet = quiet_for_nightly(cfg, state)
             if quiet:
                 notices.append(QUIET)
-            else:
+            quiet = quiet or bool(held)          # the sign-in hold skips the same five starts (AUTH_EXPIRY_PLAN.md 4.3)
+            if not quiet:
                 review(cfg, q, state, in_progress)
                 line = fintegrate.maybe_start(cfg, q, state, in_progress)
                 if line:
@@ -186,8 +208,10 @@ def tick(cfg, dry=False):
             if line:
                 fstate.log(cfg, line)
         items = fpage.build(cfg, q, state, notices)
-        fpage.notify(cfg, state, items, notices)
+        fpage.notify(cfg, state, items, notices, alerts)
         fstate.save(cfg, state)
+        if held:
+            return "; ".join(x for x in (why, fstate.held_line(held)) if x)
         if not why and state.get("nightly_quiet"):
             return QUIET
         return why or "started: " + (", ".join(f"{b} in slot {s}" for b, s in started) or "nothing")

@@ -66,22 +66,29 @@ def _ask(gate):
     return (gate.get("description") or "").split("Reason:", 1)[-1].strip()
 
 
-def notify(cfg, state, items, notices):
-    """One macOS notification per new needs-user item or notice (text kept plain: it is quoted into AppleScript)."""
+def _send(cfg, key, text):
+    """One macOS notification (text kept plain: it is quoted into AppleScript). The tests patch this."""
+    safe = "".join(c for c in text if c.isalnum() or c in " -_.:,")[:120]
+    url = f"http://127.0.0.1:{cfg['site_port']}/"
+    tn = shutil.which("terminal-notifier")
+    if tn:                                       # a click opens the review site
+        subprocess.run([tn, "-title", "factory", "-message", safe, "-open", url, "-group", key],
+                       capture_output=True, timeout=20)
+    else:
+        subprocess.run(["osascript", "-e", f'display notification "{safe}" with title "factory" subtitle "127.0.0.1:{int(cfg["site_port"])}"'],
+                       capture_output=True, timeout=20)
+
+
+def notify(cfg, state, items, notices, alerts=()):
+    """One notification per new needs-user item, notice or alert. An alert (the sign-in hold) is notified but is
+    not drawn under "Needs you": it is not a decision. A key is forgotten when it leaves the list."""
     seen = set(state.get("notified", []))
-    new = [(f"gate:{g['id']}", f"{b['id']} needs you") for b, g in items] + [(f"note:{n}", n) for n in notices]
+    new = ([(f"gate:{g['id']}", f"{b['id']} needs you") for b, g in items] + [(f"note:{n}", n) for n in notices]
+           + [(f"alert:{a}", a) for a in alerts])
     for key, text in new:
         if key in seen or not cfg["notify"]:
             continue
-        safe = "".join(c for c in text if c.isalnum() or c in " -_.:,")[:120]
-        url = f"http://127.0.0.1:{cfg['site_port']}/"
-        tn = shutil.which("terminal-notifier")
-        if tn:                                   # a click opens the review site
-            subprocess.run([tn, "-title", "factory", "-message", safe, "-open", url, "-group", key],
-                           capture_output=True, timeout=20)
-        else:
-            subprocess.run(["osascript", "-e", f'display notification "{safe}" with title "factory" subtitle "127.0.0.1:{int(cfg["site_port"])}"'],
-                           capture_output=True, timeout=20)
+        _send(cfg, key, text)
     state["notified"] = [k for k, _ in new]
 
 
@@ -115,7 +122,9 @@ def data(cfg, q, state):
     ready = [{"id": b["id"], "title": b["title"], "priority": b.get("priority", 2),
               "lane": next(iter(fqueue.tagged(b, "lane:")), "")} for b in ready_rows if not fqueue.phase(b)]
     batch = state.get("batch")
-    return {"paused": fstate.paused(cfg), "now": time.strftime("%Y-%m-%d %H:%M"), "items": items,
+    held = fstate.auth_held(cfg)
+    return {"held": {"since": time.strftime("%H:%M", time.localtime(held["since"])), "line": held["line"]} if held else None,
+            "paused": fstate.paused(cfg), "now": time.strftime("%Y-%m-%d %H:%M"), "items": items,
             "flight": sorted(flight, key=lambda r: (r["phase"], r["priority"])),
             "ready": sorted(ready, key=lambda r: (r["priority"], r["id"])),
             "batch": {"id": batch["id"], "beads": batch["beads"], "state": batch.get("hold") or batch["status"]} if batch else None,
@@ -138,6 +147,9 @@ def build(cfg, q, state, notices):
            f"<h1>Factory</h1><p><a href=\"http://127.0.0.1:{cfg['site_port']}/\"><b>Open the review site</b></a> "
            f"(answer there)</p><p>{time.strftime('%Y-%m-%d %H:%M')} &middot; "
            f"{'<b>PAUSED</b> (factory resume)' if fstate.paused(cfg) else 'running'}</p>"]
+    held = fstate.auth_held(cfg)
+    if held:
+        out.append(f"<div class=note><b>{e(fstate.held_line(held))}</b></div>")
     out.append(f"<h2>Needs you ({len(items) + len(notices)})</h2>")
     for n in notices:
         out.append(f"<div class=note>{e(n)}</div>")
