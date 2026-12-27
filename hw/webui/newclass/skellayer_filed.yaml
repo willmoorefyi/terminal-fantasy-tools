@@ -1,0 +1,4 @@
+# Frames of the staff layer audit (skellayer.py) that an open bead already covers: the page lists them as "already
+# filed" and fixes.md leaves them out. `frames`: a prefix of the frame's name. Drop a row when its bead is merged.
+- {class: warlock, frames: mv_staff_strike_, bead: tf-urol, note: "the staff strike's keys are to be redrawn (the staff never swings, RA-I-097)"}
+- {class: necromancer, frames: mv_staff_strike_, bead: tf-s16v, note: "the staff strike is to be checked for the warlock's fault"}
