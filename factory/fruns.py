@@ -160,6 +160,13 @@ def prompt(cfg, bead, context):
         "- When the user must decide (status `needs-user`, or any bead labelled `signoff`), first write the "
         f"user's reference: `{os.path.join(cfg['wip'], 'review', 'factory', 'refs', bead['id'], 'ref.md')}` with "
         "its pictures beside it (standing rules, 'When the user must decide'). A run without it is refused.",
+        "- The user approves a thing once. On a bead labelled `signoff`, finished work whose decisions the user "
+        "must rule on is reported `done` (the sign-off asks them), never `needs-user`: `needs-user` is only for a "
+        "question that stops the work. If the user's last answer above already approved what you now deliver "
+        "(every decision on its option A, or 'approve') and this run only records that ruling, set "
+        "`signoff_answered: true`: the factory checks the answer and does not ask again.",
+        "- If you cannot stop a dev server you started, say nothing of it to the user: the factory stops it when "
+        "the run ends.",
         f"- A capture of the running game: start the dev server yourself (`npx vite --port <a free port> --strictPort "
         f"--host 127.0.0.1 &`), then run exactly `{os.path.join(cfg['here'], 'fshot')} \"http://127.0.0.1:<port>/?mute=1&scenario=<id>\" "
         "--wait 1500 --shot <file.png>` as its own command (no `cd`, pipe or `&&` in the same call: only that form "

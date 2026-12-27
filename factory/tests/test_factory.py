@@ -411,6 +411,26 @@ class F2Case(FactoryBase):
         fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], "approve")
         self.assertTrue(self.run_until(lambda: self.closed(bid)))
 
+    def test_an_approval_given_as_an_answer_is_the_sign_off(self):
+        ask = {"structured": {"status": "needs-user", "summary": "s", "gate": {"play": "not-run"},
+                              "question": {"text": "The plan is ready: 2 decisions.", "options": ["approve"]}}}
+        done = dict(DONE, structured=dict(DONE["structured"], signoff_answered=True))
+        cli = fqueue.Queue(self.cfg["repo"], "factory-cli")
+        yes = self.q.create("plan", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([ask, done, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.gates(self.bead(yes), "open")))
+        cli.resolve_gate(fqueue.gates(self.bead(yes), "open")[0]["id"], "answered: 1A 2A\n- 1. The plan: A (as written)")
+        self.assertTrue(self.run_until(lambda: self.closed(yes), ticks=16))          # merged with no second question
+        self.assertEqual(len(fqueue.gates(self.bead(yes), "closed")), 1)
+        no = self.q.create("plan 2", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        self.plan([ask, done, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.gates(self.bead(no), "open")))
+        cli.resolve_gate(fqueue.gates(self.bead(no), "open")[0]["id"], "answered: 1A 2B\n- 2. Voice: B")
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(no)) == "approved"))
+        self.assertIn("Sign-off", fqueue.gates(self.bead(no), "open")[0]["description"])   # a change was asked: the result is shown
+
     def test_a_signoff_stands_when_the_batch_sends_the_bead_back(self):
         self.cfg["play_gate"] = ["sh", "-c", "! grep -q bad FAIL 2>/dev/null"]
         bid = self.q.create("art", "d", "acc", ["lane:code", "area:docs", "signoff"])

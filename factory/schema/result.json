@@ -204,6 +204,10 @@
      "bead"
     ]
    }
+  },
+  "signoff_answered": {
+   "type": "boolean",
+   "description": "True when the user's last answer on this bead already approved exactly what this run delivers (the answer was the sign-off), so the user is not asked to sign off again"
   }
  },
  "required": [

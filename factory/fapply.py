@@ -222,6 +222,10 @@ def worker(q, cfg, bead, res, child):
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"
+    if s["status"] == "done" and s.get("signoff_answered") and "signoff" in fqueue.labels(bead):
+        gid = answered_signoff(q.show(bid))
+        if gid:                                  # the user approved this already, as the answer to a question
+            q.meta(bid, {"signed": True, "signoff_seen": gid})
     # already-done: nothing to merge; the reviewer checks the claim against mainline and its approval closes the bead
     q.meta(bid, {"already": s["status"] == "already-done"})
     q.set_phase(bid, "review", "worker " + s["status"])
@@ -326,6 +330,17 @@ def rejected(q, bead):
 # A sign-off is approved by "approve...", "yes", "ok", "accept...", or by option A of every decision ("1A", "1A 2A"):
 # the standing rules make option A of a sign-off reference "as built".
 APPROVES = re.compile(r"(?i)(approve|(accept|yes|ok|lgtm)[\s.!]*$|(\d+\s*A\b[\s,;]*)+$)")
+
+
+def answered_signoff(full):
+    """The id of the bead's last answered question if that answer approves everything (the user's words, or option
+    A of every decision), else ''. A draft's approval is not one: it approved the task, not its result."""
+    closed = [g for g in fqueue.gates(full, "closed") if "Draft task for your review" not in (g.get("description") or "")]
+    if not closed:
+        return ""
+    first = (closed[-1].get("close_reason") or "").strip().split("\n", 1)[0]
+    first = re.sub(r"(?i)^answered:\s*", "", first).strip()
+    return closed[-1]["id"] if first and APPROVES.match(first) else ""
 
 
 PICKS = re.compile(r"\b(\d+)\s*([A-Za-z])\b")
