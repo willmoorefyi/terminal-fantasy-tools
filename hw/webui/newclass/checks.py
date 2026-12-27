@@ -32,7 +32,14 @@ on any FAIL.
   checks.py skeleton-atlas <class> [<class> ...] [--game <checkout>] [--md]
       the same on an imported class's built atlas (skelaudit.py); --md writes review/ra/skeleton/AUDIT.md
   checks.py skeleton-selftest
-      synthetic figures: a clean sheet passes; a swap, a reversed rod and a rod beside the fist fail
+      synthetic figures: a clean sheet passes; a swap, a reversed rod and a rod beside the fist fail; then the
+      layer verdict's cases (skeleton-layer-selftest)
+  checks.py skeleton-layer <class> [<class> ...] | all [--game <checkout>] [--md] [--out <dir>]
+      the staff layer audit (skellayer.py): per staff frame the holding arm, the layer the rule expects (far arm
+      behind, near arm in front, a far hand clear in front of the body in front, H9 wins) against the layer the game
+      draws; --md writes the review page, LAYER.md and fixes.md under <dir> (review/hw/staff-layer). No art changes
+  checks.py skeleton-layer-selftest
+      hand-made cases of each layer verdict, the clear-in-front measure and the scope rule
   checks.py recipe-layout <classic class> <job> <out.json>
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
@@ -351,13 +358,22 @@ if __name__ == "__main__":
     barep = opt("--bare")
     if a and a[0].startswith("skeleton"):
         import skelaudit, skelcheck
-        gamep = opt("--game"); md = "--md" in a; a = [x for x in a if x != "--md"]
+        gamep = opt("--game"); outp = opt("--out"); md = "--md" in a; a = [x for x in a if x != "--md"]
         if a[0] == "skeleton" and len(a) == 3:
             ok = skelcheck.render(a[1], a[2], barep)
         elif a[0] == "skeleton-atlas" and len(a) >= 2:
             ok = skelaudit.run(a[1:], skelaudit.game(gamep), md)
         elif a[0] == "skeleton-selftest":
+            import skellayer
             ok = skelaudit.selftest()
+            ok = skellayer.selftest() and ok              # the layer verdict's cases run with the pose model's
+        elif a[0] == "skeleton-layer-selftest":
+            import skellayer
+            ok = skellayer.selftest()
+        elif a[0] == "skeleton-layer" and len(a) >= 2:
+            import skellayer
+            from pathlib import Path
+            ok = skellayer.run(a[1:], skelaudit.game(gamep), md, Path(outp).expanduser() if outp else None)
         else:
             raise SystemExit(__doc__)
     elif len(a) == 3 and a[0] == "layout":
