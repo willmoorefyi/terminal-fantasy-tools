@@ -33,13 +33,19 @@ on any FAIL.
       the same on an imported class's built atlas (skelaudit.py); --md writes review/ra/skeleton/AUDIT.md
   checks.py skeleton-selftest
       synthetic figures: a clean sheet passes; a swap, a reversed rod and a rod beside the fist fail; then the
-      layer verdict's cases (skeleton-layer-selftest)
+      layer verdict's cases (skeleton-layer-selftest) and the limb audit's (skeleton-limbs-selftest)
   checks.py skeleton-layer <class> [<class> ...] | all [--game <checkout>] [--md] [--out <dir>]
       the staff layer audit (skellayer.py): per staff frame the holding arm, the layer the rule expects (far arm
       behind, near arm in front, a far hand clear in front of the body in front, H9 wins) against the layer the game
       draws; --md writes the review page, LAYER.md and fixes.md under <dir> (review/hw/staff-layer). No art changes
   checks.py skeleton-layer-selftest
       hand-made cases of each layer verdict, the clear-in-front measure and the scope rule
+  checks.py skeleton-limbs <class> [<class> ...] | all [--game <checkout>] [--md] [--out <dir>]
+      the limb audit (skellimbs.py): per frame of a class's battle sheet the skeleton laid over the figure and each
+      arm, hand, leg and foot asked for: OK, MISSING (the bone), HIDDEN, EXTRA, NOT-JUDGED (the reason); --md writes
+      the review page, LIMBS.md, gaps.md and gaps.json under <dir> (review/hw/limbs). No art changes
+  checks.py skeleton-limbs-selftest
+      a real frame passes; with an arm or a leg painted out it is MISSING for that limb; an arm behind the body is HIDDEN
   checks.py recipe-layout <classic class> <job> <out.json>
       a classic class's render-row layout (hero_hw.yaml) as a layout.json, to run the checks on its renders
 
@@ -367,6 +373,15 @@ if __name__ == "__main__":
             import skellayer
             ok = skelaudit.selftest()
             ok = skellayer.selftest() and ok              # the layer verdict's cases run with the pose model's
+            import skellimbs
+            ok = skellimbs.selftest() and ok              # and the limb audit's
+        elif a[0] == "skeleton-limbs-selftest":
+            import skellimbs
+            ok = skellimbs.selftest()
+        elif a[0] == "skeleton-limbs" and len(a) >= 2:
+            import skellimbs
+            from pathlib import Path
+            ok = skellimbs.run(a[1:], skelaudit.game(gamep), md, Path(outp).expanduser() if outp else None)
         elif a[0] == "skeleton-layer-selftest":
             import skellayer
             ok = skellayer.selftest()

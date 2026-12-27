@@ -135,6 +135,8 @@ classes:
     groups: [pole, sword, knife, heavy, nunchaku]
     base_group: pole
     main_arm: far
+    corrections:
+      CHANT_B: 'an earlier drawing showed ONE arm only: the RIGHT-side shoulder plate was followed by the cloak alone, with no sleeve and no hand. In this figure BOTH arms are in view from the shoulder to the hand, each in its moss-green sleeve: the cloak hangs BEHIND the arms and covers neither of them'
     skeleton_keys:
       KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
