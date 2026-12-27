@@ -9,7 +9,8 @@ skeleton-limbs <class> ... | all [--game <checkout>] [--md] [--out <dir>]
 
     The skeleton of a frame:
       a key of a class with a newclass card   the skeleton its sheet was drawn from (the pack's sticks file), else the
-                                              card's (skelaudit.drawn_skeletons, skel.pose)
+                                              card's (skelaudit.drawn_skeletons, skel.pose); a key an accepted
+                                              one-figure fix redrew (hero_hw.yaml `fixes`): the fix's sticks file
       a key of a classic class (no card)      the stock pose of the key (skeleton_poses.yaml; SLASH / HEAVY / THRUST /
                                               PUNCH / FLAIL keys take the three stock attack moments, RUN the walk's)
       a bridge or a derived frame             the skeleton of the key of its own sheet whose silhouette is most alike
@@ -123,16 +124,32 @@ def stock(frame: str, arm: str) -> dict | None:
     return K.build(dict(K.POSES[name]), arm, frame.upper()) if name else None
 
 
+def fix_skeletons(repo: Path, cls: str) -> dict[str, dict]:
+    """{KEY: skeleton} of the keys an accepted one-figure fix redrew (the game's hero_hw.yaml `fixes`, the last fix of a
+    key wins): the fix's own sticks file in the pack (sticks_<sheet>-fix_<name>.json), the pose that render was drawn
+    from, not the replaced sheet's. A fix with no sticks file in the pack changes nothing."""
+    rec = (yaml.safe_load((repo / "assets-src/gen/hero_hw.yaml").read_text()) or {}).get(cls) or {}; out = {}
+    for r in rec.get("renders") or []:
+        for f in r.get("fixes") or []:
+            name = Path(f["file"]).stem.partition("-fix_")[2]
+            side = C.pack(cls) / f"sticks_{r.get('sheet')}-fix_{name}.json"
+            if name and side.exists():
+                sks = json.loads(side.read_text())["skeletons"]
+                out.update({k: sks[k] for k in f.get("keys") or [] if k in sks})
+    return out
+
+
 def key_skeletons(G: Game, cls: str, keys: list[str]) -> tuple[dict[str, dict], str, list[str]]:
     """({frame: skeleton} for the keys that have one, where they come from, the keys with none)."""
     card = card_of(cls); out, none = {}, []
     if card:
         import skelaudit as A
         c = card["classes"][cls]; drawn, _ = quiet(A.drawn_skeletons, card, cls); planned = set(C.key_sheet(C.sheet_plan(c)))
+        drawn.update(fix_skeletons(G.repo, cls))
         for f in keys:
             sk = drawn.get(f.upper()) or (quiet(K.pose, card, cls, f.upper()) if f.upper() in planned else stock(f, K.main_arm(c)))
             (out.__setitem__(f, sk) if sk else none.append(f))
-        return out, "the card's skeleton per key (the sheet's sticks file where the pack has one)", none
+        return out, "the card's skeleton per key (the sheet's sticks file where the pack has one, an accepted fix's for the keys it redrew)", none
     row = G.hands["classes"].get(cls) or {}
     anim = {f: a for a, fs in G.hands["animations"].items() for f in fs}
     for f in keys:

@@ -21,6 +21,8 @@ THIN_R, THIN_MIN = 4, 12      # a part the opening by THIN_R px removes, THIN_MI
 ELSE_FAR = 28.0               # a hand or a limb farther than this from the model's hand is not that arm's (a scarf, a cape's corner)
 REACH_K = 1.25                # a fist this many arm lengths from the shoulder is still that arm's
 COVER, ON_LIMB = 0.7, 0.5
+BAND_TAKES = 0.5              # an arm's forearm band takes a free hand blob when it covers this share of it (its own hand's disc: any px);
+                              # a touch is not enough: the other arm's hand may be drawn just over this arm's elbow (the druid's CHANT_B fix)
 SHOWN = 0.65                  # a class shows its near hand on this share of its keys or more: a key without it is flagged
 LEG_ROWS, LEG_WIDE, BOOT, FEET_ONE, LEG_COVER, FOOT_R = 2, 12, 6, 6.0, 0.6, 4.0
 HEAD_MIN, TORSO_COVER = 40, 0.7
@@ -226,7 +228,7 @@ def judge(rgba: np.ndarray, sk: dict, grip: dict | None, cols: list) -> dict:
                 how += f": {d:.0f} px from the model's hand"
                 near_h = disc(alpha.shape, b["at"], HAND_R + 2); band = b["mask"]
             if v == "OK":                                 # what this arm is drawn with is no other arm's
-                free = [f for f in free if not (f["mask"] & (near_h | band)).any()]
+                free = [f for f in free if not ((f["mask"] & near_h).any() or int((f["mask"] & band).sum()) >= BAND_TAKES * f["px"])]
                 thin = [t for t in thin if not (t["mask"] & (near_h | band)).any()]
             got[s] = (v, how)
     for s in order:
