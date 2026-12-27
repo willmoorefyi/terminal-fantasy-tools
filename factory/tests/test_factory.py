@@ -455,6 +455,30 @@ class F2Case(FactoryBase):
         self.assertEqual(first, second)
         self.assertEqual(len([b for b in self.q.listing("--all") if b["title"] == "follow-up"]), 1)
 
+    def test_a_follow_up_with_signoff_is_filed_with_the_label_and_its_guide(self):
+        import fapply
+        bead = self.bead(self.add())
+        nb = lambda t, **k: dict({"title": t, "description": "d", "acceptance": "a", "areas": ["ui"]}, **k)
+        fapply._file_new(self.q, self.cfg, bead, [nb("needs the eye", signoff=True, guide="docs/agents/heroes.md"), nb("plain")])
+        rows = {b["title"]: self.bead(b["id"]) for b in self.q.listing("--all")}
+        self.assertIn("signoff", fqueue.labels(rows["needs the eye"]))
+        self.assertEqual(rows["needs the eye"]["metadata"]["guide"], "docs/agents/heroes.md")
+        self.assertEqual(rows["needs the eye"]["metadata"]["parent"], bead["id"])
+        self.assertNotIn("signoff", fqueue.labels(rows["plain"]))
+        self.assertNotIn("guide", rows["plain"].get("metadata") or {})
+
+    def test_a_picked_follow_up_keeps_its_signoff(self):
+        import fapply
+        bid = self.q.create("audit", "d", "acc", ["lane:code", "area:docs", "signoff"])
+        offers = [{"decision": 1, "option": "A", "bead": {"title": "layer fix", "description": "d", "acceptance": "a",
+                                                          "areas": ["ui"], "signoff": True, "guide": "docs/agents/heroes.md"}}]
+        self.q.meta(bid, {"on_answer": offers})
+        filed, _ = fapply._followups(self.q, self.bead(bid), "1A")
+        self.assertEqual(filed, 1)
+        new = [self.bead(b["id"]) for b in self.q.listing("--all") if b["title"] == "layer fix"][0]
+        self.assertIn("signoff", fqueue.labels(new))
+        self.assertEqual(new["metadata"]["guide"], "docs/agents/heroes.md")
+
     def test_signoff_picks_file_the_follow_ups_and_merge(self):
         bid = self.q.create("proposals", "d", "acc", ["lane:code", "area:docs", "signoff"])
         nb = lambda t: {"title": t, "description": "d", "acceptance": "a", "areas": ["ui"]}

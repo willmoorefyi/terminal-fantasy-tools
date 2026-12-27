@@ -92,9 +92,12 @@ def _file_new(q, cfg, bead, items, art=()):
             continue
         areas = [a for a in nb.get("areas", []) if a in known]
         ready = bool(nb.get("acceptance") and areas and len(areas) == len(nb.get("areas", [])))
-        labs = ["lane:code" if ready else "lane:triage"] + [f"area:{a}" for a in areas]
+        # `signoff: true` gives the follow-up the label: it then merges only on the user's approval (SF-10), and its
+        # reference is required. `guide` is the area guide its worker is told to read first.
+        labs = ["lane:code" if ready else "lane:triage"] + [f"area:{a}" for a in areas] + (["signoff"] if nb.get("signoff") else [])
+        meta = {"parent": bead["id"], **({"guide": nb["guide"]} if nb.get("guide") else {})}
         new = q.create(nb["title"], nb["description"], nb.get("acceptance", ""), labs,
-                       priority=bead.get("priority", 4) if nb.get("blocks_me") else 4, deps=[f"discovered-from:{bead['id']}"], metadata={"parent": bead["id"]})
+                       priority=bead.get("priority", 4) if nb.get("blocks_me") else 4, deps=[f"discovered-from:{bead['id']}"], metadata=meta)
         if nb.get("blocks_me"):
             blockers.append(new)
     for ar in art:

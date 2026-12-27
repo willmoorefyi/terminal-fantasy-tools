@@ -131,6 +131,18 @@ def carries_ready(x: dict) -> bool:
     return x["frame"] == "ready" or x["frame"].endswith(READY_HOLD) or x["where"] in ("walk", "walk4")
 
 
+GUIDE = "docs/agents/heroes.md"
+# A fix changes approved art data, and art merges only on the user's visual sign-off. The task is filed with the
+# `signoff` label (`factory add --signoff`, or `signoff: true` on a follow-up of a result); the text below holds the
+# rule too, for a factory that files a follow-up without the label.
+SIGNOFF = ("SIGN-OFF IS REQUIRED: this change merges only on the user's visual approval of the reference. Look at this bead's labels (`bd show <this bead's id>`). "
+           "With the `signoff` label: write the reference and report `done`; the factory asks the user before it merges. WITHOUT the label the factory would merge with no question, so ask yourself: "
+           "write the reference, commit, and report `needs-user` with the question 'Sign-off: <this bead's title>' (the reference's option A is 'as built'); report `done` only in a later run, "
+           "when the user's approving answer to that question stands under 'The user's answers so far'.")
+SIGNOFF_ACC = ("the user has approved the reference: the bead carries the `signoff` label (the factory asks before the merge), or the user's approving answer to this bead's own "
+               "'Sign-off' question is on the bead before `done` is reported.")
+
+
 def fix_bead(G, r: dict, flips: list[dict], filed_rows: list[dict]) -> dict:
     """{class, title, description, acceptance, ...} of one class's fix (fixes.md's command and fixes.json's entry)."""
     cls = r["cls"]; rec = G.recipe.get(cls) or {}; pole_base = rec.get("base") == "pole"
@@ -164,14 +176,15 @@ def fix_bead(G, r: dict, flips: list[dict], filed_rows: list[dict]) -> dict:
             + f"Then run the audit from the game worktree: `TF_GAME_REPO=\"$PWD\" python3 -I ~/personal/terminal-fantasy-tools/hw/webui/newclass/checks.py skeleton-layer {cls} --game \"$PWD\" --md --out \"$TF_WIP_DIR/review/hw/<this bead's id>\"`. "
             f"Sign-off reference (`$TF_WIP_DIR/review/factory/refs/<this bead's id>/ref.md`): every changed frame before and after at 4x on magenta with a staff"
             + (f", and with one weapon of each other family of the pole row that this class lists ({', '.join(fams)})" if fams else "")
-            + (", and with one weapon of every other hold group of the class on the same frames" if pole_base else "") + ".")
+            + (", and with one weapon of every other hold group of the class on the same frames" if pole_base else "") + ". " + SIGNOFF)
     acc = (f"`checks.py skeleton-layer {cls}` reports every KEY FRAME named in the description as AGREE; its FLIP lines for {cls} name, of all its frames, only "
            + (", ".join(stay) + " (or fewer)" if stay else "NO frame") + (" and any bridge the result lists as not following its key" if bridges else "") + "; "
            "`timeout 300 python3 -I assets-src/gen/hero_weapon_lint.py` still reports 0 errors; `python3 -I assets-src/gen/hero_hw_frames.py check` passes; "
            f"`git diff --stat mainline` names only the six files of the description" + (" and the class's atlas page PNG" if front else " and no PNG") + f", and in hero_hw.yaml and assets/sprites/battle-characters-ai.json only the {cls} block / `{cls}@hw` entry differs; "
-           "`timeout 900 npm run play` passes; ref.md shows every changed frame before and after at 4x on magenta as the description says.")
+           "`timeout 900 npm run play` passes; ref.md shows every changed frame before and after at 4x on magenta as the description says; " + SIGNOFF_ACC)
     n = len(keys)
     return {"class": cls, "title": f"Staff layer fix: {cls}, {n} key frame" + ("s" if n != 1 else "") + " to the layer of the holding arm", "description": desc, "acceptance": acc, "frames": n,
+            "areas": ["art-heroes"], "signoff": True, "guide": GUIDE,
             "bridges": len(bridges), "left": len(left), "ready_carried": [line(x) for x in ready]}
 
 
