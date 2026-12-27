@@ -8,7 +8,10 @@ key's skeleton (skel.py). Per figure, each PASS / FAIL with its numbers, in nati
   direction  the rod's butt-to-tip direction within TURN degrees of the skeleton's (an upside-down or reversed weapon)
   fist       (a bare copy, or an atlas cell) hand-coloured px within FIST_R of the fist point: the weapon is IN a hand,
              not beside one; not asked of a hovering rod. The hand colours are the card's gloves, else its skin hexes
-             (`hand_hexes: [...]` on the class overrides them)
+             (`hand_hexes: [...]` on the class overrides them); a class with none of these (white hands: the
+             android before its `hand_hexes`) gets a NOTE and no fist line, never a FAIL. The fist point is the gap
+             the fist leaves in the rod; else, on a rod shorter than stated (its butt ends inside the fist), the
+             stated grip-to-tip length back from the tip, at most 2 px past the butt in view; else the stated share
              On a rod drawing with no bare copy given the drawing's own px are asked, within FIST_R_DRAW of the fist
              point and 2 px either way along the rod (coarse: a FAIL asks for a look at the hand): a rod left in the air or leaning on the body with no fist on it fails here
   body       (a render) the torso's middle within BODY and the feet within FEET of the skeleton's at the guide's place, the head within HEAD;
@@ -215,8 +218,12 @@ def rod_of(s, r: dict, group: str, dims: dict) -> tuple[list[float], float, list
     sgn = 1.0 if tip > butt else -1.0; full = dims[group][0] * s.ks
     if gaps and group not in C.NO_FIST:
         t = min(gaps, key=lambda g: abs(g - butt))        # the fist covers the rod: the gap nearest the butt
-    elif group not in C.NO_STUB and abs(tip - butt) < 0.9 * full:
-        t = butt - sgn * 2.0 * s.ks                       # the butt ends inside the fist: the fist is just past it
+    elif group not in C.NO_STUB and abs(tip - butt) < full:
+        # a rod shorter than stated: its butt ends inside the fist, so the fist is placed from the TIP (the end in
+        # view), the stated grip-to-tip length back along the rod; never more than 2 px past the butt in view. (The
+        # point was 2 px past the butt under 90 % of the stated length and `frac` of the rod in view above it: a
+        # rod of 91 to 95 % had its fist put 5 px up the blade, 6.2 px from the hand that hid its butt: tf-w24f)
+        t = butt + sgn * max(abs(tip - butt) - (1 - frac) * full, -2.0 * s.ks)
     else:
         t = butt + (tip - butt) * frac
     P = lambda v: [float(r["c"][0] + v * r["d"][0]), float(r["c"][1] + v * r["d"][1])]   # noqa: E731
@@ -265,12 +272,16 @@ def render(path: str, layp: str, bare: str | None) -> bool:
     lay = json.loads(open(layp).read()); raw = C.rgb_of(path); b = X.bare_rgb(bare, raw) if bare else None; X.note_replaced(lay)
     s = X.Sheet(None, lay, raw, b); X.tol_note(s, bool(bare)); card, c, sks = skeletons(layp, lay); dims = C.rod_dims()
     hands = None
-    if bare:
-        hands = hand_mask(b, hand_colours(c))
-        print(f"hand colours {['#%02X%02X%02X' % h for h in hand_colours(c)]}: {int(hands.sum())} px in the bare copy")
+    cols = hand_colours(c)
+    if not cols:                                          # nothing to look for: not a fault of the render
+        print(f"NOTE no hand colour on the card of {lay['class']} (no glove or skin hex in its outfit, no palette row of the hue 'skin'): "
+              "the fist line is not asked. Give the class `hand_hexes: ['#RRGGBB', ...]`, the colours its hands are drawn in")
+    elif bare:
+        hands = hand_mask(b, cols)
+        print(f"hand colours {['#%02X%02X%02X' % h for h in cols]}: {int(hands.sum())} px in the bare copy")
     fist_r = FIST_R; drawn = False
-    if hands is None and hand_colours(c):                 # no bare copy: the drawing's own fists (drawn over the rod)
-        hands = hand_mask(s.rgb, hand_colours(c)) & s.figmask; fist_r = FIST_R_DRAW; drawn = True
+    if hands is None and cols:                            # no bare copy: the drawing's own fists (drawn over the rod)
+        hands = hand_mask(s.rgb, cols) & s.figmask; fist_r = FIST_R_DRAW; drawn = True
     lines = X.rod_lines(s); lines2 = X.rod_lines(s, True) if s.pair2 else {}
     good = True; sides = {}; both = set(); kx, ky = s.rgb.shape[1] / lay["canvas"][0], s.rgb.shape[0] / lay["canvas"][1]
     for k in lay["keys"]:

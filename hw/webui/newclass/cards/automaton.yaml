@@ -136,6 +136,7 @@ classes:
     groups: [sword, knife, heavy]
     base_group: sword
     main_arm: far
+    hand_hexes: ['#FBFAF5', '#CDCB8F']      # white hands: no glove or skin hex in the outfit, so the fist line of checks.py skeleton had no colour to look for (tf-w24f)
     regroup: {claw: knife}      # held classes since the user's ruling of 2026-12-25 (tf-g4x, 1B): the fist grips every weapon; a claw is held like a short blade
     group_names:
       sword: ANY one-hand weapon the fist grips (a sword, a hammer, a tool, a pistol, a claw blade)

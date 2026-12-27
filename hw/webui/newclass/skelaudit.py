@@ -102,7 +102,7 @@ def audit(cls: str, repo: Path) -> dict:
         elif sk["rod"] is None and not sk.get("drop_rod") and not g.get("drop"):
             res = [("grip", False, "a grip is recorded, the pose model holds no rod here")]
         else:
-            hm = V.hand_mask(a, hands_cols) & (a[..., 3] > 128)
+            hm = V.hand_mask(a, hands_cols) & (a[..., 3] > 128) if hands_cols else None      # no hand colour on the card: the fist line is not asked
             at = (g["x"], g["y"])
             if sk.get("group") in C.NO_FIST and not g.get("drop"):      # a hovering rod's grip is a point of the rod: judged by its middle
                 L, frac = dims[sk["group"]]; u = K.direction(g.get("angle", 90.0)); at = (at[0] + u[0] * (0.5 - frac) * L, at[1] + u[1] * (0.5 - frac) * L)
