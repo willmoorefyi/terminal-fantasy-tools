@@ -5,6 +5,7 @@
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -128,6 +129,65 @@ def prepare_tools(job):
     return wt
 
 
+def reported(slot, since):
+    """True when the run's transcript ends with its structured result, written over a minute ago: the work is
+    reported and claude is only waiting for something it left running (a dev server started for captures)."""
+    d = os.path.join(os.path.expanduser("~/.claude/projects"), re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(slot)))
+    try:
+        logs = [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".jsonl")]
+        log = max((f for f in logs if os.path.getmtime(f) >= since), key=os.path.getmtime, default=None)
+        if not log or time.time() - os.path.getmtime(log) < 60:
+            return False
+        with open(log, "rb") as f:
+            f.seek(max(0, os.path.getsize(log) - 200000))
+            lines = f.read().decode("utf-8", "replace").splitlines()
+        for line in reversed(lines):
+            if '"tool_use"' in line or '"tool_result"' in line:
+                return '"StructuredOutput"' in line and '"tool_use"' in line
+    except OSError as e:
+        print(f"reported: {e}", flush=True)
+    return False
+
+
+def left_running(root):
+    """The processes under claude that are not claude itself (nor its caffeinate wrapper): its background shells
+    and what they started."""
+    rows = subprocess.run(["ps", "-axo", "pid=,ppid=,comm="], capture_output=True, text=True).stdout.splitlines()
+    kids, name = {}, {}
+    for row in rows:
+        parts = row.split(None, 2)
+        if len(parts) == 3:
+            kids.setdefault(int(parts[1]), []).append(int(parts[0]))
+            name[int(parts[0])] = os.path.basename(parts[2].strip())
+    out, todo = [], [root]
+    while todo:
+        for pid in kids.get(todo.pop(), []):
+            todo.append(pid)
+            if name.get(pid) not in ("claude", "caffeinate"):
+                out.append(pid)
+    return out
+
+
+def wait_done(p, slot, limit):
+    """Wait for claude. A headless run does not exit while a background command of its own is alive, so a run
+    that has reported but left one running would sit until its time limit: end what it left, once."""
+    t0, swept = time.time(), False
+    while True:
+        try:
+            return p.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            if time.time() - t0 > limit:
+                raise
+            if not swept and reported(slot, t0):
+                print("the run has reported; ending what it left running", flush=True)
+                for pid in left_running(p.pid):
+                    try:
+                        os.kill(pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                swept = True
+
+
 def run_claude(job, slot):
     env = dict(os.environ, BEADS_ACTOR=job["actor"])
     out = open(os.path.join(job["rundir"], "out.json"), "w")
@@ -136,7 +196,7 @@ def run_claude(job, slot):
     # (factory stop, the dispatcher's reap of a dead child) ends claude and its wrapper too
     p = subprocess.Popen(job["wrap"] + job["cmd"], cwd=slot, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
     try:
-        return p.wait(timeout=job["limit"]), False
+        return wait_done(p, slot, job["limit"]), False
     except subprocess.TimeoutExpired:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)       # end the group, not this child
         os.killpg(os.getpgrp(), signal.SIGTERM)

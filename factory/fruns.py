@@ -165,7 +165,8 @@ def prompt(cfg, bead, context):
         "--wait 1500 --shot <file.png>` as its own command (no `cd`, pipe or `&&` in the same call: only that form "
         "leaves the sandbox, where a browser cannot start). Steps run in order: `--size WxH` first, then any of "
         "`--wait MS`, `--press KEY`, `--click X,Y`, `--shot FILE` (shots go under the wip folder or /tmp). The "
-        "server ends with your run.",
+        "run does not end while the server is alive: stop it (kill its process) as soon as your last capture is "
+        "taken, and before you report.",
         "- You cannot remove a worktree or a branch (your sandbox and permissions refuse it). When the task is to "
         "remove merged ones, report `needs-user` with `housekeeping`: `{\"remove\": [{\"repo\": \"game\" or \"tools\", "
         "\"worktree\": absolute path, \"branch\": name}], \"close\": true when the bead is nothing else}`, and a "

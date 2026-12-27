@@ -422,6 +422,28 @@ class F2Case(FactoryBase):
         self.assertEqual(len(self.calls()), 4)                                       # it did go back and round again
         self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # and the user was asked once
 
+    def test_a_run_that_has_reported_is_seen_and_its_leftovers_are_found(self):
+        import frun_child
+        slot = os.path.join(self.tmp, "slot")
+        os.makedirs(slot)
+        d = os.path.join(os.path.expanduser("~/.claude/projects"), re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(slot)))
+        os.makedirs(d)
+        self.addCleanup(shutil.rmtree, d, True)
+        log = os.path.join(d, "s.jsonl")
+        with open(log, "w") as f:
+            f.write('{"message":{"content":[{"type":"tool_use","name":"Bash"}]}}\n')
+        os.utime(log, (time.time() - 120, time.time() - 120))
+        self.assertFalse(frun_child.reported(slot, time.time() - 300))            # still working: the last tool is not the result
+        with open(log, "a") as f:
+            f.write('{"message":{"content":[{"type":"tool_use","name":"StructuredOutput"}]}}\n')
+        self.assertFalse(frun_child.reported(slot, time.time() - 300))            # reported, but under a minute ago
+        os.utime(log, (time.time() - 120, time.time() - 120))
+        self.assertTrue(frun_child.reported(slot, time.time() - 300))
+        sh = subprocess.Popen(["sh", "-c", "sleep 60 & wait"])
+        self.addCleanup(sh.kill)
+        time.sleep(0.5)
+        self.assertEqual(len(frun_child.left_running(sh.pid)), 1)                    # the sleep under it
+
     def test_a_result_applied_twice_files_its_beads_once(self):
         bid = self.add()
         import fapply
