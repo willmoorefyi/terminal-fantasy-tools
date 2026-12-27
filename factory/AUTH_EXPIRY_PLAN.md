@@ -249,3 +249,22 @@ Noted, not fixed by this plan: a run ended by `factory stop` is counted as a fai
 | 6 | `factory auth`'s argument | named (4.3) |
 | 7 | Import cycle `fstate` / `fart` | imported inside the function (4.2) |
 | 8 | Which branch matches the real case | stated (4.1) |
+
+## 10. Step 0 result: the probe trial (2026-12-26, 23:33)
+
+The factory was paused with no live run. The Midway cookie file was moved aside for six seconds and moved back by a guarded script; the user did not sign out. Exit codes:
+
+| Check | A: signed in | B: cookie moved aside | C: cookie restored |
+|---|---|---|---|
+| The launcher (`claude --aws-profile wlmmoor -p ok --max-turns 1`) | 0 | 0 | 0 |
+| `ada credentials print --profile=wlmmoor` | 0 | 0 | 0 |
+| `aws sts get-caller-identity --profile wlmmoor` | 0 | 0 | 0 |
+| The cookie check (`fmidway.py`) | 0 | **1** | 0 |
+
+What it shows:
+
+- The launcher does not read the Midway cookie. It takes credentials from the profile's `credential_process` (`ada`), and `ada` goes on handing out its cached credentials while the cookie is away. So the launcher fails only when `ada` can no longer produce credentials, which is what the launcher's own message of 2026-12-26 says ("AWS profile ... has no credentials").
+- `ada credentials print` and the `sts` call agree with the launcher in every state measured; the cookie check does not (it fails while runs would still start).
+- **Default probe: `[["ada", "credentials", "print", "--profile=wlmmoor"]]`** with its output discarded, `auth_probe_every: 0`. It is the same command the launcher depends on, it is free, and it makes no network call of its own when the cache is warm. The cookie check is not part of the probe (it would hold the factory up to an hour early); `fmidway.py` is not built.
+- Not measured: `ada`'s exit code once its cache has run out with no valid session (that needs the cookie away for up to an hour, which would break the user's other tools). The launcher's message makes a non-zero exit the expected behaviour. If it turned out otherwise, the hold would still be set by the first failed run (4.2) and the loop guard (test 13) would surface it after three; the probe is then switched to the launcher command by config.
+- Cost of the launcher as a probe, for the record: 0.41 USD for the first call (it writes the prompt cache) and 0.010 USD for each later one. Not used.
