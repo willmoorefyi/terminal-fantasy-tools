@@ -1,0 +1,188 @@
+# The limb audit's flagged frames (MISSING / EXTRA), as a person saw them: the worker's own look at each frame at 4x
+# and the sprite-reviewer agent's coordinate trace (pass of 2026-12-27, bead tf-35j9). `real: why` or `false alarm: why`.
+# skellimbs_page.py prints the line under the frame; gaps.md / gaps.json list the frames marked real.
+# A frame the audit flags that has no line here is shown as `not looked at`.
+
+aeronaut:
+  item: "false alarm: Both arms, both legs and both boots are drawn and the flagged blob is the scarf's lower tail, not a hand; only remark is that the near arm reaches across the chest so both hands sit on the screen-left side."
+android:
+  walk_b: "false alarm: Passing step: the far leg is lifted with its grey shaded knee at (22-27,54-59) in front of the standing leg, so only one leg reaches the ground; nothing is missing."
+  chant_b: "false alarm: Both arms are spread wide with a fist on the left and an open hand on the right, and both legs and boots are drawn; the wireframe put the near arm in the wrong place."
+  mv_unfold_cut_b3: "false alarm: The near arm hangs at the side with its fist at (45-51,55-60) over the cape, as on key K3; all four limbs are drawn and there is no surplus hand."
+apothecary:
+  walk_a: "false alarm: The flagged blob at (51,50) is the near arm's own fist at the end of its bare forearm, swung back beside the belt pouch; exactly two arms, two fists, two legs and two boots are drawn, the wireframe just put the near hand joint too far left."
+arquebusier:
+  walk_b: "false alarm: The near hand hangs clear of the body at the right hip with its cuff and sleeve, the far hand shows at the left hip, and both legs and shoes are drawn."
+  mv_fire_k3: "false alarm: Two arms and two fists only (support fist raised in front, grip hand at the chest); the flagged blob is the feather on the helmet."
+  kneel_in2: "false alarm: Same drawing as KNEEL: far hand flat on the chest, near hand hanging at the hip, front knee up and rear shin on the ground, all drawn."
+  mv_fire_b3: "false alarm: A warp of MV_FIRE_K3 with the same two arms, two fists and two legs; the flagged blob is the feather on the helmet."
+  atk_follow: "false alarm: The same picture as MV_FIRE_K3: two arms, two fists, two legs; the flagged blob is the feather on the helmet."
+automaton:
+  offhand: "false alarm: Both arms are fully drawn (far arm thrust left with an open hand, near arm cocked up-right as a fist beside the wind-up key) and both legs with feet; the wireframe put the near arm on the far arm's line, so the check looked in the wrong place."
+barbarian:
+  mv_cross_k5: "false alarm: Low crouch with both arms hanging: the near arm runs pauldron, upper arm, bracer to a clear fist between the legs at about (36,64), the far fist is at (13,62) and both legs and boots are drawn; the wireframe put the near hand on the torso."
+  mv_cross_b5: "false alarm: Warp of K5 with the same four limbs: near fist between the legs at about (36,63), far fist at (14,61), both boots on the ground; no limb gone, none surplus."
+bard:
+  defend: "false alarm: The blob at (12,41) is the far arm's own raised fist at the end of its sleeve, and the near fist sits at the waist, so there are exactly two hands."
+  chant_b: "false alarm: The near arm is drawn bent up with an open palm at shoulder height on the screen right; the wireframe put it reaching left, where only the far arm is."
+black_mage:
+  ready_gauge: "false alarm: Two arms each ending in one brown fist and two boots under the robe, the same limb count as READY; the flagged blob is the far arm's own fist held out to the left, which the wireframe misplaced at the chest."
+black_wizard:
+  cast: "false alarm: The ringed blob is the far arm's raised open hand at the end of its own sleeve; the wireframe put the far arm on the hat tip, so two hands only, legs under the long robe with both boots showing."
+  ready_gauge: "false alarm: The ringed blob is the far fist held out in front on its own sleeve; the near fist is at the chest, so two hands only and both boots show under the robe."
+  defend: "false alarm: The ringed blob is the far fist raised in guard on its own sleeve; the near fist is low at the hip, so two hands only in a crouch with both boots showing."
+  cast_rise: "false alarm: A warp of CAST: the same raised far hand on its sleeve and the near fist at the hip, no surplus hand."
+  cast_release: "false alarm: A warp of CAST: the same raised far hand on its sleeve and the near fist at the hip, no surplus hand."
+blade_dancer:
+  cast: "false alarm: The near arm is bent across the belly with its fist at the waist (in front of the body, so not clear of it); the shape at the right the model took for an arm is the braid."
+  mv_double_spin_k3: "false alarm: The near leg is raised and folded (knee out to the right, small boot tucked under at about (55,60)), so only the standing leg reaches the ground; both arms and both fists are drawn and the dark shape at the right is the braid."
+  cast_rise: "false alarm: Same drawing as CAST: The near arm is bent across the belly with its fist at the waist (in front of the body, so not clear of it); the shape at the right the model took for an arm is the braid."
+  cast_release: "false alarm: Same drawing as CAST: The near arm is bent across the belly with its fist at the waist (in front of the body, so not clear of it); the shape at the right the model took for an arm is the braid."
+  mv_double_spin_b3: "false alarm: Same limbs as MV_DOUBLE_SPIN_K3: The near leg is raised and folded (knee out to the right, small boot tucked under at about (55,60)), so only the standing leg reaches the ground; both arms and both fists are drawn and the dark shape at the right is the braid."
+  atk_follow: "false alarm: Identical to MV_DOUBLE_SPIN_K3: The near leg is raised and folded (knee out to the right, small boot tucked under at about (55,60)), so only the standing leg reaches the ground; both arms and both fists are drawn and the dark shape at the right is the braid."
+centurion:
+  walk_b: "false alarm: The near arm carries the shield, which faces the viewer and covers it from shoulder to hand; one swinging far arm with one fist, two legs, two feet."
+  walk_c: "false alarm: Same shield-side carry as walk_b: the near arm is behind the shield, the far arm and both striding legs are drawn."
+  mv_shield_stab_k1: "false alarm: The near shoulder plate and upper arm are drawn at x 39-50 and its grip is behind the shield; the fist left of the shield is the far (weapon) hand, so two arms, two hands, no surplus; the wireframe put the near arm out in front of the shield."
+  mv_overhand_k1: "false alarm: The near pauldron and upper arm show right of the shield and its hand grips behind it; the raised fist is the far arm; both legs and feet are drawn."
+  cast_gather: "false alarm: Same drawing as mv_shield_stab_k1 lowered: near shoulder and upper arm drawn, hand behind the shield, far fist at the front edge."
+  mv_overhand_b1: "false alarm: Same as cast_gather: near shoulder and upper arm drawn, grip behind the shield, far fist visible, both legs drawn."
+  mv_overhand_b3: "false alarm: Same as mv_overhand_k1: the near arm's shoulder and upper arm show right of the shield, its hand is behind it, the raised fist is the far arm."
+  atk_wind2: "false alarm: A copy of mv_shield_stab_k1: near shoulder and upper arm drawn, hand behind the shield, far fist drawn, no surplus."
+chronomancer:
+  ready_gauge: "false alarm: The flagged blob at (20,32) is the far arm's own raised open hand, joined to its sleeve cuff; the only other hand is the near one at the belt, so two hands, two boots, no surplus (same layout as READY)."
+cleric:
+  hurt: "false alarm: The flagged blob at (23,51) is the far arm's own fist, joined to its forearm at the cuff; two arms, two hands, two legs and two boots are drawn, nothing surplus."
+dark_fighter_hero:
+  chant_b: "false alarm: Both arms and both legs are drawn; the near arm is bent with its fist clenched against the chest on the screen right, inside the body silhouette, so the wireframe's outstretched forearm found no limb clear of the body."
+death_knight_hero:
+  chant_b: "false alarm: Both arms are spread wide to the sides (far fist at the left, near open hand at the right in front of the cape), both legs and boots are drawn; the wireframe put the near arm on the far side, so its measurement missed the real one."
+dragoon:
+  kneel: "false alarm: The near arm hangs straight down from the pauldron in front of the body to an armoured gauntlet planted beside the near knee; the hand is a dark gauntlet without the pale hand colour, so the check found no hand px, but the limb is drawn."
+  kneel_b: "false alarm: A warp of KNEEL (about 1 px lower): same near arm hanging to a gauntlet by the near knee, all four limbs drawn, nothing surplus."
+druid:
+  ready_gauge: "false alarm: The flagged blob at (23,40) is the far arm's own raised fist at the end of its sleeve; the near fist is at (50,47), so two hands and two legs, nothing surplus."
+  chant_b: "real: the near arm (screen right) is not drawn: the pauldron, then only the cloak's dark fall, no sleeve end and no hand, where READY has the fist at (49,49). The user named this frame; the reviewer agent called the arm plausibly under the cloak, the worker and the user read it as left out"
+  mv_thump_b3: "false alarm: The near arm hangs down the side with its hand at (51,51), the same as mv_thump_k3, so it is drawn (the wireframe guessed it raised sideways); the second skin patch above it is that arm's elbow, not a surplus hand."
+duelist:
+  mv_feint_lunge_k2: "false alarm: Both arms are fully drawn, spread to either side in a fencing lunge: the near arm trails to the screen right with its cuff and open hand clear of the body at (55-68,46-54); the wireframe put the near forearm down across the coat where there is none."
+  attack: "false alarm: Same drawing as MV_FEINT_LUNGE_K2 (100% alike): the near arm trails to the screen right with cuff and open hand at (55-68,46-54), two arms, two legs, no surplus."
+knight:
+  walk_d: "false alarm: The near arm carries the shield and is covered by it below the pauldron; the far arm, its glove and both boots are drawn."
+  chant_b: "false alarm: The wireframe put the near arm out to the left where the far fist is; the near arm is behind the shield at the side, all else drawn."
+  run_d: "false alarm: Same build as walk_d: shield arm hidden behind the shield, far arm with glove and both legs drawn."
+  thrust_draw: "false alarm: The shield is held across the chest and covers the near arm; one gloved arm, both legs and boots are drawn, nothing surplus."
+  thrust_lunge: "false alarm: The thrusting arm and its glove are fully drawn; the near arm is the shield arm, hidden behind the shield over the chest."
+  thrust_recover: "false alarm: Same hold as thrust_draw with the glove a little higher; the near arm is behind the chest-held shield."
+  slash_b3: "false alarm: The follow-through arm sweeps down across the body with its glove (edges a little ragged from the warp); the near arm is behind the shield."
+  thrust_b2: "false alarm: A warp of thrust_lunge with the same limbs: thrust arm and glove drawn, shield arm hidden."
+  thrust_b3: "false alarm: A warp of thrust_recover with the same limbs: gloved arm drawn, shield arm hidden."
+legionnaire:
+  walk_b: "false alarm: The near arm carries the shield and is covered by it; the far arm swings in front with its hand and both legs show in a passing step."
+  offhand: "false alarm: The near arm is drawn in full, drawn back to the right with a fist; it is the far arm that is hidden, behind the shield bashed forward."
+  mv_stab_k2: "false alarm: The thrusting far arm and fist are drawn and the near arm holds the shield from behind it, so nothing is missing."
+  mv_stab_k3: "false alarm: The far fist shows left of the shield and the near arm is the shield arm behind it; both legs and boots are drawn."
+  cast_gather: "false alarm: A warp of the guard pose: one fist shows at the shield's left edge, the near arm goes from its pauldron behind the shield, and the far leg is covered by the shield down to the boot."
+  mv_stab_b2: "false alarm: A warp of MV_STAB_K2: the thrusting far arm and fist are drawn and the near arm holds the shield from behind it, so nothing is missing."
+  mv_stab_b3: "false alarm: A warp of the guard pose between K1 and K3: the far fist shows left of the shield and the near arm is behind it."
+  attack: "false alarm: Identical to MV_STAB_K2: the thrusting far arm and fist are drawn and the near arm holds the shield from behind it, so nothing is missing."
+  atk_mid: "false alarm: Same warp as MV_STAB_B2: the thrusting far arm and fist are drawn, the near arm is the shield arm behind the shield."
+  atk_follow: "false alarm: Identical to MV_STAB_K3: the far fist shows left of the shield and the near arm is the shield arm behind it; both legs and boots are drawn."
+master:
+  walk_d: "false alarm: Both legs are drawn: the lifted leg crosses the standing one, its wrapped foot hangs at (36-45,56-65) above the standing cuff and boot, so only one leg shows below the knee, as in a passing walk frame."
+  slash_wind: "false alarm: The near arm is drawn folded across the chest with its wrapped forearm and fist at (45-59,33-40); the wireframe put the hand out to the left of the body where there is none."
+  atk_wind2: "false alarm: Same drawing as SLASH_WIND: near arm folded across the chest with the fist at (45-49,33-39), all four limbs drawn."
+  flail_snap: "false alarm: The near arm is drawn bent back with its wrapped fist chambered at the hip (47-57,40-47); the wireframe looked for the hand further right."
+  flail_b3: "false alarm: Warp of FLAIL_SNAP: near fist chambered at the hip is drawn, both arms and legs present, no warp damage."
+mystic_warrior:
+  hurt: "false alarm: The flagged fist at (19,44) is the far arm's only hand, flung forward; the near hand is behind the shield, so no surplus."
+  kneel: "false alarm: The near hand is drawn in skin tone at (46,61) resting on the knee, lower than the wireframe guessed; the far arm is behind the shield."
+  victory_b: "false alarm: The near arm carries the shield and its hand is behind it; the far fist is drawn."
+  walk_c: "false alarm: The near arm carries the shield and its hand is behind it; the far arm swings with a gloved fist."
+  item: "false alarm: The flagged hand at (28,14) is the far arm raised with the item, the only hand shown; the near hand is behind the shield and the light patch by the shoulder is the ponytail."
+  mv_salute_sweep_k1: "false alarm: The near arm holds the shield across the chest with its hand behind it; the far gauntlet fist is raised in salute."
+  kneel_in2: "false alarm: Same as KNEEL: the near hand is drawn on the knee."
+  kneel_b: "false alarm: Same as KNEEL: the near hand is drawn on the knee."
+  atk_wind2: "false alarm: Same as mv_salute_sweep_k1: the near hand is behind the shield."
+necromancer:
+  defend: "false alarm: The flagged blob at (12,27) is the far arm's raised guarding fist at the end of its own sleeve, and the only other hand is the near fist at (58,54): two hands, two boots, both legs under the robe."
+ninja:
+  chant_b: "false alarm: The near arm is held out to the screen right, clear of the body, and ends in a closed fist at (56-63,36-43); the wireframe put it across the chest."
+  run_a: "false alarm: A run stride with one leg planted and the other bent back, its boot kicked up behind at (60-73,50-63); the model looked for a second foot on the ground."
+  run_c: "false alarm: Same stride as run_a with the arms swapped: one leg planted, the other bent back with its boot at (59-72,51-63); both legs are drawn."
+  heavy_raise: "false alarm: The flagged blob at (56,11) is the fist of the near arm raised overhead on a continuous sleeve from the shoulder; with the fist at the chest that makes exactly two hands."
+paladin:
+  victory_b: "false alarm: Near arm is the shield arm: its pauldron shows and the forearm and hand are plausibly behind the kite shield; far arm with raised fist, two legs and two boots are drawn, nothing surplus."
+  mv_sky_cut_k1: "false alarm: Near arm is the shield arm: its pauldron shows and the forearm and hand are plausibly behind the kite shield; far arm with fist raised overhead, two legs and two boots are drawn, nothing surplus."
+  atk_wind2: "false alarm: Identical to MV_SKY_CUT_K1 (derived from it): near arm is the shield arm: its pauldron shows and the forearm and hand are plausibly behind the kite shield; far arm with fist raised overhead, two legs and two boots are drawn, nothing surplus."
+red_mage:
+  walk_b: "false alarm: The near glove hangs at the right edge of the coat at (52,48), not where the wireframe put the hand; all four limbs drawn."
+  walk_d: "false alarm: The near glove is drawn at the right of the coat at (51,48); all four limbs drawn."
+  run_a: "false alarm: The second leg is the darker one kicked back under the coat tail with its boot at (66,60); both legs and both arms drawn."
+  run_c: "false alarm: The second leg is the dark boot kicked back at (59,60) behind the coat tail; both legs and both arms drawn."
+  slash_wind: "false alarm: The near glove is out to the right at (55,44) and the far fist is raised at (24,23); the wireframe folded the near arm across the chest wrongly."
+  heavy_strike: "false alarm: The near arm reaches forward across the body and both gloves meet at (14-30,48-59); the wireframe placed the near hand behind the back."
+  heavy_b3: "false alarm: Same grip as HEAVY_FOLLOW with both gloves forward at (18-36,52-61); all four limbs drawn."
+  atk_wind2: "false alarm: Identical to SLASH_WIND: near glove at (55,44), far fist raised at (24,23); all four limbs drawn."
+red_wizard:
+  run_b: "false alarm: The flagged blob at (59,42) is the near arm's own fist swung back on its sleeve; the other fist is at (37,47), so exactly two hands and two legs."
+  slash_wind: "false alarm: The near arm is bent with its fist on the chest at (44,40), not where the wireframe put it; both arms and both legs are drawn."
+  heavy_strike: "false alarm: Two-handed downward strike with both fists low in front at (25,50) and (17,55); the wireframe placed the near hand behind the body, the drawing has it forward."
+  heavy_b2: "false alarm: Same pose as HEAVY_STRIKE slightly more upright; both fists show low in front and both boots are drawn."
+  atk_wind2: "false alarm: Pixel-identical to SLASH_WIND; the near fist is on the chest at (44,40) and nothing is missing."
+rune_knight:
+  hurt: "false alarm: The weapon arm is flung out to the left with its fist, the shield arm is behind its own shield, both legs and boots are drawn; nothing missing."
+  walk_a: "false alarm: The flagged extra hand is the face and fringe at the head, not a fist; one fist, one shield arm, two legs."
+  mv_rune_cut_k3: "false alarm: The weapon arm is drawn hanging down at the left edge with its fist at (23-26,54-58); the arm the check missed is the shield arm, behind its shield."
+  mv_rune_cut_b3: "false alarm: Same as K3: weapon arm and fist drawn low on the left, shield arm behind the shield, both legs present."
+  atk_follow: "false alarm: Identical to MV_RUNE_CUT_K3: weapon arm with fist drawn, shield arm behind the shield."
+sage_hero:
+  mv_prod_k3: "false alarm: The near arm is raised overhead with its hand drawn above the hat, not across the body where the wireframe put it; far fist, robe and both boots are all there and nothing is surplus."
+  mv_prod_b3: "false alarm: A warp of MV_PROD_K3 with the same limbs: near hand overhead, far fist forward, legs under the robe, two boots, no surplus."
+scholar_hero:
+  offhand: "false alarm: The near arm is raised up and back to the right of the head with its fist clear of the body, not lying over the torso as the wireframe guessed; both arms, both hands, both legs and both boots are drawn and there is no surplus limb."
+shieldmaiden:
+  ready_gauge: "false alarm: The near arm carries the shield and its forearm and hand are behind the shield face; the far fist and both legs and boots are drawn."
+  victory_b: "false alarm: The near arm is the shield arm, covered from the shoulder down by the shield it holds; one far fist, two legs, two boots."
+  walk_a: "false alarm: The near forearm and hand are behind the carried shield; far hand, both legs and both boots are drawn."
+  walk_b: "false alarm: Passing pose with the shield arm hidden behind the shield; far hand and both (overlapping) legs and boots are drawn."
+  walk_c: "false alarm: Same as walk_a with the feet swapped: the near hand is behind the shield, everything else is drawn."
+  mv_shield_strike_b4: "false alarm: The shield is thrust to the left and hides the arm that holds it; the other arm ends in one fist at the hip, and the small skin patch at (54,37) is a bare band on that same upper arm, not a second hand."
+sky_captain:
+  offhand: "false alarm: Both arms are drawn out to opposite sides, each ending in a clear gloved hand, and both legs and boots show; the model put the near hand over the chest where no hand is, but the drawn hands are at the far left and upper right, with no surplus limb."
+summoner:
+  chant_b: "false alarm: Both arms are drawn (one thrust out to a fist at the left, one raised open-handed to the mouth); the wireframe put the near hand at (17,31) in empty space, well above the real fist at (13,43)."
+thief:
+  walk_d: "false alarm: The near arm hangs at the side of the body (not over it) and ends in a clear fist at (47,49) below its bracer; both arms, both fists, both legs and both boots are drawn."
+  run_a: "false alarm: The second leg is not missing: it is bent back at the knee with its boot kicked up behind the hips at (58-70,51-62), so only one shin reaches the ground; two fists and two boots, no surplus."
+  run_c: "false alarm: The second leg is bent back with its boot kicked up behind at (53-67,50-60), so one shin below the knee is correct; both arms and fists drawn, no surplus (aside: run_a and run_c show nearly the same leg pose, only the arms differ)."
+tinker:
+  cast: "false alarm: Both arms are drawn: the far fist is raised beside the head (not behind the body as the wireframe guessed) and the near arm bends down to a gloved fist on the hip, which lies over the body so the check found no clear limb."
+  offhand: "false alarm: Both arms are spread wide and fully drawn with one gloved fist each (far thrust left, near cocked back at the right); the wireframe only placed the hands short of the drawn ones."
+  chant_b: "false alarm: Two arms and two hands only: the far hand is the open palm raised at the chin and the near arm reaches across the body to the fist thrust left, lower than the wireframe's horizontal near arm."
+  cast_rise: "false alarm: A warp of CAST with the same limbs: far fist raised beside the head, near fist on the hip, both legs and boots drawn."
+  cast_release: "false alarm: A warp of CAST with the same limbs: far fist raised beside the head, near fist on the hip, both legs and boots drawn."
+valkyrie:
+  defend: "false alarm: One arm is drawn in full with its fist at (54-60,47-53) and the other is plausibly hidden behind the shield it thrusts forward; the check looked for a hand on the shield face, where none should show; both legs and boots are drawn and there is no surplus hand."
+void_walker:
+  hurt: "false alarm: Both legs are drawn, splayed wide (far leg kicked out to the left, near leg straight down); the check read the far leg as part of the body."
+  walk_a: "false alarm: Both gloves are drawn side by side in front of the chest; the near hand is the second glove at (24-34,32-42), with its forearm over the torso."
+  walk_c: "false alarm: Same guard as walk_a: both gloves are drawn in front of the chest, the near one at (24-34,32-42)."
+  item: "false alarm: The near arm hangs down the right side with its glove resting on the hip at the sash; the far hand holds the flask."
+  cast_rise: "false alarm: The near hand is drawn low to the left at hip height (a full glove with fingers, far bigger than the sash loop of READY at (31-37,51-56)); the model was laid on VICTORY and looked for it overhead."
+  cast_release: "false alarm: The near hand is drawn low to the left at hip height (a full glove with fingers, far bigger than the sash loop of READY at (31-37,51-56)); the model was laid on VICTORY and looked for it overhead."
+white_mage:
+  ready_gauge: "false alarm: The ringed blob is the far arm's raised fist, joined to its own sleeve and cuff; only two fists are drawn."
+  slash_wind: "false alarm: Both fists are drawn (one raised behind the hood, one at the chest); the wireframe put the near forearm out to the left where nothing is drawn."
+  heavy_strike: "false alarm: Two-handed low strike: both sleeves end in a fist at the left, the near one over the far one; the wireframe put the near hand on the back of the robe."
+  slash_b2: "false alarm: Both arms and fists are drawn (far fist low at the left, near fist swung back at the right); the near hand is 8 px right of where the wireframe looked."
+  heavy_b2: "false alarm: A warp of HEAVY_STRIKE with the same two fists together at the left; nothing missing."
+  atk_wind2: "false alarm: Identical to SLASH_WIND: both fists drawn."
+  atk_mid: "false alarm: Identical to slash_b2: both arms and fists drawn."
+white_wizard:
+  cast: "false alarm: The near fist is clearly drawn below its gold cuff at the hip, in front of the robe (it is the fist the grip data records at (48-55,54-61)); the wireframe put the near arm straight up through the hood; both legs are under the long robe with both boots showing."
+  slash_follow: "false alarm: The near fist is drawn clear of the body at the right end of the outstretched near sleeve; the wireframe's hand point fell short, on the sleeve; far hand low at the left, both legs under the robe with both boots showing."
+  cast_rise: "false alarm: Warp of CAST with the same drawing: near fist under its cuff at the hip, far open hand raised, two boots; nothing missing or surplus."
+  cast_release: "false alarm: Warp of CAST with the same drawing: near fist under its cuff at the hip, far open hand raised, two boots; nothing missing or surplus."
+  slash_b3: "false alarm: Warp of SLASH_FOLLOW: near fist at the end of the right sleeve, far hand low left, two boots; nothing missing or surplus."
+  atk_follow: "false alarm: Identical to SLASH_FOLLOW: near fist at the end of the right sleeve, far hand low left, two boots; nothing missing or surplus."

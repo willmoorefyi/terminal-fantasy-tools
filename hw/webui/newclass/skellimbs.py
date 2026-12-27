@@ -15,9 +15,8 @@ skeleton-limbs <class> ... | all [--game <checkout>] [--md] [--out <dir>]
       a bridge or a derived frame             the skeleton of the key of its own sheet whose silhouette is most alike
                                               (ALIKE or more of intersection over union), laid over this frame
     The weapon hand is then moved to the fist the atlas records for the frame (`grips.<frame>`, the off hand to its
-    `off`), where a hand holds the weapon: that point is measured from the drawing, the rest is the model's guess.
-
-    The weapon hand is moved to the fist only where figure px (and, with telling colours, hand px) lie at that point.
+    `off`), where figure px (and, with telling colours, hand px) lie at that point: that point is measured from the
+    drawing, the rest is the model's guess.
 
     Hand colours: the sheet's `hand_colours` (battle.json) that are rare on the class's figures (`telling`: each on
     TELL_ONE of the figure px at most, within TELL_TOL). A class whose gloves are its armour's colour or whose skin
@@ -43,8 +42,8 @@ skeleton-limbs <class> ... | all [--game <checkout>] [--md] [--out <dir>]
                              most keys); a class with no telling colour: HIDDEN
       else                   MISSING: the forearm and the hand (the upper arm too when nothing lies along it)
     A LEG: below the knee line the figure must show two legs: two runs of figure px side by side on LEG_ROWS or more
-    rows (OK), or one mass LEG_WIDE px or wider above the boot (the lowest BOOT rows) that holds both shins (a robe, a long coat, one leg over the other:
-    OK, the far leg is not told); else one leg: the model's other leg is HIDDEN when its foot is within FEET_ONE px
+    rows (OK), or one mass LEG_WIDE px or wider above the boot (the lowest BOOT rows) that holds both shins (a robe,
+    a long coat, one leg over the other: OK, the far leg is not told); else one leg: the model's other leg is HIDDEN when its foot is within FEET_ONE px
     of the first (one leg behind the other) or the mass is LEG_WIDE px wide (baggy trousers, a robe), else MISSING.
     The head: HEAD_MIN figure px or more within 1.5 head radii of the head joint; the torso: figure px along the spine.
     EXTRA: a hand-coloured blob that no arm took, with EXPOSED of the ring round it background, EXTRA_FAR px or more
