@@ -62,7 +62,8 @@ dragoon:
   kneel_b: "false alarm: A warp of KNEEL (about 1 px lower): same near arm hanging to a gauntlet by the near knee, all four limbs drawn, nothing surplus."
 druid:
   ready_gauge: "false alarm: The flagged blob at (23,40) is the far arm's own raised fist at the end of its sleeve; the near fist is at (50,47), so two hands and two legs, nothing surplus."
-  chant_b: "real: the near arm (screen right) is not drawn: the pauldron, then only the cloak's dark fall, no sleeve end and no hand, where READY has the fist at (49,49). The user named this frame; the reviewer agent called the arm plausibly under the cloak, the worker and the user read it as left out"
+  # chant_b was the audit's one real gap (the near arm not drawn). Redrawn by the one-figure fix D-fix_chant_b (bead tf-ssqn,
+  # 2026-12-27): both arms and both hands are drawn, and the frame is no longer flagged.
   mv_thump_b3: "false alarm: The near arm hangs down the side with its hand at (51,51), the same as mv_thump_k3, so it is drawn (the wireframe guessed it raised sideways); the second skin patch above it is that arm's elbow, not a surplus hand."
 duelist:
   mv_feint_lunge_k2: "false alarm: Both arms are fully drawn, spread to either side in a fencing lunge: the near arm trails to the screen right with its cuff and open hand clear of the body at (55-68,46-54); the wireframe put the near forearm down across the coat where there is none."
@@ -107,6 +108,7 @@ mystic_warrior:
 necromancer:
   defend: "false alarm: The flagged blob at (12,27) is the far arm's raised guarding fist at the end of its own sleeve, and the only other hand is the near fist at (58,54): two hands, two boots, both legs under the robe."
 ninja:
+  evade: "false alarm: The blob at (65,35) is the near arm's own open hand, raised at the screen right at the end of its sleeve; the far fist is at the left, so two hands. Flagged since a forearm band no longer takes a hand blob it only touches (bead tf-ssqn); looked at 6x by the worker."
   chant_b: "false alarm: The near arm is held out to the screen right, clear of the body, and ends in a closed fist at (56-63,36-43); the wireframe put it across the chest."
   run_a: "false alarm: A run stride with one leg planted and the other bent back, its boot kicked up behind at (60-73,50-63); the model looked for a second foot on the ground."
   run_c: "false alarm: Same stride as run_a with the arms swapped: one leg planted, the other bent back with its boot at (59-72,51-63); both legs are drawn."
