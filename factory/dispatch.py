@@ -70,7 +70,8 @@ def reap(cfg, q, state):
             if fails:                            # any other result ends the run of sign-in failures
                 for b in child.get("before") or {bid: 0}:
                     q.meta(b, {"auth_fails": 0})
-            line = apply(q, cfg, bead, res, child)
+            # `factory stop` or sleep: a reviewer, triage or art run goes back uncounted (the worker's is in apply)
+            line = fstate.interrupted(cfg, q, child) if fstate.was_interrupted(res, child) else apply(q, cfg, bead, res, child)
         except Exception as e:                   # the bead stays held; the next tick tries again
             fstate.log(cfg, f"apply failed for {bid}: {type(e).__name__}: {e}")
             continue

@@ -180,7 +180,7 @@ Tests of `tests/test_factory.py` unless said. "Auth step" = a fake run that exit
 | The hold is set and never lifted because the probe is wrong | `factory auth` shows the probe's last output; `factory auth clear` lifts it (test 14). |
 | Cost of the fallback probe | Only if step 0 finds no free probe: one launcher call of one turn per 10 minutes, under 150 calls a day. The per-call cost is measured in step 0 from that call's `total_cost_usd` and written into section 10; no figure is claimed here. |
 
-Noted, not fixed by this plan: a run ended by `factory stop` is counted as a failure for reviewer, triage and art runs, and an art run then asks the user at once. It is filed as its own task after this plan is approved.
+Noted, not fixed by this plan: a run ended by `factory stop` is counted as a failure for reviewer, triage and art runs, and an art run then asks the user at once. It is filed as its own task after this plan is approved. (Fixed since, 2026-12-27: `fstate.was_interrupted` / `fstate.interrupted`, called from `dispatch.reap`, put the beads of a stopped or slept reviewer, triage or art run back where they were, uncounted and unasked; tests `StopCase`.)
 
 ## 8. Order of work
 

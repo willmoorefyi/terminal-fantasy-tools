@@ -226,7 +226,7 @@ def apply(q, cfg, bead, res, child):
     fail = s.get("summary") or res.get("error") or "the art director's run did not report"
     attempts = "; ".join(f"{os.path.basename(a.get('file', '?'))} ({a.get('route')}): {a.get('notes', a.get('check'))}" for a in s.get("attempts") or [])
     q.meta(bid, {"fails": fails, "failure": (fail + (" Attempts: " + attempts if attempts else ""))[:3000]})
-    if fails < cfg["max_fails"] and not child.get("stopped"):
+    if fails < cfg["max_fails"]:
         q.reopen(bid)
         q.set_phase(bid, "rework", "render failed")
         return f"{bid}: render failed ({fail[:80]}) -> again"

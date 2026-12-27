@@ -152,6 +152,21 @@ class FactoryBase(unittest.TestCase):
     def ready_ids(self):
         return [b["id"] for b in self.q.ready()]
 
+    def out(self, name, **kw):
+        import argparse
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            getattr(cli(), "cmd_" + name)(self.cfg, self.q, argparse.Namespace(**kw))
+        return buf.getvalue()
+
+    def untouched(self, bid, phase="", status="open"):
+        b = self.bead(bid)
+        self.assertEqual((b["status"], fqueue.phase(b)), (status, phase))
+        self.assertEqual(fqueue.gates(b, "open") + fqueue.gates(b, "closed"), [])
+        return b
+
 
 class FactoryCase(FactoryBase):
     # the transitions
@@ -1051,21 +1066,6 @@ class AuthCase(FactoryBase):
     def held(self):
         return fstate.auth_held(self.cfg)
 
-    def out(self, name, **kw):
-        import argparse
-        import contextlib
-        import io
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            getattr(cli(), "cmd_" + name)(self.cfg, self.q, argparse.Namespace(**kw))
-        return buf.getvalue()
-
-    def untouched(self, bid, phase="", status="open"):
-        b = self.bead(bid)
-        self.assertEqual((b["status"], fqueue.phase(b)), (status, phase))
-        self.assertEqual(fqueue.gates(b, "open") + fqueue.gates(b, "closed"), [])
-        return b
-
     def test_01_a_worker_s_run_from_a_ready_bead_goes_back_ready_and_the_next_run_is_told_once(self):
         bid = self.add()
         self.plan([AUTH, DONE, DONE])
@@ -1284,6 +1284,76 @@ class AuthCase(FactoryBase):
             self.tick()
         self.assertEqual(len(self.calls()), 2)
         self.assertFalse(self.q.open_gates())
+
+
+class StopCase(FactoryBase):
+    """PLAN.md 3.2 "Run limits": a run ended by `factory stop` is not a failed run, whatever its kind. The worker's
+    is FactoryCase.test_stop_is_not_counted."""
+
+    def stop(self, kind, calls):
+        """Wait for the run of that kind to be live, end it with the real `factory stop`, and apply its end."""
+        self.wait_calls(calls)
+        child = next(c for c in fstate.load(self.cfg)["children"].values() if c["kind"] == kind)
+        self.assertIn("stopped the run", self.out("stop"))
+        end = time.time() + 20
+        while fstate.alive(child["pid"]) and time.time() < end:
+            time.sleep(0.1)
+        self.assertFalse(fstate.alive(child["pid"]))
+        self.tick()                                                                  # paused: it reaps and starts nothing
+        self.assertEqual(fstate.load(self.cfg)["children"], {})
+        with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
+            self.assertIn(f"the {kind} run was interrupted (sleep or stop); not counted", f.read())
+
+    def test_a_stopped_reviewer_leaves_the_bead_in_review_uncounted(self):
+        bid = self.add()
+        self.plan([DONE, {"sleep": 30}, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 2))
+        self.stop("reviewer", 2)
+        b = self.untouched(bid, "review", "in_progress")
+        self.assertFalse(b["metadata"].get("review_fails"))
+        fstate.set_paused(self.cfg, False)                                           # and the review starts again
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(bid)) == "approved" or self.closed(bid)))
+        self.assertFalse(self.bead(bid)["metadata"].get("review_fails"))
+
+    def test_a_stopped_triage_run_puts_every_note_back_uncounted(self):
+        ids = [self.q.create(t, t, "", ["lane:triage"]) for t in ("one", "two", "three")]
+        self.plan([{"sleep": 30}])
+        self.tick()
+        self.stop("triage", 1)
+        for bid in ids:
+            self.assertFalse(self.untouched(bid)["metadata"].get("fails"))
+
+    def test_a_stopped_art_run_goes_back_open_unasked_however_often_and_frees_the_browser(self):
+        import fart
+        d = os.path.join(self.cfg["wip"], "packs", "item-art", "pi1")
+        os.makedirs(d)
+        rid = self.q.create("Render: item-art pi1", "d", "acc", ["lane:art"],
+                            metadata={"pack": d, "pipeline": "item-art", "check": "good"})
+        self.plan([{"sleep": 30}] * 3)
+        for n in (1, 2, 3):                                                          # more stops than max_fails
+            self.tick()
+            self.stop("art", n)
+            b = self.untouched(rid)
+            self.assertFalse(b["metadata"].get("fails"))
+            self.assertFalse(b.get("defer_until"))
+            self.assertIsNone(fart.holder(self.cfg))
+            fstate.set_paused(self.cfg, False)
+
+    def test_a_run_that_had_reported_before_the_stop_is_applied(self):
+        bid = self.add()
+        self.plan([DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 2))
+        state = fstate.load(self.cfg)
+        child = state["children"][bid]
+        end = time.time() + 20
+        while not os.path.exists(os.path.join(child["rundir"], "result.json")) and time.time() < end:
+            time.sleep(0.1)
+        child["stopped"] = True
+        fstate.save(self.cfg, state)
+        dispatch.reap(self.cfg, self.q, fstate.load(self.cfg))
+        self.assertEqual(fqueue.phase(self.bead(bid)), "approved")
 
 
 def test_ids():
