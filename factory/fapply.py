@@ -79,7 +79,17 @@ def _file_new(q, cfg, bead, items, art=()):
     """File a worker's new beads and art requests; returns the ids that block the bead."""
     blockers = []
     known = fconfig.areas()["areas"]
+    # A result may be applied twice (an apply that failed part-way is tried again next tick): a bead this parent
+    # already filed under the same title, still open, is reused, never filed again.
+    mine = {}
+    for b in q.listing("--status", "open") + q.listing("--status", "in_progress") + q.listing("--status", "deferred"):
+        if (b.get("metadata") or {}).get("parent") == bead["id"] or f"filed for {bead['id']}." in (b.get("description") or ""):
+            mine.setdefault(b["title"], b["id"])
     for nb in items:
+        if nb["title"] in mine:
+            if nb.get("blocks_me"):
+                blockers.append(mine[nb["title"]])
+            continue
         areas = [a for a in nb.get("areas", []) if a in known]
         ready = bool(nb.get("acceptance") and areas and len(areas) == len(nb.get("areas", [])))
         labs = ["lane:code" if ready else "lane:triage"] + [f"area:{a}" for a in areas]
@@ -88,7 +98,11 @@ def _file_new(q, cfg, bead, items, art=()):
         if nb.get("blocks_me"):
             blockers.append(new)
     for ar in art:
-        new = q.create(f"Render: {ar['pipeline']} {ar['pack'].rstrip('/').rsplit('/', 1)[-1]}",
+        title = f"Render: {ar['pipeline']} {ar['pack'].rstrip('/').rsplit('/', 1)[-1]}"
+        if title in mine:
+            blockers.append(mine[title])
+            continue
+        new = q.create(title,
                        f"Art request filed for {bead['id']}. Pack: {ar['pack']}", "The check passes on a render.",
                        ["lane:art"], priority=bead.get("priority", 2), deps=[f"discovered-from:{bead['id']}"],
                        metadata=fart.normalise(cfg, ar))
@@ -197,8 +211,14 @@ def worker(q, cfg, bead, res, child):
             q.reopen(bid)
             q.set_phase(bid, "waiting-user", "blocked without blockers")
             return f"{bid}: blocked without blockers -> waiting-user"
+        held = []
         for b in blockers:
-            q.dep_add(bid, b)
+            try:
+                q.dep_add(bid, b)
+                held.append(b)
+            except fqueue.QueueError as e:       # a cycle: the named bead already waits on this one. Not a blocker.
+                print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
+        blockers = held or blockers
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"

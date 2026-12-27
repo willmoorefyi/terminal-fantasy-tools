@@ -422,6 +422,16 @@ class F2Case(FactoryBase):
         self.assertEqual(len(self.calls()), 4)                                       # it did go back and round again
         self.assertEqual(len(fqueue.gates(self.bead(bid), "closed")), 1)             # and the user was asked once
 
+    def test_a_result_applied_twice_files_its_beads_once(self):
+        bid = self.add()
+        import fapply
+        bead = self.bead(bid)
+        items = [{"title": "follow-up", "description": "d", "acceptance": "a", "areas": ["ui"], "blocks_me": True}]
+        first = fapply._file_new(self.q, self.cfg, bead, items)
+        second = fapply._file_new(self.q, self.cfg, bead, items)
+        self.assertEqual(first, second)
+        self.assertEqual(len([b for b in self.q.listing("--all") if b["title"] == "follow-up"]), 1)
+
     def test_signoff_picks_file_the_follow_ups_and_merge(self):
         bid = self.q.create("proposals", "d", "acc", ["lane:code", "area:docs", "signoff"])
         nb = lambda t: {"title": t, "description": "d", "acceptance": "a", "areas": ["ui"]}
