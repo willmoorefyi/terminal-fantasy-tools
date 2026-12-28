@@ -108,6 +108,8 @@ def candidates(q, state):
             continue
         if b["id"] in state["children"] or fconfig.held_by(fqueue.tagged(b, "area:")) & held:
             continue
+        if fqueue.still_waiting(q, b):           # blocked, and a bead it waits on is not closed: not its turn
+            continue
         out.append(b)
     out.sort(key=lambda b: (b.get("priority", 2), 0 if fqueue.phase(b) in fqueue.REENTRY else 1, b.get("created_at", "")))
     return out

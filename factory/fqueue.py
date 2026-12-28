@@ -129,7 +129,15 @@ class Queue:
         self.bd("gate", "resolve", gate_id, "--reason", reason)
 
     def dep_add(self, bead_id, blocker_id):
-        self.bd("dep", "add", bead_id, blocker_id)
+        """Make `blocker_id` block `bead_id`. `bd` refuses a second link between a pair, so a link of another type
+        (a bead waiting on the bead it was `discovered-from`; `metadata.parent` still names it) is replaced."""
+        try:
+            self.bd("dep", "add", bead_id, blocker_id)
+        except QueueError as e:
+            if "already exists with type" not in str(e):
+                raise
+            self.bd("dep", "remove", bead_id, blocker_id)
+            self.bd("dep", "add", bead_id, blocker_id)
 
     def close(self, bead_id, reason):
         self.bd("close", bead_id, "--reason", reason)
@@ -148,6 +156,22 @@ def phase(bead):
 
 def tagged(bead, prefix):
     return [lab[len(prefix):] for lab in labels(bead) if lab.startswith(prefix)]
+
+
+def still_waiting(q, bead):
+    """The beads a `blocked` bead waits on (`metadata.waits_on`, written when it was parked) that are not closed.
+    The factory closes a bead when its branch is merged, so closed is also merged. A bead in `bd ready` with one
+    of these open is not run: `bd ready` is not trusted alone (the six runs of tf-0qa3, 2026-12-28)."""
+    if phase(bead) != "blocked":
+        return []
+    out = []
+    for bid in (bead.get("metadata") or {}).get("waits_on") or []:
+        try:
+            if q.show(bid).get("status") != "closed":
+                out.append(bid)
+        except QueueError:
+            continue                              # the bead is gone: nothing to wait for
+    return out
 
 
 def gates(bead, status):

@@ -113,7 +113,7 @@ def data(cfg, q, state):
     ready_ids = {b["id"] for b in ready_rows}
     for b in rows:
         ph = fqueue.phase(b)
-        if ph in fqueue.REENTRY and b["id"] in ready_ids and b["id"] not in kids:
+        if ph in fqueue.REENTRY and b["id"] in ready_ids and b["id"] not in kids and not fqueue.still_waiting(q, b):
             ph = "queued"                        # unblocked, answered or returned: it waits for a free slot
         if ph and ph != "waiting-user":
             k = kids.get(b["id"])

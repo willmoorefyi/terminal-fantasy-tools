@@ -363,6 +363,50 @@ class F2Case(FactoryBase):
         self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
         self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
 
+    def test_a_bead_waiting_on_an_open_gated_bead_it_was_discovered_from_is_not_run_again_until_that_closes(self):
+        # tf-0qa3 on 2026-12-28: filed by tf-hvv2 (a `discovered-from` link), it reported blocked on tf-hvv2, which was
+        # open and held by a human gate. `bd dep add` refused the pair, and the bead was run again and again.
+        self.cfg["code_slots"] = 2
+        first = self.add("first", areas=("ui",))
+        self.q.gate(first, "2 runs failed")                                          # open and gated: not in `bd ready`
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:docs"],
+                               deps=[f"discovered-from:{first}"], metadata={"parent": first})
+        blocked = {"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}}
+        self.plan([blocked, DONE, APPROVE, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        for _ in range(3):
+            self.settle()
+        self.assertEqual(len(self.calls()), 1)                                       # not run again while first is open
+        self.assertNotIn(second, self.ready_ids())
+        self.assertEqual(self.bead(second)["metadata"]["waits_on"], [first])
+        self.q.resolve_gate(fqueue.gates(self.bead(first), "open")[0]["id"], "go on")
+        self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
+        again = [c for c in self.calls() if "are closed" in c["argv"][1]]
+        self.assertEqual(len(again), 1)                                              # told so once, when it was true
+        self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])
+
+    def test_a_blocked_bead_that_bd_calls_ready_is_still_held_while_what_it_waits_on_is_open(self):
+        first = self.add("first", areas=("ui",))
+        second = self.add("second")
+        self.q.gate(first, "held")
+        self.q.meta(second, {"waits_on": [first]})
+        self.q.set_phase(second, "blocked", first)                                   # no blocking dep: `bd ready` lists it
+        self.assertIn(second, self.ready_ids())
+        self.assertEqual(self.tick(), "started: nothing")
+        self.assertEqual(self.calls(), [])
+
+    def test_a_worker_blocked_on_a_bead_that_waits_on_it_is_a_question_not_a_loop(self):
+        first = self.add("first", areas=("ui",))
+        second = self.add("second")
+        self.q.dep_add(first, second)                                                # first waits on second already
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}}])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "waiting-user"))
+        self.assertEqual(len(fqueue.gates(self.bead(second), "open")), 1)
+        self.settle()
+        self.assertEqual(len(self.calls()), 1)
+
     def test_a_process_left_in_a_slot_is_ended_and_the_main_checkout_is_never_swept(self):
         import frun_child
         repo = self.cfg["repo"]

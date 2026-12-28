@@ -218,7 +218,14 @@ def worker(q, cfg, bead, res, child):
                 held.append(b)
             except fqueue.QueueError as e:       # a cycle: the named bead already waits on this one. Not a blocker.
                 print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
-        blockers = held or blockers
+        if not held:                             # nothing holds it: parked as blocked it would be run again at once
+            q.gate(bid, f"The worker reported blocked on {', '.join(blockers)}, which cannot block it (it waits on "
+                        "this bead itself): " + s.get("summary", "")[:300])
+            q.reopen(bid)
+            q.set_phase(bid, "waiting-user", "blocked on a bead that waits on it")
+            return f"{bid}: blocked on {','.join(blockers)}, which cannot block it -> waiting-user"
+        blockers = held
+        q.meta(bid, {"waits_on": blockers})       # the dispatcher's own record: candidates() holds it by this
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"
