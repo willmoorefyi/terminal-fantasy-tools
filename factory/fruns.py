@@ -229,6 +229,10 @@ def start(cfg, bead, slot, context, kind="worker"):
             "branch like any other and is not a question for the user (their ruling of 2026-12-24): the integrate "
             "step leaves a branch that touches `factory/` unmerged and puts a notice on the page, and the user or "
             "an interactive session merges it by hand. Say in `summary` that the tools branch waits for that merge. "
+            "For a change under `factory/` run only the tests you touched or added and the cases of the code you "
+            "changed (`python3 -I factory/tests/test_factory.py Case.test_name ...`, each under `timeout`); never "
+            "the whole factory suite, which does not fit in a run and is run at the hand merge. Say in `summary` "
+            "which tests you ran. "
             "A bead may be done with commits in either repo or both.")
     mcp = ["--mcp-config", cfg["browser_mcp"], "--strict-mcp-config"] if kind == "art" else ["--strict-mcp-config", "--no-chrome"]
     job = {
