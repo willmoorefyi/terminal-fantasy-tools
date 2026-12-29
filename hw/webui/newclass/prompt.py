@@ -1,11 +1,11 @@
 """prompt.py <class> <sheet> [--attach | --same-chat] [--as <name>] [--force] [--via gemini] [--copies] [--both]   the prompts and playwright senders of one sheet
-(A | W | C | D | E) of a new class.
+(A | W | C | D | E | F) of a new class. [--request <job>]: see below.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
   PROMPT_<sheet>.md               the rod drawing (render 1): a new chat opened from the "game" project
   PROMPT_<sheet>_bare.md          the bare copy (render 2), same chat: every rod removed, fists closed
   A sheet costs TWO images, the drawing and its bare copy (the user's ruling of 2026-12-21: the game places a weapon
-  from the one base rod by a per-family rule; on sheets C and E each move's row keeps its own rod and no copy is made),
+  from the one base rod by a per-family rule; on sheets C, E and F each move's row keeps its own rod and no copy is made),
   plus, on sheets A, W and D only, a copy for `pole` when the class's families include staff and its base group is not
   pole, and for `longgun` when its base group is not longgun (copies.kept_groups). --copies writes every group's copy:
   PROMPT_<sheet>_rod_<group>.md   a copy of the rod drawing per further hold group of the card, same chat: only the rod
@@ -15,8 +15,12 @@ Reads the pair's card and the sheet's layout (guide.py is run first) and writes 
   js/<sheet>_draw.js, js/<sheet>_bare.js, js/<sheet>_rod_<group>.js (the kept copies)
                                   one playwright call each (browser_run_code_unsafe): paste the images, send the text,
                                   wait for the image, save every variant as ~/Downloads/cgimg_<N>.png
-A sender is written only when every image it attaches exists; sheets W, C, D and E attach sheet A's accepted bare copy
-(out/A-bare.png), and without it the prompts are written, the drawing's sender is not, and the exit code is 1.
+A sheet on which no figure holds a rod (sheets A, W and D of a class with no rest rod, `base_group: fist`: the jester
+pair; a sheet of bare-hand moves only) costs ONE image: there is nothing to remove, so no bare copy and no group copy is
+written, and the drawing out/<sheet>.png is its own bare copy (README.md "A class with no rest rod").
+A sender is written only when every image it attaches exists; sheets W, C, D, E and F attach sheet A's accepted bare copy
+(out/A-bare.png; out/A.png where sheet A holds no rod), and without it the prompts are written, the drawing's sender is
+not, and the exit code is 1.
 --attach: the copy senders open a new chat with out/<sheet>.png pasted ("the attached image"), for a drawing that was
 picked or fixed after its own chat (spec 0.4). With --via gemini this form is the DEFAULT, no flag needed: a follow-up
 in the drawing's own chat fails on Gemini ("unavailable in this turn", RA-I-307). Before out/<sheet>.png is filed the
@@ -42,6 +46,10 @@ js/<name>_rod_<group>.gem.js (and the --attach / --only forms likewise) beside t
 they save ~/Downloads/Gemini_Generated_Image*.jpeg (the page's own download name; converted and filed by hand or by hw/webui/gemini/grab.sh) and return {stop: true, msg} on a quota or limit message (send.py). The prompts
 are the same files.
 Every drawing prompt attaches sticks_<name>.png, the stick-figure diagram of the sheet (guide.py, skeleton.py).
+--request <job>: after the prompts, the drawing's request is also laid out as an art-request pack for the factory's
+art director, $TF_WIP_DIR/packs/hw-newclass/<job>/: the message as PROMPT.md, each attached image under the name the
+prompt calls it by, the sheet's layout.json and a README.md (what to file where, which checks follow). Images that do
+not exist yet (sheet A's accepted render) are named in the README, and the pack is then not ready to request.
 One figure or two of an accepted sheet are redrawn with fix.py, not with this script.
 ACCEPTANCE.md (beside this script) says what is and is not a defect in the render: read it before rejecting one or
 sending a sheet again (the weapon in another hand than READY's on a separate pose is NOT a defect).
@@ -60,7 +68,7 @@ import skel as K    # noqa: E402
 from copies import bare, copy_groups, group_copy, kept_groups, one_copy  # noqa: E402
 import send  # noqa: E402
 from send import copy_sender, kept, sender  # noqa: E402
-from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, one_rod_a_fist, shield_of, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
+from words import BACKGROUND, COUNT, MISSING, STYLE, arm_words, carried, lead_words, no_weapon, one_rod_a_fist, prop_on, shield_of, sticks, character, corr, hand_rule, names, place, rod_words, second_names, sheet_notes, val, walk_hem, walk_long_fig  # noqa: E402
 
 
 def what(lay: dict, sheet: str) -> str:
@@ -95,6 +103,22 @@ def both_hands(m: dict) -> bool:
     return m.get("hands") == "both" or (m.get("hands") is None and bool(g) and all(x in C.TWO_HANDS for x in g))
 
 
+def walk_props(c: dict) -> list[dict]:
+    """The props a hero carries on the walk (`walk` on a `props_painted` entry that is drawn on the walk keys)."""
+    return [p for p in c.get("props_painted") or [] if p.get("walk") and prop_on(p, "WALK_A")]
+
+
+def walk_bare(c: dict) -> tuple[str, str, str]:
+    """Sheet W of a class with no rest rod: (the hands' line, the ARMS paragraph, the check). One carried prop takes the
+    rod arm's part and the other arm swings; two props leave no arm to swing; with none the far fist is carried still."""
+    wp = walk_props(c); name = " and ".join(p.get("name", "the prop") for p in wp); walk = " ".join(p["walk"].rstrip(".") + "." for p in wp)
+    if len(wp) >= 2:
+        return P.WALK_BARE_PROPS.format(walk=walk), P.WALK_ARMS_BARE_PROPS.format(name=name), P.WALK_CHECK_BARE_PROPS.format(name=name)
+    if wp:
+        return P.WALK_BARE_PROP.format(walk=walk), P.WALK_ARMS_BARE_PROP.format(name=name), P.WALK_CHECK_BARE_PROP.format(name=name)
+    return P.WALK_BARE_NONE, P.WALK_ARMS_BARE_NONE, P.WALK_CHECK_BARE_NONE
+
+
 VIEW = None      # --view <name>: the version of sheet A whose bare copy the other sheets attach (a redrawn sheet A, e.g. A2)
 TIP = " The cyan tip is the rod's end away from that fist, in full view; only that one fist holds the rod, and the other hand does not touch it."      # (a tip at the other fist was drawn held there, reversed)
 
@@ -105,10 +129,11 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
     over = (c.get("pose_overrides") or {}).get(key) or P.keep_hand(c, f, key)
     head = f"- {place(lay, key)}, {name}: "
     if redraw and f["source"].startswith("drawing:") and not over:
-        t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs, the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)") + "."
+        rodw = "" if C.rodless(c) and not f.get("rod") else ", the same rod in the same hand at the same length and angle" + ("" if f.get("rod") else " (no rod in this figure)")
+        t = head + "the same figure as in the same place of image 2, redrawn as this hero: the same pose, the same limbs" + rodw + "."
         if key == "READY" and c.get("personality", {}).get("READY"):
             t += " " + val(c["personality"]["READY"], "personality.READY: how this hero stands ready")
-        if m and f.get("rod") and shield_of(c) and not f.get("rod2") and f.get("rod") not in C.NO_FIST and m.get("place") not in ("float", "mount") and not both_hands(m):
+        if m and f.get("rod") and shield_of(c, key) and not f.get("rod2") and f.get("rod") not in C.NO_FIST and m.get("place") not in ("float", "mount") and not both_hands(m):
             t += arm_words(c, lay, key)         # a shield class: every key of a one-hand attack names the rod arm and the shield arm, on a redraw too
         return t + one_rod_a_fist(lay, f, key, False) + carried(c, key, t) + corr(c, key)
     prop = next((p for p in c.get("props_painted") or [] if p.get("walk")), None)
@@ -117,9 +142,10 @@ def figure(c: dict, lay: dict, key: str, redraw: bool) -> str:
         if not f.get("rod"):
             body += ". NO rod in this figure" + ("" if C.row_group(c, m) is None else ": the hand that held it is empty")
     elif key in P.WALK:
-        body = P.WALK[key][0] if prop or f.get("rod2") or f.get("rod") == "float" else ". ".join(P.WALK[key])
+        busy = len(walk_props(c)) >= 2 if C.rodless(c) else bool(prop or f.get("rod2") or f.get("rod") == "float")      # no arm is left to swing
+        body = P.WALK[key][0] if busy else ". ".join(P.WALK[key])
     else:
-        body = over or P.BODY[key]
+        body = over or (P.BODY_BARE if C.rodless(c) else P.BODY)[key]
     t = head + body + "."
     one_hand = bool(m) and bool(f.get("rod")) and m.get("place") not in ("float", "mount") and f.get("rod") not in C.NO_FIST and not both_hands(m)
     if one_hand and not (f.get("rod2") and len(C.move_keys(m)) > 3):
@@ -208,7 +234,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
     models = sorted({figs[k]["source"].split(":")[1] for k in keys if figs[k]["source"].startswith("model:")})
     std = C.atlas(c["model"])[0]["native_heights"]["ready"]
     files = [("look.png", str(pk / "look.png")), (f"guide_{name}.png", str(pk / f"guide_{name}.png"))]
-    imgs = [f"1. `look.png`, THE CHARACTER: my {noun} in seven poses, enlarged. It is the only authority for how the hero looks: identity, outfit and colours. Ignore the weapon painted in it."]
+    imgs = [f"1. `look.png`, THE CHARACTER: my {noun} in seven poses, enlarged. It is the only authority for how the hero looks: identity, outfit and colours. {'It paints no weapon; the props in its hands are drawn only where this prompt says.' if no_weapon(c) else 'Ignore the weapon painted in it.'}"]
     who = " and ".join(P.WHO[m] for m in models)
     sr2 = any(figs[k].get("rod2") for k in keys)
     own = next((p for p in c.get("props_painted") or [] if p.get("model_shield")), None)
@@ -233,7 +259,7 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
         files.append(("skeleton.png", str(C.SKEL / "walk_near.png")))
         imgs.append(f"{len(files)}. `skeleton.png`, THE SKELETON: a grey stick mannequin in the same four moments. Copy from it ONLY the joints of each figure: where each hip, knee, ankle, shoulder, elbow and fist is. Its light and dark limbs only label its two sides; do NOT colour the hero's legs or arms that way. Ignore the staff it holds and its labels.")
     if sheet != "A":
-        files.append(("sheetA_bare.png", str(pk / "out" / f"{VIEW or C.live(c, 'A')}-bare.png")))
+        files.append(("sheetA_bare.png", str(C.view_file(pk, VIEW or C.live(c, 'A')))))      # (sheet A's own drawing where it holds no rod)
         imgs.append(f"{len(files)}. `sheetA_bare.png`, MY {noun} IN THIS VIEW: the hero already drawn in this style, without a rod. Use it for the angle, the size and how the outfit looks from this side.")
     files.append((f"sticks_{name}.png", str(pk / f"sticks_{name}.png")))
     stick_img, stick_sec = sticks(c, lay, len(files), name); imgs.append(stick_img)
@@ -250,9 +276,12 @@ def drawing(card: dict, cls: str, sheet: str, lay: dict, name: str | None = None
         arms = P.WALK_ARMS_MOUNT if mount else P.WALK_ARMS_FLOAT if hover else P.WALK_ARMS_DUAL if sr2 else P.WALK_ARMS_PROP.format(name=prop.get("name", "the prop"), walk=prop["walk"]) if prop else P.WALK_ARMS
         check = P.WALK_CHECK_MOUNT if mount else P.WALK_CHECK_FLOAT if hover else P.WALK_CHECK_DUAL if sr2 else P.WALK_CHECK_PROP.format(name=prop.get("name", "the prop")) if prop else P.WALK_CHECK
         hem = walk_hem(c)
+        if C.rodless(c):                                 # no rest rod: the props' hands, or empty fists
+            bare_line, arms, check = walk_bare(c)
         figtext = (f"THE FOUR FIGURES of a walk cycle in a 2 x 2 grid, at the places of image 2 (top-left CONTACT 1, top-right PASS 1, bottom-left CONTACT 2, bottom-right PASS 2). Image 2 shows the places and the size; the legs and arms below are what to draw, figure by figure.\n\n"
                    f"- In all four the hero walks toward the LEFT. {val(c['personality']['walk'], 'personality.walk: how this hero walks')}\n"
-                   + ("- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
+                   + (f"- {bare_line}\n" if C.rodless(c) else
+                      "- No hand touches the rod: it hovers upright just ahead of the chest, at the same place and the same angle in all four figures. Both hands are open and empty, held forward at waist height with the palms toward the rod.\n" if hover else
                       f"- The rod is MOUNTED on the weapon arm, {far}: it lies along the top of that forearm, from near the elbow to past the knuckles, where the cyan tip is. That arm is bent at the elbow with its forearm level at waist height, pointing LEFT, "
                       "its hand a closed fist under the rod, and it is held still at the same height and the same angle in all four figures. The rod is never in a hand, never in the air and never on the other arm. "
                       "The other hand holds nothing: a closed fist that swings opposite to the legs.\n" if mount else
@@ -310,13 +339,55 @@ BACKGROUND AND OUTPUT
 {BACKGROUND}
 """
     if bare_hands:
-        for x, y in (("In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later.", "No figure of this image holds a weapon or a marker rod: the attack is made with the hero's own arm."),
+        empty = ("No figure of this image holds a weapon or a marker rod: the attack is made with the hero's own arm." if sheet in C.ATTACK_SHEETS
+                 else "No figure of this image holds a weapon or a marker rod: this hero carries no weapon of its own, and my game draws one in the hand only during an attack.")
+        for x, y in (("In place of a weapon the hero holds a plain marker ROD (described below): my game draws the equipped weapon over the rod later.", empty),
+                     (" It shows no held rod: place each rod as THE ROD and the figures below say.", " It shows no rod, and none is drawn in this image."),
+                     (" already drawn on this sheet with the rods.", " already drawn on this sheet."), (" and the SAME poses, each rod in the same hand at the same length and angle,", " and the SAME poses,"),
+                     (" in the same places and poses, each rod as drawn,", " in the same places and poses,"),
+                     (", and is never in the rod hand.", "."), ("where each hand and the rod are", "where each hand is"),
+                     (" The rod stays in the same coloured arm's hand in every figure of this row: it never passes to the other arm, also where the arms cross or the body turns.", ""),
+                     ("which arm is which, which hand holds the rod and which way the rod's tip points", "which arm is which and where each hand goes"),
                      ("NOT drawn in any figure: my game draws the equipped weapon over the rod.", "NOT drawn, except where a point of this sheet says so."),
                      (", plus the rod's marker colours", ""), (", and where the rod goes", ""), (" and the rod are", " are"),
                      ("- The rod is where this prompt says for that figure (in the hand or hands it names, or hovering where it says), at the stated length, with its cyan tip at the far end; a figure this prompt gives no rod has none.", "- No figure holds a rod: there is no pure green and no pure cyan in the image."),
                      ("only the figures and their rods on plain magenta", "only the figures on plain magenta")):
             t = t.replace(x, y)
     return t, files
+
+
+def request_pack(cls: str, name: str, job: str, text: str, files: list[tuple[str, str]], lay: dict) -> None:
+    """The drawing's request as an art-request pack (packs/hw-newclass/<job>/): PROMPT.md, the attached images under
+    the prompt's own names, layout.json and a README.md."""
+    import shutil
+    import tfconfig
+    d = tfconfig.packs("hw-newclass", mkdir=True) / job; d.mkdir(exist_ok=True); pk = C.pack(cls)
+    (d / "PROMPT.md").write_text(text); (d / "layout.json").write_text(json.dumps(lay, indent=1) + "\n")
+    gone = []
+    for n, p in files:
+        if os.path.exists(p):
+            shutil.copyfile(p, d / n)
+        else:
+            gone.append(n)
+            if (d / n).exists():
+                (d / n).unlink()                         # an older copy must not be sent in its place
+    rods = any(f.get("rod") for f in lay["newclass"]["figures"].values())
+    readme = [f"# {cls} sheet {name}: the drawing", "",
+              f"Built by `hw/webui/newclass/prompt.py {cls} {lay['sheet']} --request {job}` from the card `cards/{C.load_card(cls)[1]}.yaml`.", "",
+              "Attach the images in this order, then send `PROMPT.md` as the message:", ""]
+    readme += [f"{i}. `{n}`" + (" (MISSING: see below)" if n in gone else "") for i, (n, _) in enumerate(files, 1)]
+    readme += ["", f"The render is filed as `{pk / 'out' / (name + '.png')}`, then checked with `checks.py layout` and `checks.py rods` against `layout.json`"
+               + ("; its bare copy is the next request (`PROMPT_" + name + "_bare.md` in the class's pack)." if rods else
+                  ". No figure of this sheet holds a rod: this is the sheet's ONE render, there is no bare copy to ask for, and the render is its own bare copy.")]
+    if gone:
+        readme += ["", f"NOT READY TO REQUEST: {', '.join('`' + n + '`' for n in gone)} does not exist yet"
+                   + (" (sheet A's accepted render: this sheet is requested after sheet A is accepted; run the command again then)." if "sheetA_bare.png" in gone else ".")]
+    readme += ["", "What is and is not a defect in the render: `hw/webui/newclass/ACCEPTANCE.md` in the tools repo."]
+    (d / "README.md").write_text("\n".join(readme) + "\n")
+    print(f"  art-request pack: {d}" + (f" (NOT ready: missing {', '.join(gone)})" if gone else f" ({len(files)} images, PROMPT.md, layout.json)"))
+
+
+REQUEST = None   # --request <job>: also lay the drawing's request out under packs/hw-newclass/<job>/
 
 
 def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, force: bool = False, only: str | None = None, redo: str | None = None, copies: bool = False, look: str | None = None, both: bool = False) -> bool:
@@ -362,6 +433,21 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
         (pk / f"PROMPT_{name}.md").write_text(text)
         print(f"{cls} {name}: {pk / f'PROMPT_{name}.md'} ({len(text.split())} words, {len(files)} images)")
         ok = sender(pk / "js" / f"{name}_draw.js", f"{cls} {name}", text, files, True)
+        if REQUEST:
+            request_pack(cls, name, REQUEST, text, files, lay)
+    if not any(f.get("rod") for f in lay["newclass"]["figures"].values()):      # no rod on the sheet: one render, its own bare copy
+        for old in ([] if done else list(pk.glob(f"PROMPT_{name}_bare*.md")) + list(pk.glob(f"PROMPT_{name}_rod_*.md")) + list((pk / "js").glob(f"{name}_bare*.js")) + list((pk / "js").glob(f"{name}_rod_*.js"))):
+            old.unlink(); print(f"  removed {old.name} (a sheet with no rod has no copies)")
+        print(f"  ONE render: no figure of this sheet holds a rod, so there is no bare copy and no group copy to make. The render is filed as out/{name}.png and is its own bare copy "
+              f"(checks.py bare out/{name}.png out/{name}.png layout_{name}.json; the other sheets attach it as the view). "
+              f"For the game's importer file the same render as out/{name}-bare.png too (README.md, 'A class with no rest rod')")
+        for m in dict.fromkeys(MISSING):
+            print(f"  TODO in the card -> placeholder {{{m}}}")
+        if not ok:
+            need = [p for _, p in files if not os.path.exists(p)]
+            print(f"FAIL {cls} {name}: the prompt is written, but its sender is not: missing {', '.join(need)}."
+                  + (f" Sheet {sheet} attaches sheet A's accepted render: file it as {need[0]}, then run this command again." if any("/out/" in p for p in need) else ""))
+        return ok
     src = "the attached image" if attach else "the image you just drew"
     pick = [(f"{name}.png", str(pk / "out" / f"{name}.png"))] if attach else []
     b = bare(lay, src); (pk / f"PROMPT_{name}_bare.md").write_text(b)
@@ -386,7 +472,7 @@ def build(cls: str, sheet: str, attach: bool = False, name: str | None = None, f
     if not ok:
         need = [p for _, p in files + pick if not os.path.exists(p)]
         print(f"FAIL {cls} {name}: the prompts are written, but a sender is not: missing {', '.join(need)}."
-              + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {pk / 'out' / 'A-bare.png'} (checks.py bare passes), then run this command again." if any(p.endswith("-bare.png") and "/out/A" in p for p in need) else ""))
+              + (f" Sheet {sheet} attaches sheet A's accepted bare copy: file it as {C.view_file(pk, VIEW or C.live(c, 'A'))} (checks.py bare passes), then run this command again." if str(C.view_file(pk, VIEW or C.live(c, 'A'))) in need else ""))
     else:
         if send.WAITS:                                   # the attach form before its drawing is accepted: only the drawing is sent now
             print(f"  send the drawing only; file the accepted render as out/{name}.png, then run this command again (without --force) for the copy senders: {', '.join(send.WAITS)}")
@@ -400,5 +486,5 @@ if __name__ == "__main__":
     if len(pos) != 2 or opt.get("--via", "chatgpt") not in ("chatgpt", "gemini"):
         raise SystemExit(__doc__)
     send.VIA = opt.get("--via", "chatgpt")
-    VIEW = opt.get("--view")
+    VIEW = opt.get("--view"); REQUEST = opt.get("--request")
     sys.exit(0 if build(pos[0], pos[1], send.attach_form(flags), opt.get("--as"), "--force" in flags, opt.get("--only"), opt.get("--redo"), "--copies" in flags, opt.get("--look"), "--both" in flags) else 1)

@@ -139,7 +139,7 @@ def build(cls: str, sheet: str, keys: list[str], attach: bool = False, force: bo
     done = (pk / "out" / f"{name}.png").exists() and not force
     if done and not attach:
         raise SystemExit(f"{pk / 'out' / (name + '.png')} is an accepted fix drawing: nothing is written. Its copy senders for a new chat: --attach; to rewrite it: --force.")
-    sheet_bare = pk / "out" / (f"{C.live(c, sheet)}.png" if drawn else f"{C.live(c, sheet)}-bare.png")
+    sheet_bare = pk / "out" / f"{C.live(c, sheet)}.png" if drawn else C.view_file(pk, C.live(c, sheet))      # (a sheet with no rod is its own bare copy)
     if done:
         lay = json.loads((pk / f"layout_{name}.json").read_text())
     else:

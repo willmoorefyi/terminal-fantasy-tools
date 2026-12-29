@@ -1,6 +1,6 @@
-"""guide.py <class> <sheet> [--as <name>] [--force]   compose the pose guide of sheet A | W | C | D | E for a new class.
+"""guide.py <class> <sheet> [--as <name>] [--force]   compose the pose guide of sheet A | W | C | D | E | F for a new class.
 
-Sheets C and E hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
+Sheets C, E and F hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
 first) for a move of four to six keys; a move's figures are seeded from the model's cells of its `guide_from` profile
 (slash | heavy | thrust | punch | flail; a move of more than three keys names the cell of each key in `guide_cells`;
 a key the card poses more upright than its profile cell names another model cell in `guide_keys`, and stands at that
@@ -26,6 +26,9 @@ Writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
                         room for a same-scale diagram, and marker lines inside the guide are copied into renders);
                         sticks_<sheet>.json holds the skeletons for `checks.py skeleton`
   look.png              the class's row of the pair sheet, x8 nearest on magenta
+
+A class with no rest rod (`base_group: fist`, common.rodless: the jester pair) has no rod on sheets A, W and D: the
+guide shows the model's figures bare, the layout plans no rod there (grip `none`), and a move's row keeps its own rod.
 
 A promoted class takes every key its base class also draws from the base's accepted rod drawing
 (packs/chatgpt-<base>/out/<sheet>.png with its layout), else from the base's model cells; the keys the base does not
@@ -259,7 +262,7 @@ def build(cls: str, sheet: str, name: str | None = None, force: bool = False) ->
     return lay
 
 
-VALUED = ("--as", "--tag", "--only", "--redo", "--via", "--reason", "--look", "--view")
+VALUED = ("--as", "--tag", "--only", "--redo", "--via", "--reason", "--look", "--view", "--request")
 
 
 def args(argv: list[str]) -> tuple[list[str], dict[str, str], set[str]]:

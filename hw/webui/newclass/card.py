@@ -126,17 +126,15 @@ def check(base: str, strict: bool = False) -> int:
             if f not in fams or g not in groups:
                 e(f"regroup {f}: {g}: a family of the class to a group of the class")
         if not C.todo(bg):
-            if bg not in groups or bg == "fist":
-                e(f"base_group {bg}: one of the class's rod groups {[g for g in groups if g != 'fist']}")
+            if bg not in groups:
+                e(f"base_group {bg}: one of the class's rod groups {[g for g in groups if g != 'fist']}, or fist (in `groups`) for a class with no rest rod")
             elif c["role"] == "promoted" and card["classes"][base].get("base_group") != bg:
                 e(f"base_group {bg}: the pair shares one (the promoted class is redrawn from {base}'s drawings, which hold {card['classes'][base].get('base_group')})")
         ms = C.moves(c); ids = [m["id"] for m in ms]; seen: dict[str, str] = {}
         if len(set(ids)) != len(ids):
             e(f"moves: an id is used twice ({ids})")
-        if len(ms) > 4:
-            e(f"moves: {len(ms)}; sheets C and E hold four")
-        if sum(len(C.move_rows(m)) for m in ms if m["id"] in C.sheet_plan(c).get("E", {}).get("moves", [])) > 3:
-            e("moves: sheet E would hold more than three rows (a move of four to six keys takes two)")
+        if sum(len(C.move_rows(m)) for m in ms if m["id"] in C.sheet_plan(c).get("F", {}).get("moves", [])) > C.SHEET_ROWS:
+            e(f"moves: {len(ms)}; sheet F would hold more than three rows: sheets C, E and F hold three rows each (a move of four to six keys takes two)")
         for m in ms:
             me = lambda s, m=m: err.append(f"{cid}.moves.{m['id']}: {s}")     # noqa: E731
             mf, mg = C.lst(m.get("families"), fams), C.lst(m.get("groups"), groups)

@@ -6,10 +6,13 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #   families          the class's weapon families (a list, or the word any)
 #   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
 #                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
-#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair)
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair); fist (with
+#                     fist in `groups`): a class with NO rest rod (the jester pair): sheets A, W and D are drawn with
+#                     nothing in the hand, one render each and no bare copy; each move's row keeps its own rod
 #   regroup           {family: group}: a family held in another group than its default (axe: sword)
-#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (the fourth on sheet E); a move of
-#                     four to six keys is two rows, a 3 x 2 block read left to right, top row then bottom row:
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (three rows), then sheet E (three
+#                     rows), then sheet F (three rows: a class of seven to nine moves); a move of four to six keys is
+#                     two rows, a 3 x 2 block read left to right, top row then bottom row:
 #     id              snake_case; the game's frames are mv_<id>_k1..k<n>
 #     families        the families that play it (a family is in one move only), or any
 #     path            lunge | dash | leap | place        place: held | dual | float | mount
@@ -49,8 +52,12 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
 #                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
 #                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
-#                     line on a sheet or a fix that draws one of them)
-#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere)
+#                     line on a sheet or a fix that draws one of them), `away: "..."` (what THE CHARACTER says of the
+#                     prop on a sheet that draws none of its keys: where it is put away; without it the prop's own
+#                     line is given there too). A prop with `walk` or `model_shield` is spoken of as carried only on
+#                     its own keys
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere);
+#                     what: none for a pair sheet that paints no weapon (what the hero holds there is a prop)
 #   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
 #                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
 #   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
@@ -61,7 +68,7 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
 #                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the
 #                     ankles", legs "the legs show only below its hem" (what of the legs is in view)
-#   sheet_notes       (optional) {all | A | W | C | D | E: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
+#   sheet_notes       (optional) {all | A | W | C | D | E | F: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
 #                     POINTS TO GET RIGHT while the sheet has no accepted render; and
 #                     of a fix of that sheet)
 #   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt

@@ -27,6 +27,23 @@ BODY = {
  "ITEM": "standing, a small potion bottle, RED and full, held up in the free hand; the rod held down in the other hand",
  "EVADE": "dodging back to the right, one foot lifted, the free arm raised to balance",
 }
+# a class with no rest rod (common.rodless, the jester pair): the same poses with nothing in the hand. A prop the hero
+# carries is named by the card (`props_painted`), or the card rewrites the pose (`pose_overrides`)
+BODY_BARE = {
+ "READY": BODY["READY"],
+ "CAST": "standing, one arm raised high, its hand OPEN with the fingers spread, calling down magic; the other hand low at the side",
+ "HURT": "recoiling back to the right, head thrown back, one foot lifted",
+ "DOWN": "lying flat on the front, limp, face down",
+ "VICTORY": "standing tall in triumph, one arm raised high",
+ "KNEEL": "down on one knee, head low, exhausted, one hand on the ground for support",
+ "READY_GAUGE": "stepping forward, eager, ready to act, one hand raised",
+ "VICTORY_B": BODY["VICTORY_B"],
+ "DEFEND": "crouched low, guarding, both forearms raised in front of the body as a guard. The face stays fully drawn",
+ "OFFHAND": "lunging to the left, one arm thrust far forward in a strike with the EMPTY hand; the other hand drawn back at the hip. Nothing crosses in front of the legs",
+ "CHANT_B": "standing, casting: one hand pushed out toward the left, palm OPEN, as if releasing a spell; the other hand low at the side",
+ "ITEM": "standing, a small potion bottle, RED and full, held up in one hand; the other hand low at the side",
+ "EVADE": BODY["EVADE"],
+}
 # CAST, CHANT_B and ITEM where the classic model moves its weapon to the other hand (skel.swapped): the guide shows a
 # stand-in with the rod in a fist, and the words ask only for that fist on the rod, the other arm's gesture and two arms
 # (ACCEPTANCE.md N1: which hand it is against READY's is not a defect; D2, D3: an unheld rod and a third hand are)
@@ -88,6 +105,20 @@ WALK_ARMS_MOUNT = ("ARMS: the hero has exactly TWO arms in every figure, no more
                    "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, fist. The weapon arm does not swing with the legs: it stays bent at the elbow, "
                    "its forearm level at the same height and the same angle in all four figures, its hand a closed fist with NO fingers round the rod. "
                    "The free arm swings from its shoulder like a pendulum: when its fist is FORWARD there is NO arm or fist at the back or at the hip; when its fist is BACK there is NO fist in front of the body. Never draw a second free fist.")
+# the walk of a class with no rest rod: no hand holds a rod. One carried prop takes the rod arm's part (held still, the
+# other arm swings); two leave no arm to swing; with none the far fist is carried still, as the pose model shows it
+WALK_BARE_PROP = "No hand holds a rod or a weapon. {walk} The other hand holds nothing: a closed fist that swings opposite to the legs."
+WALK_BARE_PROPS = "No hand holds a rod or a weapon, and neither arm swings with the legs. {walk}"
+WALK_BARE_NONE = ("No hand holds a rod or a weapon: both hands are empty closed fists. The fist of the arm farther from the viewer is carried still, low in front of the hip, at the same height in all four figures; "
+                  "the other arm is the free arm, and it swings opposite to the legs.")
+WALK_ARMS_BARE_PROP = ("ARMS: the hero has exactly TWO arms in every figure, no more: the arm that carries {name} and the FREE ARM (ending in the empty fist). "
+                       "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, hand. The arm that carries {name} does not swing with the legs: its hand stays at the same height in all four figures. "
+                       "The free arm swings from its shoulder like a pendulum: when its fist is FORWARD there is NO arm or fist at the back or at the hip; when its fist is BACK there is NO fist in front of the body. Never draw a second free fist.")
+WALK_ARMS_BARE_PROPS = ("ARMS: the hero has exactly TWO arms in every figure, no more, and each hand carries something: {name}. "
+                        "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, hand. Neither arm swings with the legs: each hand stays at the same height in all four figures.")
+WALK_ARMS_BARE_NONE = ("ARMS: the hero has exactly TWO arms in every figure, no more: the STILL ARM (the arm farther from the viewer, its empty fist low in front of the hip) and the FREE ARM (ending in the other empty fist). "
+                       "Each arm comes out of its own shoulder and is one unbroken limb: upper arm, elbow, forearm, fist. The still arm does not swing with the legs: its fist stays at the same height in all four figures. "
+                       "The free arm swings from its shoulder like a pendulum: when its fist is FORWARD there is NO arm or fist at the back or at the hip; when its fist is BACK there is NO fist in front of the body. Never draw a third fist.")
 _CHECK_LEGS = ("CHECK BEFORE YOU FINISH, by the skeleton, not by colour: in CONTACT 1 the near thigh angles FORWARD from the hip, in CONTACT 2 it angles BACK; in PASS 1 the near leg carries the weight, in PASS 2 the far leg does. "
                "Both legs are lit normally in every figure. ")
 _CHECK_COPIES = ("The two left figures must NOT be copies of each other, and the two right figures must NOT be copies of each other: all four poses are different drawings. ")
@@ -99,6 +130,13 @@ WALK_CHECK_FLOAT = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure:
 WALK_CHECK_MOUNT = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and behind the hip in CONTACT 2. " + _CHECK_COPIES
                     + "Count the arms in each figure: two shoulders, two arms, two closed fists; the rod lies on the weapon forearm, it is in no hand and never in the air. " + _CHECK_CLEAR)
 WALK_CHECK_DUAL = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands, one rod in each. " + _CHECK_CLEAR.replace("The whole rod stays", "Each rod stays")
+
+_NO_ROD = "No figure holds a rod: there is no pure green and no pure cyan in the image."
+WALK_CHECK_BARE_PROP = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and behind the hip in CONTACT 2. " + _CHECK_COPIES
+                        + "Count the arms in each figure: two shoulders, two arms, two hands (one on {name}, one empty fist). " + _NO_ROD)
+WALK_CHECK_BARE_PROPS = _CHECK_LEGS + _CHECK_COPIES + "Count the arms in each figure: two shoulders, two arms, two hands, each carrying its own thing ({name}). " + _NO_ROD
+WALK_CHECK_BARE_NONE = (_CHECK_LEGS + "The free fist is ahead of the body in CONTACT 1 and behind the hip in CONTACT 2. " + _CHECK_COPIES
+                        + "Count the arms in each figure: two shoulders, two arms, two empty closed fists. " + _NO_ROD)
 
 # the proven no-weapon copy text (the bare round of pass HW, D-HW44), with "rod" for "weapon"; {src} is the image named
 BARE = """Make a copy of {src} with ONE change only: every figure is now empty-handed. This copy is a base layer for my game: the weapon is drawn over it later by code.
