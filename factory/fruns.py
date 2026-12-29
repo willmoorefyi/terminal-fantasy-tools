@@ -140,7 +140,10 @@ def prompt(cfg, bead, context):
         "and reference images), `pipeline`, and `check`, one of: " + ", ".join(_checks(cfg)) + ". "
         "Commit your work so far, report `blocked`, and you are run again with the render's path when it is drawn.",
         "- A `new_beads` entry needs a description an agent with no context can work from, an acceptance, and "
-        f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}.",
+        f"`areas` from this list only: {', '.join(fconfig.areas()['areas'])}. Set `signoff` true on one whose result the "
+        "user must see before it merges (art, a look, a design call: it is filed with the `signoff` label), and "
+        "`guide` to the `docs/agents/*.md` file its worker should read first. The same holds for the bead of an "
+        "`on_answer` entry.",
         "- A new bead starts at the lowest priority (4); only the user raises one (the review site's priority box). "
         "Do not ask for a priority and do not say a task is urgent to get it run sooner.",
         "- Any bead may file follow-up work. Work that should exist whatever the user says goes in `new_beads`. "

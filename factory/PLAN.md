@@ -498,6 +498,8 @@ A bead asked the user whether to remove two merged worktrees; the user said yes,
 
 Any bead files follow-up work through its result, never by a queue write. `new_beads` are filed at once. `on_answer` (`{decision, option, bead}`) holds follow-ups that depend on the user's pick: `fapply.signoff` files the entries whose option the answer gives for that decision (a plain `approve` picks every A), once. An answer of letters alone, whose letters other than A all sit on decisions that only choose follow-ups, counts as approval: the bead merges and the user is not asked again. Any other answer is still a fix request; the picks it names are filed all the same.
 
+A follow-up may carry `signoff: true` and `guide` (2026-12-27, both for `new_beads` and for the bead of an `on_answer` entry): `fapply._file_new` then files it with the `signoff` label and the guide in its metadata, as `factory add --signoff --guide` does. Without them a follow-up is an ordinary bead that merges with no question (SF-10), so a worker sets `signoff` on every follow-up that changes art or a look.
+
 ### Plans are reviewed by Momus first (2026-12-26)
 
 The user's rule: a plan a bead writes is reviewed by Momus before the user sees it (STANDING_RULES.md "Plans"). Three places hold it: the worker's prompt (run Momus on the finished plan, fix, write `refs/{bead}/momus.md`), `fapply.momus_refusal` (a `done` or `needs-user` result whose branch adds a `*PLAN*.md`, or adds 40 lines or more to one, with no `momus.md`, is a failed run), and the reviewer's prompt (the review is of this version and every finding is answered; this also covers plans under other file names, which the dispatcher cannot tell).

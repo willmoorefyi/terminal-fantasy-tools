@@ -61,6 +61,14 @@
      },
      "blocks_me": {
       "type": "boolean"
+     },
+     "signoff": {
+      "type": "boolean",
+      "description": "true when the user must see the result before it merges (art, a look, a design call): the new bead gets the signoff label"
+     },
+     "guide": {
+      "type": "string",
+      "description": "the docs/agents/*.md guide the new bead's worker reads first"
      }
     },
     "required": [
@@ -190,6 +198,14 @@
        },
        "blocks_me": {
         "type": "boolean"
+       },
+       "signoff": {
+        "type": "boolean",
+        "description": "true when the user must see the result before it merges (art, a look, a design call): the new bead gets the signoff label"
+       },
+       "guide": {
+        "type": "string",
+        "description": "the docs/agents/*.md guide the new bead's worker reads first"
        }
       },
       "required": [
