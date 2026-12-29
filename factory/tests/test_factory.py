@@ -1264,7 +1264,87 @@ class HouseCase(FactoryCase):
             self.assertIsNotNone(fhouse.YES.match(yes), yes)
 
 
-for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase, HouseCase):                       # the later cases reuse the fixture, not the first case's tests
+class BranchCase(FactoryBase):
+    """PLAN.md 25: the `f/{id}` branch of a closed bead is deleted once it is merged, in both repos, with
+    `git branch -d` through the housekeeping routine; anything else is left in place with a logged reason."""
+    def names(self, repo):
+        out = subprocess.run(["git", "-C", repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/"],
+                             capture_output=True, text=True).stdout
+        return out.split()
+
+    def log(self):
+        with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
+            return f.read()
+
+    def test_a_merged_branch_of_a_closed_bead_is_deleted_in_both_repos_and_logged(self):
+        bid = self.add(areas=("tools",))
+        self.plan([dict(DONE, tools_write={"hw/new.py": "x = 1\n"}), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        repo, tools = self.cfg["repo"], self.cfg["tools_repo"]
+        self.assertNotIn(f"f/{bid}", self.names(repo))                 # the idle slot that held it was detached first
+        self.assertNotIn(f"f/{bid}", self.names(tools))
+        self.assertTrue(os.path.exists(os.path.join(tools, "hw", "new.py")))        # merged, so nothing is lost
+        self.assertIn(f"{bid}: closed and merged, deleted branch f/{bid} (game repo)", self.log())
+        self.assertIn(f"{bid}: closed and merged, deleted branch f/{bid} (tools repo)", self.log())
+        self.assertEqual(fstate.load(self.cfg).get("branch_kept"), {})
+
+    def test_an_unmerged_branch_is_left_with_one_logged_reason_until_it_is_merged_by_hand(self):
+        bid = self.add(areas=("tools",))
+        self.plan([{"structured": DONE["structured"], "tools_write": {"factory/dispatch.py": "boom\n"}}, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid)))
+        tools = self.cfg["tools_repo"]
+        self.settle()
+        self.settle()
+        self.assertIn(f"f/{bid}", self.names(tools))
+        line = f"{bid}: branch f/{bid} (tools repo) left in place: its bead is closed, but branch f/{bid} is refused: it is not merged into main"
+        self.assertEqual(self.log().count(line), 1)                                  # said once, not on every tick
+        self.assertNotIn(f"f/{bid}", self.names(self.cfg["repo"]))                   # the game branch had no such hold
+        git(tools, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "merge", "-q", "--no-ff", "--no-edit", f"f/{bid}")
+        self.tick()
+        self.assertNotIn(f"f/{bid}", self.names(tools))
+        self.assertIn(f"{bid}: closed and merged, deleted branch f/{bid} (tools repo)", self.log())
+
+    def test_a_branch_checked_out_elsewhere_or_of_a_bead_open_again_is_left(self):
+        repo = self.cfg["repo"]
+        bid = self.q.create("old", "do old", "it works", ["area:docs"])              # no lane: the factory starts no run
+        other = self.q.create("live", "do live", "it works", ["area:docs"])
+        wt = os.path.join(repo, ".claude", "worktrees", "mine")
+        git(repo, "worktree", "add", "-q", "-b", f"f/{bid}", wt)                    # the user's worktree, not an f-* one
+        git(repo, "branch", f"f/{other}")
+        git(repo, "branch", "f/not-a-bead")
+        self.q.close(bid, "done by hand")
+        self.tick()
+        for name in (f"f/{bid}", f"f/{other}", "f/not-a-bead"):
+            self.assertIn(name, self.names(repo))
+        self.assertIn(f"{bid}: branch f/{bid} (game repo) left in place: its bead is closed, but branch f/{bid} is refused: "
+                      f"it is checked out in {wt}", self.log())
+        self.assertNotIn(other + ":", self.log())                                    # a bead in flight is not news
+        self.assertNotIn("not-a-bead", self.log())
+        self.q.reopen(bid)
+        git(repo, "worktree", "remove", wt)
+        self.tick()
+        self.assertIn(f"f/{bid}", self.names(repo))                                  # open again: it may run again
+        self.assertIn(f"{bid}: branch f/{bid} (game repo) left in place: its bead is open again", self.log())
+        self.q.close(bid, "done by hand")
+        self.q.close(other, "done by hand")
+        self.tick()
+        self.assertEqual([n for n in self.names(repo) if n.startswith("f/")], ["f/not-a-bead"])
+
+    def test_nothing_in_the_route_forces_a_deletion_or_reaches_a_remote(self):
+        here = os.path.dirname(HERE)
+        calls = []
+        for name in ("fbranch.py", "fhouse.py"):                                     # every git call of the route
+            with open(os.path.join(here, name)) as f:
+                calls += [line.strip() for line in f if "_git(" in line and "def _git" not in line]
+        self.assertTrue(any('"branch", "-d"' in c for c in calls))
+        self.assertFalse(any("subprocess" in line for line in open(os.path.join(here, "fbranch.py"))))
+        for word in ('"-D"', '"--force"', '"-f"', '"push"', '"--delete"', '"-r"', "remotes"):
+            self.assertEqual([c for c in calls if word in c], [], word)
+
+
+for _case in (F2Case, F3Case, F4Case, F5Case, ToolsCase, HouseCase, BranchCase):                       # the later cases reuse the fixture, not the first case's tests
     for _name in [n for n in dir(FactoryCase) if n.startswith("test_")]:
         setattr(_case, _name, None)
 

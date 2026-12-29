@@ -44,6 +44,27 @@ def worktrees(repo):
     return rows
 
 
+def branches(repo, prefix):
+    """The repo's local branches under a prefix (`f/`), by name; none when the repo cannot be read."""
+    rc, out = _git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/" + prefix)
+    return out.split() if rc == 0 else []
+
+
+def release(cfg, it):
+    """Before a merged branch of a closed bead is deleted: detach the factory's own worktrees (`f-*` under the
+    repo's `.claude/worktrees`) that still have it checked out, as an idle slot does after its bead's last run.
+    A worktree of anyone else is never touched (its branch is then refused as checked out), and neither is an
+    unmerged branch."""
+    repo, mainline = repos(cfg)[it["repo"]]
+    if _git(repo, "merge-base", "--is-ancestor", f"refs/heads/{it['branch']}", mainline)[0]:
+        return
+    root = os.path.realpath(os.path.join(repo, ".claude", "worktrees"))
+    for row in worktrees(repo)[1:]:
+        own = os.path.dirname(row["path"]) == root and os.path.basename(row["path"]).startswith("f-")
+        if own and row["branch"] == it["branch"]:
+            _git(row["path"], "checkout", "-q", "--detach")
+
+
 def shape(req):
     """What is wrong with a `housekeeping` value as written, or ''."""
     if not isinstance(req, dict) or not isinstance(req.get("remove"), list) or not req["remove"]:

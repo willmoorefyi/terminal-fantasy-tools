@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fapply      # noqa: E402
 import fart        # noqa: E402
+import fbranch     # noqa: E402
 import fconfig     # noqa: E402
 import fhouse      # noqa: E402
 import fintake     # noqa: E402
@@ -191,6 +192,8 @@ def tick(cfg, dry=False):
                     if line:
                         fstate.log(cfg, line)
             in_progress = q.listing("--status", "in_progress")       # fresh if a sign-off or a rejection wrote above
+            for line in fbranch.sweep(cfg, q, state):                # merged branches of closed beads (PLAN.md 25)
+                fstate.log(cfg, line)
             quiet = quiet_for_nightly(cfg, state)
             if quiet:
                 notices.append(QUIET)

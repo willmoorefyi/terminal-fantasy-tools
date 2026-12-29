@@ -84,14 +84,17 @@ def checkout_block(cfg, base):
 
 
 def _cleanup(cfg, branches):
-    """Delete branches, detaching any factory worktree that has one checked out."""
+    """Delete the batch's own `int-*` branch, detaching the factory worktree that has it checked out. It is forced
+    because an abandoned batch's branch is not merged. A bead's `f/{id}` in the list is not touched here:
+    `fbranch.sweep` deletes it with `git branch -d` once its bead is closed and it is merged (PLAN.md 25)."""
     repo = cfg["repo"]
+    own = [br for br in branches if br.startswith("int-")]
     root = os.path.join(repo, ".claude", "worktrees")
     for name in os.listdir(root) if os.path.isdir(root) else []:
         wt = os.path.join(root, name)
-        if name.startswith("f-") and git(wt, "rev-parse", "--abbrev-ref", "HEAD")[1] in branches:
+        if name.startswith("f-") and git(wt, "rev-parse", "--abbrev-ref", "HEAD")[1] in own:
             git(wt, "checkout", "-q", "--detach")
-    for br in branches:
+    for br in own:
         git(repo, "branch", "-D", br)
 
 
@@ -102,8 +105,7 @@ def merge_tools(cfg, bead, branch):
     if git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}")[0] != 0:
         return ""
     if git(repo, "rev-list", "--count", f"{main}..{branch}")[1] in ("", "0"):
-        _cleanup_in(repo, [branch])
-        return ""
+        return ""                                   # nothing to merge; fbranch.sweep deletes the branch
     touched = git(repo, "diff", "--name-only", f"{main}...{branch}")[1].splitlines()
     why = ""
     if any(p.startswith("factory/") for p in touched):
@@ -115,18 +117,7 @@ def merge_tools(cfg, bead, branch):
         why = "the merge conflicts with the tools checkout (or with uncommitted work there)"
     if why:
         return f"{bead}: the tools-repo branch `{branch}` is not merged: {why}"
-    _cleanup_in(repo, [branch])
-    return ""
-
-
-def _cleanup_in(repo, branches):
-    root = os.path.join(repo, ".claude", "worktrees")
-    for name in os.listdir(root) if os.path.isdir(root) else []:
-        wt = os.path.join(root, name)
-        if name.startswith("f-") and git(wt, "rev-parse", "--abbrev-ref", "HEAD")[1] in branches:
-            git(wt, "checkout", "-q", "--detach")
-    for br in branches:
-        git(repo, "branch", "-D", br)
+    return ""                                       # merged; fbranch.sweep deletes the branch
 
 
 def finish(cfg, q, state):
