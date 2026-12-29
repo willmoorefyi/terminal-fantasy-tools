@@ -29,6 +29,9 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #     hands           (optional) one | both: default both when every group of the move is heavy or longgun
 #     off_group       (optional, place: dual) the group of the second rod; default the row's own group
 #     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#     sheet           (optional) E: the move goes on sheet E although sheet C has room: a move added to a class
+#                     whose sheet C is accepted, so that sheet's guide and layout stay as rendered. Only E is read;
+#                     the moves after it go on sheet E too
 #   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
 #   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
 #                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue

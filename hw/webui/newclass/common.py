@@ -257,7 +257,7 @@ def sheet_plan(c: dict) -> dict[str, dict]:
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
     part: dict[str, list[dict]] = {"C": [], "E": []}; used = 0
     for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the rest
-        if not part["E"] and i < 3 and used + len(move_rows(m)) <= 3:
+        if m.get("sheet") != "E" and not part["E"] and i < 3 and used + len(move_rows(m)) <= 3:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
             part["C"].append(m); used += len(move_rows(m))
         else:
             part["E"].append(m)
