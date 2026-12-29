@@ -386,41 +386,106 @@ class F2Case(FactoryBase):
         self.q.hold(bid)
         return bid
 
-    def test_a_bead_blocked_on_the_open_bead_that_filed_it_waits_until_that_bead_closes(self):
-        # 2026-12-29: a bead filed by its blocker holds a `discovered-from` edge to it; `bd` refused the blocking
-        # edge beside it, the refusal was read as a cycle, and the bead ran again five times in fifteen minutes
-        first = self._claimed()
-        second = self.q.create("second", "after first", "acc", ["lane:code", "area:docs"], deps=[f"discovered-from:{first}"])
-        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}},
-                   DONE])
-        self.tick()
-        self.settle()
-        b = self.bead(second)
-        self.assertEqual((b["status"], fqueue.phase(b)), ("open", "blocked"))
-        self.assertEqual([d.get("dependency_type") for d in b["dependencies"] if d["id"] == first], ["blocks"])
-        for _ in range(3):
-            self.tick()
-            self.assertNotIn(second, self.ready_ids())
-        self.assertEqual(len(self.calls()), 1)                                       # not run again while first is open
-        self.q.close(first, "merged")
-        self.tick()
-        calls = self.wait_calls(2)
-        self.assertEqual(len(calls), 2)
-        self.assertIn("The beads that blocked you are closed. Continue.", calls[1]["argv"][1])
+    def blocked_on(self, first):
+        return {"structured": {"status": "blocked", "summary": "needs it", "waits_on": [first], "gate": {"play": "not-run"}}}
 
-    def test_a_blocked_bead_is_never_told_its_blockers_are_closed_while_one_is_open(self):
-        first = self._claimed()
+    def test_a_blocked_bead_is_not_run_again_while_what_it_waits_on_is_approved_but_not_merged(self):
+        # tf-1nuf, 2026-12-27: a follow-up (`discovered-from` the bead that filed it) waiting on that bead. `bd dep
+        # add` refuses a second link on the pair, so the queue called it ready while tf-u9v2 was only approved.
+        self.cfg.update(batch_min=99, batch_wait=10 ** 6)                            # the approved bead stays unmerged
+        first = self.add("first", areas=("ui",))
+        self.plan([DONE, APPROVE, self.blocked_on(first), DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(first)) == "approved"))
+        self.assertEqual(self.bead(first)["status"], "in_progress")
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"], deps=[f"discovered-from:{first}"])
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        self.assertEqual(self.bead(second)["metadata"]["waits_on"], [first])
+        self.assertNotIn(second, self.ready_ids())                                   # the discovered-from link became a blocking one
+        for _ in range(3):
+            self.assertEqual(self.settle(), "started: nothing")
+        self.assertEqual(len(self.calls()), 3)                                       # first, its review, second once
+        self.assertIn("would start: nothing", dispatch.tick(self.cfg, dry=True))
+        self.cfg.update(batch_min=1, batch_wait=0)                                   # the batch merges and closes `first`
+        self.assertTrue(self.run_until(lambda: self.closed(first)))
+        self.assertTrue(self.run_until(lambda: self.closed(second), ticks=20))
+        calls = self.calls()
+        self.assertEqual(len(calls), 5)                                              # second ran once more, then its review
+        self.assertNotIn("blocked you", calls[2]["argv"][1])
+        self.assertIn(f"The beads that blocked you ({first}) are closed and merged into mainline. Continue.", calls[3]["argv"][1])
+
+    def test_a_blocked_bead_is_no_candidate_at_any_state_of_what_it_waits_on_until_that_is_closed(self):
+        # tf-ts0w, 2026-12-29 (the third report of the tf-1nuf loop): run again every tick while tf-7syu was in
+        # progress at phase `approved`. Here the queue itself holds nothing (no blocking link): only `waits_on` does.
+        first = self.q.create("first", "d", "acc", ["area:ui"])                      # no lane: the factory never runs it
         second = self.add("second")
-        self.q.meta(second, {"waits_on": [first]})                                   # named, but the queue holds no edge
+        self.q.meta(second, {"waits_on": [first]})
         self.q.set_phase(second, "blocked", first)
+        ids = lambda: [b["id"] for b in dispatch.candidates(self.q, self.cfg, fstate.load(self.cfg))]   # noqa: E731
         self.assertIn(second, self.ready_ids())
-        self.assertNotIn(second, [b["id"] for b in dispatch.candidates(self.q, fstate.load(self.cfg))])   # it waits all the same
-        text = fapply._context(self.q, self.bead(second))
-        self.assertNotIn("are closed", text)
-        self.assertIn(first, text)
-        self.q.close(first, "merged")
-        self.assertIn(second, [b["id"] for b in dispatch.candidates(self.q, fstate.load(self.cfg))])
-        self.assertEqual(fapply._context(self.q, self.bead(second)), "The beads that blocked you are closed. Continue.")
+        self.assertNotIn(second, ids())                                              # first is open
+        self.q.hold(first)
+        for ph in ("running", "review", "approved", "batch"):
+            self.q.set_phase(first, ph)
+            self.assertNotIn(second, ids(), ph)
+            note = fapply.context(self.q, self.cfg, self.bead(second))               # were it run all the same: the truth
+            self.assertIn(f"{first} is not closed (in_progress, phase {ph})", note)
+            self.assertNotIn("are closed", note)
+        self.q.close(first, "merged")                                                # it never had a branch: nothing to merge
+        self.assertIn(second, ids())
+        self.assertIn(f"The beads that blocked you ({first}) are closed and merged into mainline.",
+                      fapply.context(self.q, self.cfg, self.bead(second)))
+
+    def test_a_closed_bead_whose_branch_is_not_on_mainline_does_not_end_the_wait_and_the_page_says_so(self):
+        self.cfg.update(batch_min=99, batch_wait=10 ** 6)
+        first = self.add("first", areas=("ui",))
+        self.plan([DONE, APPROVE, self.blocked_on(first), DONE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(first)) == "approved"))
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"])
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        self.q.bd("close", first, "--reason", "by hand", "--force")                  # closed, its branch never merged
+        self.assertIn(second, self.ready_ids())
+        self.assertEqual(self.settle(), "started: nothing")
+        self.assertEqual(len(self.calls()), 3)
+        self.assertIn(f"{second} is blocked and will not run: {first} is closed but its branch is not merged", self.page())
+        git(self.cfg["repo"], "merge", "-q", "--no-ff", "--no-edit", f"f/{first}")   # the branch reaches mainline
+        self.tick()
+        self.assertEqual(len(self.wait_calls(4)), 4)
+        self.assertIn("are closed and merged into mainline", self.calls()[3]["argv"][1])
+
+    def test_a_bead_waiting_on_an_open_gated_bead_it_was_discovered_from_is_not_run_again_until_that_closes(self):
+        # tf-0qa3 on 2026-12-28: filed by tf-hvv2 (a `discovered-from` link), it reported blocked on tf-hvv2, which was
+        # open and held by a human gate. `bd dep add` refused the pair, and the bead was run again and again.
+        self.cfg["code_slots"] = 2
+        first = self.add("first", areas=("ui",))
+        self.q.gate(first, "2 runs failed")                                          # open and gated: not in `bd ready`
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:docs"],
+                               deps=[f"discovered-from:{first}"], metadata={"parent": first})
+        blocked = {"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}}
+        self.plan([blocked, DONE, APPROVE, DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        for _ in range(3):
+            self.settle()
+        self.assertEqual(len(self.calls()), 1)                                       # not run again while first is open
+        self.assertNotIn(second, self.ready_ids())
+        self.assertEqual(self.bead(second)["metadata"]["waits_on"], [first])
+        self.q.resolve_gate(fqueue.gates(self.bead(first), "open")[0]["id"], "go on")
+        self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
+        again = [c for c in self.calls() if "are closed" in c["argv"][1]]
+        self.assertEqual(len(again), 1)                                              # told so once, when it was true
+        self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])
+
+    def test_a_blocked_bead_that_bd_calls_ready_is_still_held_while_what_it_waits_on_is_open(self):
+        first = self.add("first", areas=("ui",))
+        second = self.add("second")
+        self.q.gate(first, "held")
+        self.q.meta(second, {"waits_on": [first]})
+        self.q.set_phase(second, "blocked", first)                                   # no blocking dep: `bd ready` lists it
+        self.assertIn(second, self.ready_ids())
+        self.assertEqual(self.tick(), "started: nothing")
+        self.assertEqual(self.calls(), [])
 
     def test_a_blocker_that_waits_on_the_bead_itself_is_named_as_still_open(self):
         first = self._claimed()

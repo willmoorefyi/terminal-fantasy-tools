@@ -8,6 +8,7 @@ import fconfig
 import fhouse
 import fpage
 import fqueue
+from fwait import still_waiting, wait_over   # noqa: F401 (the rule of a blocked bead's wait, shared with the page)
 
 
 def _fail_text(res):
@@ -57,9 +58,19 @@ def _same_question(full, text):
     return ""
 
 
-def _waits(q, bead, s):
-    """The open beads a blocked worker says it waits on: `waits_on`, else the ids its summary names. Returns
-    (open ids, closed ids)."""
+def stuck_waits(q, cfg, beads):
+    """Notices for the page: a blocked bead that waits on a closed bead whose branch never reached mainline (the
+    user rejected it, or closed it by hand) would wait for ever with nobody told."""
+    out = []
+    for b in beads:
+        if fqueue.phase(b) == "blocked":
+            out += [f"{b['id']} is blocked and will not run: {why}" for why in still_waiting(q, cfg, b) if "is closed but" in why]
+    return out
+
+
+def _waits(q, cfg, bead, s):
+    """The beads a blocked worker says it waits on: `waits_on`, else the ids its summary names. Returns
+    (ids not over yet, ids that are over: closed and merged)."""
     named = list(s.get("waits_on") or []) or re.findall(r"\b" + re.escape(bead["id"].split("-")[0]) + r"-[a-z0-9]{2,6}\b", s.get("summary", ""))
     live, shut = [], []
     for bid in dict.fromkeys(named):
@@ -71,7 +82,7 @@ def _waits(q, bead, s):
             continue                              # not a bead id (a word with a hyphen in the summary)
         if row.get("issue_type") in ("gate", "event"):
             continue
-        (shut if row.get("status") == "closed" else live).append(bid)
+        (live if wait_over(q, cfg, bid) else shut).append(bid)
     return live, shut
 
 
@@ -202,7 +213,7 @@ def worker(q, cfg, bead, res, child):
         q.set_phase(bid, "waiting-user", "question")
         return f"{bid}: question -> waiting-user"
     if s["status"] == "blocked":
-        live, shut = _waits(q, bead, s)
+        live, shut = _waits(q, cfg, bead, s)
         blockers += [b for b in live if b not in blockers]
         if not blockers and shut:                # what it waited for is closed since: go on, nobody is asked
             q.meta(bid, {"failure": f"You reported blocked on {', '.join(shut)}, which is closed now. Merge mainline and continue."})
@@ -239,12 +250,12 @@ def worker(q, cfg, bead, res, child):
     return f"{bid}: {s['status']} -> review"
 
 
-def open_blockers(q, bead, held_only=False):
-    """The beads a blocked bead named (the `waits_on` it was held on; with `held_only` false also the ones the
-    queue refused as blockers, `not_held`) that are not closed. A bead that no longer exists blocks nothing."""
-    meta = bead.get("metadata") or {}
+def open_blockers(q, bead):
+    """The beads a blocked bead named that the queue refused as blockers (`not_held`: a cycle) and that are not
+    closed. The ones it is held on (`waits_on`) are `fwait.still_waiting`'s. A bead that no longer exists blocks
+    nothing."""
     out = []
-    for b in dict.fromkeys(list(meta.get("waits_on") or []) + ([] if held_only else list(meta.get("not_held") or []))):
+    for b in dict.fromkeys((bead.get("metadata") or {}).get("not_held") or []):
         try:
             if q.show(b).get("status") != "closed":
                 out.append(b)
@@ -253,7 +264,7 @@ def open_blockers(q, bead, held_only=False):
     return out
 
 
-def _context(q, bead):
+def _context(q, cfg, bead):
     """What a re-entry's prompt adds (PLAN.md 3.2 "Re-entry"); '' for a new bead."""
     ph = fqueue.phase(bead)
     meta = bead.get("metadata") or {}
@@ -268,13 +279,20 @@ def _context(q, bead):
         return (f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
                 + ("\n" + meta["housekeeping_result"] if meta.get("housekeeping_result") else ""))
     if ph == "blocked":
-        still = open_blockers(q, bead)
-        if still:                                # never said closed while one is open (a cycle the queue refused)
-            lines = [f"You reported blocked on {', '.join(still)}, still open: the factory could not make this bead "
+        waits = meta.get("waits_on") or []
+        late = still_waiting(q, cfg, bead)
+        loose = open_blockers(q, bead)
+        if late:                                 # never said of a bead that is not over (`dispatch.candidates` skips it)
+            lines = ["You are run again though what you wait on is not finished: " + "; ".join(late) + "."]
+        elif loose:                              # never said closed while one is open (a cycle the queue refused)
+            lines = [f"You reported blocked on {', '.join(loose)}, still open: the factory could not make this bead "
                      "wait for it (that bead waits on this one). Do not report blocked on it again: do the part of "
                      "the task that does not need it, or report needs-user if nothing can be done without it."]
-        else:
-            lines = ["The beads that blocked you are closed. Continue."]
+        elif waits:
+            lines = [f"The beads that blocked you ({', '.join(waits)}) are closed and merged into {cfg['mainline']}. Continue."]
+        else:                                    # blocked before `waits_on` was kept: nothing is claimed
+            lines = ["You reported blocked and the factory holds no record of the beads you waited on. If they are "
+                     f"closed and merged into {cfg['mainline']}, continue; if not, report blocked with `waits_on` again."]
         for d in q.show(bead["id"]).get("dependencies") or []:
             render = (q.show(d["id"]).get("metadata") or {}).get("render") if d.get("issue_type") != "gate" else None
             if render:
@@ -285,10 +303,10 @@ def _context(q, bead):
 
 
 
-def context(q, bead):
+def context(q, cfg, bead):
     """The re-entry text, plus the note of a run cut off by the sign-in (AUTH_EXPIRY_PLAN.md 4.2), which is given
     once, for every phase (a ready bead included), and cleared here."""
-    text = _context(q, bead)
+    text = _context(q, cfg, bead)
     note = (bead.get("metadata") or {}).get("auth_note")
     if note:
         q.meta(bead["id"], {"auth_note": ""})
