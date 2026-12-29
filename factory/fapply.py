@@ -211,13 +211,17 @@ def worker(q, cfg, bead, res, child):
             q.reopen(bid)
             q.set_phase(bid, "waiting-user", "blocked without blockers")
             return f"{bid}: blocked without blockers -> waiting-user"
-        held = []
+        held, loose = [], []
         for b in blockers:
             try:
                 q.dep_add(bid, b)
                 held.append(b)
             except fqueue.QueueError as e:       # a cycle: the named bead already waits on this one. Not a blocker.
+                loose.append(b)
                 print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
+        # what the bead waits for, apart from the queue's edges: `dispatch.candidates` holds it while one of
+        # `waits_on` is open, and the re-entry text names any of the two lists that is still open
+        q.meta(bid, {"waits_on": held, "not_held": loose})
         blockers = held or blockers
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
@@ -230,6 +234,20 @@ def worker(q, cfg, bead, res, child):
     q.meta(bid, {"already": s["status"] == "already-done"})
     q.set_phase(bid, "review", "worker " + s["status"])
     return f"{bid}: {s['status']} -> review"
+
+
+def open_blockers(q, bead, held_only=False):
+    """The beads a blocked bead named (the `waits_on` it was held on; with `held_only` false also the ones the
+    queue refused as blockers, `not_held`) that are not closed. A bead that no longer exists blocks nothing."""
+    meta = bead.get("metadata") or {}
+    out = []
+    for b in dict.fromkeys(list(meta.get("waits_on") or []) + ([] if held_only else list(meta.get("not_held") or []))):
+        try:
+            if q.show(b).get("status") != "closed":
+                out.append(b)
+        except fqueue.QueueError:
+            continue
+    return out
 
 
 def _context(q, bead):
@@ -247,7 +265,13 @@ def _context(q, bead):
         return (f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
                 + ("\n" + meta["housekeeping_result"] if meta.get("housekeeping_result") else ""))
     if ph == "blocked":
-        lines = ["The beads that blocked you are closed. Continue."]
+        still = open_blockers(q, bead)
+        if still:                                # never said closed while one is open (a cycle the queue refused)
+            lines = [f"You reported blocked on {', '.join(still)}, still open: the factory could not make this bead "
+                     "wait for it (that bead waits on this one). Do not report blocked on it again: do the part of "
+                     "the task that does not need it, or report needs-user if nothing can be done without it."]
+        else:
+            lines = ["The beads that blocked you are closed. Continue."]
         for d in q.show(bead["id"]).get("dependencies") or []:
             render = (q.show(d["id"]).get("metadata") or {}).get("render") if d.get("issue_type") != "gate" else None
             if render:
