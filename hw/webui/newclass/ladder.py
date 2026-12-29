@@ -78,7 +78,7 @@ def swap(text: str, pairs) -> str:
 
 def crop_view(pk, view: str, key: str) -> str:
     """One figure of sheet A's bare copy, cut by that sheet's layout; the file's path."""
-    lay = json.loads((pk / f"layout_{view}.json").read_text()); im = Image.open(pk / "out" / f"{view}-bare.png").convert("RGB")
+    lay = json.loads((pk / f"layout_{view}.json").read_text()); im = Image.open(C.view_file(pk, view)).convert("RGB")
     k = im.width / lay["canvas"][0]; x0, y0 = lay["newclass"]["slots"][key]
     out = pk / f"view_{view}_{key.lower()}.png"
     im.crop((round(x0 * k), round(y0 * k), round((x0 + C.SLOT) * k), round((y0 + C.SLOT) * k))).save(out)

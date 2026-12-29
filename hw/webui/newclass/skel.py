@@ -172,7 +172,7 @@ def swapped(c: dict, model: str, key: str) -> bool:
     """The classic model moves its weapon to the other hand on this key (CAST, CHANT_B, ITEM) than on READY: the new
     class does not (the hand audit, 2026-12-21). The guide then shows the model's READY figure as a stand-in (the rod in
     READY's fist), the prompt changes only the other arm, and the skeleton is the stock pose fitted to READY's grip."""
-    if key not in KEEP_KEYS or key in (c.get("pose_overrides") or {}) or c.get("base_group") in C.NO_FIST:
+    if key not in KEEP_KEYS or key in (c.get("pose_overrides") or {}) or c.get("base_group") in C.NO_FIST or C.rodless(c):      # (no rest rod: no hand to keep)
         return False
     try:
         m, _ = C.atlas(model)

@@ -1,0 +1,386 @@
+# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 over docs/HERO_NEW_CLASS_ART_PLAN.md 5), agreed with
+# the user before its renders. Written by `card.py new`; lines starting with TODO are for a person. Check it with
+# `card.py check <base>`.
+#   families          the class's weapon families (a list, or the word any)
+#   groups            the hold groups that get a rod (sword knife fencing heavy pole nunchaku longgun bow object float
+#                     mount; fist has no rod); every group but base_group is a copy of each sheet's rod drawing
+#   base_group        the group of every sheet's first rod drawing (the same for both classes of the pair); fist (with
+#                     fist in `groups`): a class with NO rest rod (the jester pair): sheets A, W and D are drawn with
+#                     nothing in the hand, one render each and no bare copy; each move's row keeps its own rod
+#   regroup           {family: group}: a family held in another group than its default (axe: sword)
+#   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (three rows), then sheet E (three
+#                     rows), then sheet F (three rows: a class of seven to nine moves); a move of four to six keys is
+#                     two rows, a 3 x 2 block read left to right, top row then bottom row:
+#     id              snake_case; the game's frames are mv_<id>_k1..k<n>
+#     families        the families that play it (a family is in one move only), or any
+#     path            lunge | dash | leap | place        place: held | dual | float | mount
+#     groups          the hold groups the move serves; its row is drawn with base_group when that is one of them, else
+#                     with the first listed, and copied for the others
+#     guide_from      slash | heavy | thrust | punch | flail: the classic profile whose model poses seed the guide's
+#                     three figures; null: a pose of the card's own (the guide shows only the place and the size)
+#     k1, k2, k3      the wind-up, the contact and the follow-through, in words; they are the prompt's pose paragraphs
+#     keys            (in place of k1, k2, k3) a list of 3 to 6 pose paragraphs, one per key in order: a move with
+#                     more than three keys (two swings, one per hand). Each paragraph says which rod moves
+#     guide_cells     (optional, with keys) per key, which of the three cells (1, 2, 3) of `guide_from` seeds its
+#                     guide figure; default 1, 2, 3, 3, 3, 3
+#     guide_keys      (optional) per key, null or a cell of the model (READY, VICTORY...) that stands in the guide in
+#                     place of the profile's cell: for a key this card poses upright where the profile's frame
+#                     crouches. The figure takes that cell's size in the guide and the layout (`card.py check` notes
+#                     such a key; a crouched guide figure is drawn smaller than sheet A's standing figures)
+#     hands           (optional) one | both: default both when every group of the move is heavy or longgun
+#     off_group       (optional, place: dual) the group of the second rod; default the row's own group
+#     no_rod          (optional) [k2] or [k3]...: the keys of this move on which the rod is gone (thrown, vanished)
+#     sheet           (optional) E: the move goes on sheet E although sheet C has room: a move added to a class
+#                     whose sheet C is accepted, so that sheet's guide and layout stay as rendered. Only E is read;
+#                     the moves after it go on sheet E too
+#   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
+#   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
+#                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
+#                     #0000FF tip, the base group, on READY VICTORY READY_GAUGE VICTORY_B DEFEND EVADE and the walk.
+#                     Override the colours (and their names, used in the prompts) when `card.py check` finds an
+#                     outfit colour within 120 of one of them
+#   group_names       (optional) {group: "what its rod stands for"} in this class's prompts (nunchaku: the handle of a WHIP)
+#   rod_notes         (optional) lines added to the prompt's THE ROD section
+#   rod_hand          LEFT or RIGHT (screen side): only where the pose guide cannot say (a pose of the card's own)
+#   hand_rule         (optional) one sentence that names the rod's hand for every figure in the hero's own terms; it
+#                     replaces the screen-side hand sentences read from the pose guide
+#   personality       READY and walk: one line each; they go into the prompt's pose paragraphs
+#   props_painted     props that stay painted, not the equipped weapon: [{prop: "...", keys: all | [KEY, ...]}];
+#                     optional per prop: `model_shield: true` (it takes the place of the model's shield, on the same
+#                     arm), `walk: "..."` (how its arm is held on the walk sheet, in place of the free arm's swing),
+#                     `rod_rule: "..."` (how the rod and its fist stay in view beside it), `notes: [{keys: [KEY, ...],
+#                     text: "..."}]` (a sentence about the prop that holds only on those keys: it joins the prop's
+#                     line on a sheet or a fix that draws one of them), `away: "..."` (what THE CHARACTER says of the
+#                     prop on a sheet that draws none of its keys: where it is put away; without it the prop's own
+#                     line is given there too). A prop with `walk` or `model_shield` is spoken of as carried only on
+#                     its own keys
+#   signature_weapon  keep_on: the keys where the pair sheet's painted weapon stays as a prop ([] = dropped everywhere);
+#                     what: none for a pair sheet that paints no weapon (what the hero holds there is a prop)
+#   pose_overrides    {KEY: "the pose in words"}: replaces the pose guide's figure for that key. A class whose base
+#                     group is bow or longgun must give KNEEL one (README, "The KNEEL rule")
+#   corrections       (optional) {KEY: "sentence"}: what an earlier render got wrong on that key; it ends the key's
+#                     paragraph in a sheet's prompt and in a fix's, marked CORRECTION
+#   prompt_name       (optional) the name the prompts call the class by, in place of `name` (a provider refused a
+#                     sheet whose name and look together read as a known character)
+#   long_garment      (optional) {name, reaches, legs}: an outfit piece that reaches below the hip (robe, long coat,
+#                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
+#                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the
+#                     ankles", legs "the legs show only below its hem" (what of the legs is in view)
+#   sheet_notes       (optional) {all | A | W | C | D | E | F: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
+#                     POINTS TO GET RIGHT while the sheet has no accepted render; and
+#                     of a fix of that sheet)
+#   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt
+#   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
+#                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
+#   main_arm          far | near: the arm that holds the main weapon (far = the arm farther from the viewer, the classic
+#                     models' weapon arm; the shield arm is near). One arm per sequence (stand, walk, cast, victory,
+#                     action, each move): `card.py check` refuses a card whose weapon changes arms inside one
+#   arm_by_sequence   (optional) {<sequence>: near | far}: a whole sequence played with the other arm, said outright
+#   skeleton_keys     (optional) {KEY: {...}}: the stick figure of a non-attack key the card poses itself (a key with a
+#                     `pose_overrides` line); fields as a move's `skeleton` entries. An entry without `main` is added
+#                     to the model's own figure (the other hand, the second rod)
+#   moves[].skeleton  one entry per key, in order: the stick figure of that key in the 80 x 80 cell, the hero facing
+#                     left (x grows to the right, y down, the ground at y 76): {pose: <stock pose>, lean, drop, air,
+#                     main: [x, y], other: [x, y], foot_n, foot_f, knee_n, knee_f, rod: <degrees> | none, rod2,
+#                     float: [x, y], joints: {name: [x, y]}}. main = the weapon hand, other = the other hand; rod: 0 =
+#                     the tip points left, 90 = up, 180 = right, 270 = down; float: where a rod no hand holds hovers
+#                     (its middle). Stock poses and defaults: skeleton_poses.yaml. Preview: skeleton.py <class>
+#   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+# The jester pair (the game's docs/JESTER_COPY_PLAN.md 3.3, 3.4; the user's ruling 2A 3A of 2026-12-29): a class with NO
+# weapon of its own. base_group fist: sheets A, W and D are drawn with nothing in the weapon hand (one render each, no
+# bare copy); the nine moves are the swings of a weapon copied from another hero, three rows a sheet: C (jest_slash,
+# jest_stab, jest_punch), E (jest_smash, jest_lash, jest_shoot), F (jest_thrust, jest_draw, jest_toss).
+# `families` are the tool's names: gun is the game's musket; harpoon and flail are the game's forms.
+# The props (the marotte and the juggling balls; the harlequin's cane and cards) stay on the rest poses and are put
+# away on the attack sheets (`away`). Every prop touches a hand, the body or the ground: the importer drops a small
+# piece that floats apart from the figure (hero_hw.py PIECE_KEEP).
+# The harlequin's bright pink #E436AC is 103 from the magenta background (the masks' tolerance is 110): it is asked
+# for on the cards' pips only, and step T3 looks at those px after the cut.
+pair: jester
+pair_sheet: user_art/jester/battle_2026-11-27.png
+cell: [80, 80]
+cell_note: 80 x 80 fits both classes; the copied weapon is the game's overlay and is not part of the cell
+classes:
+  jester:
+    role: base
+    row: 0
+    name: Jester
+    model: monk
+    families: [sword, katana, mace, knife, rapier, claw, great_sword, axe, hammer, scythe, staff, whip, nunchaku, kusarigama, flail, gun, crossbow, pistol, spear, polearm, bow, chakram, harpoon, orb]
+    groups: [sword, knife, fencing, heavy, pole, nunchaku, longgun, bow, object, fist]
+    base_group: fist
+    regroup: {}
+    group_names: &group_names
+      knife: a SHORT weapon held in one hand (a dagger; in the attack JEST TOSS a small weapon that is thrown)
+      nunchaku: the HANDLE of a chain weapon (a nunchaku, a whip or a flail; my game draws the chain or the lash)
+    moves: &moves
+    - id: jest_slash
+      skeleton:
+      - {pose: atk_wind, main: [30, 13], other: [54, 42], rod: 140}
+      - {pose: atk_hit, main: [12, 50], other: [54, 44], rod: 330}
+      - {pose: atk_follow, main: [27, 60], other: [55, 40], rod: 327}
+      families: [sword, katana, mace]
+      path: lunge
+      place: held
+      groups: [sword]
+      guide_from: slash
+      k1: 'a skip in toward the enemy, the weight on the back foot; the rod arm is lifted in FRONT of the head, on the enemy side, its fist above the brow and ahead of its own shoulder, the rod pointing up and back over the head; the free arm is NOT stretched forward: it is flung out behind on its own side, its hand open and empty. The rod stays in the same fist in every figure of this attack'
+      k2: 'the cut comes down in front of the body: the rod arm swung down from its own shoulder, its fist at knee height ahead of the bent front knee, the rod pointing forward and down toward the enemy; the body bent into the cut, the free hand out behind for balance. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the cut carried through low: the rod fist beside the front shin, the rod pointing down and forward with its tip just above the ground; the rod arm stays on its own side and does not cross the body; the rear heel lifted, the free hand still out behind. The rod stays in the same fist'
+    - id: jest_stab
+      skeleton:
+      - {pose: ready, main: [22, 36], other: [52, 46], rod: 0}
+      - {pose: atk_hit, drop: 4, main: [9, 34], other: [56, 48], rod: 0}
+      - {pose: ready, main: [24, 36], other: [52, 46], rod: 0}
+      families: [knife, rapier]
+      path: lunge
+      place: held
+      groups: [knife, fencing]
+      guide_from: null
+      k1: 'a low, sly crouch side-on to the enemy, the knees bent; the rod arm is bent with its fist at chest height in FRONT of the body, on the enemy side, the rod level and pointing at the enemy; the free arm is NOT stretched forward: its hand is tucked behind the back, empty. The rod stays in the same fist in every figure of this attack'
+      k2: 'the stab: a quick long step onto the bent front knee, the rear leg straight, the rod arm shot straight out at chest height, the rod level with its cyan tip the part of the figure farthest to the left; the free hand still behind the back. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the recovery: the front foot hopped back, the knees bent again, the rod fist drawn back to the chest, the rod level and pointing at the enemy; the free hand still behind the back, the head cocked to one side. The rod stays in the same fist'
+    - id: jest_punch
+      skeleton:
+      - {pose: defend, main: [27, 42], other: [46, 30], rod: none}
+      - {pose: atk_hit, main: [6, 32], other: [48, 46], rod: none}
+      - {pose: ready, main: [22, 35], other: [46, 30], rod: none}
+      families: [claw]
+      path: lunge
+      place: held
+      groups: [fist]
+      guide_from: punch
+      k1: 'coiled for a punch: the knees bent, the body turned a little away from the enemy, the leading arm drawn back with its closed fist beside the ribs; the other fist up in front of the chin. Both hands are closed, empty fists'
+      k2: 'the punch: a springing step onto the front foot, the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip. The whole figure, the outstretched arm and its fist included, is no wider than the standing hero is tall'
+      k3: 'the fist snapped back: the leading fist returned in front of the chest, the body upright again on the toes, the other fist up beside the chin, a grin'
+    - id: jest_smash
+      skeleton:
+      - {pose: atk_wind, main: [38, 8], other: [32, 10], rod: 100}
+      - {pose: atk_hit, main: [22, 46], other: [16, 48], rod: 330}
+      - {pose: atk_follow, drop: 6, main: [22, 58], other: [16, 60], rod: 315}
+      families: [great_sword, axe, hammer, scythe, staff]
+      path: lunge
+      place: held
+      groups: [heavy, pole]
+      guide_from: null
+      hands: both
+      k1: 'the rod heaved up overhead in both fists, the arms up and the rod pointing up and a little back; the feet apart, the weight on the back foot, the body arched back as if the weapon were almost too heavy. Both fists are on the rod, the same fist nearer the tip'
+      k2: 'the blow comes straight down in front: both fists on the rod at waist height ahead of the body, the rod pointing forward and down toward the enemy; a step onto the bent front knee, the back bent. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the reaching arms and the rod inside its own third of the image'
+      k3: 'the blow carried through: both fists low in front of the front knee, the rod pointing down and forward with its tip just above the ground; the body bent over the front leg, the head up. Both fists are on the rod, the same fist nearer the tip'
+    - id: jest_lash
+      skeleton:
+      - {pose: atk_wind, main: [34, 18], other: [54, 42], rod: 115}
+      - {pose: atk_hit, main: [10, 30], other: [50, 44], rod: 0}
+      - {pose: atk_follow, main: [22, 56], other: [50, 44], rod: 315}
+      families: [whip, nunchaku, kusarigama, flail]
+      path: lunge
+      place: held
+      groups: [nunchaku]
+      guide_from: flail
+      k1: 'a half step in, the handle drawn back on its own side: the rod arm bent, its fist beside the ear above its own shoulder, the rod pointing up and back; the free arm is NOT stretched forward: it hangs back on its own side, its hand open and empty, the weight on the back foot. The rod stays in the same fist in every figure of this attack: the arm drawn back is the weapon arm'
+      k2: 'the arm snaps forward to its full reach at shoulder height, the rod level and pointing at the enemy, the body twisting into it, the front knee bent; the free hand back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the arm follows through low on its own side, the rod fist by the front knee, the rod pointing down and forward, the shoulders turned; the free hand out behind. The rod stays in the same fist'
+    - id: jest_shoot
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [32, 36], other: [22, 30], rod: 30}
+      - {pose: ready, lean: -3, drop: 1, main: [27, 31], other: [16, 32], rod: 0}
+      - {pose: ready, lean: 4, drop: 0, main: [33, 29], other: [24, 21], rod: 45}
+      families: [gun, crossbow, pistol]
+      path: place
+      place: held
+      groups: [longgun, knife]
+      guide_from: null
+      hands: both
+      k1: 'side-on to the enemy, feet apart, the weight even; the rod is brought up in both fists, one fist a third of the way along it from the butt end and the other hand under its middle; the butt end is at the chest and the rod slopes up toward the enemy, not yet level; one eye screwed shut. Both fists are on the rod, the same fist nearer the tip'
+      k2: 'the shot: the rod level at shoulder height, its butt end against the shoulder, the rear fist a third of the way along it, the front hand under its middle, the cyan tip toward the enemy; the cheek down beside the rod, both eyes still drawn, the knees a little bent. Both fists are on the rod, the same fist nearer the tip. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the kick: the body rocked back onto the rear foot, the front foot lifting its toe; the rod is still in both fists but tipped up, its cyan tip above head height on the enemy side. Both fists are on the rod, the same fist nearer the tip'
+    - id: jest_thrust
+      skeleton:
+      - {pose: defend, main: [44, 50], other: [24, 46], rod: 0}
+      - {pose: atk_hit, main: [24, 36], other: [12, 36], rod: 0}
+      - {pose: defend, main: [44, 50], other: [24, 46], rod: 0}
+      families: [spear, polearm]
+      path: lunge
+      place: held
+      groups: [pole]
+      guide_from: null
+      hands: both
+      k1: 'a wide braced stance side-on to the enemy, the knees bent, the weight on the back foot; the rear fist is drawn back beside the rear hip and the front fist is ahead of the belly, the rod level at waist height between them, its cyan tip toward the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands'
+      k2: 'the thrust: a long step onto the bent front knee, the back leg straight, both arms driven forward together so that the rod slides out level at chest height toward the enemy; the rear fist is now in front of the chest and the front fist ahead of it. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands. Keep the whole figure, the reaching arms and the rod inside its own third of the image'
+      k3: 'the rod pulled straight back along its own line: the rear fist beside the rear hip again, the front fist ahead of the belly, the rod level, the weight settling back onto the rear foot, the eyes on the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures; the rod stays in the same hands'
+    - id: jest_draw
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
+      families: [bow]
+      path: place
+      place: held
+      groups: [bow]
+      guide_from: null
+      k1: 'standing side-on to the enemy, feet apart, the weight on the back foot; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand comes up to the middle of the rod, ready to draw'
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
+    - id: jest_toss
+      skeleton:
+      - {pose: atk_wind, main: [30, 32], other: [56, 40], rod: 180}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
+      - {pose: atk_hit, drop: 0, main: [9, 30], other: [50, 20], foot_n: [54, 68], rod: none}
+      families: [chakram, harpoon, orb]
+      path: place
+      place: held
+      groups: [knife, pole, object]
+      guide_from: null
+      no_rod: [k3]
+      k1: 'side-on to the enemy, the weight on the back foot; the rod arm is folded in FRONT of the chest, on the enemy side, its fist in front of its own shoulder, the rod level and pointing back across the chest, away from the enemy; the free arm is NOT stretched forward: it is curved back behind on its own side, its hand empty. The rod stays in the same fist in the first two figures; in the third it has been thrown'
+      k2: 'the throw: the weight goes onto the front foot and the rod arm unfolds straight toward the enemy at shoulder height, the rod level, its cyan tip toward the enemy, still in the fist; the free arm swept back on its own side. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the release held, the rod thrown and gone: the throwing arm still stretched toward the enemy at shoulder height, its hand open and empty with the fingers together; up on the ball of the front foot, the rear foot lifted behind, the free arm raised behind for balance'
+    fallback: jest_slash
+    fallback_group: sword
+    rod_notes: &rod_notes
+    - 'This hero owns no weapon: the rod stands for a weapon borrowed for this one attack. It is in the hand from the first figure of its row to the last, except where a figure says it has been thrown.'
+    - 'No blade, chain, lash, string, arrow, bolt, shot or flash is drawn on or near a rod in any figure: only the plain rod.'
+    rod_hand: LEFT
+    main_arm: far
+    age: a young adult of about twenty, slim and nimble
+    outfit:
+    - 'Head: dark curly hair (#30283A) under a two-pointed jester''s hat, one point royal blue (#2C3B95, light #3D55C2, shade #191D56) and one gold (#E3B338, light #FBE457, shade #B37B16), with a small round gold bell (#FBE457, #E3B338) on each tip. The hat and its bells are the same on every sheet.'
+    - 'Face: cheerful and clean-shaven, warm skin (#F5B584, shade #D4875B, #9C523A), with one small pink mark on the cheek (#D838A1).'
+    - 'Neck: a white ruffled collar (#FDF7EF, shade #FFF3C2).'
+    - 'Torso and arms: a fitted motley doublet of blue and gold diamonds (#2C3B95, #191D56 and #E3B338, #B37B16) with puffed sleeves in the same two colours; bare hands (#F5B584).'
+    - 'Legs: puffed breeches in blue and gold stripes (#2C3B95, #E3B338, shade #76501E) to the knee, then white stockings (#FDF7EF).'
+    - 'Feet: blue pointed shoes curled up at the toes (#2C3B95, #191D56) with gold trim (#E3B338).'
+    - 'Never: no cape, no mask, no gloves, no armour; no green and no cyan anywhere. None of image 1''s stars, sparkles, confetti or smoke is drawn.'
+    palette:
+    - {hex: '#171524', px: 2549, hue: blue}
+    - {hex: '#30283A', px: 2113, hue: purple}
+    - {hex: '#76501E', px: 1315, hue: brown}
+    - {hex: '#2C3B95', px: 872, hue: blue}
+    - {hex: '#191D56', px: 746, hue: blue}
+    - {hex: '#E3B338', px: 707, hue: orange / skin}
+    - {hex: '#B37B16', px: 677, hue: brown}
+    - {hex: '#FDF7EF', px: 665, hue: white}
+    - {hex: '#FBE457', px: 583, hue: yellow}
+    - {hex: '#F5B584', px: 400, hue: orange / skin}
+    - {hex: '#D4875B', px: 296, hue: red-brown}
+    - {hex: '#D838A1', px: 199, hue: red}
+    - {hex: '#3D55C2', px: 185, hue: blue}
+    - {hex: '#9C523A', px: 128, hue: red-brown}
+    - {hex: '#FFF3C2', px: 68, hue: yellow}
+    - {hex: '#6883E3', px: 9, hue: blue}
+    personality:
+      READY: He never stands quite still, up on his toes with a grin, the hat's bells swinging.
+      walk: A springy, prancing step on the toes, the hat's points and bells bobbing.
+    props_painted:
+    - name: the marotte
+      prop: 'The marotte: a jester''s toy sceptre, a short brown stick (#76501E, #B37B16) about as long as the hero''s forearm, topped with a small carved jester''s head (#F5B584) in a tiny blue and gold hat (#2C3B95, #E3B338). It is a prop, never a weapon. It is held in the hand of the NEAR arm (the arm nearer the viewer, the RIGHT-side shoulder''s), the same hand in every figure, with the fingers closed round the stick'
+      keys: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, OFFHAND, CHANT_B, ITEM, EVADE]
+      walk: The marotte is carried upright in the near hand, in front of the near shoulder, its little head level with the chin; that arm does not swing, and the marotte stays at the same height and the same angle in all four figures, clear of the legs.
+      away: 'The marotte is put away on this sheet: it is tucked through the belt at the back of the near hip, where only its small carved head shows behind the hip, the same in every figure. It is in no hand and never in front of the body'
+      notes:
+      - keys: [DOWN]
+        text: the marotte lies on the ground under the open near hand, the fingers still resting on its stick
+      - keys: [CAST, CHANT_B, ITEM, OFFHAND, EVADE, HURT]
+        text: the near hand keeps the marotte, held low beside the near hip or swung out behind; the FAR arm (the LEFT-side shoulder's) makes the gesture the figure describes, and its hand holds nothing but what the figure says
+    - name: the juggling balls
+      prop: 'The juggling balls: three small round balls, one blue (#2C3B95), one gold (#E3B338) and one pink (#D838A1), each about 4 pixels across. They are drawn only where a figure says so, always touching the open palm of the FAR hand or each other: no ball floats free in the air'
+      keys: [READY, VICTORY_B]
+      away: 'No juggling ball is drawn on this sheet: they are in his pocket'
+    signature_weapon:
+      what: none
+      keep_on: []
+    pose_overrides:
+      READY: 'a light, bouncing stance, the knees bent, the weight on the toes, the eyes on the enemy to the left; the near hand holds the marotte upright in front of the near shoulder; the far hand is held out in front at chest height, palm up and open, juggling: the three balls sit in a tight cluster on and just above the palm, the lowest touching the fingers and each ball touching another'
+      VICTORY: 'standing tall in triumph, up on the toes, the marotte raised high above the head in the near hand, its little head on top; the far hand on the hip, a wide grin'
+      VICTORY_B: 'the second beat of the victory pose: relaxed, the marotte lowered to rest on the near shoulder, the far hand held out palm up with the three balls resting in it, each touching the palm or another ball'
+      KNEEL: 'badly hurt: down on one knee, the head low, exhausted, the far hand flat on the ground for support; the marotte hangs from the near hand, its little head resting on the ground beside the knee'
+      DEFEND: 'crouched low, guarding: the far forearm raised across in front of the chest as a guard, its fist closed and empty; the marotte held close against the body in the near hand. The face stays fully drawn'
+    skeleton_keys: &skeleton_keys
+      READY: {main: [20, 36], other: [50, 30]}
+      VICTORY: {main: [34, 50], other: [50, 8]}
+      VICTORY_B: {main: [22, 40], other: [48, 28]}
+      KNEEL: {main: [24, 74], other: [50, 60]}
+      DEFEND: {main: [26, 36], other: [46, 44]}
+      CAST: {main: [30, 8], other: [50, 48]}            # the far arm makes the gesture; the near hand keeps the prop
+      CHANT_B: {main: [16, 30], other: [50, 46]}
+      ITEM: {main: [26, 14], other: [50, 48]}
+      OFFHAND: {main: [12, 34], other: [54, 40]}
+      EVADE: {main: [30, 20], other: [56, 44]}
+      WALK_A: {main: [24, 44], other: [50, 34]}
+      WALK_B: {main: [34, 50], other: [50, 34]}
+      WALK_C: {main: [44, 46], other: [50, 34]}
+      WALK_D: {main: [34, 50], other: [50, 34]}
+    sheet_notes: &sheet_notes
+      C: &attack_notes
+      - 'BOTH HANDS ARE FREE FOR THE ATTACK: no figure of this sheet holds a prop. The hand that is not on a rod is empty, open or a closed fist as its figure says.'
+      - 'THE FACE AND THE COLOURS in every figure are those of image 3 (sheet A), figure for figure, no lighter and no darker: the same face with both eyes drawn, the same hat with its two points and bells, the same outfit colours.'
+      E: *attack_notes
+      F: *attack_notes
+  harlequin:
+    role: promoted
+    row: 1
+    name: Harlequin
+    model: master
+    families: [sword, katana, mace, knife, rapier, claw, great_sword, axe, hammer, scythe, staff, whip, nunchaku, kusarigama, flail, gun, crossbow, pistol, spear, polearm, bow, chakram, harpoon, orb]
+    groups: [sword, knife, fencing, heavy, pole, nunchaku, longgun, bow, object, fist]
+    base_group: fist
+    regroup: {}
+    group_names: *group_names
+    moves: *moves
+    fallback: jest_slash
+    fallback_group: sword
+    rod_notes: *rod_notes
+    rod_hand: LEFT
+    main_arm: far
+    age: about thirty, taller and leaner than before promotion, theatrical, a faint shadow of stubble on the jaw
+    outfit:
+    - 'Head: dark hair (#2B2435) under a black and grey two-pointed harlequin hat (#2B2435, #423E4C, light #656575) with a small silver bell (#CACED8, #9698A8) on each tip. The hat and its bells are the same on every sheet.'
+    - 'Face: a white domino mask over the eyes (#FCF8F3, shade #CACED8), the eyes drawn in its two holes; warm skin (#D4A557, shade #D28D67, #965941) with a faint shadow of stubble on the jaw (#76502D).'
+    - 'Neck: a white ruffled collar (#FCF8F3, shade #CACED8).'
+    - 'Torso and legs: a close-fitting harlequin suit of black and white diamonds (#2B2435, #423E4C and #FCF8F3, #CACED8, shade #9698A8) from the collar to the ankles, under a short black tailcoat (#2B2435, #423E4C, light #656575).'
+    - 'Cape: a long black cape (#2B2435) lined in deep magenta (#9E1B68, shade #5E143F), fastened at the collar and hanging BEHIND the body to the calves: it never covers the front of the hips or the legs.'
+    - 'Hands: white gloves (#FCF8F3, #CACED8). Feet: black heeled boots (#2B2435, #423E4C).'
+    - 'Never: no blue and no gold of the jester''s motley; no green and no cyan anywhere. None of image 1''s pink glow, outline, sparkles or flying cards is drawn.'
+    palette:
+    - {hex: '#2B2435', px: 3330, hue: purple}
+    - {hex: '#15131D', px: 2142, hue: outline}
+    - {hex: '#423E4C', px: 1820, hue: blue}
+    - {hex: '#9E1B68', px: 892, hue: red-brown}
+    - {hex: '#5E143F', px: 878, hue: red-brown}
+    - {hex: '#CACED8', px: 813, hue: white}
+    - {hex: '#656575', px: 792, hue: grey}
+    - {hex: '#9698A8', px: 765, hue: grey}
+    - {hex: '#FCF8F3', px: 755, hue: white}
+    - {hex: '#E436AC', px: 377, hue: purple}
+    - {hex: '#D4A557', px: 236, hue: orange / skin}
+    - {hex: '#76502D', px: 196, hue: brown}
+    - {hex: '#D28D67', px: 105, hue: red-brown}
+    - {hex: '#965941', px: 82, hue: red-brown}
+    - {hex: '#FF91DF', px: 57, hue: purple}
+    - {hex: '#F3B890', px: 13, hue: red-brown}
+    personality:
+      READY: He stands taller and stiller than before promotion, a showman holding his pose, the chin lifted.
+      walk: A slow, gliding showman's stride, upright, the cape swaying behind.
+    props_painted:
+    - name: the cane
+      prop: 'The cane: a thin black walking cane (#2B2435) with a small silver handle (#CACED8, #9698A8), as long as from the hand to the ground. It is a prop, never a weapon. It is held in the gloved hand of the NEAR arm (the arm nearer the viewer, the RIGHT-side shoulder''s), the same hand in every figure, in place of the marotte the jester held there'
+      keys: [READY, CAST, HURT, DOWN, VICTORY, KNEEL, READY_GAUGE, VICTORY_B, DEFEND, WALK_A, WALK_B, WALK_C, WALK_D, OFFHAND, CHANT_B, ITEM, EVADE]
+      walk: The cane is carried upright in the near hand, its silver handle in the fist in front of the near hip and its tip just above the ground beside the near foot; that arm does not swing, and the cane stays at the same height and the same angle in all four figures, clear of the legs.
+      away: 'The cane is not drawn on this sheet: it hangs from the belt behind the cape, out of sight. It is in no hand'
+      notes:
+      - keys: [DOWN]
+        text: the cane lies on the ground under the open near hand, the fingers still resting on it
+      - keys: [CAST, CHANT_B, ITEM, OFFHAND, EVADE, HURT]
+        text: the near hand keeps the cane, held low beside the near hip or swung out behind; the FAR arm (the LEFT-side shoulder's) makes the gesture the figure describes, and its hand holds nothing but what the figure says
+    - name: the fan of cards
+      prop: 'The fan of cards: three playing cards, white (#FCF8F3, #CACED8) with small pink pips (#E436AC), fanned out in the gloved FAR hand, in place of the balls the jester juggled there. They are drawn only where a figure says so, every card touching the fingers or another card: no card floats free in the air'
+      keys: [READY, VICTORY_B]
+      away: 'No playing card is drawn on this sheet: they are up his sleeve'
+    signature_weapon:
+      what: none
+      keep_on: []
+    pose_overrides: {}
+    skeleton_keys: *skeleton_keys
+    sheet_notes: *sheet_notes
+    changes: 'the black and grey hat with silver bells, the white domino mask, the diamond suit, the tailcoat and the long cape lined in deep magenta, the white gloves and the heeled boots. Where the jester''s figure holds the marotte, the harlequin holds the cane in that same hand; where the jester''s open hand shows the juggling balls, the harlequin''s gloved hand shows the fan of three cards. On sheets drawn from the jester''s the poses do not change.'
+    own_pose: []

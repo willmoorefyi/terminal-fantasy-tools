@@ -125,11 +125,17 @@ def hand_rule(c: dict, lay: dict, keys: list[str]) -> str:
 ARM = {"far": ("LEFT", "BLUE", "the shoulder turned toward the enemy, farther from the viewer"), "near": ("RIGHT", "ORANGE", "the shoulder nearer the viewer")}
 
 
-def other_arm_holds(c: dict, lay: dict, f: dict) -> str:
+def prop_on(p: dict, key: str | None) -> bool:
+    """Whether a painted prop is drawn on a key (`keys: all`, or a list: a prop put away on the other keys, as the
+    jester's marotte on its attack rows). None: any key."""
+    return key is None or p.get("keys") == "all" or key in (p.get("keys") or [])
+
+
+def other_arm_holds(c: dict, lay: dict, f: dict, key: str | None = None) -> str:
     """What the arm that is not the weapon arm does with its hand on a key."""
     if f.get("rod2"):
         return f"holds the {second_names(lay)[0]} rod and never the green one"
-    p = next((p for p in c.get("props_painted") or [] if p.get("model_shield") or p.get("walk")), None)
+    p = next((p for p in c.get("props_painted") or [] if (p.get("model_shield") or p.get("walk")) and prop_on(p, key)), None)
     if p:
         return f"carries {p.get('name', 'the prop')} and never holds the rod"
     return "holds NO rod: its hand is empty"
@@ -141,7 +147,7 @@ def arm_words(c: dict, lay: dict, key: str) -> str:
     import skel as K
     f = lay["newclass"]["figures"][key]; arm = K.key_arm(c, key); s, col, wh = ARM[arm]; s2, col2, _ = ARM[K.other(arm)]
     t = (f" WHICH ARM: the rod is in the fist of the arm that grows from the {s}-side shoulder ({wh}; the {col} arm of the stick figure): the same arm in every figure of this attack. "
-         f"The arm of the {s2}-side shoulder (the {col2} arm) {other_arm_holds(c, lay, f)}.")
+         f"The arm of the {s2}-side shoulder (the {col2} arm) {other_arm_holds(c, lay, f, key)}.")
     e = K.entry(c, key)[0]; sh = 35 + float(K.spec_of(c, key).get("lean") or 0)
     if arm == "far" and C.key_no(key) == 1 and "main" in e and float(e["main"][0]) >= sh - 6:      # a fist at or behind its own shoulder
         t += (f" The rod fist is raised or drawn back in this figure, and it has NOT changed arms: follow it down its forearm and upper arm to the {s}-side shoulder. "
@@ -153,16 +159,16 @@ def lead_words(c: dict, lay: dict, row: list[str]) -> str:
     """The header sentence of a one-hand attack: the weapon arm by its shoulder, the same in every figure."""
     import skel as K
     arm = K.key_arm(c, row[0]); s, col, wh = ARM[arm]; s2, col2, _ = ARM[K.other(arm)]
-    sh = shield_of(c)
+    sh = shield_of(c, row[0])
     return (f" THE WEAPON ARM of this attack is the arm of the {s}-side shoulder ({wh}; {col} in the stick figures), in all {COUNT[len(row)]} figures: the wind-up is made by that arm, lifting or folding back from its own shoulder, "
-            f"and the same arm strikes and follows through. At every moment the arm of the {s2}-side shoulder ({col2}) {other_arm_holds(c, lay, lay['newclass']['figures'][row[0]])}; the two arms never exchange the rod, "
+            f"and the same arm strikes and follows through. At every moment the arm of the {s2}-side shoulder ({col2}) {other_arm_holds(c, lay, lay['newclass']['figures'][row[0]], row[0])}; the two arms never exchange the rod, "
             "also where a fist is drawn back behind the head or beside the hip"
             + (f", and {sh} never passes to the rod arm, also where the body turns or the rod arm reaches past it." if sh and not lay["newclass"]["figures"][row[0]].get("rod2") else "."))
 
 
-def shield_of(c: dict) -> str | None:
-    """The name of the prop the other arm carries (a shield: `model_shield` or `walk`), or None."""
-    p = next((p for p in c.get("props_painted") or [] if p.get("model_shield") or p.get("walk")), None)
+def shield_of(c: dict, key: str | None = None) -> str | None:
+    """The name of the prop the other arm carries (a shield: `model_shield` or `walk`) on a key, or None."""
+    p = next((p for p in c.get("props_painted") or [] if (p.get("model_shield") or p.get("walk")) and prop_on(p, key)), None)
     return p.get("name", "the prop") if p else None
 
 
@@ -229,7 +235,7 @@ def corr(c: dict, key: str) -> str:
 
 
 def sheet_notes(c: dict, sheet: str, first: bool = False) -> str:
-    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E: [lines]}`), or nothing. `first`: the
+    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E | F: [lines]}`), or nothing. `first`: the
     sheet has no accepted render yet, so nothing was got wrong: the lines stand under a neutral heading."""
     n = c.get("sheet_notes") or {}
     lines = list(n.get("all") or []) + list(n.get(sheet) or [])
@@ -237,6 +243,11 @@ def sheet_notes(c: dict, sheet: str, first: bool = False) -> str:
         return ""
     head = "POINTS TO GET RIGHT ON THIS SHEET (they come before everything else)" if first else "CORRECTIONS (earlier drawings got these wrong; they come before everything else)"
     return head + "\n\n" + "\n".join("- " + x for x in lines) + "\n\n"
+
+
+def no_weapon(c: dict) -> bool:
+    """The pair sheet paints no weapon (`signature_weapon.what: none`): what the hero holds there is a prop."""
+    return str(c["signature_weapon"].get("what")).strip().lower() == "none"
 
 
 def character(card: dict, cls: str, keys: list[str] | None = None) -> str:
@@ -252,11 +263,18 @@ def character(card: dict, cls: str, keys: list[str] | None = None) -> str:
     lines.append("- The hero's colours, all of them: " + ", ".join(x["hex"] for x in cols) + ".")
     lines.append(f"- Outline: a 1-pixel near-black outline ({outline}) round every shape, as in image 1.")
     for p in c.get("props_painted") or []:
-        where = "in every figure" if p["keys"] == "all" else "in " + ", ".join(k.replace("_", " ") for k in p["keys"])
+        if p.get("away") and keys is not None and not any(prop_on(p, k) for k in keys):
+            lines.append("- " + p["away"].rstrip(".") + ".")      # a prop put away on every figure of this image
+            continue
+        on = p["keys"] if p["keys"] == "all" or keys is None else [k for k in p["keys"] if k in keys]      # (of a listed prop: the keys this image draws)
+        where = "in every figure" if on == "all" or (keys is not None and len(on) == len(keys)) else "in " + ", ".join(k.replace("_", " ") for k in on)
         lines.append(f"- {p['prop'].rstrip('.')}. It is part of the hero, drawn {where}, and is never in the rod hand." + prop_notes(p, keys))
     what = val(sig["what"], "signature_weapon.what: the weapon painted on the pair sheet")
-    lines.append(f"- The weapon painted in image 1 ({what}) is " + ("NOT drawn in any figure: my game draws the equipped weapon over the rod." if not keep
-                 else "drawn only where a figure below says so; everywhere else it is left out."))
+    if no_weapon(c):
+        lines.append("- Image 1 paints no weapon: what the hero holds there is a prop, drawn only as the lines above say.")
+    else:
+        lines.append(f"- The weapon painted in image 1 ({what}) is " + ("NOT drawn in any figure: my game draws the equipped weapon over the rod." if not keep
+                     else "drawn only where a figure below says so; everywhere else it is left out."))
     if c["role"] == "promoted":
         lines.append("- Promoted class: " + val(c["changes"], "changes: what the promoted class changes beyond the outfit"))
     lines.append("- Use only these colours, plus the rod's marker colours. No new colours, gradients, glows or soft shading.")

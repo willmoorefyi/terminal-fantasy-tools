@@ -62,8 +62,9 @@ A_KEYS = ["READY", "CAST", "HURT", "DOWN", "VICTORY", "KNEEL", "READY_GAUGE", "V
 W_KEYS = ["WALK_A", "WALK_B", "WALK_C", "WALK_D"]
 ACTION_KEYS = ["OFFHAND", "CHANT_B", "ITEM", "EVADE"]
 NO_ROD = {"HURT"}                                     # plan 4: no rod on HURT
-SHEETS = ["A", "W", "C", "D", "E"]
-ATTACK_SHEETS = ("C", "E")
+SHEETS = ["A", "W", "C", "D", "E", "F"]
+ATTACK_SHEETS = ("C", "E", "F")                  # three rows each: C the first moves, E the next, F the rest
+SHEET_ROWS = 3
 S, SLOT, OX, OY = 4, 512, 150, 150                    # guide px per native px; a figure's slot; the cell's place in it
 # the second rod of a `place: dual` class (one rod per hand): shaft and tip, a card's `second_rod` may override them;
 # the non-attack keys that carry it unless the card lists others (the keys whose free hand has something else to do
@@ -151,6 +152,16 @@ def pack(cls: str, mkdir: bool = False) -> Path:
     return tfconfig.packs(f"chatgpt-{cls}", mkdir=mkdir)
 
 
+def view_file(pk: Path, name: str) -> Path:
+    """The file of a sheet that shows the hero without a rod (what the other sheets attach as "my hero in this view"):
+    its bare copy out/<name>-bare.png, or, for a sheet drawn with no rod (its layout plans none, so it has no bare
+    copy), the drawing itself out/<name>.png."""
+    lay = pk / f"layout_{name}.json"
+    if lay.exists() and not any(f.get("rod") for f in json.loads(lay.read_text())["newclass"]["figures"].values()):
+        return pk / "out" / f"{name}.png"
+    return pk / "out" / f"{name}-bare.png"
+
+
 # ---------------------------------------------------------------- the card
 OWN: dict[str, list] = {}       # class -> the keys it poses itself in place of its base's drawing (ladder_view.py)
 MODEL: dict[str, str] = {}      # class -> classic model used in place of the card's (ladder.py, a refused request)
@@ -192,6 +203,13 @@ def lst(v, every: list[str]) -> list[str]:
 
 def families(c: dict) -> list[str]:
     return lst(c.get("families"), FAMILIES)
+
+
+def rodless(c: dict) -> bool:
+    """A class with no rest rod (`base_group: fist`, the jester pair): it holds no weapon of its own, so every key
+    off the attack sheets is planned, drawn and checked with nothing in the hand, and sheets A, W and D are one
+    render each (no rod, so no bare copy). A move's row still has its own rod."""
+    return c.get("base_group") == "fist"
 
 
 def move_paras(m: dict) -> list:
@@ -249,19 +267,22 @@ def move_rows(m: dict) -> list[list[str]]:
 def sheet_plan(c: dict) -> dict[str, dict]:
     """The sheets of a class (REMIX_ATTACK_PLAN.md 5.3; no run sheet): A static, W walk, D the four action keys,
     C one row of three keys per move, or two rows (3 x 2) for a move of four to six keys (three moves and three rows
-    at most), E the moves that do not fit.
+    at most), E the moves that do not fit, while its three rows have room, and F the moves after those (a class of
+    seven to nine moves: the jester pair).
     sheet -> {grid: [cols, rows], cells: [[KEY, col, row], ...], rows: [[KEY, ...], ...], moves: [id, ...]}"""
     def grid(rows, cols):
         return {"grid": [cols, len(rows)], "rows": [r for r in rows if r],
                 "cells": [[k, c, r] for r, row in enumerate(rows) for c, k in enumerate(row)]}
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
-    part: dict[str, list[dict]] = {"C": [], "E": []}; used = 0
-    for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the rest
-        if m.get("sheet") != "E" and not part["E"] and i < 3 and used + len(move_rows(m)) <= 3:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
+    part: dict[str, list[dict]] = {"C": [], "E": [], "F": []}; used = 0; used_e = 0
+    for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the next
+        if m.get("sheet") != "E" and not part["E"] and i < 3 and used + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
             part["C"].append(m); used += len(move_rows(m))
-        else:
-            part["E"].append(m)
-    for s in ("C", "D", "E"):
+        elif not part["F"] and used_e + len(move_rows(m)) <= SHEET_ROWS:
+            part["E"].append(m); used_e += len(move_rows(m))
+        else:                               # sheet F: what sheet E's three rows do not hold
+            part["F"].append(m)
+    for s in ("C", "D", "E", "F"):
         if s == "D":
             out["D"] = grid([ACTION_KEYS[0:2], ACTION_KEYS[2:4]], 2)
         elif part[s]:
@@ -281,13 +302,14 @@ def row_group(c: dict, m: dict) -> str | None:
 
 
 def key_rod(c: dict, key: str) -> str | None:
-    """The group a key's rod is drawn with: none on HURT, the row's own group on an attack row, else the base group."""
+    """The group a key's rod is drawn with: none on HURT, the row's own group on an attack row, else the base group
+    (none for a class with no rest rod: `rodless`)."""
     if key in NO_ROD:
         return None
     m = move_of(c, key)
     if m and f"k{key[-1]}" in (m.get("no_rod") or []):
         return None                                   # the rod is gone on this key (thrown, vanished)
-    return row_group(c, m) if m else c["base_group"]
+    return row_group(c, m) if m else (None if rodless(c) else c["base_group"])
 
 
 def group_name(c: dict, g: str) -> str:
