@@ -129,7 +129,24 @@ class Queue:
         self.bd("gate", "resolve", gate_id, "--reason", reason)
 
     def dep_add(self, bead_id, blocker_id):
-        self.bd("dep", "add", bead_id, blocker_id)
+        """Make `bead_id` wait for `blocker_id` (a `blocks` edge). `bd` holds one edge per pair and refuses a
+        second type: a bead filed by its blocker already has a `discovered-from` edge to it, which blocks nothing.
+        That edge is replaced by the blocking one (the bead's `parent` metadata still names who filed it); if the
+        blocking edge is then refused too (a cycle), the old edge is put back and the refusal is raised."""
+        try:
+            self.bd("dep", "add", bead_id, blocker_id)
+            return
+        except QueueError as e:
+            m = re.search(r'already exists with type "([\w-]+)"', str(e))
+            if not m or m.group(1) == "blocks":
+                raise
+            other = m.group(1)
+        self.bd("dep", "remove", bead_id, blocker_id)
+        try:
+            self.bd("dep", "add", bead_id, blocker_id)
+        except QueueError:
+            self.bd("dep", "add", bead_id, blocker_id, "--type", other, check=False)
+            raise
 
     def close(self, bead_id, reason):
         self.bd("close", bead_id, "--reason", reason)

@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import dispatch    # noqa: E402
+import fapply      # noqa: E402
 import fconfig     # noqa: E402
 import fhouse      # noqa: E402
 import fintake     # noqa: E402
@@ -362,6 +363,61 @@ class F2Case(FactoryBase):
         self.tick()
         self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
         self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
+
+    def _claimed(self, title="first"):
+        """An open bead no worker is started on (the user's claim, on another area)."""
+        bid = self.q.create(title, "do " + title, "acc", ["lane:code", "area:ui", "user-claim"])
+        self.q.hold(bid)
+        return bid
+
+    def test_a_bead_blocked_on_the_open_bead_that_filed_it_waits_until_that_bead_closes(self):
+        # 2026-12-29: a bead filed by its blocker holds a `discovered-from` edge to it; `bd` refused the blocking
+        # edge beside it, the refusal was read as a cycle, and the bead ran again five times in fifteen minutes
+        first = self._claimed()
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:docs"], deps=[f"discovered-from:{first}"])
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}},
+                   DONE])
+        self.tick()
+        self.settle()
+        b = self.bead(second)
+        self.assertEqual((b["status"], fqueue.phase(b)), ("open", "blocked"))
+        self.assertEqual([d.get("dependency_type") for d in b["dependencies"] if d["id"] == first], ["blocks"])
+        for _ in range(3):
+            self.tick()
+            self.assertNotIn(second, self.ready_ids())
+        self.assertEqual(len(self.calls()), 1)                                       # not run again while first is open
+        self.q.close(first, "merged")
+        self.tick()
+        calls = self.wait_calls(2)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("The beads that blocked you are closed. Continue.", calls[1]["argv"][1])
+
+    def test_a_blocked_bead_is_never_told_its_blockers_are_closed_while_one_is_open(self):
+        first = self._claimed()
+        second = self.add("second")
+        self.q.meta(second, {"waits_on": [first]})                                   # named, but the queue holds no edge
+        self.q.set_phase(second, "blocked", first)
+        self.assertIn(second, self.ready_ids())
+        self.assertNotIn(second, [b["id"] for b in dispatch.candidates(self.q, fstate.load(self.cfg))])   # it waits all the same
+        text = fapply._context(self.q, self.bead(second))
+        self.assertNotIn("are closed", text)
+        self.assertIn(first, text)
+        self.q.close(first, "merged")
+        self.assertIn(second, [b["id"] for b in dispatch.candidates(self.q, fstate.load(self.cfg))])
+        self.assertEqual(fapply._context(self.q, self.bead(second)), "The beads that blocked you are closed. Continue.")
+
+    def test_a_blocker_that_waits_on_the_bead_itself_is_named_as_still_open(self):
+        first = self._claimed()
+        second = self.add("second")
+        self.q.dep_add(first, second)                                                # first waits on second: a cycle if added
+        self.plan([{"structured": {"status": "blocked", "summary": "needs first", "waits_on": [first], "gate": {"play": "not-run"}}},
+                   DONE])
+        self.tick()
+        self.settle()
+        calls = self.wait_calls(2)
+        self.assertEqual(len(calls), 2)                                              # it cannot wait: it goes on, told the truth
+        self.assertNotIn("are closed", calls[1]["argv"][1])
+        self.assertIn(f"You reported blocked on {first}, still open", calls[1]["argv"][1])
 
     def test_a_process_left_in_a_slot_is_ended_and_the_main_checkout_is_never_swept(self):
         import frun_child
