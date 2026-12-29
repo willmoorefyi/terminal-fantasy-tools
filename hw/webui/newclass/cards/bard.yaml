@@ -62,8 +62,8 @@ classes:
     row: 0
     name: Bard
     model: red_mage
-    families: [instrument, rapier, knife]
-    groups: [object, fencing, knife]
+    families: [instrument, rapier, knife, bow]      # bow: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [object, fencing, knife, bow]
     base_group: object
     main_arm: far
     skeleton_keys:
@@ -100,11 +100,25 @@ classes:
       k1: a light skipping step in on the toes, the rod fist raised beside the head on its own side, the rod pointing up and back; the free arm is stretched out behind for balance, its hand open. The rod stays in the same fist.
       k2: 'a sweeping cut down and forward: the rod arm swung out from its own shoulder toward the enemy at chest height, the rod level, the front knee bent; the free arm is still stretched out behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the cut finished with a flourish: the rod arm has swung through and stays on its own side, its fist low beside the front hip, the rod pointing down and forward; the free hand is raised open above the head, the body upright on the toes. The rod stays in the same fist.'
+    - id: bow_shot      # factory task tf-prwe: the bard line holds the bow in Remix (the user's rulings of 2026-12-28); shot in place, as the hunter's `shoot` (the game flies the arrow)
+      sheet: E      # sheet C is accepted (the strum and the flourish cut): the shot is drawn alone, one row of three
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
+      families: [bow]
+      path: place
+      place: held
+      groups: [bow]
+      guide_from: null
+      k1: 'standing side-on to the enemy, feet apart, the weight on the back foot, the scarf ends trailing behind; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand, empty, comes up to the middle of the rod, ready to draw. The rod stays in the same fist in every figure of this attack'
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright in the same fist, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright in the same fist, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     fallback: flourish_cut
     fallback_group: fencing
     rod_notes:
-    - 'No lute, harp, string or strap is drawn anywhere: only the short rod in the weapon hand. The free hand that strums is OPEN and empty and never touches the rod.'
-    - 'Where a figure holds the short rod across the body, it slants up toward the enemy: the cyan tip is the upper end, toward the LEFT edge of the image.'
+    - 'No lute, harp, string or strap is drawn anywhere: only the rod in the weapon hand. On a strum the free hand is OPEN and empty and never touches the rod.'      # was `only the short rod ... The free hand that strums`: sheet E draws the long bow rod and has no strum
+    - 'Where a figure holds a SHORT rod across the body, it slants up toward the enemy: the cyan tip is the upper end, toward the LEFT edge of the image. A bow''s long rod is never held across the body: it stands upright.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, slim and light on his feet, clean-shaven
@@ -143,6 +157,9 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #E7AD7D, shade #C78E63) with both eyes drawn as they are there. Never a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap and sleeves #255452, #487975, shade #193735; the hair #7B5037, #584033; the tunic #D1A244, shade #9B722E; the scarf #ED7997, shade #A63D63; the boots #7B5037, #584033. Do not lighten any part.'
+      E:      # as sheet C's: the bow shot's row is drawn from the same attachments
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #E7AD7D, shade #C78E63) with both eyes drawn as they are there. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap and sleeves #255452, #487975, shade #193735; the hair #7B5037, #584033; the tunic #D1A244, shade #9B722E; the scarf #ED7997, shade #A63D63; the boots #7B5037, #584033. Do not lighten any part.'
     pose_overrides:
       READY: battle stance, knees a little bent, the weight on the toes, the eyes on the enemy to the left; the rod is held across the front of the body at chest height, slanting up toward the enemy with the cyan tip uppermost, its fist at its middle; the free hand is open in front of the belly, below the rod, not touching it
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
@@ -151,8 +168,8 @@ classes:
     row: 1
     name: Virtuoso
     model: red_wizard
-    families: [instrument, rapier, knife]
-    groups: [object, fencing, knife]
+    families: [instrument, rapier, knife, bow]      # bow: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [object, fencing, knife, bow]
     base_group: object
     main_arm: far
     skeleton_keys:
@@ -189,11 +206,25 @@ classes:
       k1: a light skipping step in on the toes, the rod fist raised beside the head on its own side, the rod pointing up and back; the free arm is stretched out behind for balance, its hand open. The rod stays in the same fist.
       k2: 'a sweeping cut down and forward: the rod arm swung out from its own shoulder toward the enemy at chest height, the rod level, the front knee bent; the free arm is still stretched out behind. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the cut finished with a flourish: the rod arm has swung through and stays on its own side, its fist low beside the front hip, the rod pointing down and forward; the free hand is raised open above the head, the body upright on the toes. The rod stays in the same fist.'
+    - id: bow_shot      # factory task tf-prwe: the bard line holds the bow in Remix (the user's rulings of 2026-12-28); shot in place, as the hunter's `shoot` (the game flies the arrow)
+      sheet: E      # sheet C is accepted (the strum and the flourish cut): the shot is drawn alone, one row of three
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
+      families: [bow]
+      path: place
+      place: held
+      groups: [bow]
+      guide_from: null
+      k1: 'standing side-on to the enemy, feet apart, the weight on the back foot, the coat tails hanging behind; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand, empty, comes up to the middle of the rod, ready to draw. The rod stays in the same fist in every figure of this attack'
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright in the same fist, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright in the same fist, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     fallback: flourish_cut
     fallback_group: fencing
     rod_notes:
-    - 'No lute, harp, string or strap is drawn anywhere: only the short rod in the weapon hand. The free hand that strums is OPEN and empty and never touches the rod.'
-    - 'Where a figure holds the short rod across the body, it slants up toward the enemy: the cyan tip is the upper end, toward the LEFT edge of the image.'
+    - 'No lute, harp, string or strap is drawn anywhere: only the rod in the weapon hand. On a strum the free hand is OPEN and empty and never touches the rod.'      # was `only the short rod ... The free hand that strums`: sheet E draws the long bow rod and has no strum
+    - 'Where a figure holds a SHORT rod across the body, it slants up toward the enemy: the cyan tip is the upper end, toward the LEFT edge of the image. A bow''s long rod is never held across the body: it stands upright.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, slim and assured, with short dark stubble on the jaw and chin
@@ -232,8 +263,11 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a face of about thirty with short stubble (skin #ECB488, #C68B64, shade #A06A47) and both eyes drawn as they are there, under the gold circlet. Never a blank face with no eyes.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the coat #396A6C, #1F4448, shade #142B30; the gold trim #D5A13C, #A87129; the hair #765037, #4B3328; the sash and feather #ED7CA2, shade #98365D; the breeches #323034. Do not lighten any part.'
+      E:      # as sheet C's: the bow shot's row is drawn from the same attachments
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a face of about thirty with short stubble (skin #ECB488, #C68B64, shade #A06A47) and both eyes drawn as they are there, under the gold circlet. Never a blank face with no eyes.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the coat #396A6C, #1F4448, shade #142B30; the gold trim #D5A13C, #A87129; the hair #765037, #4B3328; the sash and feather #ED7CA2, shade #98365D; the breeches #323034. Do not lighten any part.'
     pose_overrides:
       READY: battle stance, knees a little bent, the weight on the toes, the eyes on the enemy to the left; the rod is held across the front of the body at chest height, slanting up toward the enemy with the cyan tip uppermost, its fist at its middle; the free hand is open in front of the belly, below the rod, not touching it
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the long deep-teal frock coat with gold embroidery in place of the tunic and striped hose, the gold circlet and the pink feather in place of the cap, the hair tied back, the stubble, the pink sash in place of the scarf. On sheets drawn from the bard's the poses do not change.
-    own_pose: []
+    own_pose: [MV_BOW_SHOT_K1, MV_BOW_SHOT_K2, MV_BOW_SHOT_K3]      # drawn beside the bard's sheet E, not from it (both were ordered at once)
