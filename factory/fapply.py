@@ -8,6 +8,7 @@ import fconfig
 import fhouse
 import fpage
 import fqueue
+from fwait import still_waiting, wait_over   # noqa: F401 (the rule of a blocked bead's wait, shared with the page)
 
 
 def _fail_text(res):
@@ -55,45 +56,6 @@ def _same_question(full, text):
         if " ".join(_asked(g).split()).lower() == want and (g.get("close_reason") or "").strip():
             return g["close_reason"].strip()
     return ""
-
-
-def _on_mainline(cfg, row):
-    """True when a closed bead's branch is merged into `mainline` (a merged branch is deleted by the batch, so a
-    branch that is gone counts; a bead that never had one, a render request or a note, has nothing to merge)."""
-    branch = (row.get("metadata") or {}).get("branch") or f"f/{row['id']}"
-    def git(*args):
-        return subprocess.run(["git", "-C", cfg["repo"], *args], capture_output=True, text=True).returncode
-    if git("rev-parse", "-q", "--verify", f"refs/heads/{branch}") != 0:
-        return True
-    return git("merge-base", "--is-ancestor", branch, cfg["mainline"]) == 0
-
-
-def wait_over(q, cfg, bid):
-    """Whether a bead that others wait on is finished for them: closed AND its branch on `mainline`. Phase
-    `approved` (in progress, waiting for a batch) is not: the work is not on mainline yet. Returns '' when it is
-    over, else why not."""
-    row = q.show(bid)
-    if row.get("status") != "closed":
-        return f"{bid} is not closed ({row.get('status')}, phase {fqueue.phase(row) or 'none'})"
-    if not _on_mainline(cfg, row):
-        return f"{bid} is closed but its branch is not merged into {cfg['mainline']}"
-    return ""
-
-
-def still_waiting(q, cfg, bead):
-    """Why a bead in phase `blocked` may not be run again yet: one line per bead of its `metadata.waits_on` that
-    is not over (`wait_over`); [] when it may run. The queue's own `blocks` dependency is not enough: `bd dep add`
-    refuses a pair that already has a `discovered-from` link (a follow-up waiting on the bead that filed it), and
-    such a bead was listed by `bd ready` at once (tf-1nuf, 2026-12-27: five runs that could only report blocked)."""
-    out = []
-    for bid in (bead.get("metadata") or {}).get("waits_on") or []:
-        try:
-            why = wait_over(q, cfg, bid)
-        except fqueue.QueueError as e:
-            why = f"{bid} cannot be read ({str(e)[-80:]})"
-        if why:
-            out.append(why)
-    return out
 
 
 def stuck_waits(q, cfg, beads):
@@ -265,14 +227,16 @@ def worker(q, cfg, bead, res, child):
             try:
                 q.dep_add(bid, b)
                 held.append(b)
-            except fqueue.QueueError as e:
-                if "already exists" in str(e):   # another link (discovered-from) joins the pair: `waits_on` holds it
-                    held.append(b)
-                else:                            # a cycle: the named bead already waits on this one. Not a blocker.
-                    print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
-        blockers = held or blockers
-        q.meta(bid, {"waits_on": held})          # what `dispatch.candidates` checks before the bead is run again
-                                                 # (a cycle's bead is left out: two beads must not wait on each other)
+            except fqueue.QueueError as e:       # a cycle: the named bead already waits on this one. Not a blocker.
+                print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
+        if not held:                             # nothing holds it: parked as blocked it would be run again at once
+            q.gate(bid, f"The worker reported blocked on {', '.join(blockers)}, which cannot block it (it waits on "
+                        "this bead itself): " + s.get("summary", "")[:300])
+            q.reopen(bid)
+            q.set_phase(bid, "waiting-user", "blocked on a bead that waits on it")
+            return f"{bid}: blocked on {','.join(blockers)}, which cannot block it -> waiting-user"
+        blockers = held
+        q.meta(bid, {"waits_on": blockers})       # the dispatcher's own record: candidates() holds it by this
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"

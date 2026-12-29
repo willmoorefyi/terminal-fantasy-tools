@@ -96,7 +96,7 @@ def review(cfg, q, state, in_progress):
 
 def candidates(q, cfg, state):
     """Ready code beads the factory may start, re-entries and high priority first. A bead in phase `blocked` is
-    one only when every bead it waits on is closed and merged into mainline (`fapply.still_waiting`)."""
+    one only when every bead it waits on is closed and merged into mainline (`fwait.still_waiting`)."""
     held = set()
     for child in state["children"].values():
         held |= fconfig.held_by(child.get("areas", []))
@@ -109,7 +109,7 @@ def candidates(q, cfg, state):
             continue
         if b["id"] in state["children"] or fconfig.held_by(fqueue.tagged(b, "area:")) & held:
             continue
-        if fqueue.phase(b) == "blocked" and fapply.still_waiting(q, cfg, b):
+        if fapply.still_waiting(q, cfg, b):           # blocked, and a bead it waits on is not closed and merged
             continue
         out.append(b)
     out.sort(key=lambda b: (b.get("priority", 2), 0 if fqueue.phase(b) in fqueue.REENTRY else 1, b.get("created_at", "")))

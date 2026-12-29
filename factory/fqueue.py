@@ -129,7 +129,15 @@ class Queue:
         self.bd("gate", "resolve", gate_id, "--reason", reason)
 
     def dep_add(self, bead_id, blocker_id):
-        self.bd("dep", "add", bead_id, blocker_id)
+        """Make `blocker_id` block `bead_id`. `bd` refuses a second link between a pair, so a link of another type
+        (a bead waiting on the bead it was `discovered-from`; `metadata.parent` still names it) is replaced."""
+        try:
+            self.bd("dep", "add", bead_id, blocker_id)
+        except QueueError as e:
+            if "already exists with type" not in str(e):
+                raise
+            self.bd("dep", "remove", bead_id, blocker_id)
+            self.bd("dep", "add", bead_id, blocker_id)
 
     def close(self, bead_id, reason):
         self.bd("close", bead_id, "--reason", reason)
