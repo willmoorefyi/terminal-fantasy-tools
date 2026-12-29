@@ -63,7 +63,7 @@ case "${1:-status}" in
     ;;
   status)
     if launchctl print "$DOMAIN/$LABEL" > /dev/null 2>&1; then echo "$LABEL loaded ($PLIST)"; else echo "$LABEL not loaded"; fi
-    [ -f "$ROOT/latest.txt" ] && tail -3 "$ROOT/latest.txt"
+    [ -f "$ROOT/nightly.txt" ] && tail -3 "$ROOT/nightly.txt"
     [ -f "$ROOT/nightly.log" ] && tail -3 "$ROOT/nightly.log"
     exit 0
     ;;

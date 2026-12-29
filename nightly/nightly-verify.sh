@@ -3,7 +3,7 @@
 # dev.terminalfantasy.verify (nightly/nightly-install.sh). It runs only on AC power, under caffeinate, in its own worktree
 # `.claude/worktrees/nightly` of the game repo, detached at mainline, with its own node_modules; it never touches the
 # main checkout, its node_modules/.vite or port 5173 (the verify suite starts no dev server; `--walk` is not used
-# here). Results: $TF_WIP_DIR/verify/ (report.md per run, latest.txt, nightly.log) and a macOS notification.
+# here). Results: $TF_WIP_DIR/verify/ (report.md per run, latest.txt, nightly.txt, nightly.log) and a macOS notification.
 #
 #   nightly/nightly-verify.sh [--now]      --now: skip the power check (a manual run)
 #
@@ -105,13 +105,21 @@ fi
 # read is tracked, so the worktree at mainline is complete on its own.
 
 log "verify $sha start"
+# The report folder is named here and handed to verify.sh (--out), so this script knows its own report: the newest
+# line of latest.txt may be another run's (every verify.sh run under the verify root appends there: a worker's, the
+# factory's integrate step, on any branch and with any --only).
 for attempt in 1 2; do
-  bash scripts/verify.sh > "$ROOT/nightly-run.log" 2>&1
+  report="$ROOT/$(date +%Y-%m-%dT%H%M)-$sha"
+  bash scripts/verify.sh --out "$report" > "$ROOT/nightly-run.log" 2>&1
   rc=$?
   [ $rc -eq 144 ] && [ $attempt -eq 1 ] && { log "exit 144 (the Mac slept): once more"; continue; }
   break
 done
-report=$(tail -1 "$ROOT/latest.txt" | awk '{print $NF}')
+if [ $rc -eq 0 ]; then result=GREEN; else result=RED; fi
+# The nightly's own verdict, one line per run in latest.txt's format. Only this script writes nightly.txt, and it is
+# the one file the factory's intake reads (factory/PLAN.md 8): a side run can neither file a red-nightly bead nor
+# lift `--ignore-nightly`.
+echo "$(date '+%Y-%m-%d %H:%M') $result $sha $report" >> "$ROOT/nightly.txt"
 if [ $rc -eq 0 ]; then log "verify $sha GREEN $report"; notify GREEN "$sha: every check passed"
 else log "verify $sha RED (rc $rc) $report"; notify RED "$sha: see $report/report.md"; fi
 exit $rc

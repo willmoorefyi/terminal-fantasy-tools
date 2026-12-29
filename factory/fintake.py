@@ -20,10 +20,14 @@ def ignore_file(cfg):
 
 
 def nightly(cfg, q, state):
-    """Read the newest line of verify/latest.txt once; a RED report files one bead per failed check that has no
-    open bead yet, a GREEN one lifts `--ignore-nightly`. Returns log lines."""
+    """Read the newest line of verify/nightly.txt once; a RED report files one bead per failed check that has no
+    open bead yet, a GREEN one lifts `--ignore-nightly`. Returns log lines.
+
+    nightly.txt is written by nightly/nightly-verify.sh alone, one line per run of its own. latest.txt is not read:
+    every run of the game's scripts/verify.sh under the verify root appends there (a worker's, the integrate step's,
+    on any branch, with any --only), and on 2026-12-29 a worker's red side run was filed as a red nightly."""
     try:
-        with open(os.path.join(cfg["wip"], "verify", "latest.txt")) as f:
+        with open(os.path.join(cfg["wip"], "verify", "nightly.txt")) as f:
             last = [ln for ln in f.read().splitlines() if ln.strip()][-1]
     except (FileNotFoundError, IndexError):
         return []
