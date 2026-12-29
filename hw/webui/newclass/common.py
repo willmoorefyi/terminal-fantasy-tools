@@ -276,9 +276,9 @@ def sheet_plan(c: dict) -> dict[str, dict]:
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
     part: dict[str, list[dict]] = {"C": [], "E": [], "F": []}; used = 0; used_e = 0
     for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the next
-        if m.get("sheet") != "E" and not part["E"] and i < 3 and used + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
+        if m.get("sheet") not in ("E", "F") and not part["E"] and not part["F"] and i < 3 and used + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
             part["C"].append(m); used += len(move_rows(m))
-        elif not part["F"] and used_e + len(move_rows(m)) <= SHEET_ROWS:
+        elif m.get("sheet") != "F" and not part["F"] and used_e + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: F`: a move added to a class whose sheet E is accepted too (the summoner's `command`)
             part["E"].append(m); used_e += len(move_rows(m))
         else:                               # sheet F: what sheet E's three rows do not hold
             part["F"].append(m)

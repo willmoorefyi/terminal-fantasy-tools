@@ -171,8 +171,8 @@ def check(base: str, strict: bool = False) -> int:
                     me(f"{k}: the pose paragraph is missing")
             if any(k not in kn for k in m.get("no_rod") or []):
                 me(f"no_rod {m['no_rod']}: a list of {', '.join(kn)}")
-            if m.get("sheet") not in (None, "E"):
-                me(f"sheet {m['sheet']!r}: only E (the move goes on sheet E although sheet C has room), or leave it out")
+            if m.get("sheet") not in (None, "E", "F"):
+                me(f"sheet {m['sheet']!r}: only E (the move goes on sheet E although sheet C has room) or F (on sheet F although sheet E has room), or leave it out")
             gc = m.get("guide_cells")
             if gc is not None and (not isinstance(gc, list) or len(gc) != len(paras) or any(x not in (1, 2, 3) for x in gc)):
                 me(f"guide_cells {gc}: one of 1, 2, 3 per key ({len(paras)} keys)")

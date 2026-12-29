@@ -75,12 +75,13 @@ classes:
     row: 0
     name: Beastmaster
     model: monk
-    families: [whip, claw]      # the user's ruling of 2026-12-23: no knife, no axe
-    groups: [nunchaku, fist]
+    families: [whip, claw, axe, bow]      # the user's ruling of 2026-12-23: no knife, no axe; of 2026-12-28 (factory task tf-pmid): the axe and the bow
+    groups: [nunchaku, fist, heavy, bow]
     base_group: nunchaku
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
+      heavy: the HAFT of a heavy two-handed axe (my game draws the axe)
     moves:
     - id: lash
       skeleton:
@@ -108,10 +109,38 @@ classes:
       k1: 'crouched low, both hands closed fists: one drawn back beside the ribs, the other up in front of the face'
       k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
       k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
+    - id: chop      # factory task tf-q03v (the user's ruling 2B of 2026-12-28 on tf-pmid): the line holds the axe in Remix; a two-hand chop on a lunge
+      sheet: E      # sheet C is accepted (the lash, the unplayed cut, the rake): the two new moves are drawn alone, two rows of three
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [36, 8], other: [38, 12], rod: 100}
+      - {pose: atk_hit, drop: 4, main: [20, 44], other: [24, 42], rod: 340}
+      - {pose: atk_follow, drop: 10, main: [22, 60], other: [26, 58], rod: 315}
+      families: [axe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: slash      # the monk and the master have no heavy keys; the slash cells give the place and the size, the rod is drawn on the card's own line
+      hands: both
+      k1: 'the feet planted wide, the back arched, the weight on the back foot; both fists are raised straight above the head holding the rod, which points up and a little back. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+      k2: 'the chop: both arms are brought down hard in front of the body, the fists at belly height ahead of the bent front knee, the rod sloping a little down toward the enemy with its cyan tip the part of the figure farthest to the left; the body bent forward into the blow. Both fists are on the rod, the same fist nearer the tip in all three figures. Keep the whole figure and the rod inside its own third of the image'
+      k3: 'the blow has landed: a deep crouch, both fists low in front of the knees, the rod sloping down with its cyan tip on the ground line ahead of the front foot, the head coming up to look at the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+    - id: shot      # factory task tf-q03v: the line holds the bow in Remix; shot in place, as the hunter's `shoot` (the game flies the arrow)
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
+      families: [bow]
+      path: place
+      place: held
+      groups: [bow]
+      guide_from: null
+      k1: 'standing side-on to the enemy, feet apart, the weight on the back foot; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand, empty, comes up to the middle of the rod, ready to draw. The rod stays in the same fist in every figure of this attack'
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright in the same fist, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright in the same fist, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     fallback: rake
     fallback_group: fist
     rod_notes:
-    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
+    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the rod.'      # was `only the short handle rod`: sheets E and F draw the long axe and bow rods
     rod_hand: LEFT
     main_arm: far
     age: a young adult of about twenty, broad and heavily muscled
@@ -162,12 +191,13 @@ classes:
     row: 1
     name: Summoner
     model: master
-    families: [whip, claw, staff]      # the user's ruling of 2026-12-23: no knife, no axe
-    groups: [nunchaku, pole, fist]
+    families: [whip, claw, staff, axe, bow]      # the user's ruling of 2026-12-23: no knife, no axe; of 2026-12-28 (factory task tf-pmid): the axe and the bow
+    groups: [nunchaku, pole, fist, heavy, bow]
     base_group: nunchaku
     regroup: {}
     group_names:
       nunchaku: the HANDLE of a whip (my game draws the lash)
+      heavy: the HAFT of a heavy two-handed axe (my game draws the axe)
     moves:
     - id: lash
       skeleton:
@@ -196,6 +226,7 @@ classes:
       k2: 'a lunging rake: the leading arm thrown straight out toward the enemy at chest height, its fist closed and clear of the body; the other fist back at the hip'
       k3: the leading fist dragged down and back to the knee, the body low, the other fist coming up in front of the face
     - id: command
+      sheet: E      # as recorded: the summoner's accepted sheet C drew lash, cut and rake (the cut went with the ruling of 2026-12-22), the command is its sheet E
       skeleton:
       - {pose: victory_b, main: [24, 38], other: [50, 48], rod: 90}
       - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [54, 22], rod: 0}
@@ -208,10 +239,38 @@ classes:
       k1: standing tall, the rod planted upright with its butt on the ground beside the front foot, its fist at chest height, the free hand open at the side
       k2: the rod lifted and levelled, pointing straight at the enemy at shoulder height at the end of the outstretched arm, the free hand raised open behind, the head thrown back in a call
       k3: the rod lowered again, upright with its butt back on the ground, the fist at chest height, the free hand dropping, the head bowed
+    - id: chop      # factory task tf-q03v (the user's ruling 2B of 2026-12-28 on tf-pmid): the line holds the axe in Remix; a two-hand chop on a lunge
+      sheet: F      # sheets C and E are accepted (E: the command): the two new moves are drawn alone on sheet F, two rows of three
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [36, 8], other: [38, 12], rod: 100}
+      - {pose: atk_hit, drop: 4, main: [20, 44], other: [24, 42], rod: 340}
+      - {pose: atk_follow, drop: 10, main: [22, 60], other: [26, 58], rod: 315}
+      families: [axe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: slash      # the monk and the master have no heavy keys; the slash cells give the place and the size, the rod is drawn on the card's own line
+      hands: both
+      k1: 'the feet planted wide, the back arched, the weight on the back foot; both fists are raised straight above the head holding the rod, which points up and a little back. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+      k2: 'the chop: both arms are brought down hard in front of the body, the fists at belly height ahead of the bent front knee, the rod sloping a little down toward the enemy with its cyan tip the part of the figure farthest to the left; the body bent forward into the blow. Both fists are on the rod, the same fist nearer the tip in all three figures. Keep the whole figure and the rod inside its own third of the image'
+      k3: 'the blow has landed: a deep crouch, both fists low in front of the knees, the rod sloping down with its cyan tip on the ground line ahead of the front foot, the head coming up to look at the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+    - id: shot      # factory task tf-q03v: the line holds the bow in Remix; shot in place, as the hunter's `shoot` (the game flies the arrow)
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [20, 32], rod: 90}
+      - {pose: ready, lean: 2, drop: 0, main: [14, 30], other: [40, 26], rod: 90}
+      - {pose: ready, lean: 4, drop: 0, main: [14, 30], other: [44, 24], rod: 90}
+      families: [bow]
+      path: place
+      place: held
+      groups: [bow]
+      guide_from: null
+      k1: 'standing side-on to the enemy, feet apart, the weight on the back foot; the bow hand is held out toward the enemy at shoulder height with the rod upright, and the string hand, empty, comes up to the middle of the rod, ready to draw. The rod stays in the same fist in every figure of this attack'
+      k2: 'at full draw: the bow arm straight out toward the enemy, the rod upright in the same fist, the string hand drawn back to the cheek with its elbow high and level behind it, the eyes sighting along the bow arm'
+      k3: 'the release: the bow arm still straight out with the rod upright in the same fist, the string hand open beside the cheek with the fingers spread, the body rocking back a little onto the rear foot'
     fallback: rake
     fallback_group: fist
     rod_notes:
-    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the short handle rod.'
+    - 'No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the rod.'      # was `only the short handle rod`: sheets E and F draw the long axe and bow rods
     rod_hand: LEFT
     main_arm: far
     age: about thirty, broad and heavy, the face hidden in the hood's shadow
@@ -252,4 +311,4 @@ classes:
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the mane #624834, shade #4B382E; the skull hood #F5E4C6, #D4A571; the skin #D4A571, #BC8E59, shade #9D6F46; the robe #825A3C, #624834, shade #4B382E. An earlier drawing of this sheet made the mane and the shading lighter than sheet A: do not lighten any part.'
     pose_overrides: {}
     changes: the bone skull hood with its long mane, the ragged pelt robe to the shins, the tooth necklace; none of image 1's glow. On sheets drawn from the beastmaster's the poses do not change.
-    own_pose: []
+    own_pose: [MV_CHOP_K1, MV_CHOP_K2, MV_CHOP_K3, MV_SHOT_K1, MV_SHOT_K2, MV_SHOT_K3]      # drawn beside the beastmaster's sheet E, not from it (both were ordered at once)
