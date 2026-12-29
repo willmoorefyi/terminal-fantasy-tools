@@ -212,3 +212,19 @@ test('the sign-in hold is shown as a banner on the home page, and only while it 
   assert.match(html, /Held: the sign-in expired at 18:36/);
   assert.match(html, /Midway &#60;session&#62; expired/);
 });
+
+test('a markdown file of a reference folder is shown rendered, with its links kept inside the folder; ?raw gives the file', async () => {
+  mkdirSync(path.join(refs, 'tf-x', 'sub'), { recursive: true });
+  writeFileSync(path.join(refs, 'tf-x', 'sub', 'PLAN.md'), '# The plan\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![p](p.png) [other](OTHER.md)\n');
+  const res = await app.request('/refs/tf-x/sub/PLAN.md', { headers: H });
+  assert.match(res.headers.get('content-type') ?? '', /text\/html/);
+  const html = await res.text();
+  assert.match(html, /<h1[^>]*>The plan<\/h1>/);
+  assert.match(html, /<table>/);
+  assert.match(html, /src="\/refs\/tf-x\/sub\/p.png"/);
+  assert.match(html, /href="\/refs\/tf-x\/sub\/OTHER.md"/);
+  assert.match(html, /href="\/review\/tf-x"/);
+  const raw = await app.request('/refs/tf-x/sub/PLAN.md?raw', { headers: H });
+  assert.match(await raw.text(), /^# The plan/);
+  assert.equal((await app.request('/refs/tf-x/sub/PLAN.md', { headers: { host: 'evil.example:4999' } })).status, 403);
+});

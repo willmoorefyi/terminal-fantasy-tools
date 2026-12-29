@@ -13,6 +13,11 @@ function page(title: string, body: string, script = ''): string {
 <main>${body}</main></body></html>`;
 }
 
+/** A markdown file of a task's reference folder, rendered (the file itself is at `raw`). */
+export function doc(name: string, html: string, back: string, raw: string): string {
+  return page(name, `<p class="hint"><a href="${e(back)}">&larr; back to the task</a> &middot; ${e(name)} &middot; <a href="${e(raw)}">raw file</a></p><article class="md">${html}</article>`);
+}
+
 const PRIOS = ['0 broken play', '1 urgent', '2 high', '3 medium', '4 low (default)'];
 const prioOptions = (now: number) => PRIOS.map((p, i) => `<option value="${i}"${i === now ? ' selected' : ''}>${p}</option>`).join('');
 /** A box that changes a task's priority at once (public/prio.ts). */

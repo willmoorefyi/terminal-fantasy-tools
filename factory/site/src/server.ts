@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, parseDraft, parseNewTask, parseNote, parsePriority, parseSubmission } from './answer.ts';
 import * as factory from './factory.ts';
-import { parseRef } from './refdoc.ts';
+import { parseRef, renderMd } from './refdoc.ts';
 import * as views from './views.ts';
 
 // Loopback only, always: the site has no sign-in, so it must never listen on another interface (no env override).
@@ -180,6 +180,11 @@ app.get('/refs/:id/:file{.+}', async c => {
   const file = await inside(d.refs, path.join(id, c.req.param('file')));
   const type = file && TYPES[path.extname(file).toLowerCase()];
   if (!file || !type) return c.notFound();
+  if (path.extname(file).toLowerCase() === '.md' && c.req.query('raw') === undefined) {      // a document is read rendered; ?raw gives the file
+    const rel = c.req.param('file');
+    const base = `/refs/${id}/${rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/') + 1) : ''}`;
+    return c.html(views.doc(path.basename(file), renderMd(await readFile(file, 'utf8'), base), `/review/${id}`, `${c.req.path}?raw`));
+  }
   return c.body(await readFile(file), 200, { 'Content-Type': type });
 });
 
