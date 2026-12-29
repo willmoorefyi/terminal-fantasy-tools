@@ -26,6 +26,7 @@ WEAPONS = {
     "bow": ("bar", 560, 140), "crossbow": ("bar", 520, 140), "whip": ("round", 360, 140), "claw": ("round", 300, 140),
     "chakram": ("round", 140, 140), "orb": ("round", 140, 140),
     "harpoon": ("bar", 700, 90), "flask": ("round", 150, 190),    # pass RW
+    "arc_blade": ("bar", 640, 80),    # the arc blades (sheet rw22): a katana-length blade, the katana's placeholder
 }
 LINES = {"costume": "body", "longcoat": "body", "hide": "body", "garb": "robe", "cloak": "robe", "hat": "helmet",
          "hood": "helmet", "bracers": "glove", "ring": "ring"}     # pass RG: a Remix armour record names its line
