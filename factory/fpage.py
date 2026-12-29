@@ -9,6 +9,7 @@ import fconfig
 import fmd
 import fqueue
 import fstate
+import ftools
 
 ALLOWED_ACTORS = {"factory", "factory-cli"}
 
@@ -129,6 +130,7 @@ def data(cfg, q, state):
             "ready": sorted(ready, key=lambda r: (r["priority"], r["id"])),
             "batch": {"id": batch["id"], "beads": batch["beads"], "state": batch.get("hold") or batch["status"]} if batch else None,
             "merged": list(reversed(state.get("merged", []))), "repo": cfg["repo"], "mainline": cfg["mainline"],
+            "tools_waiting": ftools.view(state.get("tools_waiting", [])),
             "refs": os.path.join(cfg["wip"], "review", "factory", "refs"),
             "areas": sorted(fconfig.areas()["areas"])}
 
@@ -150,9 +152,19 @@ def build(cfg, q, state, notices):
     held = fstate.auth_held(cfg)
     if held:
         out.append(f"<div class=note><b>{e(fstate.held_line(held))}</b></div>")
-    out.append(f"<h2>Needs you ({len(items) + len(notices)})</h2>")
+    waiting = ftools.view(state.get("tools_waiting", []))
+    out.append(f"<h2>Needs you ({len(items) + len(notices) + len(waiting)})</h2>")
     for n in notices:
         out.append(f"<div class=note>{e(n)}</div>")
+    if waiting:                                  # shown on every tick until the branch is in the tools mainline
+        out.append(f"<div class=note><b>Closed but NOT in force: {len(waiting)} tools-repo "
+                   f"branch{'es wait' if len(waiting) > 1 else ' waits'} for your hand merge into "
+                   f"<code>{e(cfg['tools_mainline'])}</code></b><table>")
+        for w in waiting:
+            out.append(f"<tr><td>{e(w['bead'])}</td><td><code>{e(w['branch'])}</code></td><td>{w['commits']} commit"
+                       f"{'s' if w['commits'] > 1 else ''}</td><td>closed {e(w['age'])} ago</td><td>{e(w['why'])}<br>"
+                       f"<code>{e(w['cmd'])}</code></td></tr>")
+        out.append("</table></div>")
     for b, g in items:
         meta = b.get("metadata") or {}
         kind = "Sign-off" if fqueue.phase(b) == "approved" else "Question"
@@ -163,7 +175,7 @@ def build(cfg, q, state, notices):
                    f"branch <code>{e(meta.get('branch', ''))}</code> &middot; diff: "
                    f"<code>git -C {e(cfg['repo'])} diff {e(cfg['mainline'])}...{e(meta.get('branch', ''))}</code><br>"
                    f"answer: <code>factory answer {e(b['id'])} \"{hint}\"</code></div>")
-    if not items and not notices:
+    if not items and not notices and not waiting:
         out.append("<p>Nothing.</p>")
     out.append("<h2>In flight</h2><table>")
     kids = dict(state.get("children", {}))

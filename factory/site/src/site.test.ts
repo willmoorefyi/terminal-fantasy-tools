@@ -97,7 +97,7 @@ mkdirSync(path.join(refs, 'tf-x'), { recursive: true });
 writeFileSync(path.join(refs, 'tf-x', 'ref.md'), MD);
 writeFileSync(path.join(refs, 'tf-x', 'a.png'), 'png');
 writeFileSync(path.join(dir, 'secret.txt'), 'secret');
-writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], repo: '/r', mainline: 'mainline', refs, areas: ['battle', 'ui'],
+writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ paused: false, now: 'now', flight: [], ready: [], batch: null, merged: [], tools_waiting: [{ bead: 'tf-w', branch: 'f/tf-w', commits: 2, why: 'it changes <factory/>', age: '3 h', cmd: 'git -C /t merge --no-ff f/tf-w' }], repo: '/r', mainline: 'mainline', refs, areas: ['battle', 'ui'],
   items: [{ id: 'tf-d', title: 'the inn', kind: 'draft', ask: 'Draft task for your review: Fix <the> inn', gate: 'g9', asked_at: '', priority: 2, branch: '', summary: '', description: 'the inn overcharges', acceptance: '',
     draft: { title: 'Fix <the> inn', description: 'why', acceptance: 'npm run play passes', areas: ['ui'], priority: 1, signoff: false } }, { id: 'tf-x', title: 'Two <b>calls</b>', kind: 'signoff', ask: 'ok?', gate: 'g1', asked_at: '', priority: 2, branch: 'f/tf-x', summary: '', description: '', acceptance: '' }] }));
 const cli = path.join(dir, 'factory');
@@ -115,6 +115,7 @@ test('pages render, escaped, for the local host only', async () => {
   assert.equal(home.status, 200);
   const html = await home.text();
   assert.match(html, /Two &#60;b&#62;calls/);
+  assert.match(html, /Closed but not in force.*f\/tf-w.*2 commits, closed 3 h ago.*it changes &#60;factory\/&#62;.*merge --no-ff f\/tf-w/s);
   assert.equal((await app.request('/', { headers: { host: 'evil.example:4999' } })).status, 403);
   const review = await (await app.request('/review/tf-x', { headers: H })).text();
   assert.match(review, /name="d-1" value="A"/);

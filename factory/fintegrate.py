@@ -9,6 +9,7 @@ import fintake
 import fqueue
 import fruns
 import fstate
+import ftools
 
 
 def git(repo, *args, check=False):
@@ -100,7 +101,8 @@ def _cleanup(cfg, branches):
 
 def merge_tools(cfg, bead, branch):
     """After a bead's game change is on mainline: merge its tools-repo branch into the tools repo's main checkout
-    (PLAN.md 19). Returns a notice when it cannot, and leaves the branch for the user."""
+    (PLAN.md 19). Returns why it cannot ('' when it merged or there is nothing to merge), and then leaves the
+    branch for the user: the page names it on every tick until it is in the tools mainline (ftools, PLAN.md 24)."""
     repo, main = cfg["tools_repo"], cfg["tools_mainline"]
     if git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}")[0] != 0:
         return ""
@@ -109,14 +111,14 @@ def merge_tools(cfg, bead, branch):
     touched = git(repo, "diff", "--name-only", f"{main}...{branch}")[1].splitlines()
     why = ""
     if any(p.startswith("factory/") for p in touched):
-        why = "it changes factory/ (the factory runs from that code): merge it yourself after reading it"
+        why = ftools.FACTORY_WHY
     elif git(repo, "rev-parse", "--abbrev-ref", "HEAD")[1] != main:
         why = f"the tools checkout is not on `{main}`"
     elif git(repo, "merge", "--no-ff", "--no-edit", "-q", branch)[0] != 0:
         git(repo, "merge", "--abort")
         why = "the merge conflicts with the tools checkout (or with uncommitted work there)"
     if why:
-        return f"{bead}: the tools-repo branch `{branch}` is not merged: {why}"
+        return why
     return ""                                       # merged; fbranch.sweep deletes the branch
 
 
@@ -170,12 +172,10 @@ def finish(cfg, q, state):
         bead = q.show(bid)
         branch = (bead.get("metadata") or {}).get("branch") or f"f/{bid}"
         branches.append(branch)
-        q.bd("close", bid, "--reason", f"merged in batch {batch['id']}", "--force")
-        if "tools" in fqueue.tagged(bead, "area:"):
-            note = merge_tools(cfg, bid, branch)
-            if note:
-                lines.append(note)
-                state.setdefault("tools_unmerged", []).append(note)
+        why = merge_tools(cfg, bid, branch) if "tools" in fqueue.tagged(bead, "area:") else ""
+        q.bd("close", bid, "--reason", ftools.close_reason(batch["id"], branch, why), "--force")
+        if why:
+            lines.append(f"{bid}: closed, but its tools-repo branch `{branch}` is not merged: {why}")
     _cleanup(cfg, branches)
     state["batch"] = None
     state.setdefault("merged", []).append(record)

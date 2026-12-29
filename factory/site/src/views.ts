@@ -31,9 +31,15 @@ export function home(d: Data): string {
 <h3>${e(i.title)}</h3><p>${e(i.ask.slice(0, 260))}</p><span class="go">Review and answer &rarr;</span></a>`).join('');
   const flight = d.flight.map(r => `<tr><td><span class="ph ph-${e(r.phase)}">${e(r.phase)}</span></td><td>${prioBox(r.id, r.priority)}</td><td class="id">${e(r.id)}</td><td>${e(r.title)}</td><td>${e(r.run)}</td></tr>`).join('');
   const merged = d.merged.map(m => `<tr><td>${e(m.merged_at)}</td><td>${e(m.beads.join(', '))}</td><td>${m.returned?.length ? 'returned: ' + e(m.returned.join(', ')) : ''}</td></tr>`).join('');
+  // tools-repo branches of closed beads that are not in the tools mainline (a factory/ change is merged by hand):
+  // shown until the merge, because the bead's change is not in force before it
+  const waiting = (d.tools_waiting ?? []).map(w => `<tr><td class="id">${e(w.bead)}</td><td><code>${e(w.branch)}</code></td><td>${e(w.commits)} commit${w.commits > 1 ? 's' : ''}, closed ${e(w.age)} ago</td><td>${e(w.why)}<br><code>${e(w.cmd)}</code></td></tr>`).join('');
   return page('Factory review', `
 <p class="status">${d.paused ? '<b class="warn">Paused</b>' : '<b class="ok">Running</b>'} &middot; ${e(d.now)} &middot; ${d.ready.length} ready${d.batch ? ` &middot; batch ${e(d.batch.id)}: ${e(d.batch.state)}` : ''}</p>
 ${d.held ? `<p class="held"><b>Held: the sign-in expired at ${e(d.held.since)}.</b> Run <code>mwinit</code>; the factory goes on by itself. <span class="hint">${e(d.held.line)}</span></p>` : ''}
+${waiting ? `<div class="waiting"><h2>Closed but not in force <span class="count">${(d.tools_waiting ?? []).length}</span></h2>
+<p>These beads are closed, but their tools-repo branch is not merged, so the change does not run yet. Merge each by hand.</p>
+<table class="rows">${waiting}</table></div>` : ''}
 <h2>Needs you <span class="count">${d.items.length}</span></h2>
 ${cards ? `<div class="cards">${cards}</div>` : '<p class="empty">Nothing is waiting on you.</p>'}
 <h2>In flight</h2>${flight ? `<table class="rows">${flight}</table>` : '<p class="empty">Nothing in flight.</p>'}

@@ -434,9 +434,9 @@ The user's words: the CLI "isn't working that well"; an approval website on a Ty
 Work on the tools repo (packs, importers, cards) used to be refused; now a bead labelled `repo:tools` (or one whose areas are tools areas) gets a second worktree.
 
 - **The run.** `frun_child.prepare_tools` makes `{tools_repo}/.claude/worktrees/{slot}` on branch `f/{id}` from `tools_mainline` (`main`) and names it in the prompt; `.claude/` is in the tools repo's `.git/info/exclude`. The sandbox's write roots gain that worktree. A result counts as work when either repo's branch is ahead (`tools_ahead`).
-- **The merge.** After the game batch lands, `fintegrate.merge_tools` fast-forwards or merges each bead's tools branch into `main`. It refuses, and says so on the page (`state["tools_unmerged"]`), when the tools checkout is not on `main`, the merge conflicts, or the branch touches `factory/` (the factory never rewrites itself; that is the user's or an interactive session's work).
+- **The merge.** After the game batch lands, `fintegrate.merge_tools` fast-forwards or merges each bead's tools branch into `main`. It refuses, and says so on the page on every tick until the branch is merged (section 24), when the tools checkout is not on `main`, the merge conflicts, or the branch touches `factory/` (the factory never rewrites itself; that is the user's or an interactive session's work).
 - **No gate.** The tools repo has no `play`; the reviewer reads the diff of both repos.
-- **Tests.** `ToolsCase` (2): a tools commit merges with its game bead; a branch that touches `factory/` is held.
+- **Tests.** `ToolsCase` (3): a tools commit merges with its game bead; a branch that touches `factory/` is held and named until the hand merge; only a bead closed as merged is listed (section 24).
 
 ## 20. Captures by workers (2026-12-24)
 
@@ -540,3 +540,12 @@ Merged `f/{id}` branches collected in both repos: a bead closed outside a batch 
 - **The batch** (`fintegrate`) no longer deletes a bead's branch: `_cleanup` forces only its own `int-*` branch (an abandoned batch's is not merged), and `merge_tools` leaves the merged tools branch to the sweep of the same tick.
 - **Cost.** No `bd` call beyond the tick's cached open and in-progress lists, except one read of the closed list on a tick that sees a branch whose bead is in neither and was not seen closed before (`state["branch_closed"]`).
 - **Tests.** `BranchCase` (4): merged and deleted in both repos with the log lines; unmerged and left with one line, then deleted after the hand merge; checked out in the user's worktree, a bead in flight, a branch that names no bead and a bead open again; no forced or remote deletion in the route's code.
+
+## 24. A closed bead whose tools branch is not merged (2026-12-25)
+
+A bead with a change under `factory/` closes when its game batch lands, and its tools branch waits for the user's hand merge (section 19; the ruling stands: the factory never merges a `factory/` change). On 2026-12-25 a bead closed that way, its branch was never merged, the dispatcher kept running the old code, and the same failure was met and filed again. The notice was written once at the batch into `state["tools_unmerged"]`, was one line among others on a page the user does not open (the review site showed none of it), and stayed after a merge. (Section 23 is on a branch that waits for such a merge.)
+
+- **Read from git on every tick** (`ftools.waiting`, from `dispatch.tick` after the integrate step): every `f/{bead}` branch of the tools repo with commits that are not in `tools_mainline`, whose bead is closed with a reason that begins `merged in batch`. A branch of an open bead (its run, review or batch is not over), of a bead closed another way (rejected) or of no bead is not listed. Nothing is kept from the batch, so branches left before this pass are listed too, and a branch leaves the list on the tick after it becomes an ancestor of the tools mainline. `state["tools_unmerged"]` is gone.
+- **What is shown.** Each row has the bead, the branch, its commit count, the time since the bead closed, why it was left (`factory/`, or a merge that was not possible at the batch) and the command (`git -C {tools_repo} merge --no-ff f/{bead}`). The static page counts the rows in "Needs you" and shows them in one red block; `factory data` carries them as `tools_waiting` and the review site shows a red "Closed but not in force" block above "Needs you". One notification per branch (its text does not change between ticks).
+- **The close reason.** `ftools.close_reason`: `merged in batch {id}; NOT IN FORCE YET: its tools-repo branch ... waits for a hand merge into the tools mainline (why)`. The merge of the tools branch is tried before the close, so the reason is true when it is written.
+- **Not done.** The factory does not merge, retry a merge or delete a branch here. A merged `f/*` branch that is left behind is housekeeping (section 22).

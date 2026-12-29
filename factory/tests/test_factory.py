@@ -25,6 +25,7 @@ import fpage       # noqa: E402
 import fqueue      # noqa: E402
 import fruns       # noqa: E402
 import fstate      # noqa: E402
+import ftools      # noqa: E402
 
 APPROVE = {"structured": {"verdict": "approve", "summary": "fine"}}
 FINDINGS = {"structured": {"verdict": "findings", "summary": "no", "findings": [{"file": "a.ts", "line": 3, "problem": "off by one", "fix": "use <"}]}}
@@ -1130,8 +1131,42 @@ class ToolsCase(FactoryBase):
         tools = self.cfg["tools_repo"]
         self.assertFalse(os.path.exists(os.path.join(tools, "factory", "dispatch.py")))
         self.assertIn(f"f/{bid}", subprocess.run(["git", "-C", tools, "branch"], capture_output=True, text=True).stdout)
-        self.settle()
-        self.assertIn("changes factory/", self.page())
+        reason = self.bead(bid)["close_reason"]
+        self.assertTrue(reason.startswith("merged in batch "), reason)
+        self.assertIn(f"NOT IN FORCE YET: its tools-repo branch `f/{bid}` waits for a hand merge", reason)
+        for _ in range(3):                       # the page names the branch on every later tick, not only at the batch
+            self.tick()
+            page = self.page()
+            self.assertIn("Needs you (1)", page)
+            self.assertRegex(page, rf"<td>{bid}</td><td><code>f/{bid}</code></td><td>1 commit</td><td>closed \d min ago</td>")
+            self.assertIn("changes factory/", page)
+            self.assertIn(f"git -C {tools} merge --no-ff f/{bid}", page)
+        self.assertEqual([w["branch"] for w in fpage.data(self.cfg, self.q, fstate.load(self.cfg))["tools_waiting"]], [f"f/{bid}"])
+        git(tools, "-c", "user.name=u", "-c", "user.email=u@example.invalid", "merge", "-q", "--no-ff", "--no-edit", f"f/{bid}")
+        self.tick()                              # the user's hand merge: the notice is gone on the next tick
+        self.assertNotIn(f"f/{bid}", self.page())
+        self.assertIn("Needs you (0)", self.page())
+        self.assertEqual(fstate.load(self.cfg)["tools_waiting"], [])
+
+    def test_a_tools_branch_is_listed_only_for_a_bead_closed_as_merged(self):
+        tools = self.cfg["tools_repo"]
+        open_bead, rejected, merged = self.add("a"), self.add("b"), self.add("c")
+        for bid in (open_bead, rejected, merged):
+            git(tools, "branch", f"f/{bid}")
+            wt = os.path.join(self.tmp, f"wt-{bid}")
+            git(tools, "worktree", "add", "-q", wt, f"f/{bid}")
+            os.makedirs(os.path.join(wt, "factory"))
+            with open(os.path.join(wt, "factory", f"{bid}.py"), "w") as f:
+                f.write("x = 1\n")
+            git(wt, "add", "-A")
+            git(wt, "-c", "user.name=w", "-c", "user.email=w@example.invalid", "commit", "-q", "-m", "work")
+        git(tools, "branch", "f/not-a-bead", f"f/{merged}")
+        self.q.bd("close", rejected, "--reason", "rejected by the user", "--force")
+        self.q.bd("close", merged, "--reason", "merged in batch 20261225-191410", "--force")      # a close of before this pass
+        rows = ftools.waiting(self.cfg, self.q)
+        self.assertEqual([(w["bead"], w["commits"], w["factory"]) for w in rows], [(merged, 1, True)])
+        self.assertIn("NOT in force", ftools.notices(rows)[0])
+        self.assertEqual([ftools.age(s) for s in (0, 3599, 3600, 2 * 86400)], ["0 min", "59 min", "1 h", "2 days"])
 
 
 class HouseCase(FactoryCase):

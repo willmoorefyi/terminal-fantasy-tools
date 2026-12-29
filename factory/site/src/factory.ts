@@ -8,7 +8,8 @@ export interface Draft { title: string; description: string; acceptance: string;
 export interface Item { free?: string[]; draft?: Draft | null; id: string; title: string; kind: string; ask: string; gate: string; asked_at: string; priority: number; branch: string; summary: string; description: string; acceptance: string }
 export interface Row { id: string; title: string; phase?: string; priority: number; run?: string; lane?: string }
 export interface Merged { batch: string; beads: string[]; merged_at: string; seconds?: number; returned?: string[] }
-export interface Data { held?: { since: string; line: string } | null; paused: boolean; now: string; items: Item[]; flight: Row[]; ready: Row[]; batch: { id: string; beads: string[]; state: string } | null; merged: Merged[]; repo: string; mainline: string; refs: string; areas: string[] }
+export interface Waiting { bead: string; branch: string; commits: number; why: string; age: string; cmd: string }
+export interface Data { held?: { since: string; line: string } | null; paused: boolean; now: string; items: Item[]; flight: Row[]; ready: Row[]; batch: { id: string; beads: string[]; state: string } | null; merged: Merged[]; tools_waiting?: Waiting[]; repo: string; mainline: string; refs: string; areas: string[] }
 export interface NewTask { title: string; desc: string; acceptance: string; areas: string[]; priority: number; signoff: boolean }
 
 function run(args: string[], input?: string): Promise<string> {

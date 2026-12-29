@@ -22,6 +22,7 @@ import fpage      # noqa: E402
 import fqueue      # noqa: E402
 import fruns       # noqa: E402
 import fstate      # noqa: E402
+import ftools      # noqa: E402
 
 
 def stop_reason(cfg, q):
@@ -174,7 +175,8 @@ def tick(cfg, dry=False):
                            "until they pass (`factory resume --ignore-nightly` lifts this)")
         if batch.get("hold"):
             notices.append(f"batch {batch['id']} is ready but cannot fast-forward: {batch['hold']}")
-        notices += state.get("tools_unmerged", [])[-5:]
+        state.pop("tools_unmerged", None)        # the old list, kept from the batch; ftools reads git every tick
+        waiting = ftools.notices(ftools.refresh(cfg, q, state))
         started = []
         if why:
             notices.append("the factory is stopped: " + why)
@@ -214,7 +216,7 @@ def tick(cfg, dry=False):
             if line:
                 fstate.log(cfg, line)
         items = fpage.build(cfg, q, state, notices)
-        fpage.notify(cfg, state, items, notices, alerts)
+        fpage.notify(cfg, state, items, notices + waiting, alerts)
         fstate.save(cfg, state)
         if held:
             return "; ".join(x for x in (why, fstate.held_line(held)) if x)
