@@ -57,9 +57,58 @@ def _same_question(full, text):
     return ""
 
 
-def _waits(q, bead, s):
-    """The open beads a blocked worker says it waits on: `waits_on`, else the ids its summary names. Returns
-    (open ids, closed ids)."""
+def _on_mainline(cfg, row):
+    """True when a closed bead's branch is merged into `mainline` (a merged branch is deleted by the batch, so a
+    branch that is gone counts; a bead that never had one, a render request or a note, has nothing to merge)."""
+    branch = (row.get("metadata") or {}).get("branch") or f"f/{row['id']}"
+    def git(*args):
+        return subprocess.run(["git", "-C", cfg["repo"], *args], capture_output=True, text=True).returncode
+    if git("rev-parse", "-q", "--verify", f"refs/heads/{branch}") != 0:
+        return True
+    return git("merge-base", "--is-ancestor", branch, cfg["mainline"]) == 0
+
+
+def wait_over(q, cfg, bid):
+    """Whether a bead that others wait on is finished for them: closed AND its branch on `mainline`. Phase
+    `approved` (in progress, waiting for a batch) is not: the work is not on mainline yet. Returns '' when it is
+    over, else why not."""
+    row = q.show(bid)
+    if row.get("status") != "closed":
+        return f"{bid} is not closed ({row.get('status')}, phase {fqueue.phase(row) or 'none'})"
+    if not _on_mainline(cfg, row):
+        return f"{bid} is closed but its branch is not merged into {cfg['mainline']}"
+    return ""
+
+
+def still_waiting(q, cfg, bead):
+    """Why a bead in phase `blocked` may not be run again yet: one line per bead of its `metadata.waits_on` that
+    is not over (`wait_over`); [] when it may run. The queue's own `blocks` dependency is not enough: `bd dep add`
+    refuses a pair that already has a `discovered-from` link (a follow-up waiting on the bead that filed it), and
+    such a bead was listed by `bd ready` at once (tf-1nuf, 2026-12-27: five runs that could only report blocked)."""
+    out = []
+    for bid in (bead.get("metadata") or {}).get("waits_on") or []:
+        try:
+            why = wait_over(q, cfg, bid)
+        except fqueue.QueueError as e:
+            why = f"{bid} cannot be read ({str(e)[-80:]})"
+        if why:
+            out.append(why)
+    return out
+
+
+def stuck_waits(q, cfg, beads):
+    """Notices for the page: a blocked bead that waits on a closed bead whose branch never reached mainline (the
+    user rejected it, or closed it by hand) would wait for ever with nobody told."""
+    out = []
+    for b in beads:
+        if fqueue.phase(b) == "blocked":
+            out += [f"{b['id']} is blocked and will not run: {why}" for why in still_waiting(q, cfg, b) if "is closed but" in why]
+    return out
+
+
+def _waits(q, cfg, bead, s):
+    """The beads a blocked worker says it waits on: `waits_on`, else the ids its summary names. Returns
+    (ids not over yet, ids that are over: closed and merged)."""
     named = list(s.get("waits_on") or []) or re.findall(r"\b" + re.escape(bead["id"].split("-")[0]) + r"-[a-z0-9]{2,6}\b", s.get("summary", ""))
     live, shut = [], []
     for bid in dict.fromkeys(named):
@@ -71,7 +120,7 @@ def _waits(q, bead, s):
             continue                              # not a bead id (a word with a hyphen in the summary)
         if row.get("issue_type") in ("gate", "event"):
             continue
-        (shut if row.get("status") == "closed" else live).append(bid)
+        (live if wait_over(q, cfg, bid) else shut).append(bid)
     return live, shut
 
 
@@ -199,7 +248,7 @@ def worker(q, cfg, bead, res, child):
         q.set_phase(bid, "waiting-user", "question")
         return f"{bid}: question -> waiting-user"
     if s["status"] == "blocked":
-        live, shut = _waits(q, bead, s)
+        live, shut = _waits(q, cfg, bead, s)
         blockers += [b for b in live if b not in blockers]
         if not blockers and shut:                # what it waited for is closed since: go on, nobody is asked
             q.meta(bid, {"failure": f"You reported blocked on {', '.join(shut)}, which is closed now. Merge mainline and continue."})
@@ -216,9 +265,14 @@ def worker(q, cfg, bead, res, child):
             try:
                 q.dep_add(bid, b)
                 held.append(b)
-            except fqueue.QueueError as e:       # a cycle: the named bead already waits on this one. Not a blocker.
-                print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
+            except fqueue.QueueError as e:
+                if "already exists" in str(e):   # another link (discovered-from) joins the pair: `waits_on` holds it
+                    held.append(b)
+                else:                            # a cycle: the named bead already waits on this one. Not a blocker.
+                    print(f"factory: {bid}: {b} is not added as a blocker ({str(e)[-120:]})")
         blockers = held or blockers
+        q.meta(bid, {"waits_on": held})          # what `dispatch.candidates` checks before the bead is run again
+                                                 # (a cycle's bead is left out: two beads must not wait on each other)
         q.reopen(bid)
         q.set_phase(bid, "blocked", ",".join(blockers))
         return f"{bid}: blocked on {','.join(blockers)}"
@@ -232,7 +286,7 @@ def worker(q, cfg, bead, res, child):
     return f"{bid}: {s['status']} -> review"
 
 
-def _context(q, bead):
+def _context(q, cfg, bead):
     """What a re-entry's prompt adds (PLAN.md 3.2 "Re-entry"); '' for a new bead."""
     ph = fqueue.phase(bead)
     meta = bead.get("metadata") or {}
@@ -247,7 +301,15 @@ def _context(q, bead):
         return (f"You (or the factory) asked: {ask}\nThe user's answer: {g.get('close_reason', '')}"
                 + ("\n" + meta["housekeeping_result"] if meta.get("housekeeping_result") else ""))
     if ph == "blocked":
-        lines = ["The beads that blocked you are closed. Continue."]
+        waits = (bead.get("metadata") or {}).get("waits_on") or []
+        late = still_waiting(q, cfg, bead)
+        if late:                                 # never said of a bead that is not over (`dispatch.candidates` skips it)
+            lines = ["You are run again though what you wait on is not finished: " + "; ".join(late) + "."]
+        elif waits:
+            lines = [f"The beads that blocked you ({', '.join(waits)}) are closed and merged into {cfg['mainline']}. Continue."]
+        else:                                    # blocked before `waits_on` was kept, or on a cycle: nothing is claimed
+            lines = ["You reported blocked and the factory holds no record of the beads you waited on. If they are "
+                     f"closed and merged into {cfg['mainline']}, continue; if not, report blocked with `waits_on` again."]
         for d in q.show(bead["id"]).get("dependencies") or []:
             render = (q.show(d["id"]).get("metadata") or {}).get("render") if d.get("issue_type") != "gate" else None
             if render:
@@ -258,10 +320,10 @@ def _context(q, bead):
 
 
 
-def context(q, bead):
+def context(q, cfg, bead):
     """The re-entry text, plus the note of a run cut off by the sign-in (AUTH_EXPIRY_PLAN.md 4.2), which is given
     once, for every phase (a ready bead included), and cleared here."""
-    text = _context(q, bead)
+    text = _context(q, cfg, bead)
     note = (bead.get("metadata") or {}).get("auth_note")
     if note:
         q.meta(bead["id"], {"auth_note": ""})

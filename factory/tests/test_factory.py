@@ -363,6 +363,52 @@ class F2Case(FactoryBase):
         self.assertTrue(self.run_until(lambda: self.closed(first) and self.closed(second), ticks=30))
         self.assertEqual(fqueue.gates(self.bead(second), "closed") + fqueue.gates(self.bead(second), "open"), [])   # nobody was asked
 
+    def blocked_on(self, first):
+        return {"structured": {"status": "blocked", "summary": "needs it", "waits_on": [first], "gate": {"play": "not-run"}}}
+
+    def test_a_blocked_bead_is_not_run_again_while_what_it_waits_on_is_approved_but_not_merged(self):
+        # tf-1nuf, 2026-12-27: a follow-up (`discovered-from` the bead that filed it) waiting on that bead. `bd dep
+        # add` refuses a second link on the pair, so the queue called it ready while tf-u9v2 was only approved.
+        self.cfg.update(batch_min=99, batch_wait=10 ** 6)                            # the approved bead stays unmerged
+        first = self.add("first", areas=("ui",))
+        self.plan([DONE, APPROVE, self.blocked_on(first), DONE, APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(first)) == "approved"))
+        self.assertEqual(self.bead(first)["status"], "in_progress")
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"], deps=[f"discovered-from:{first}"])
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        self.assertEqual(self.bead(second)["metadata"]["waits_on"], [first])
+        self.assertIn(second, self.ready_ids())                                      # the queue alone would run it again
+        for _ in range(3):
+            self.assertEqual(self.settle(), "started: nothing")
+        self.assertEqual(len(self.calls()), 3)                                       # first, its review, second once
+        self.assertIn("would start: nothing", dispatch.tick(self.cfg, dry=True))
+        self.cfg.update(batch_min=1, batch_wait=0)                                   # the batch merges and closes `first`
+        self.assertTrue(self.run_until(lambda: self.closed(first)))
+        self.assertTrue(self.run_until(lambda: self.closed(second), ticks=20))
+        calls = self.calls()
+        self.assertEqual(len(calls), 5)                                              # second ran once more, then its review
+        self.assertNotIn("blocked you", calls[2]["argv"][1])
+        self.assertIn(f"The beads that blocked you ({first}) are closed and merged into mainline. Continue.", calls[3]["argv"][1])
+
+    def test_a_closed_bead_whose_branch_is_not_on_mainline_does_not_end_the_wait_and_the_page_says_so(self):
+        self.cfg.update(batch_min=99, batch_wait=10 ** 6)
+        first = self.add("first", areas=("ui",))
+        self.plan([DONE, APPROVE, self.blocked_on(first), DONE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(first)) == "approved"))
+        second = self.q.create("second", "after first", "acc", ["lane:code", "area:ui"])
+        self.assertTrue(self.run_until(lambda: fqueue.phase(self.bead(second)) == "blocked"))
+        self.q.bd("close", first, "--reason", "by hand", "--force")                  # closed, its branch never merged
+        self.assertIn(second, self.ready_ids())
+        self.assertEqual(self.settle(), "started: nothing")
+        self.assertEqual(len(self.calls()), 3)
+        self.assertIn(f"{second} is blocked and will not run: {first} is closed but its branch is not merged", self.page())
+        git(self.cfg["repo"], "merge", "-q", "--no-ff", "--no-edit", f"f/{first}")   # the branch reaches mainline
+        self.tick()
+        self.assertEqual(len(self.wait_calls(4)), 4)
+        self.assertIn("are closed and merged into mainline", self.calls()[3]["argv"][1])
+
     def test_a_process_left_in_a_slot_is_ended_and_the_main_checkout_is_never_swept(self):
         import frun_child
         repo = self.cfg["repo"]

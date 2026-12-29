@@ -94,8 +94,9 @@ def review(cfg, q, state, in_progress):
     fstate.log(cfg, f"{bead['id']}: review started")
 
 
-def candidates(q, state):
-    """Ready code beads the factory may start, re-entries and high priority first."""
+def candidates(q, cfg, state):
+    """Ready code beads the factory may start, re-entries and high priority first. A bead in phase `blocked` is
+    one only when every bead it waits on is closed and merged into mainline (`fapply.still_waiting`)."""
     held = set()
     for child in state["children"].values():
         held |= fconfig.held_by(child.get("areas", []))
@@ -108,6 +109,8 @@ def candidates(q, state):
             continue
         if b["id"] in state["children"] or fconfig.held_by(fqueue.tagged(b, "area:")) & held:
             continue
+        if fqueue.phase(b) == "blocked" and fapply.still_waiting(q, cfg, b):
+            continue
         out.append(b)
     out.sort(key=lambda b: (b.get("priority", 2), 0 if fqueue.phase(b) in fqueue.REENTRY else 1, b.get("created_at", "")))
     return out
@@ -117,7 +120,7 @@ def fill(cfg, q, state, dry):
     used = {c["slot"] for c in state["children"].values() if c["kind"] == "worker"}
     free = [n for n in range(1, cfg["code_slots"] + 1) if n not in used]
     started = []
-    for bead in candidates(q, state):
+    for bead in candidates(q, cfg, state):
         if not free:
             break
         areas = fconfig.held_by(fqueue.tagged(bead, "area:"))
@@ -127,7 +130,7 @@ def fill(cfg, q, state, dry):
         started.append((bead["id"], slot))
         if dry:
             continue
-        ctx = fapply.context(q, bead)
+        ctx = fapply.context(q, cfg, bead)
         before = {bead["id"]: {"phase": fqueue.phase(bead) or "", "status": bead.get("status", "open")}}
         bead["rulings"] = fapply.rulings(q, q.show(bead["id"]))
         base = subprocess.run(["git", "-C", cfg["repo"], "rev-parse", cfg["mainline"]],
@@ -182,6 +185,7 @@ def tick(cfg, dry=False):
                     if line:
                         fstate.log(cfg, line)
             asked = q.open_gates()
+            notices += fapply.stuck_waits(q, cfg, q.listing("--status", "open"))
             for b in q.listing("--status", "open"):
                 if fqueue.phase(b) == "waiting-user" and (asked is None or b["id"] not in asked):
                     line = fapply.rejected(q, b) or fhouse.answered(q, cfg, b)
