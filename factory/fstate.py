@@ -194,29 +194,56 @@ def auth_step(cfg, state):
     return held, alerts
 
 
+def _restore(q, b, was, why):
+    """Put a bead a run held back where it was before the run: its status and its phase (or none)."""
+    full = q.show(b)
+    if was["status"] == "open":
+        q.reopen(b)
+    if was["phase"]:
+        if was["phase"] not in [lab.split(":", 1)[1] for lab in (full.get("labels") or []) if lab.startswith("phase:")]:
+            q.set_phase(b, was["phase"], why)
+    else:
+        for lab in full.get("labels") or []:
+            if lab.startswith("phase:"):
+                q.bd("update", b, "--remove-label", lab)
+
+
+def _free_browser(cfg, child):
+    if child["kind"] == "art":
+        import fart                              # here, not at the top: fart imports this module
+        fart.release(cfg)
+
+
 def auth_failed(cfg, q, bid, child, res):
     """A run that ended on the sign-in: every bead it held goes back where it was, nothing is counted, nobody is
     asked, and the hold is set. Returns the log line."""
     when = time.strftime("%H:%M")
     for b, was in child["before"].items():
-        full = q.show(b)
-        n = ((full.get("metadata") or {}).get("auth_fails") or 0) + 1
+        n = ((q.show(b).get("metadata") or {}).get("auth_fails") or 0) + 1
         meta = {"auth_fails": n, "run": child["rundir"]}
         if child["kind"] == "worker":
             meta["auth_note"] = (f"The last run was cut off at {when} because the sign-in expired. Its commits on the "
                                  "branch are kept; anything it had not committed is gone. Go on from the branch.")
         q.meta(b, meta)
-        if was["status"] == "open":
-            q.reopen(b)
-        if was["phase"]:
-            if was["phase"] not in [lab.split(":", 1)[1] for lab in (full.get("labels") or []) if lab.startswith("phase:")]:
-                q.set_phase(b, was["phase"], "the sign-in expired")
-        else:
-            for lab in full.get("labels") or []:
-                if lab.startswith("phase:"):
-                    q.bd("update", b, "--remove-label", lab)
-    if child["kind"] == "art":
-        import fart                              # here, not at the top: fart imports this module
-        fart.release(cfg)
+        _restore(q, b, was, "the sign-in expired")
+    _free_browser(cfg, child)
     auth_set(cfg, res.get("auth_line") or "a run ended on the sign-in")
     return f"{', '.join(child['before'])}: the sign-in expired; not counted"
+
+
+def was_interrupted(res, child):
+    """True for a reviewer, triage or art run that `factory stop` or the Mac's sleep (exit 144) ended before it
+    reported (PLAN.md 3.2 "Run limits"). A run that had already reported is applied as usual: nothing is lost by
+    it. A worker's run has its own branch of `fapply.worker`, which sends it to `rework`."""
+    return (child["kind"] != "worker" and bool(child.get("before")) and not res.get("structured")
+            and (res.get("exit") == 144 or bool(child.get("stopped"))))
+
+
+def interrupted(cfg, q, child):
+    """A reviewer, triage or art run ended by `factory stop` or by sleep: every bead it held goes back where it
+    was, nothing is counted and nobody is asked; the browser is freed. Returns the log line."""
+    for b, was in child["before"].items():
+        q.meta(b, {"run": child["rundir"]})
+        _restore(q, b, was, "interrupted")
+    _free_browser(cfg, child)
+    return f"{', '.join(child['before'])}: the {child['kind']} run was interrupted (sleep or stop); not counted"
