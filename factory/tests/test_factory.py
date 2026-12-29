@@ -734,14 +734,41 @@ class NightlyQuietCase(FactoryBase):
 
 
 class F4Case(FactoryBase):
-    def red(self, check="tests"):
+    def red(self, check="tests", record="nightly.txt"):
+        """A red report; `record` is the file its line goes to: nightly.txt (the nightly's own run) or latest.txt
+        (any verify.sh run: a worker's or the integrate step's side run)."""
         d = os.path.join(self.cfg["wip"], "verify", "2026-01-01T0230-abc")
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "report.md"), "w") as f:
             f.write("# verify\nLast green: x; range `aaa..bbb`.\n\n| Check | Status | Wall | Peak RSS | First failure lines |\n|---|---|---|---|---|\n"
                     f"| {check} | FAIL | 10 s | 1 GB | FAIL tests/x.test.ts |\n| strict | ok | 3 s | 1 GB |  |\n")
-        with open(os.path.join(self.cfg["wip"], "verify", "latest.txt"), "a") as f:
-            f.write(f"2026-01-01 03:00 RED abc {d}\n")
+        self.record(f"2026-01-01 03:00 RED abc {d}", record)
+
+    def record(self, line, name):
+        os.makedirs(os.path.join(self.cfg["wip"], "verify"), exist_ok=True)
+        with open(os.path.join(self.cfg["wip"], "verify", name), "a") as f:
+            f.write(line + "\n")
+
+    def test_a_side_run_files_no_bead_and_does_not_lift_ignore_nightly(self):
+        import fintake
+        self.red(record="latest.txt")                                                # a worker's red run: not the nightly's
+        self.tick()
+        self.tick()
+        self.assertEqual(self.nightly_beads(), [])
+        with open(fintake.ignore_file(self.cfg), "w") as f:
+            f.write("x")
+        self.record("2026-01-01 04:00 GREEN def /nowhere", "latest.txt")             # a green side run
+        self.tick()
+        self.assertTrue(os.path.exists(fintake.ignore_file(self.cfg)))
+        self.assertEqual(self.nightly_beads(), [])
+        self.red()                                                                   # the nightly's own red run
+        self.tick()
+        self.tick()
+        self.assertEqual(len(self.nightly_beads()), 1)                               # two ticks, one bead per failed check
+        self.assertTrue(os.path.exists(fintake.ignore_file(self.cfg)))
+        self.record("2026-01-02 03:00 GREEN def /nowhere", "nightly.txt")            # the nightly's green lifts it
+        self.tick()
+        self.assertFalse(os.path.exists(fintake.ignore_file(self.cfg)))
 
     def nightly_beads(self):
         return [b for b in self.q.listing("--all") if any(lab.startswith("nightly:") for lab in fqueue.labels(b))]

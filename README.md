@@ -145,7 +145,8 @@ nightly/nightly-install.sh print-plist   # print the plist, change nothing
 nightly/nightly-verify.sh --now          # a manual run without the power check
 ```
 
-Reports go to `$TF_WIP_DIR/verify/`: `<date>T<time>-<sha8>/report.md` and a log per check, `latest.txt`,
+Reports go to `$TF_WIP_DIR/verify/`: `<date>T<time>-<sha8>/report.md` and a log per check, `latest.txt`
+(every verify run under that folder), `nightly.txt` (the nightly's own runs only: what the factory's intake reads),
 `last-green`, `nightly.log`, `nightly-run.log`, `launchd.out.log`, `launchd.err.log`. `install` writes the current
 `TF_GAME_REPO` and `TF_WIP_DIR` into the agent's environment. The plist has no `ProcessType` and no `LowPriorityIO`
 key: they kept the run on the efficiency cores (4 h instead of 1 h 20 min) and tripped two test timeouts.
