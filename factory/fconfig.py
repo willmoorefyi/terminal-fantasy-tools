@@ -12,7 +12,7 @@ DEFAULTS = {
     "repo": os.environ.get("TF_GAME_REPO") or HOME + "/personal/terminal-fantasy",
     "wip": os.environ.get("TF_WIP_DIR") or HOME + "/personal/terminal-fantasy-wip",
     "mainline": "mainline",
-    "bd_version": "1.4",
+    "bd_version": "1.5",
     # ruling 8: runs start the way the user starts Claude
     "claude_cmd": ["claude", "--dangerously-skip-permissions", "--aws-profile", "wlmmoor"],
     "wrap": ["caffeinate", "-i"],

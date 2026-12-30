@@ -31,7 +31,7 @@ intake ──> queue (beads) ──> dispatcher ──┬─> code worker (workt
 
 | Component | What it is | Runs as |
 |---|---|---|
-| Queue | A beads database (`bd` 1.4.2, embedded Dolt) | `$REPO/.beads/`, stealth (section 3) |
+| Queue | A beads database (`bd` 1.5.0, embedded Dolt; schema v75 since 2026-12-30) | `$REPO/.beads/`, stealth (section 3) |
 | Dispatcher | `factory/dispatch.py`: one tick reads the queue, starts and reaps runs, applies results, integrates batches, polls Drive jobs | launchd agent `dev.terminalfantasy.factory`, under `caffeinate -i`, on AC or battery |
 | Code worker | A run on one bead in a worktree slot | child of the dispatcher |
 | Reviewer | A fresh run that sees only the bead and the diff | child of the dispatcher |

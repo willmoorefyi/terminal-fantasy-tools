@@ -1717,11 +1717,21 @@ class StopCase(FactoryBase):
         with open(os.path.join(self.cfg["factory_dir"], "factory.log")) as f:
             self.assertIn(f"the {kind} run was interrupted (sleep or stop); not counted", f.read())
 
+    def until_reviewing(self):
+        """Tick until the reviewer's run is live. Not `run_until` on the call count: `settle` waits for every live
+        child, so when the tick that applies the worker's result also starts the review (a fast `bd`), it would
+        wait the review out before the count is read (2026-12-30, bd 1.5)."""
+        for _ in range(12):
+            if any(c["kind"] == "reviewer" for c in fstate.load(self.cfg)["children"].values()):
+                return self.wait_calls(2)
+            self.settle()
+        self.fail("no review started")
+
     def test_a_stopped_reviewer_leaves_the_bead_in_review_uncounted(self):
         bid = self.add()
         self.plan([DONE, {"sleep": 30}, APPROVE])
         self.tick()
-        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 2))
+        self.until_reviewing()
         self.stop("reviewer", 2)
         b = self.untouched(bid, "review", "in_progress")
         self.assertFalse(b["metadata"].get("review_fails"))
@@ -1757,7 +1767,7 @@ class StopCase(FactoryBase):
         bid = self.add()
         self.plan([DONE, APPROVE])
         self.tick()
-        self.assertTrue(self.run_until(lambda: len(self.calls()) >= 2))
+        self.until_reviewing()
         state = fstate.load(self.cfg)
         child = state["children"][bid]
         end = time.time() + 20
