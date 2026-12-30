@@ -75,10 +75,12 @@ classes:
     row: 0
     name: Hunter
     model: thief
-    families: [bow, crossbow, knife]
-    groups: [bow, longgun, knife]
+    families: [bow, crossbow, knife, whip]      # the whip: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [bow, longgun, knife, nunchaku]
     base_group: bow
     regroup: {}
+    group_names:
+      nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: shoot
       skeleton:
@@ -106,8 +108,24 @@ classes:
       k1: 'a quick step in, the rod arm bent and raised on its own side, its fist beside its own shoulder, the rod pointing up and back; the free hand, empty, out in front for balance. The rod stays in the same fist in every figure of this attack: the raised arm is the weapon arm, and the arm out in front never takes the rod'
       k2: 'a short flat cut at chest height, made by the rod arm only: the rod arm swung forward toward the enemy, the rod level, the front knee bent; the free hand drawn back to its own hip. The rod stays in the same fist'
       k3: 'the rod arm has swung through and stays on its own side of the body: its fist low by the front hip, the rod pointing down and forward; the body already turning to spring back. The rod stays in the same fist'
+    - id: lash      # factory task tf-zrnc (the user's ruling 5B of 2026-12-28 on tf-pmid): the line holds the whip in Remix; a lash on a lunge, as the fencer's
+      sheet: E      # sheet C is accepted: the new move is drawn alone, one row of three
+      skeleton:
+      - {pose: atk_wind, main: [27, 18], other: [50, 48], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [50, 50], rod: 0}
+      - {pose: atk_follow, main: [22, 58], other: [54, 46], rod: 315}
+      families: [whip]
+      path: lunge
+      place: held
+      groups: [nunchaku]
+      guide_from: null
+      k1: 'a half step in, the weight on the back foot: the rod arm is bent up in FRONT of its own shoulder, on the enemy side of the head, its fist in front of the cheek at brow height, the short rod pointing up and back over that shoulder; the free arm is NOT stretched forward: it is tucked back on its own side, its empty closed fist at the rear hip. The rod stays in the same fist in every figure of this attack'
+      k2: 'the rod arm snaps forward to its full reach at shoulder height, the short rod level and pointing at the enemy, the front knee bent in a long step; the free hand swept back behind its own hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'the rod arm has followed through and stays on its own side of the body: its fist low beside the front knee, the short rod pointing down and forward; the shoulders turned toward the enemy, the free hand out behind for balance. The rod stays in the same fist.'
     fallback: cut
     fallback_group: knife
+    rod_notes:
+    - 'On the sheet of the whip lash the rod is the short handle of a whip. No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the rod.'
     rod_hand: LEFT
     main_arm: far
     skeleton_keys:
@@ -162,10 +180,12 @@ classes:
     row: 1
     name: Ranger
     model: ninja
-    families: [bow, crossbow, knife, sword, spear]
-    groups: [bow, longgun, knife, sword, pole]
+    families: [bow, crossbow, knife, sword, spear, whip]      # the whip: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [bow, longgun, knife, sword, pole, nunchaku]
     base_group: bow
     regroup: {}
+    group_names:
+      nunchaku: the HANDLE of a whip (my game draws the lash)
     moves:
     - id: kneel_shot
       skeleton:
@@ -207,8 +227,24 @@ classes:
       k1: 'side-on to the enemy, the weight on the back foot; the rod is held overarm by the weapon arm, the same arm that holds it in READY, in FRONT of the head: its fist at brow height ahead of its own shoulder, on the enemy side, the elbow bent and high, the rod level over that shoulder with its cyan tip toward the enemy; the free arm does NOT aim and is not stretched forward: it is tucked back on its own side, its empty closed fist at the chest. The rod stays in the same fist in every figure of this attack'
       k2: 'the throw: the weight driven onto the bent front leg, the rod arm whipped forward to its full reach at head height, the rod level and still in the fist, the free arm swept back'
       k3: 'the follow-through: the throwing arm swung down across the body, its hand open and empty, the body bent forward over the front knee, the eyes following the throw'
+    - id: lash      # factory task tf-zrnc (the user's ruling 5B of 2026-12-28 on tf-pmid): the line holds the whip in Remix; a lash on a lunge, as the fencer's
+      sheet: E      # sheet C is accepted: the new move is drawn alone, one row of three
+      skeleton:
+      - {pose: atk_wind, main: [27, 18], other: [50, 48], rod: 135}
+      - {pose: atk_hit, main: [9, 30], other: [50, 50], rod: 0}
+      - {pose: atk_follow, main: [22, 58], other: [54, 46], rod: 315}
+      families: [whip]
+      path: lunge
+      place: held
+      groups: [nunchaku]
+      guide_from: null
+      k1: 'a half step in, the weight on the back foot: the rod arm is bent up in FRONT of its own shoulder, on the enemy side of the head, its fist in front of the cheek at brow height, the short rod pointing up and back over that shoulder; the free arm is NOT stretched forward: it is tucked back on its own side, its empty closed fist at the rear hip; the cloak hangs behind, close to the body. The rod stays in the same fist in every figure of this attack'
+      k2: 'the rod arm snaps forward to its full reach at shoulder height, the short rod level and pointing at the enemy, the front knee bent in a long step; the free hand swept back behind its own hip; the cloak hangs behind, close to the body. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
+      k3: 'the rod arm has followed through and stays on its own side of the body: its fist low beside the front knee, the short rod pointing down and forward; the shoulders turned toward the enemy, the free hand out behind for balance; the cloak hangs behind, close to the body. The rod stays in the same fist.'
     fallback: cut
     fallback_group: knife
+    rod_notes:
+    - 'On the sheet of the whip lash the rod is the short handle of a whip. No lash, cord, coil or loop of a whip is drawn anywhere, in a hand or at the belt: only the rod.'
     rod_hand: LEFT
     main_arm: far
     skeleton_keys:
@@ -257,4 +293,4 @@ classes:
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand (the string hand) pressed to the ribs; the rod arm (the bow arm) hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the dark green hooded cloak with its gold clasp, the studded jerkin, the stubble. On sheets drawn from the hunter's the poses do not change.
-    own_pose: []
+    own_pose: [MV_LASH_K1, MV_LASH_K2, MV_LASH_K3]      # sheet E is drawn from the words and the ranger's own model, not from the hunter's drawing: the two are ordered at once
