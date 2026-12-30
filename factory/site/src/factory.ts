@@ -15,7 +15,11 @@ export interface NewTask { title: string; desc: string; acceptance: string; area
 function run(args: string[], input?: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = execFile(CLI, args, { timeout: 120_000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
-      if (err) reject(new Error(`factory ${args[0]} failed: ${(stderr || err.message).trim().slice(-400)}`));
+      if (err) {
+        // with nothing on stderr the cause is the exit itself: say whether it was the time limit, a signal or a code
+        const how = err.killed ? `stopped after the ${120}s limit` : err.signal ? `ended by ${err.signal}` : `exit code ${String(err.code)}`;
+        reject(new Error(`factory ${args[0]} failed (${how}): ${(stderr || err.message).trim().slice(-400)}`));
+      }
       else resolve(stdout);
     });
     if (input !== undefined) child.stdin?.end(input);
@@ -27,7 +31,8 @@ let pending: Promise<Data> | null = null;
 
 function refresh(): Promise<Data> {
   // One read at a time: under load a read takes seconds, and a second one started meanwhile only slows both.
-  pending ??= run(['data']).then(out => {
+  // a read that fails is tried once more: a failure under load (the tick, a batch and the workers all read the queue) passes
+  pending ??= run(['data']).catch(() => run(['data'])).then(out => {
     const d = JSON.parse(out) as Data;
     good = { at: Date.now(), data: d };
     return d;

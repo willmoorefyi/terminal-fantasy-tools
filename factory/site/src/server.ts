@@ -199,7 +199,9 @@ app.get('/static/:file', async c => {
 
 app.onError((err, c) => {
   console.error(err);
-  return c.text(`The site could not read the factory: ${err.message}`, 500);
+  const text = `The site could not read the factory: ${err.message}`;
+  // a page's script reads every /api/ reply as JSON: an error there is JSON too, so the page shows the cause
+  return c.req.path.startsWith('/api/') ? c.json({ error: `${text} Reload the page: if the item is still there, send it again.` }, 502) : c.text(text, 500);
 });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
