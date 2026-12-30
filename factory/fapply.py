@@ -159,6 +159,9 @@ def worker(q, cfg, bead, res, child):
     bid = bead["id"]
     meta = bead.get("metadata") or {}
     s = res.get("structured") or {}
+    hk = s.get("housekeeping")
+    if isinstance(hk, dict) and not hk.get("remove") and not hk.get("close"):
+        s.pop("housekeeping")                    # an empty list asks for nothing: it is no housekeeping (tf-0uce0)
     q.meta(bid, {"run": child["rundir"], "cost": round((meta.get("cost") or 0) + (res.get("cost") or 0), 4)})
     fail = _fail_text(res)
     wants_ref = s.get("status") == "needs-user" or (s.get("status") == "done" and "signoff" in fqueue.labels(bead))

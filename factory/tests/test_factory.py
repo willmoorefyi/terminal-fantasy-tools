@@ -1252,6 +1252,14 @@ class HouseCase(FactoryCase):
         fqueue.Queue(self.cfg["repo"], "factory-cli").resolve_gate(gate["id"], text)
         return gate
 
+    def test_an_empty_housekeeping_list_on_a_finished_result_is_no_housekeeping(self):
+        # tf-0uce0 and tf-prwe, 2026-12-29: `"housekeeping": {"remove": []}` on a `done` result failed the run
+        bid = self.add("work")
+        self.plan([dict(DONE, structured=dict(DONE["structured"], housekeeping={"remove": []})), APPROVE])
+        self.tick()
+        self.assertTrue(self.run_until(lambda: self.closed(bid), ticks=30))
+        self.assertEqual(len(self.calls()), 2)                                       # one worker run, one review
+
     def listed(self, repo=None):
         return subprocess.run(["git", "-C", repo or self.cfg["repo"], "worktree", "list"], capture_output=True, text=True).stdout
 
