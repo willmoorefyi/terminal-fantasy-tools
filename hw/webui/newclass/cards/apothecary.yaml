@@ -62,8 +62,8 @@ classes:
     row: 0
     name: Apothecary
     model: red_mage
-    families: [flask, knife, tool]
-    groups: [knife]
+    families: [flask, knife, tool, scythe]      # the scythe: the user's ruling of 2026-12-28 (factory task tf-pmid)
+    groups: [knife, heavy]
     base_group: knife
     main_arm: far
     skeleton_keys:
@@ -71,6 +71,7 @@ classes:
     regroup: {}
     group_names:
       knife: a short hand tool, a KNIFE or a small FLASK held by its neck (my game draws it)
+      heavy: the long SHAFT of a two-handed SCYTHE (my game draws the scythe and its blade)
     moves:
     - id: lob
       skeleton:
@@ -99,10 +100,25 @@ classes:
       k1: a neat short step in, the body upright; the rod fist is drawn in close in front of the chest, the rod level and pointing at the enemy; the free hand is behind the back, resting on the belt. The rod stays in the same fist.
       k2: 'a small precise flick: the rod forearm snaps out from the elbow, the rod arm half stretched toward the enemy at chest height, the rod pointing forward and a little up; the front knee is slightly bent, the body still upright, the free hand still behind the back. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: the rod fist drawn straight back in front of the chest, the rod pointing up; the body upright, the weight back on the rear foot, the free hand still behind the back. The rod stays in the same fist.
+    - id: reap      # factory task tf-2x1v (the user's ruling 9B of 2026-12-28 on tf-pmid): the line holds the scythe in Remix; a two-hand reap on a lunge
+      sheet: E      # sheet C is accepted (the lob, the flick): the new move is drawn alone, one row of three
+      skeleton:
+      - {pose: atk_wind, main: [38, 14], other: [32, 18], rod: 45}
+      - {pose: atk_hit, main: [16, 36], other: [10, 36], rod: 0}
+      - {pose: atk_wind, main: [38, 50], other: [32, 50], rod: 330}
+      families: [scythe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: null
+      hands: both
+      k1: 'a wide stance, the knees a little bent, the weight on the back foot: both fists on the rod, the same fist nearer the tip, raised on the rod side above that shoulder, the rod pointing up and forward; the eyes on the enemy. Both fists stay on the rod.'
+      k2: 'the reach: a long step onto the bent front knee, both arms stretched forward at chest height, both fists on the rod, the same fist nearer the tip, the rod level with its cyan tip farthest toward the enemy; the body leaning in, the apron swinging. Both fists stay on the rod. Keep the whole figure, the reaching arms and the rod inside its own third of the image.'
+      k3: 'the reap: both fists drawn in to the hip on the rod side, the same fist nearer the tip, the rod pointing forward and down with its cyan tip near the ground ahead of the front foot; the body leaning back, the weight on the rear leg. Both fists stay on the rod; neither arm has crossed behind the body.'
     fallback: flick
     fallback_group: knife
     rod_notes:
-    - 'No saw, knife, flask or thrown bottle is drawn in the rod hand or in the air: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
+    - 'No scythe blade, saw, knife, flask or thrown bottle is drawn in the rod hand or in the air: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, of medium build, kind and practical, clean-shaven
@@ -150,8 +166,8 @@ classes:
     row: 1
     name: Plague Doctor
     model: red_wizard
-    families: [flask, knife, tool, staff, flail]
-    groups: [knife, pole, nunchaku]
+    families: [flask, knife, tool, staff, flail, scythe]      # the scythe: the user's ruling of 2026-12-28 (factory task tf-pmid)
+    groups: [knife, pole, nunchaku, heavy]
     base_group: knife
     main_arm: far
     skeleton_keys:
@@ -160,6 +176,7 @@ classes:
     group_names:
       knife: a short hand tool, a KNIFE or a small FLASK held by its neck (my game draws it)
       nunchaku: the HANDLE of a censer on a chain (my game draws the chain and the censer)
+      heavy: the long SHAFT of a two-handed SCYTHE (my game draws the scythe and its blade)
     moves:
     - id: lob
       skeleton:
@@ -215,10 +232,25 @@ classes:
       k1: the body turned a little away from the enemy, the weight on the back foot; the rod arm hangs low on the enemy side of the body, its fist in FRONT of the front thigh, the rod pointing down and back past the knee; the free hand is on the hat brim and holds no rod. The rod stays in the same fist.
       k2: 'the swing: the rod arm swings forward in a low arc on its own side to its full reach at waist height, the rod level and pointing at the enemy; the front knee bent, the coat swinging, the free hand still on the hat brim. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the rod arm has carried on up on its own side: its fist in front of its own shoulder at shoulder height, the rod pointing up and forward; the body upright, the free hand lowered to the side. The rod stays in the same fist.'
+    - id: reap      # factory task tf-2x1v (the user's ruling 9B of 2026-12-28 on tf-pmid): the line holds the scythe in Remix; a two-hand reap on a lunge
+      sheet: F      # sheets C and E are accepted (E: the censer swing): the new move is drawn alone on sheet F, one row of three
+      skeleton:
+      - {pose: atk_wind, main: [38, 14], other: [32, 18], rod: 45}
+      - {pose: atk_hit, main: [16, 36], other: [10, 36], rod: 0}
+      - {pose: atk_wind, main: [38, 50], other: [32, 50], rod: 330}
+      families: [scythe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: null
+      hands: both
+      k1: 'standing tall and stiff, the feet apart, the weight on the back foot: both fists on the rod, the same fist nearer the tip, raised on the rod side above that shoulder beside the hat brim, the rod pointing up and forward; the beak turned toward the enemy. Both fists stay on the rod.'
+      k2: 'the reach: one long step onto the bent front knee, both arms stretched forward at chest height, both fists on the rod, the same fist nearer the tip, the rod level with its cyan tip farthest toward the enemy; the back straight, leaning forward only a little, the coat swinging. Both fists stay on the rod. Keep the whole figure, the reaching arms and the rod inside its own third of the image.'
+      k3: 'the reap: both fists drawn in to the hip on the rod side, the same fist nearer the tip, the rod pointing forward and down with its cyan tip near the ground ahead of the front foot; the body upright again, the weight on the rear leg, the beak still toward the enemy. Both fists stay on the rod; neither arm has crossed behind the body.'
     fallback: flick
     fallback_group: knife
     rod_notes:
-    - 'No cane, censer, chain, saw, knife, flask or thrown bottle is drawn in the rod hand or in the air, and no smoke or fog: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
+    - 'No scythe blade, cane, censer, chain, saw, knife, flask or thrown bottle is drawn in the rod hand or in the air, and no smoke or fog: only the rod. The one bottle in the whole set is the small red potion of the ITEM figure.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: about thirty, of medium build, grim and still; the whole face is covered by the beak mask in every figure, so no skin shows
@@ -261,7 +293,10 @@ classes:
       E:
       - 'THE FACE in every figure is the beak mask of image 3 (sheet A): the long curved cream beak (#E1C69B, light #F6E8CD) and, above it, the round glass eye lens (#64775D) in its brass ring (#A16B30, #D2A052). The lens is this hero''s eye: it is drawn, round and whole, in every figure whose head is in view, and both lenses where the head is turned toward the viewer. Never a mask without its lenses.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hat and coat #272426, #373239, shade #49362A; the beak #E1C69B, light #F6E8CD; the brass #D2A052, #A16B30; the bandolier #775130, #49362A. Do not lighten any part: the coat stays black.'
+      F:
+      - 'THE FACE in every figure is the beak mask of image 3 (sheet A): the long curved cream beak (#E1C69B, light #F6E8CD) and, above it, the round glass eye lens (#64775D) in its brass ring (#A16B30, #D2A052). The lens is this hero''s eye: it is drawn, round and whole, in every figure whose head is in view, and both lenses where the head is turned toward the viewer. Never a mask without its lenses.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the hat and coat #272426, #373239, shade #49362A; the beak #E1C69B, light #F6E8CD; the brass #D2A052, #A16B30; the bandolier #775130, #49362A. Do not lighten any part: the coat stays black.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed so that the beak points at the ground, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: the beak mask with its glass lenses over the whole face, the wide black hat, the long black waxed coat and gloves in place of the shirt, waistcoat and apron, the bandolier of vials. On sheets drawn from the apothecary's the poses do not change.
-    own_pose: []
+    own_pose: [MV_REAP_K1, MV_REAP_K2, MV_REAP_K3]      # drawn beside the apothecary's sheet E, not from it (both were ordered at once)
