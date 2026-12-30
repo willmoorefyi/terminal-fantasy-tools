@@ -62,13 +62,15 @@ classes:
     row: 0
     name: Shaman
     model: black_mage
-    families: [staff, mace, spear, knife]
-    groups: [pole, sword, knife]
+    families: [staff, mace, spear, knife, axe]      # the axe: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [pole, sword, knife, heavy]
     base_group: pole
     main_arm: far
     skeleton_keys:
       KNEEL: {main: [46, 64], other: [36, 46], rod: 190}
     regroup: {}
+    group_names:
+      heavy: the HAFT of a heavy two-handed axe (my game draws the axe)
     moves:
     - id: stamp_sweep
       skeleton:
@@ -84,6 +86,21 @@ classes:
       k1: 'the stamp: the front foot lifted knee-high, about to come down, the weight on the rear leg; the rod is held upright in front of the body on the rod arm''s own side, its fist at chest height, the cyan tip up; the free hand is open, raised to shoulder height on its own side. The rod stays in the same fist.'
       k2: 'the front foot planted flat, both knees bent deep: the rod arm sweeps low and forward from its own shoulder, its fist at knee height in front of the body, the rod almost level just above the ground with its cyan tip toward the enemy; the free arm is flung back on its own side for balance. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: 'the sweep finished on the rod arm''s own side: its fist out in front at hip height, the rod pointing up and forward; the body rising, the weight on the front leg; the free hand open at the waist. The rod arm has not crossed behind the body. The rod stays in the same fist.'
+    - id: chop      # factory task tf-a3le (the user's ruling 6B of 2026-12-28 on tf-pmid): the shaman holds the axe in Remix; a two-hand overhead chop on a lunge
+      sheet: E      # sheet C is accepted (the stamp sweep): the new move is drawn alone, one row of three
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [36, 8], other: [38, 12], rod: 100}
+      - {pose: atk_hit, drop: 4, main: [20, 44], other: [24, 42], rod: 340}
+      - {pose: atk_follow, drop: 10, main: [22, 60], other: [26, 58], rod: 315}
+      families: [axe]
+      path: lunge
+      place: held
+      groups: [heavy]
+      guide_from: slash      # the black mage has no heavy keys; the slash cells give the place and the size, the rod is drawn on the card's own line
+      hands: both      # the heavy rod is a two-hand hold (the rod words say so); the class's one-hand rule is for its other rows
+      k1: 'the wind-up: the feet planted wide, the back arched, the weight on the back foot; both fists are raised straight above the head holding the rod, which points up and a little back, the cyan tip highest. Both fists are on the rod, the same fist nearer the tip in all three figures.'
+      k2: 'the chop: a step onto the bent front leg, both arms brought down hard in front of the body, the fists at belly height ahead of the bent front knee, the rod sloping a little down toward the enemy with its cyan tip the part of the figure farthest to the left; the body bent forward into the blow, the fur mantle lifting behind. Both fists are on the rod, the same fist nearer the tip in all three figures. Keep the whole figure and the rod inside its own third of the image.'
+      k3: 'the blow has landed: a deep crouch, both fists low in front of the knees, the rod sloping down with its cyan tip on the ground line ahead of the front foot, the head coming up to look at the enemy. Both fists are on the rod, the same fist nearer the tip in all three figures.'
     fallback: stamp_sweep
     fallback_group: knife
     rod_hand: LEFT
