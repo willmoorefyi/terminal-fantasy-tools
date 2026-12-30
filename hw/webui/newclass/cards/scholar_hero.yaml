@@ -167,6 +167,8 @@ classes:
     signature_weapon:
       what: a thick open leather book with brass corners, and a small potion bottle in the other hand
       keep_on: []
+    corrections:      # factory task tf-8jrw: the first drawing of sheet E changed hands on the blow's last key (the sprite reviewer's finding, 2026-12-29)
+      MV_BASH_K3: 'an earlier drawing put the rod in the WRONG arm here: the low fist with the rod hung from the RIGHT-side shoulder (the shoulder nearer the viewer, the satchel side), its sleeve drawn across the front of the chest, and the hand on the cap had no sleeve. In this figure the arm that reaches down beside the front knee with the rod grows from the LEFT-side shoulder (the shoulder turned toward the enemy, farther from the viewer): the same arm that holds the rod in the other two figures of this attack as image 3 shows them. Its sleeve runs down from that shoulder on the enemy side of the body and does not cross the chest. The OTHER arm, from the RIGHT-side shoulder (the satchel side), is the one raised: its tan sleeve and cream cuff are drawn, bent up beside the head, its open hand flat on top of the cap'
     sheet_notes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #F0BE98, shade #C98B62) with the round spectacles and both eyes drawn behind them, as they are there. Never a blank face and never empty lenses.'
