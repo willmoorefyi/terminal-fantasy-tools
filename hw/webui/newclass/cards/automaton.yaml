@@ -52,6 +52,10 @@
 #   live              (optional) {C: C7}: the name the sheet's accepted files carry in the pack (a second version made
 #                     with prompt.py --as); fix.py and a promoted class's guide read the sheet under it
 #   own_pose          (promoted) keys drawn from the model's pose, not from the base class's accepted drawing
+# RECORDING (2026-12-29): the class packs packs/chatgpt-automaton and packs/chatgpt-android still hold the old mount
+# layouts under the plain names (layout_A.json says base_group: mount); the live held layouts are layout_A2 / C2 / D2 /
+# W3.json (`live` below). The game's `record` reads the plain names, so never record straight from the pack: README.md,
+# "Corrections on a card", and the game repo's docs/agents/heroes.md, 'The automaton pair's musket shot'.
 pair: automaton
 pair_sheet: user_art/automaton/battle_2026-11-27.png
 cell: [80, 80]
