@@ -62,8 +62,8 @@ classes:
     row: 0
     name: Scholar
     model: red_mage
-    families: [tome, orb, staff]
-    groups: [object, pole]
+    families: [tome, orb, staff, rapier, mace]      # rapier and mace: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [object, pole, fencing, sword]
     base_group: object
     main_arm: far
     skeleton_keys:
@@ -71,6 +71,8 @@ classes:
     regroup: {}
     group_names:
       object: a closed BOOK (a thick tome) or an ORB, carried in one hand (my game draws it)
+      fencing: a RAPIER (a long thin thrusting sword; my game draws it), held at its hilt end
+      sword: the HANDLE of a one-handed MACE (my game draws the mace), held at its butt end
     moves:
     - id: gesture
       skeleton:
@@ -98,10 +100,38 @@ classes:
       k1: a hesitant half step toward the enemy, the body leaning back; the rod fist is in FRONT of the front hip, on the enemy side of the body, the rod level and pointing at the enemy; the free hand is held up open beside its own shoulder, as if to ward something off, and holds no rod. The rod stays in the same fist.
       k2: 'an awkward straight prod at belly height: the rod arm stretched out toward the enemy, the rod level, while the body leans back away from it and the head turns a little aside; the front knee is stiff, and the free hand is up open beside its own shoulder. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: the rod pulled straight back, its fist in FRONT of the front hip again, the rod level; the weight hops back onto the rear foot, and the free hand is on top of the cap, holding it down. The rod stays in the same fist.
+    - id: fence      # factory task tf-8jrw (the user's ruling 7B of 2026-12-28 on tf-pmid): the line holds the rapier in Remix; a stiff textbook thrust on a lunge
+      sheet: E      # sheet C is accepted (the first move, the prod): the two new moves are drawn alone on sheet E, two rows of three
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [20, 32], other: [50, 48], rod: 0}
+      - {pose: atk_hit, drop: 4, main: [9, 32], other: [54, 48], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [24, 30], other: [50, 48], rod: 35}
+      families: [rapier]
+      path: lunge
+      place: held
+      groups: [fencing]
+      guide_from: thrust
+      k1: 'the guard, stiff and upright as if copied from a fencing manual: side-on to the enemy, the feet a short step apart, the weight on the back foot; the rod arm is bent in FRONT of the body, on the enemy side, its fist at chest height, the rod level and pointing at the enemy; the free arm is NOT forward: it is folded behind the back, its closed empty fist at the rear hip. The rod stays in the same fist in every figure of this attack'
+      k2: 'the thrust, made by the rod arm: a step onto the bent front knee, the rear leg straight, the body leaning forward over the front knee; the rod arm straight out toward the enemy at chest height, the rod level with its cyan tip the part of the figure farthest to the left; the free fist still behind the back at the rear hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the recovery: the front foot drawn back, standing upright again; the rod fist pulled back to the front of the chest, the rod pointing forward and up toward the enemy, its tip above head height; the free fist still behind the back at the rear hip, the chin lifted. The rod stays in the same fist'
+    - id: bash      # factory task tf-8jrw: the line holds the mace in Remix; a one-hand overhead blow on a lunge
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [30, 12], other: [50, 48], rod: 105}
+      - {pose: atk_hit, drop: 4, main: [16, 44], other: [52, 48], rod: 330}
+      - {pose: atk_follow, drop: 6, main: [22, 58], other: [38, 12], rod: 320}
+      families: [mace]
+      path: lunge
+      place: held
+      groups: [sword]
+      guide_from: slash
+      hands: one
+      k1: 'the rod raised in FRONT: the rod arm is lifted straight up from its own shoulder, on the enemy side of the head, its fist above the cap, the rod pointing up and a little back over the head; the free arm is NOT forward: it is tucked back on its own side, its closed empty fist at the rear hip; the feet apart, the weight on the back foot, the shoulders hunched. The rod stays in the same fist in every figure of this attack'
+      k2: 'the blow comes straight down in front, made by the rod arm: a step onto the bent front knee, the body bent forward; the rod fist at waist height ahead of the front knee, the rod sloping forward and down toward the enemy with its cyan tip the part of the figure farthest to the left; the free fist still back at the rear hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the blow has landed: stooped over the bent front knee, the rod fist low beside that knee on its own side, the rod pointing forward and down with its cyan tip just above the ground line ahead of the front foot; the rod arm does not cross the body; the free hand is on top of the cap, holding it down, the head coming up to look at the enemy. The rod stays in the same fist'
     fallback: prod
     fallback_group: pole
     rod_notes:
-    - 'No book, page, orb, scroll or staff is drawn in any hand: only the rod. Where a figure holds the short rod level in front of the chest, the fist is closed round its middle and nothing rests on it.'
+    - 'No book, page, orb, scroll or staff is drawn in any hand: only the rod. Where a figure holds the short rod that stands for the book or the orb level in front of the chest, the fist is closed round its middle and nothing rests on it.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: a young adult of about twenty, slim and narrow-shouldered, bookish, clean-shaven
@@ -141,6 +171,9 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #F0BE98, shade #C98B62) with the round spectacles and both eyes drawn behind them, as they are there. Never a blank face and never empty lenses.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap #203B40, #345962; the hair #9E6E39, #765136; the coat #F0BB57, #BB945C, shade #9E6E39; the cuffs and shirt #FAEBCE, #D7B47D; the trousers #4B3428. Do not lighten any part.'
+      E:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): a clean-shaven young face (skin #F0BE98, shade #C98B62) with the round spectacles and both eyes drawn behind them, as they are there. Never a blank face and never empty lenses.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap #203B40, #345962; the hair #9E6E39, #765136; the coat #F0BB57, #BB945C, shade #9E6E39; the cuffs and shirt #FAEBCE, #D7B47D; the trousers #4B3428. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the ribs; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
   sage_hero:
@@ -148,8 +181,8 @@ classes:
     row: 1
     name: Sage
     model: red_wizard
-    families: [tome, orb, staff]
-    groups: [object, pole]
+    families: [tome, orb, staff, rapier, mace]      # rapier and mace: the user's rulings of 2026-12-28 (factory task tf-pmid)
+    groups: [object, pole, fencing, sword]
     base_group: object
     main_arm: far
     skeleton_keys:
@@ -157,6 +190,8 @@ classes:
     regroup: {}
     group_names:
       object: a closed BOOK (a thick tome) or an ORB, carried in one hand (my game draws it)
+      fencing: a RAPIER (a long thin thrusting sword; my game draws it), held at its hilt end
+      sword: the HANDLE of a one-handed MACE (my game draws the mace), held at its butt end
     moves:
     - id: raise_tome
       skeleton:
@@ -184,10 +219,38 @@ classes:
       k1: a hesitant half step toward the enemy, the body leaning back; the rod fist is in FRONT of the front hip, on the enemy side of the body, the rod level and pointing at the enemy; the free hand is held up open beside its own shoulder, as if to ward something off, and holds no rod. The rod stays in the same fist.
       k2: 'an awkward straight prod at belly height: the rod arm stretched out toward the enemy, the rod level, while the body leans back away from it and the head turns a little aside; the front knee is stiff, and the free hand is up open beside its own shoulder. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image.'
       k3: the rod pulled straight back, its fist in FRONT of the front hip again, the rod level; the weight hops back onto the rear foot, and the free hand is on top of the cap, holding it down. The rod stays in the same fist.
+    - id: fence      # factory task tf-8jrw (the user's ruling 7B of 2026-12-28 on tf-pmid): the line holds the rapier in Remix; a stiff textbook thrust on a lunge
+      sheet: E      # sheet C is accepted (the first move, the prod): the two new moves are drawn alone on sheet E, two rows of three
+      skeleton:
+      - {pose: ready, lean: 0, drop: 0, main: [20, 32], other: [50, 48], rod: 0}
+      - {pose: atk_hit, drop: 4, main: [9, 32], other: [54, 48], rod: 0}
+      - {pose: ready, lean: 0, drop: 0, main: [24, 30], other: [50, 48], rod: 35}
+      families: [rapier]
+      path: lunge
+      place: held
+      groups: [fencing]
+      guide_from: thrust
+      k1: 'the guard, stiff and upright as if copied from a fencing manual: side-on to the enemy, the feet a short step apart, the weight on the back foot; the rod arm is bent in FRONT of the body, on the enemy side, its fist at chest height, the rod level and pointing at the enemy; the free arm is NOT forward: it is folded behind the back, its closed empty fist at the rear hip. The rod stays in the same fist in every figure of this attack'
+      k2: 'the thrust, made by the rod arm: a step onto the bent front knee, the rear leg straight, the body leaning forward over the front knee; the rod arm straight out toward the enemy at chest height, the rod level with its cyan tip the part of the figure farthest to the left; the free fist still behind the back at the rear hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the recovery: the front foot drawn back, standing upright again; the rod fist pulled back to the front of the chest, the rod pointing forward and up toward the enemy, its tip above head height; the free fist still behind the back at the rear hip, the chin lifted. The rod stays in the same fist'
+    - id: bash      # factory task tf-8jrw: the line holds the mace in Remix; a one-hand overhead blow on a lunge
+      skeleton:
+      - {pose: ready, lean: 2, drop: 0, main: [30, 12], other: [50, 48], rod: 105}
+      - {pose: atk_hit, drop: 4, main: [16, 44], other: [52, 48], rod: 330}
+      - {pose: atk_follow, drop: 6, main: [22, 58], other: [38, 12], rod: 320}
+      families: [mace]
+      path: lunge
+      place: held
+      groups: [sword]
+      guide_from: slash
+      hands: one
+      k1: 'the rod raised in FRONT: the rod arm is lifted straight up from its own shoulder, on the enemy side of the head, its fist above the cap, the rod pointing up and a little back over the head; the free arm is NOT forward: it is tucked back on its own side, its closed empty fist at the rear hip; the feet apart, the weight on the back foot, the shoulders hunched. The rod stays in the same fist in every figure of this attack'
+      k2: 'the blow comes straight down in front, made by the rod arm: a step onto the bent front knee, the body bent forward; the rod fist at waist height ahead of the front knee, the rod sloping forward and down toward the enemy with its cyan tip the part of the figure farthest to the left; the free fist still back at the rear hip. The rod stays in the same fist. Keep the whole figure, the reaching arm and the rod inside its own third of the image'
+      k3: 'the blow has landed: stooped over the bent front knee, the rod fist low beside that knee on its own side, the rod pointing forward and down with its cyan tip just above the ground line ahead of the front foot; the rod arm does not cross the body; the free hand is on top of the cap, holding it down, the head coming up to look at the enemy. The rod stays in the same fist'
     fallback: prod
     fallback_group: pole
     rod_notes:
-    - 'No book, page, orb, scroll or staff is drawn in any hand: only the rod. Where a figure holds the short rod level in front of the chest, the fist is closed round its middle and nothing rests on it.'
+    - 'No book, page, orb, scroll or staff is drawn in any hand: only the rod. Where a figure holds the short rod that stands for the book or the orb level in front of the chest, the fist is closed round its middle and nothing rests on it.'
     rod_hand: LEFT
     hand_rule: 'Each figure holds the rod in ONE hand, its weapon hand: the hand that holds the green rod in image 2 for that figure. The other hand is the free hand. The rod never changes hands inside a row (one attack, one sequence): every figure of the row holds it in the same hand as the row''s first figure.'
     age: an elderly scholar, a little stooped, with a long white beard to the belt and bushy white eyebrows
@@ -227,7 +290,10 @@ classes:
       C:
       - 'THE FACE in every figure is the face of image 3 (sheet A): an old lined face (skin #EDBB97, shade #C08A65) with the gold-rimmed spectacles and both eyes drawn behind them, the white eyebrows and the long white beard, as they are there. Never a blank face and never empty lenses.'
       - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap #203C40, #345A61; the hair and beard #FAEDCF, shade #B7AEA6; the over-robe #E9B74F, #B8945E, shade #9C6D37; the under-robe #203C40, #345A61; the lining #FAEDCF, #D4B385. Do not lighten any part.'
+      E:
+      - 'THE FACE in every figure is the face of image 3 (sheet A): an old lined face (skin #EDBB97, shade #C08A65) with the gold-rimmed spectacles and both eyes drawn behind them, the white eyebrows and the long white beard, as they are there. Never a blank face and never empty lenses.'
+      - 'THE COLOURS AND THE SHADING are those of image 3 (sheet A), figure for figure, no lighter: the cap #203C40, #345A61; the hair and beard #FAEDCF, shade #B7AEA6; the over-robe #E9B74F, #B8945E, shade #9C6D37; the under-robe #203C40, #345A61; the lining #FAEDCF, #D4B385. Do not lighten any part.'
     pose_overrides:
       KNEEL: 'badly hurt, not attacking: down on one knee, the body sagging forward, the head bowed, the face in pain, the free hand pressed to the chest over the beard; the rod arm hangs limp and straight down at the side, its fist low beside the rear hip, just above the ground, holding the rod loosely; the rod lies low and almost level behind that fist, its cyan tip trailing back and a little down, away from the enemy (toward the RIGHT edge of the image), and no part of it is below the feet. Not aiming, not drawing, not leaning on the rod: nothing is held up in front of the body, and no part of the rod is in front of the chest or the face'
     changes: 'an elder''s look: the long white beard and hair, the tall rounded teal cap with a gold band in place of the flat cap, the gold-rimmed spectacles, the long layered robes in place of the coat and trousers, the bandolier of vials. On sheets drawn from the scholar''s the poses do not change.'
-    own_pose: []
+    own_pose: [MV_FENCE_K1, MV_FENCE_K2, MV_FENCE_K3, MV_BASH_K1, MV_BASH_K2, MV_BASH_K3]      # tf-8jrw: both sheets E are ordered at once, so the sage's is drawn from the words and its own model
