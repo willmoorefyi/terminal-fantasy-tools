@@ -133,8 +133,9 @@ def check(base: str, strict: bool = False) -> int:
         ms = C.moves(c); ids = [m["id"] for m in ms]; seen: dict[str, str] = {}
         if len(set(ids)) != len(ids):
             e(f"moves: an id is used twice ({ids})")
-        if sum(len(C.move_rows(m)) for m in ms if m["id"] in C.sheet_plan(c).get("F", {}).get("moves", [])) > C.SHEET_ROWS:
-            e(f"moves: {len(ms)}; sheet F would hold more than three rows: sheets C, E and F hold three rows each (a move of four to six keys takes two)")
+        for late in ("F", "G"):
+            if sum(len(C.move_rows(m)) for m in ms if m["id"] in C.sheet_plan(c).get(late, {}).get("moves", [])) > C.SHEET_ROWS:
+                e(f"moves: {len(ms)}; sheet {late} would hold more than three rows: sheets C, E, F and G hold three rows each (a move of four to six keys takes two)")
         for m in ms:
             me = lambda s, m=m: err.append(f"{cid}.moves.{m['id']}: {s}")     # noqa: E731
             mf, mg = C.lst(m.get("families"), fams), C.lst(m.get("groups"), groups)
@@ -171,8 +172,8 @@ def check(base: str, strict: bool = False) -> int:
                     me(f"{k}: the pose paragraph is missing")
             if any(k not in kn for k in m.get("no_rod") or []):
                 me(f"no_rod {m['no_rod']}: a list of {', '.join(kn)}")
-            if m.get("sheet") not in (None, "E", "F"):
-                me(f"sheet {m['sheet']!r}: only E (the move goes on sheet E although sheet C has room) or F (on sheet F although sheet E has room), or leave it out")
+            if m.get("sheet") not in (None, "E", "F", "G"):
+                me(f"sheet {m['sheet']!r}: only E (the move goes on sheet E although sheet C has room), F (on sheet F although sheet E has room) or G (a move added when sheets E and F are accepted), or leave it out")
             gc = m.get("guide_cells")
             if gc is not None and (not isinstance(gc, list) or len(gc) != len(paras) or any(x not in (1, 2, 3) for x in gc)):
                 me(f"guide_cells {gc}: one of 1, 2, 3 per key ({len(paras)} keys)")

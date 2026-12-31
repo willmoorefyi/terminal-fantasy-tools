@@ -11,7 +11,8 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     nothing in the hand, one render each and no bare copy; each move's row keeps its own rod
 #   regroup           {family: group}: a family held in another group than its default (axe: sword)
 #   moves             ordered; one row of three keys MV_<ID>_K1..K3 each on sheet C (three rows), then sheet E (three
-#                     rows), then sheet F (three rows: a class of seven to nine moves); a move of four to six keys is
+#                     rows), then sheet F (three rows: a class of seven to nine moves); sheet G (three rows) holds
+#                     only the moves that say `sheet: G`; a move of four to six keys is
 #                     two rows, a 3 x 2 block read left to right, top row then bottom row:
 #     id              snake_case; the game's frames are mv_<id>_k1..k<n>
 #     families        the families that play it (a family is in one move only), or any
@@ -35,7 +36,9 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #     sheet           (optional) E: the move goes on sheet E although sheet C has room: a move added to a class
 #                     whose sheet C is accepted, so that sheet's guide and layout stay as rendered; the moves after
 #                     it go on sheet E too. F: the move goes on sheet F although sheet E has room (a class whose
-#                     sheet E is accepted too), and so do the moves after it. Only E and F are read
+#                     sheet E is accepted too), and so do the moves after it. G: the move goes on sheet G (a class
+#                     whose sheets E and F are both accepted, the necromancer's `lash`); only that move, the moves
+#                     after it plan as if it were not there. Only E, F and G are read
 #   fallback          the move for a family no move lists; fallback_group: the group whose grips that weapon then uses
 #   second_rod        (optional, a class with a dual move) {shaft: '#RRGGBB', tip: '#RRGGBB', names: [orange, blue],
 #                     group: <group>, keys: [KEY, ...]}: the other hand's rod; default orange #FF8000 with a blue
@@ -69,7 +72,7 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
 #                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the
 #                     ankles", legs "the legs show only below its hem" (what of the legs is in view)
-#   sheet_notes       (optional) {all | A | W | C | D | E | F: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
+#   sheet_notes       (optional) {all | A | W | C | D | E | F | G: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
 #                     POINTS TO GET RIGHT while the sheet has no accepted render; and
 #                     of a fix of that sheet)
 #   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt

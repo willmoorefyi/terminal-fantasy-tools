@@ -1,6 +1,6 @@
-"""guide.py <class> <sheet> [--as <name>] [--force]   compose the pose guide of sheet A | W | C | D | E | F for a new class.
+"""guide.py <class> <sheet> [--as <name>] [--force]   compose the pose guide of sheet A | W | C | D | E | F | G for a new class.
 
-Sheets C, E and F hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
+Sheets C, E, F and G hold one row of three keys (MV_<ID>_K1..K3) per move of the card, or two rows (a 3 x 2 block, top row
 first) for a move of four to six keys; a move's figures are seeded from the model's cells of its `guide_from` profile
 (slash | heavy | thrust | punch | flail; a move of more than three keys names the cell of each key in `guide_cells`;
 a key the card poses more upright than its profile cell names another model cell in `guide_keys`, and stands at that
