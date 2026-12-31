@@ -72,7 +72,7 @@ HEAD = """# The action plan of one pair (docs/REMIX_ATTACK_PLAN.md 3, 4, 5.1 ove
 #                     skirt, cape). Sheet W then states its length for the sheet and in every walk figure's
 #                     paragraph in place of the "hem above the hip join" rule: name "the robe", reaches "to the
 #                     ankles", legs "the legs show only below its hem" (what of the legs is in view)
-#   sheet_notes       (optional) {all | A | W | C | D | E | F: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
+#   sheet_notes       (optional) {all | A | W | C | D | E | F | G: [lines]}: a CORRECTIONS section of that sheet's prompt (headed
 #                     POINTS TO GET RIGHT while the sheet has no accepted render; and
 #                     of a fix of that sheet)
 #   copy_notes        (optional) {group: "sentence"}: added to that group's copy prompt

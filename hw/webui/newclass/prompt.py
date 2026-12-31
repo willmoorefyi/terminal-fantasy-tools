@@ -1,5 +1,5 @@
 """prompt.py <class> <sheet> [--attach | --same-chat] [--as <name>] [--force] [--via gemini] [--copies] [--both]   the prompts and playwright senders of one sheet
-(A | W | C | D | E | F) of a new class. [--request <job>]: see below.
+(A | W | C | D | E | F | G) of a new class. [--request <job>]: see below.
 
 Reads the pair's card and the sheet's layout (guide.py is run first) and writes into $TF_WIP_DIR/packs/chatgpt-<class>/:
   PROMPT_<sheet>.md               the rod drawing (render 1): a new chat opened from the "game" project
