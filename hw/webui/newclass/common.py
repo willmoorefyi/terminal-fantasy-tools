@@ -62,8 +62,8 @@ A_KEYS = ["READY", "CAST", "HURT", "DOWN", "VICTORY", "KNEEL", "READY_GAUGE", "V
 W_KEYS = ["WALK_A", "WALK_B", "WALK_C", "WALK_D"]
 ACTION_KEYS = ["OFFHAND", "CHANT_B", "ITEM", "EVADE"]
 NO_ROD = {"HURT"}                                     # plan 4: no rod on HURT
-SHEETS = ["A", "W", "C", "D", "E", "F"]
-ATTACK_SHEETS = ("C", "E", "F")                  # three rows each: C the first moves, E the next, F the rest
+SHEETS = ["A", "W", "C", "D", "E", "F", "G"]
+ATTACK_SHEETS = ("C", "E", "F", "G")             # three rows each: C the first moves, E the next, F the rest; G only by a move's `sheet: G`
 SHEET_ROWS = 3
 S, SLOT, OX, OY = 4, 512, 150, 150                    # guide px per native px; a figure's slot; the cell's place in it
 # the second rod of a `place: dual` class (one rod per hand): shaft and tip, a card's `second_rod` may override them;
@@ -274,15 +274,17 @@ def sheet_plan(c: dict) -> dict[str, dict]:
         return {"grid": [cols, len(rows)], "rows": [r for r in rows if r],
                 "cells": [[k, c, r] for r, row in enumerate(rows) for c, k in enumerate(row)]}
     out = {"A": grid([A_KEYS[0:3], A_KEYS[3:6], A_KEYS[6:9]], 3), "W": grid([W_KEYS[0:2], W_KEYS[2:4]], 2)}
-    part: dict[str, list[dict]] = {"C": [], "E": [], "F": []}; used = 0; used_e = 0
+    part: dict[str, list[dict]] = {"C": [], "E": [], "F": [], "G": []}; used = 0; used_e = 0
     for i, m in enumerate(moves(c)):        # sheet C: the first three moves while they fit its three rows; E the next
-        if m.get("sheet") not in ("E", "F") and not part["E"] and not part["F"] and i < 3 and used + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
+        if m.get("sheet") == "G":           # `sheet: G`: a move added to a class whose sheets E and F are accepted (the necromancer's `lash`)
+            part["G"].append(m)
+        elif m.get("sheet") not in ("E", "F") and not part["E"] and not part["F"] and i < 3 and used + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: E` on a move: a move added to a class whose sheet C is accepted
             part["C"].append(m); used += len(move_rows(m))
         elif m.get("sheet") != "F" and not part["F"] and used_e + len(move_rows(m)) <= SHEET_ROWS:      # `sheet: F`: a move added to a class whose sheet E is accepted too (the summoner's `command`)
             part["E"].append(m); used_e += len(move_rows(m))
         else:                               # sheet F: what sheet E's three rows do not hold
             part["F"].append(m)
-    for s in ("C", "D", "E", "F"):
+    for s in ("C", "D", "E", "F", "G"):
         if s == "D":
             out["D"] = grid([ACTION_KEYS[0:2], ACTION_KEYS[2:4]], 2)
         elif part[s]:

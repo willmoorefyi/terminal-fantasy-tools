@@ -235,7 +235,7 @@ def corr(c: dict, key: str) -> str:
 
 
 def sheet_notes(c: dict, sheet: str, first: bool = False) -> str:
-    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E | F: [lines]}`), or nothing. `first`: the
+    """The CORRECTIONS section of a sheet (`sheet_notes: {all | A | W | C | D | E | F | G: [lines]}`), or nothing. `first`: the
     sheet has no accepted render yet, so nothing was got wrong: the lines stand under a neutral heading."""
     n = c.get("sheet_notes") or {}
     lines = list(n.get("all") or []) + list(n.get(sheet) or [])

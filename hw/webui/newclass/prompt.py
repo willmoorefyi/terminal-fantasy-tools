@@ -5,7 +5,7 @@ Reads the pair's card and the sheet's layout (guide.py is run first) and writes 
   PROMPT_<sheet>.md               the rod drawing (render 1): a new chat opened from the "game" project
   PROMPT_<sheet>_bare.md          the bare copy (render 2), same chat: every rod removed, fists closed
   A sheet costs TWO images, the drawing and its bare copy (the user's ruling of 2026-12-21: the game places a weapon
-  from the one base rod by a per-family rule; on sheets C, E and F each move's row keeps its own rod and no copy is made),
+  from the one base rod by a per-family rule; on sheets C, E, F and G each move's row keeps its own rod and no copy is made),
   plus, on sheets A, W and D only, a copy for `pole` when the class's families include staff and its base group is not
   pole, and for `longgun` when its base group is not longgun (copies.kept_groups). --copies writes every group's copy:
   PROMPT_<sheet>_rod_<group>.md   a copy of the rod drawing per further hold group of the card, same chat: only the rod
@@ -18,7 +18,7 @@ Reads the pair's card and the sheet's layout (guide.py is run first) and writes 
 A sheet on which no figure holds a rod (sheets A, W and D of a class with no rest rod, `base_group: fist`: the jester
 pair; a sheet of bare-hand moves only) costs ONE image: there is nothing to remove, so no bare copy and no group copy is
 written, and the drawing out/<sheet>.png is its own bare copy (README.md "A class with no rest rod").
-A sender is written only when every image it attaches exists; sheets W, C, D, E and F attach sheet A's accepted bare copy
+A sender is written only when every image it attaches exists; sheets W, C, D, E, F and G attach sheet A's accepted bare copy
 (out/A-bare.png; out/A.png where sheet A holds no rod), and without it the prompts are written, the drawing's sender is
 not, and the exit code is 1.
 --attach: the copy senders open a new chat with out/<sheet>.png pasted ("the attached image"), for a drawing that was

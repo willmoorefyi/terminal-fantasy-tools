@@ -3,7 +3,7 @@
 Per sequence (the stock ones: stand, walk, cast, victory, action, status; and each move, READY first) it writes
   $TF_WIP_DIR/review/ra/skeleton/<class>_<sequence>.png   the strip of the stick figures, labelled, x4
   $TF_WIP_DIR/review/ra/skeleton/<class>_<sequence>.gif   the same figures as a loop
-on magenta 255,0,255. --sheet A | W | C | D | E: only the sequences with a key on that sheet.
+on magenta 255,0,255. --sheet A | W | C | D | E | F | G: only the sequences with a key on that sheet.
 
 The figure faces LEFT. Orange = the arm nearer the viewer, blue = the arm farther from the viewer; brown = the near
 leg, teal = the far leg; the main rod is green with a cyan tip, a dual class's second rod yellow with a blue tip (the
