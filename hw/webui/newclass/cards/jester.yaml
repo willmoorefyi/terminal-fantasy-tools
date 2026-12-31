@@ -91,6 +91,12 @@
 # bare copy); the nine moves are the swings of a weapon copied from another hero, three rows a sheet: C (jest_slash,
 # jest_stab, jest_punch), E (jest_smash, jest_lash, jest_shoot), F (jest_thrust, jest_draw, jest_toss).
 # `families` are the tool's names: gun is the game's musket; harpoon and flail are the game's forms.
+# The orb (the user's ruling of 2026-12-30, the game's factory task tf-a4n2e): an orb is a spellcasting focus, NOT a
+# thrown weapon. It is in no move's `families` here because it has no row of its own to draw: the game's tenth move,
+# `jest_focus` (in place, the orb held out in front of the chest in the leading hand on every key, the hit lands on
+# the target, nothing flies), reads the three drawings of the jest_shoot row a second time (the game's
+# gen/hero_hw.yaml, job e2) and places the orb in the leading fist. If the focus is ever given its own row, add it
+# as a move with `families: [orb]`, `groups: [object]` and no `no_rod`. Only the chakram and the harpoon are thrown.
 # The props (the marotte and the juggling balls; the harlequin's cane and cards) stay on the rest poses and are put
 # away on the attack sheets (`away`). Every prop touches a hand, the body or the ground: the importer drops a small
 # piece that floats apart from the figure (hero_hw.py PIECE_KEEP).
@@ -188,7 +194,7 @@ classes:
       families: [gun, crossbow, pistol]
       path: place
       place: held
-      groups: [longgun, knife]
+      groups: [longgun, knife, object]   # object: the game's `jest_focus` holds an orb on this row's three drawings (the header)
       guide_from: null
       hands: both
       k1: 'side-on to the enemy, feet apart, the weight even; the rod is brought up in both fists, one fist a third of the way along it from the butt end and the other hand under its middle; the butt end is at the chest and the rod slopes up toward the enemy, not yet level; one eye screwed shut. Both fists are on the rod, the same fist nearer the tip'
@@ -226,10 +232,10 @@ classes:
       - {pose: atk_wind, main: [30, 32], other: [56, 40], rod: 180}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [54, 46], rod: 0}
       - {pose: atk_hit, drop: 0, main: [9, 30], other: [50, 20], foot_n: [54, 68], rod: none}
-      families: [chakram, harpoon, orb]
+      families: [chakram, harpoon]      # not the orb (the user's ruling of 2026-12-30): an orb is a held focus, never thrown
       path: place
       place: held
-      groups: [knife, pole, object]
+      groups: [knife, pole]
       guide_from: null
       no_rod: [k3]
       k1: 'side-on to the enemy, the weight on the back foot; the rod arm is folded in FRONT of the chest, on the enemy side, its fist in front of its own shoulder, the rod level and pointing back across the chest, away from the enemy; the free arm is NOT stretched forward: it is curved back behind on its own side, its hand empty. The rod stays in the same fist in the first two figures; in the third it has been thrown'
